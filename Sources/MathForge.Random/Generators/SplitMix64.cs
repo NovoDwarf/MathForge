@@ -1,7 +1,15 @@
+using MathForge.Random.Abstractions;
+
 namespace MathForge.Random.Generators;
 
-public sealed class SplitMix64 : IRandom
+using System.Runtime.CompilerServices;
+
+public sealed class SplitMix64 : Random64
 {
+	private const ulong Gamma = 0x9E3779B97F4A7C15UL;
+	private const ulong Multiplier1 = 0xBF58476D1CE4E5B9UL;
+	private const ulong Multiplier2 = 0x94D049BB133111EBUL;
+
 	private ulong _state;
 
 	public SplitMix64(long seed = 0)
@@ -9,88 +17,19 @@ public sealed class SplitMix64 : IRandom
 		_state = unchecked((ulong)seed);
 	}
 
-	public ulong NextUInt64()
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public override ulong NextUInt64()
 	{
-		_state += 0x9E3779B97F4A7C15UL;
-
-		var z = _state;
-		z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9UL;
-		z = (z ^ (z >> 27)) * 0x94D049BB133111EBUL;
-
-		return z ^ (z >> 31);
-	}
-
-	public uint NextUInt32() => (uint)NextUInt64();
-
-	public int Next() => Next(int.MaxValue);
-
-	public int Next(int max)
-	{
-		ArgumentOutOfRangeException.ThrowIfNegativeOrZero(max);
-
-		var range = (uint)max;
-		var limit = uint.MaxValue - (uint.MaxValue % range);
-
-		uint value;
-
-		do
+		unchecked
 		{
-			value = NextUInt32();
-		}
-		while (value >= limit);
+			_state += Gamma;
 
-		return (int)(value % range);
-	}
+			var z = _state;
 
-	public int Next(int min, int max)
-	{
-		ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(min, max);
+			z = (z ^ (z >> 30)) * Multiplier1;
+			z = (z ^ (z >> 27)) * Multiplier2;
 
-		var range = (uint)((long)max - min);
-
-		return min + (int)(NextUInt64() % range);
-	}
-
-	public void NextBytes(Span<byte> buffer)
-	{
-		var offset = 0;
-
-		while (offset + sizeof(ulong) <= buffer.Length)
-		{
-			var value = NextUInt64();
-
-			BitConverter.TryWriteBytes(
-				buffer[offset..],
-				value);
-
-			offset += sizeof(ulong);
-		}
-
-		if (offset < buffer.Length)
-		{
-			var value = NextUInt64();
-
-			for (var i = offset; i < buffer.Length; i++)
-			{
-				buffer[i] = (byte)value;
-				value >>= 8;
-			}
+			return z ^ (z >> 31);
 		}
 	}
-
-	public double NextDouble()
-		=> (NextUInt64() >> 11) * (1.0 / (1UL << 53));
-
-	public double NextDouble(double min, double max)
-	{
-		ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(min, max);
-
-		return min + NextDouble() * (max - min);
-	}
-
-	public float NextSingle()
-		=> (float)NextDouble();
-
-	public bool NextBoolean()
-		=> (NextUInt64() & 1) != 0;
 }
