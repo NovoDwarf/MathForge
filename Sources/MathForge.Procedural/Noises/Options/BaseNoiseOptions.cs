@@ -1,25 +1,25 @@
 using System.Numerics;
+using MathForge.LinearAlgebra.Vectors;
+using MathForge.Random.Abstractions;
 using MathForge.Random.Generators;
 
 namespace MathForge.Noises.Options;
 
-public abstract record BaseNoiseOptions
+public abstract record BaseNoiseOptions<T> where T : IFloatingPointIeee754<T>
 {
-	public IRandom Random { get; init; } = new SplitMix64();
+	public T Scale { get; init; } = T.One;
 
-	public float Scale { get; init; } = 1.0f;
-	public Vector4 Offset { get; init; } = new(0, 0, 0, 0);
+	public (T X, T Y, T Z, T W) Offset { get; init; } = (T.Zero, T.Zero, T.Zero, T.Zero);
 
-	public float Amplitude { get; init; } = 1.0f;
-	public float Bias { get; init; } = 0.0f;
+	public T Amplitude { get; init; } = T.One;
+
+	public T Bias { get; init; } = T.Zero;
+
+	public T Power { get; init; } = T.One;
+
+	public bool Normalize01 { get; init; }
 
 	public bool Clamp01 { get; init; } = true;
-	public bool Normalize { get; init; } = true;
-	public float Power { get; init; } = 1.0f;
-	public bool Invert { get; init; } = false;
-}
 
-public abstract record SeedNoiseOptions : BaseNoiseOptions
-{
-	public long Seed { get; init; } = -1;
+	public bool Invert { get; init; }
 }

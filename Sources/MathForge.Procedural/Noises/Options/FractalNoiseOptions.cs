@@ -1,6 +1,8 @@
+using System.Numerics;
+
 namespace MathForge.Noises.Options;
 
-public record FractalNoiseOptions : BaseNoiseOptions
+public record FractalNoiseOptions<T> : BaseNoiseOptions<T> where T : IFloatingPointIeee754<T>
 {
 	public int Octaves { get; init; } = 6;
 	public float Persistence { get; init; } = 0.5f;
