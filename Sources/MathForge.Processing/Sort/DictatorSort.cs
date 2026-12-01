@@ -1,4 +1,6 @@
-namespace MathForge.Processing.Sort.Randomized;
+using MathForge.Processing.Entities;
+
+namespace MathForge.Processing.Sort;
 
 public sealed class DictatorSort<T> : Sorting<T> where T : IComparable<T>
 {

@@ -1,4 +1,5 @@
 ﻿using MathForge.Core;
+using MathForge.Processing.Entities;
 
 namespace MathForge.Processing;
 

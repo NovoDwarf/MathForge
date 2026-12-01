@@ -1,3 +1,5 @@
+using MathForge.Processing.Entities;
+
 namespace MathForge.Processing.Search;
 
 public sealed class BinarySearch<T> where T : IComparable<T>

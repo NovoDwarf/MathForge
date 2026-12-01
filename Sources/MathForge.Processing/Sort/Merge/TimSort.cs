@@ -1,3 +1,5 @@
+using MathForge.Processing.Entities;
+
 namespace MathForge.Processing.Sort.Merge;
 
 public sealed class TimSort<T> : Sorting<T> where T : IComparable<T>

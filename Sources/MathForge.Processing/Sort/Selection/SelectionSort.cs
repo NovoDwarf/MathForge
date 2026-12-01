@@ -1,3 +1,5 @@
+using MathForge.Processing.Entities;
+
 namespace MathForge.Processing.Sort.Selection;
 
 public sealed class SelectionSort<T> : Sorting<T> where T : IComparable<T>

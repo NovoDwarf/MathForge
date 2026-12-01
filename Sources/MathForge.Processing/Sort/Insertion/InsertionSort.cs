@@ -1,3 +1,5 @@
+using MathForge.Processing.Entities;
+
 namespace MathForge.Processing.Sort.Insertion;
 
 public sealed class InsertionSort<T> : Sorting<T> where T : IComparable<T>

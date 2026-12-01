@@ -1,3 +1,5 @@
+using MathForge.Processing.Entities;
+
 namespace MathForge.Processing.Sort.Partition;
 
 public sealed class QuickSort<T> : Sorting<T> where T : IComparable<T>

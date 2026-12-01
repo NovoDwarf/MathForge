@@ -1,4 +1,6 @@
-namespace MathForge.Processing.Sort.Merge;
+using MathForge.Processing.Entities;
+
+namespace MathForge.Processing.Sort.Tree;
 
 public sealed class TreeSort<T> : Sorting<T> where T : IComparable<T>
 {
