@@ -50,14 +50,11 @@ public partial class PreviewViewModel : BaseViewModel
 			if (page == null)
 				return;
 
-			if (ViewModel != null)
+			if (ViewModel != null && Payload != null)
 			{
-				if (Payload != null)
-				{
-					var vm = ActivatorUtilities.CreateInstance(MauiProgram.Provider, ViewModel, Payload);
+				var vm = ActivatorUtilities.CreateInstance(MauiProgram.Provider, ViewModel, Payload);
 
-					page.BindingContext = vm;
-				}
+				page.BindingContext = vm;
 			}
 
 			await Shell.Current.Navigation.PushAsync(page);
@@ -76,7 +73,7 @@ public partial class PreviewViewModel : BaseViewModel
 			return page;
 
 		_logger.LogError("Resolved view {ViewType} is not a View", viewType.Name);
-		
+
 		return null;
 	}
 }

@@ -32,10 +32,10 @@ public sealed class HeapSort<T> : Sorting<T> where T : IComparable<T>
 			var left = 2 * root + 1;
 			var right = 2 * root + 2;
 
-			if (left < length && array[left].CompareTo(array[largest]) > 0) 
+			if (left < length && array[left].CompareTo(array[largest]) > 0)
 				largest = left;
 
-			if (right < length && array[right].CompareTo(array[largest]) > 0) 
+			if (right < length && array[right].CompareTo(array[largest]) > 0)
 				largest = right;
 
 			if (largest == root)

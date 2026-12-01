@@ -7,23 +7,23 @@ namespace MathForge.Distributions.Univariate.Discrete.Infinite;
 public partial class GaussKuzminDistribution : Distribution
 {
     public override double Expected => double.PositiveInfinity;
-    
+
     public override double Mean => double.PositiveInfinity;
-    
+
     public override double Median => Quantile(0.5);
-    
+
     public override double Mode => 1.0;
-    
+
     public override double Variance => double.PositiveInfinity;
-    
+
     public override double Skewness => double.NaN;
-    
+
     public override double Kurtosis => double.NaN;
-    
+
     public override double StandardDeviation => double.PositiveInfinity;
-    
+
     public override double Minimum => 1.0;
-    
+
     public override double Maximum => double.PositiveInfinity;
 
     public override double Sample(IRandom random)
@@ -66,7 +66,7 @@ public partial class GaussKuzminDistribution : Distribution
 
         if (p == 1.0)
             return double.PositiveInfinity;
-        
+
         var denominator = Math.Pow(2.0, 1.0 - p) - 1.0;
 
         if (denominator <= 0.0)

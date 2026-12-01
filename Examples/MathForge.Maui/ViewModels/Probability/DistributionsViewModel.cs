@@ -46,7 +46,7 @@ public partial class DistributionsViewModel : BaseViewModel
 					DuplicatePolicy = DuplicateLeafPolicy.Ignore,
 				}
 			);
-			
+
 			foreach (var group in tree)
 				DistributionGroups.Add(group);
 		}
@@ -59,6 +59,6 @@ public partial class DistributionsViewModel : BaseViewModel
 	private IReadOnlyList<string> PathSelector(Distribution item)
 		=> item.GetType().GetCustomAttribute<CategoriesAttribute>()?.Path.Skip(1).ToArray() ?? [];
 
-	private void OnTapped(Distribution distribution) 
+	private void OnTapped(Distribution distribution)
 		=> _distributionService.Open(distribution);
 }

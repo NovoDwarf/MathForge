@@ -1,4 +1,5 @@
-﻿using MathForge.Core.Attributes;
+﻿using MathForge.Numerics.Exceptions;
+using MathForge.Core.Attributes;
 using MathForge.Functions.Simple;
 using MathForge.Random.Generators;
 using MathForge.Sampling.Transforms;
@@ -9,53 +10,52 @@ namespace MathForge.Distributions.Univariate.Continuous.Unbounded;
 public partial class NormalDistribution : Distribution
 {
 	public override double Expected => MeanI;
-	
+
 	public override double Mean => MeanI;
-	
+
 	public override double Median => MeanI;
-	
+
 	public override double Mode => MeanI;
-	
+
 	public override double Variance => StandardDeviationI * StandardDeviationI;
-	
+
 	public override double Skewness => 0;
-	
+
 	public override double Kurtosis => 0;
-	
+
 	public override double StandardDeviation => StandardDeviationI;
-	
+
 	public override double Minimum => double.NegativeInfinity;
-	
+
 	public override double Maximum => double.PositiveInfinity;
 
 	[EntityParameter(nameof(Mean))]
 	public double MeanI { get; private set; } = 0;
-	
+
 	[EntityParameter(nameof(StandardDeviation))]
 	public double StandardDeviationI { get; private set; } = 1;
 
 	protected override void Validate()
 	{
-		if (StandardDeviation <= 0)
-			throw new ArgumentOutOfRangeException(nameof(StandardDeviation), "Standard deviation must be positive");
+		MathArgumentException.ThrowIfNegativeOrZero(StandardDeviation, nameof(StandardDeviation), "Standard deviation must be positive");
 	}
 
     public override double Sample(IRandom random)
     {
         return MeanI + StandardDeviationI * BoxMullerTransform.Transform(random).X;
     }
-	
+
 	public override double ProbabilityDensity(double x)
 	{
 		var exponent = -0.5 * Math.Pow((x - MeanI) / StandardDeviationI, 2);
-		
+
 		return Math.Exp(exponent) / (StandardDeviationI * Math.Sqrt(2 * Math.PI));
 	}
 
 	public override double CumulativeDistribution(double x)
 	{
 		var z = (x - MeanI) / (StandardDeviationI * Math.Sqrt(2));
-		
+
 		return 0.5 * (1 + ErrorFunction.Calculate(z));
 	}
 
@@ -105,7 +105,7 @@ public partial class NormalDistribution : Distribution
 
 		q = p - 0.5;
 		r = q * q;
-		
+
 		return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q /
 		       (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
 	}

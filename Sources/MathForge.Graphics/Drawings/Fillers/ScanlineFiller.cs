@@ -3,14 +3,13 @@ using MathForge.Geometry;
 using MathForge.Geometry.Primitives;
 using MathForge.Graphics.Drawings.Abstractions.Fillers;
 using Float3 = MathForge.LinearAlgebra.Vectors.Float3;
+using System.Runtime.InteropServices;
 
 namespace MathForge.Graphics.Drawings.Fillers;
 
 public sealed class ScanlineFiller : IPolygonFiller
 {
-	private ScanlineFiller()
-	{
-	}
+	private ScanlineFiller() { }
 
 	public static ScanlineFiller Default { get; } = new();
 
@@ -31,9 +30,11 @@ public sealed class ScanlineFiller : IPolygonFiller
 				var xEnd = (int)MathF.Round(activeEdges[i + 1].X);
 
 				for (var x = xStart; x <= xEnd; x++)
-					if (x >= 0 && x < size.Width)
+                {
+                    if (x >= 0 && x < size.Width)
 						yield return new Float3(x, y, 1f);
-			}
+                }
+            }
 
 			for (var i = 0; i < activeEdges.Count; i++)
 			{
@@ -78,5 +79,6 @@ public sealed class ScanlineFiller : IPolygonFiller
 		return edgeTable;
 	}
 
-	private record struct Edge(float X, float InvSlope, int YMax);
+    [StructLayout(LayoutKind.Sequential)]
+    private record struct Edge(float X, float InvSlope, int YMax);
 }

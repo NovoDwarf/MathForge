@@ -7,37 +7,37 @@ namespace MathForge.Distributions.Univariate.Continuous.Semibounded;
 public partial class ExponentialHyperDistribution : Distribution
 {
     public override double Expected => GetMean();
-    
+
     public override double Mean => GetMean();
-    
+
     public override double Median => Quantile(0.5);
 
     public override double Mode => GetMode();
-    
+
     public override double Variance => GetVariance();
-    
+
     public override double Skewness => GetSkewness();
-    
+
     public override double Kurtosis => GetKurtosis();
-    
+
     public override double StandardDeviation => Math.Sqrt(Variance);
-    
+
     public override double Minimum => 0;
-    
+
     public override double Maximum => double.PositiveInfinity;
 
     public double CoefficientOfVariation => Math.Sqrt(Variance) / Mean;
-    
+
     [EntityParameter(nameof(Probabilities))]
     public double[] Probabilities { get; private set; } = [0.5, 0.5];
-    
+
     [EntityParameter(nameof(Rates))]
     public double[] Rates { get; private set; } = [1.0, 0.1];
-    
+
     private ExponentialDistribution[] _components = [new(), new()];
-    
+
     private double[] _expoProbabilities;
-    
+
     public override double Sample(IRandom random)
     {
         var r = random.NextDouble();
@@ -57,7 +57,7 @@ public partial class ExponentialHyperDistribution : Distribution
 
         return _components[index].Sample(random);
     }
-    
+
     public override double Quantile(double p)
     {
         if (p <= 0 || p >= 1)
@@ -71,7 +71,7 @@ public partial class ExponentialHyperDistribution : Distribution
 
         double low = 0;
         double high = 1;
-        
+
         while (CumulativeDistribution(high) < p)
         {
             high *= 2;
@@ -112,12 +112,12 @@ public partial class ExponentialHyperDistribution : Distribution
 
         return Rates.Select((t, i) => _expoProbabilities[i] * (1 - Math.Exp(-t * x))).Sum();
     }
-    
+
     public override string ToString()
     {
         var probsString = string.Join(", ", _expoProbabilities.Select(p => p.ToString("F3")));
         var ratesString = string.Join(", ", Rates.Select(r => r.ToString("F3")));
-        
+
         return $"Expo Hyper Distribution [Probabilities = [{probsString}], Rates = [{ratesString}]]";
     }
 
@@ -126,13 +126,13 @@ public partial class ExponentialHyperDistribution : Distribution
     public override int GetHashCode()
     {
         var hash = new HashCode();
-        
-        foreach (var prob in _expoProbabilities) 
+
+        foreach (var prob in _expoProbabilities)
             hash.Add(prob);
-        
-        foreach (var rate in Rates) 
+
+        foreach (var rate in Rates)
             hash.Add(rate);
-        
+
         return hash.ToHashCode();
     }
 
@@ -140,28 +140,28 @@ public partial class ExponentialHyperDistribution : Distribution
     {
         if (Probabilities.Length != Rates.Length)
             throw new ArgumentException("Probabilities and rates arrays must have the same length");
-        
+
         if (Probabilities.Length == 0)
             throw new ArgumentException("Arrays cannot be empty");
-        
+
         if (Probabilities.Any(probability => probability < 0))
             throw new ArgumentException("All probabilities must be non-negative", nameof(Probabilities));
-        
+
         if (Rates.Any(rate => rate <= 0))
             throw new ArgumentException("All rates must be positive", nameof(Rates));
-        
+
         var sum = Probabilities.Sum();
-        
+
         if (sum <= 0)
             throw new ArgumentException("Sum of probabilities must be positive", nameof(Probabilities));
-        
+
         _expoProbabilities = [.. Probabilities.Select(p => p / sum)];
         _components =
         [
             .. Rates.Select(r =>
             {
                 var expo = new ExponentialDistribution();
-                
+
                 expo.Set(r);
 
                 return expo;
@@ -178,21 +178,21 @@ public partial class ExponentialHyperDistribution : Distribution
     {
         var maxDensity = 0.0;
         var mode = 0.0;
-            
+
         for (var i = 0; i < Rates.Length; i++)
         {
             var density = _expoProbabilities[i] * Rates[i];
-                
-            if (!(density > maxDensity)) 
+
+            if (!(density > maxDensity))
                 continue;
-                
+
             maxDensity = density;
             mode = 0;
         }
-            
+
         return mode;
     }
-    
+
     private double GetVariance()
     {
         var mean = Mean;
@@ -209,7 +209,7 @@ public partial class ExponentialHyperDistribution : Distribution
 
         var numerator = thirdMoment - 3 * mean * variance - mean * mean * mean;
         var denominator = Math.Pow(variance, 1.5);
-        
+
         return numerator / denominator;
     }
 
@@ -223,10 +223,10 @@ public partial class ExponentialHyperDistribution : Distribution
         var term2 = -4 * mean * (Skewness * Math.Pow(variance, 1.5) + 3 * mean * variance + mean * mean * mean);
         var term3 = 6 * mean * mean * (variance + mean * mean);
         var term4 = -3 * mean * mean * mean * mean;
-        
+
         var numerator = term1 + term2 + term3 + term4;
         var denominator = variance * variance;
-        
+
         return numerator / denominator;
     }
 }

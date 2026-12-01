@@ -9,9 +9,7 @@ namespace MathForge.Graphics.Drawings.Fillers;
 
 public sealed class FloodFiller : ISeedFiller
 {
-	private FloodFiller()
-	{
-	}
+	private FloodFiller() { }
 
 	public static FloodFiller Default { get; } = new();
 

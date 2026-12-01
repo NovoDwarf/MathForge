@@ -1,6 +1,8 @@
 using MathForge.LinearAlgebra.Vectors;
+using MathForge.Numerics.Exceptions;
+using MathForge.Physics.Quantities;
 
-namespace MathForge.Physics;
+namespace MathForge.Physics.Mechanics;
 
 internal static class PhysicsValidation
 {
@@ -12,14 +14,13 @@ internal static class PhysicsValidation
 
     public static void RequireFinite(double value, string parameterName)
     {
-        if (!double.IsFinite(value))
-            throw new ArgumentOutOfRangeException(parameterName, "Value must be finite.");
+        MathArgumentException.ThrowIfNotFinite(value, parameterName, "Value must be finite.");
     }
 
     public static void RequireNonNegative(double value, string parameterName)
     {
         RequireFinite(value, parameterName);
-        ArgumentOutOfRangeException.ThrowIfNegative(value, parameterName);
+        MathArgumentException.ThrowIfNegative(value, parameterName);
     }
 
     public static void ValidateEvaluation(Mass mass, double time)
@@ -31,7 +32,7 @@ internal static class PhysicsValidation
     public static void RequirePositive(double value, string parameterName)
     {
         RequireFinite(value, parameterName);
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(value, parameterName);
+        MathArgumentException.ThrowIfNegativeOrZero(value, parameterName);
     }
 
     public static Double3 RequireFiniteResult(Double3 value)

@@ -20,23 +20,23 @@ public partial class TriangularDistribution : Distribution
 	public override double Skewness => GetSkewness();
 
 	public override double Kurtosis => -0.6;
-	
+
 	public override double StandardDeviation => Math.Sqrt(Variance);
 
 	public override double Minimum => MinimumI;
 
 	public override double Maximum => MaximumI;
-	
+
 	public double LeftSlope => 2 / ((MaximumI - MinimumI) * (ModeI - MinimumI));
-	
+
 	public double RightSlope => 2 / ((MaximumI - MinimumI) * (MaximumI - ModeI));
 
 	[EntityParameter(nameof(Minimum))]
 	public double MinimumI { get; private set; } = 0;
-	
+
 	[EntityParameter(nameof(Maximum))]
 	public double MaximumI { get; private set; } = 10;
-	
+
 	[EntityParameter(nameof(Mode))]
 	public double ModeI { get; private set; } = 5;
 
@@ -44,7 +44,7 @@ public partial class TriangularDistribution : Distribution
 	{
 		if (MinimumI >= MaximumI)
 			throw new ArgumentOutOfRangeException(nameof(MinimumI), "Min must be less than max");
-		
+
 		if (ModeI < MinimumI || ModeI > MaximumI)
 			throw new ArgumentOutOfRangeException(nameof(ModeI), "Mode must be between min and max");
 	}
@@ -63,7 +63,7 @@ public partial class TriangularDistribution : Distribution
 	{
 		return p; // TODO: impelement this
 	}
-	
+
 	public override double ProbabilityDensity(double x)
 	{
 		if (x < MinimumI || x > MaximumI)
@@ -74,7 +74,7 @@ public partial class TriangularDistribution : Distribution
 
 		if (x > ModeI)
 			return 2 * (MaximumI - x) / ((MaximumI - MinimumI) * (MaximumI - ModeI));
-		
+
 		return 2 / (MaximumI - MinimumI);
 	}
 
@@ -82,7 +82,7 @@ public partial class TriangularDistribution : Distribution
 	{
 		if (x < MinimumI)
 			return 0;
-		
+
 		if (x > MaximumI)
 			return 1;
 
@@ -91,34 +91,34 @@ public partial class TriangularDistribution : Distribution
 
 		return 1 - Math.Pow(MaximumI - x, 2) / ((MaximumI - MinimumI) * (MaximumI - ModeI));
 	}
-	
+
 	public override string ToString() => $"Triangular Distribution [Min = {MinimumI}, Max = {MaximumI}, Mode = {ModeI}]";
 
 	public override bool Equals(object? obj)
 	{
-		return obj is TriangularDistribution other 
-		       && DoubleUtils.Approximately(MinimumI, other.MinimumI) 
-		       && DoubleUtils.Approximately(MaximumI, other.MaximumI) 
+		return obj is TriangularDistribution other
+		       && DoubleUtils.Approximately(MinimumI, other.MinimumI)
+		       && DoubleUtils.Approximately(MaximumI, other.MaximumI)
 			 && DoubleUtils.Approximately(ModeI, other.ModeI);
 	}
 
 	public override int GetHashCode() => HashCode.Combine(MinimumI, MaximumI, ModeI);
-	
+
 	private double GetMedian()
 	{
 		var mid = (MinimumI + MaximumI) / 2.0;
-		
+
 		if (ModeI >= mid)
 			return MinimumI + Math.Sqrt((MaximumI - MinimumI) * (ModeI - MinimumI) / 2.0);
 
 		return MaximumI - Math.Sqrt((MaximumI - MinimumI) * (MaximumI - ModeI) / 2.0);
 	}
-	
+
 	private double GetSkewness()
 	{
 		var numerator = Math.Sqrt(2) * (MinimumI + MaximumI - 2 * ModeI) * (2 * MinimumI - MaximumI - ModeI) * (MinimumI - 2 * MaximumI + ModeI);
 		var denominator = 5 * Math.Pow(MinimumI * MinimumI + MaximumI * MaximumI + ModeI * ModeI - MinimumI * MaximumI - MinimumI * ModeI - MaximumI * ModeI, 1.5);
-		
+
 		return numerator / denominator;
 	}
 }

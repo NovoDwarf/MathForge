@@ -1,4 +1,6 @@
-﻿using MathForge.Functions.Internals.Factorial;
+﻿using JetBrains.Annotations;
+using MathForge.Functions.Internals.Factorial;
+using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Functions.Simple;
 
@@ -11,10 +13,11 @@ public class FactorialFunction
 		1307674368000, 20922789888000, 355687428096000,
 		6402373705728000, 121645100408832000
 	];
-	
+
+	[Pure]
 	public static double Calculate(int n, FactorialAlgorithm algorithm = FactorialAlgorithm.Iterative)
 	{
-		ArgumentOutOfRangeException.ThrowIfNegative(n);
+		MathArgumentException.ThrowIfNegative(n);
 
 		return algorithm switch
 		{
@@ -32,7 +35,7 @@ public class FactorialFunction
 
 		return FactorialStirling.Calculate(n);
 	}
-	
+
 	private static bool TryGetSmallFactorial(int n, out double value)
 	{
 		if ((uint)n >= (uint)SmallFactorials.Length)

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFrameworks>$(ProjectTargetFrameworks)</TargetFrameworks>
+        <IsPackable>false</IsPackable>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
+        <PackageReference Include="xunit" Version="2.9.3" />
+        <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1">
+          <PrivateAssets>all</PrivateAssets>
+          <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+        <ProjectReference Include="..\..\Sources\MathForge.Mathematics\MathForge.Mathematics.csproj" />
+        <ProjectReference Include="..\..\Sources\MathForge.SourceGenerators\MathForge.SourceGenerators.csproj"
+                          OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    </ItemGroup>
+    <ItemGroup>
+        <Using Include="Xunit" />
+        <Compile Include="..\..\Sources\MathForge.Mathematics\Attributes\VectorAttribute.cs"
+                 Link="Generated\VectorAttribute.cs" />
+    </ItemGroup>
+</Project>

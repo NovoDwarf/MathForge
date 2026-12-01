@@ -1,4 +1,4 @@
-﻿using MathForge.Random.Generators;
+using MathForge.Random.Generators;
 
 namespace MathForge;
 

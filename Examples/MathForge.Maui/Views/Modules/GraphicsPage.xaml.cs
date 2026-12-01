@@ -8,8 +8,8 @@ public partial class GraphicsPage : ContentPage, ILightPage
 	{
 		InitializeComponent();
 	}
-	
+
 	public string Route => "Algorithms/Graphics";
-	
+
 
 }

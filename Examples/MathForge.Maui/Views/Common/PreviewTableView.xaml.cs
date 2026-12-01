@@ -21,7 +21,7 @@ public partial class PreviewTableView : ContentView
     public static readonly BindableProperty ViewModelProperty =
         BindableProperty.Create(nameof(View), typeof(Type), typeof(PreviewTableView), propertyChanged: OnPropertiesChanged);
 
-    public static readonly BindableProperty PayloadProperty = 
+    public static readonly BindableProperty PayloadProperty =
         BindableProperty.Create(nameof(Payload), typeof(object), typeof(PreviewTableView), propertyChanged: OnPropertiesChanged);
 
     private readonly PreviewViewModel? _viewModel;
@@ -94,10 +94,10 @@ public partial class PreviewTableView : ContentView
 
         var payloadProperty = _viewModel.GetType().GetProperty("Payload");
 
-        if (payloadProperty != null && payloadProperty.CanWrite)
+        if (payloadProperty?.CanWrite == true)
             payloadProperty.SetValue(_viewModel, Payload);
     }
-    
+
     protected override void OnParentSet()
     {
         base.OnParentSet();

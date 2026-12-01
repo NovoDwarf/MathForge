@@ -4,6 +4,7 @@ using MathForge.LinearAlgebra.Vectors;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Generators;
 using MathForge.Utilities;
+using Range = MathForge.LinearAlgebra.Vectors.Range;
 
 
 namespace MathForge.Distributions.Degenerate;
@@ -30,17 +31,17 @@ public sealed partial class DegenerateDistribution : Distribution
 	public override double Minimum => Constant;
 
 	public override double Maximum => Constant;
-	
+
 	[Range(0, double.MaxValue)]
 	[EntityParameter(nameof(Constant))]
 	public double Constant { get; private set; } = 1;
-	
+
 	public override double Sample(IRandom random) => Constant;
 
 	public override double Quantile(double p)
 	{
-		MathArgumentException.ThrowIfNotInRange(p, new Range<double>(0, 1));
-		
+		MathArgumentException.ThrowIfNotInRange(p, Range.New(0d, 1d));
+
 		return Constant;
 	}
 

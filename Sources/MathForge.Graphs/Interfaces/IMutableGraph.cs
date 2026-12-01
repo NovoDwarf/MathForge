@@ -2,11 +2,11 @@ namespace MathForge.Graphs.Interfaces;
 
 public interface IMutableGraph<TVertex, TEdge> : IGraph<TVertex, TEdge>
 {
-	void AddVertex(TVertex vertex);
+	public void AddVertex(TVertex vertex);
 
-	void AddEdge(TEdge edge);
+	public void AddEdge(TEdge edge);
 
-	bool RemoveVertex(TVertex vertex);
+	public bool RemoveVertex(TVertex vertex);
 
-	bool RemoveEdge(TEdge edge);
+	public bool RemoveEdge(TEdge edge);
 }

@@ -1,27 +1,22 @@
-﻿using System.Numerics;
+﻿using MathForge.LinearAlgebra.Vectors;
 
 namespace MathForge.Graphics.Fractals.Geometric;
 
 public class KochCurve
 {
-	private KochCurve()
-	{
-	}
+	private KochCurve() { }
 
 	public static KochCurve Default { get; } = new();
 
 	public float Angle { get; set; } = MathF.PI / 3f;
 
-	public List<(Vector2 A, Vector2 B)> Generate(Vector2 start, Vector2 end, int depth)
+	public List<(Float2 A, Float2 B)> Generate(Float2 start, Float2 end, int depth)
 	{
-		var segments = new List<(Vector2, Vector2)>
-		{
-			(start, end)
-		};
+		var segments = new List<(Float2, Float2)> { (start, end) };
 
 		for (var level = 0; level < depth; level++)
 		{
-			var next = new List<(Vector2, Vector2)>(segments.Count * 4);
+			var next = new List<(Float2, Float2)>(segments.Count * 4);
 
 			foreach (var (a, b) in segments)
 			{
@@ -30,7 +25,7 @@ public class KochCurve
 				var p1 = a + v / 3f;
 				var p3 = a + v * 2f / 3f;
 
-				var p2 = p1 + Rotate(v / 3f, Angle);
+				var p2 = p1 + Float2.Rotate(v / 3f, Angle);
 
 				next.Add((a, p1));
 				next.Add((p1, p2));
@@ -44,13 +39,11 @@ public class KochCurve
 		return segments;
 	}
 
-	public IEnumerable<(Vector2 A, Vector2 B)> GenerateAdaptive(
-		Vector2 start,
-		Vector2 end,
-		Func<Vector2, Vector2> worldToScreen,
-		float minPixelLength = 1.0f)
+	public IEnumerable<(Float2 A, Float2 B)> GenerateAdaptive(Float2 start, Float2 end,
+		Func<Float2, Float2> worldToScreen, float minPixelLength = 1.0f)
 	{
-		var stack = new Stack<(Vector2 A, Vector2 B)>();
+		var stack = new Stack<(Float2 A, Float2 B)>();
+
 		stack.Push((start, end));
 
 		while (stack.Count > 0)
@@ -60,7 +53,7 @@ public class KochCurve
 			var sa = worldToScreen(a);
 			var sb = worldToScreen(b);
 
-			var screenLength = Vector2.Distance(sa, sb);
+			var screenLength = Float2.Distance(sa, sb);
 
 			if (screenLength <= minPixelLength)
 			{
@@ -72,7 +65,7 @@ public class KochCurve
 
 			var p1 = a + v / 3f;
 			var p3 = a + v * 2f / 3f;
-			var p2 = p1 + Rotate(v / 3f, Angle);
+			var p2 = p1 + Float2.Rotate(v / 3f, Angle);
 
 			stack.Push((p3, b));
 			stack.Push((p2, p3));
@@ -81,13 +74,12 @@ public class KochCurve
 		}
 	}
 
-	public void DrawAdaptive(Vector2 start, Vector2 end, Func<Vector2, Vector2> worldToScreen, float minPixelLength,
-		Action<Vector2, Vector2> drawLine)
+	public void DrawAdaptive(Float2 start, Float2 end,
+		Func<Float2, Float2> worldToScreen, float minPixelLength, Action<Float2, Float2> drawLine)
 	{
 		const int MaxStackSize = 1 << 16;
 
-		Span<(Vector2 A, Vector2 B)> stack =
-			stackalloc (Vector2, Vector2)[MaxStackSize];
+		Span<(Float2 A, Float2 B)> stack = stackalloc (Float2, Float2)[MaxStackSize];
 
 		var top = 0;
 		stack[top++] = (start, end);
@@ -99,7 +91,7 @@ public class KochCurve
 			var sa = worldToScreen(a);
 			var sb = worldToScreen(b);
 
-			if (Vector2.Distance(sa, sb) <= minPixelLength)
+			if (Float2.Distance(sa, sb) <= minPixelLength)
 			{
 				drawLine(a, b);
 				continue;
@@ -108,7 +100,7 @@ public class KochCurve
 			var v = b - a;
 			var p1 = a + v / 3f;
 			var p3 = a + v * 2f / 3f;
-			var p2 = p1 + Rotate(v / 3f, Angle);
+			var p2 = p1 + Float2.Rotate(v / 3f, Angle);
 
 			stack[top++] = (p3, b);
 			stack[top++] = (p2, p3);
@@ -117,15 +109,15 @@ public class KochCurve
 		}
 	}
 
-	public IEnumerable<IReadOnlyList<(Vector2 A, Vector2 B)>> GenerateSteps(Vector2 start, Vector2 end, int depth)
+	public IEnumerable<IReadOnlyList<(Float2 A, Float2 B)>> GenerateSteps(Float2 start, Float2 end, int depth)
 	{
-		var segments = new List<(Vector2, Vector2)> { (start, end) };
+		var segments = new List<(Float2, Float2)> { (start, end) };
 
 		yield return segments;
 
 		for (var level = 0; level < depth; level++)
 		{
-			var next = new List<(Vector2, Vector2)>(segments.Count * 4);
+			var next = new List<(Float2, Float2)>(segments.Count * 4);
 
 			foreach (var (a, b) in segments)
 			{
@@ -133,7 +125,7 @@ public class KochCurve
 
 				var p1 = a + v / 3f;
 				var p3 = a + v * 2f / 3f;
-				var p2 = p1 + Rotate(v / 3f, Angle);
+				var p2 = p1 + Float2.Rotate(v / 3f, Angle);
 
 				next.Add((a, p1));
 				next.Add((p1, p2));
@@ -146,14 +138,5 @@ public class KochCurve
 		}
 	}
 
-	private static Vector2 Rotate(Vector2 v, float angle)
-	{
-		var cos = MathF.Cos(angle);
-		var sin = MathF.Sin(angle);
 
-		return new Vector2(
-			v.X * cos - v.Y * sin,
-			v.Y * cos + v.X * sin
-		);
-	}
 }

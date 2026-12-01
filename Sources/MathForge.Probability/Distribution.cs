@@ -16,7 +16,7 @@ public abstract class Distribution : MathEntity
 	/// <summary>
 	/// Returns the mean of the distribution
 	/// </summary>
-	public abstract double Mean { get; } 
+	public abstract double Mean { get; }
 
 	/// <summary>
 	/// Returns the median of the distribution
@@ -57,7 +57,7 @@ public abstract class Distribution : MathEntity
 	/// Returns the maximum value
 	/// </summary>
 	public abstract double Maximum { get; }
-	
+
 	/// <summary>
 	/// Returns the support of distribution
 	/// </summary>
@@ -69,14 +69,14 @@ public abstract class Distribution : MathEntity
 	/// <param name="random"></param>
 	/// <returns>Random value</returns>
 	public abstract double Sample(IRandom random);
-	
+
 	/// <summary>
 	/// Returns the quantile of the distribution
 	/// </summary>
 	/// <param name="p"></param>
 	/// <returns></returns>
 	public abstract double Quantile(double p);
-	
+
 	/// <summary>
 	/// Returns the probability density of the distribution
 	/// </summary>

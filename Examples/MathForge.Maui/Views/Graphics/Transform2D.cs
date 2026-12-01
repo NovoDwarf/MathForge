@@ -61,7 +61,7 @@ public class Transform2D
             (int)Math.Round(world.Y / PixelSize)
         );
     }
-    
+
     public SKPoint GridToScreen(SKPointI grid)
     {
         var world = new SKPoint(grid.X * PixelSize, grid.Y * PixelSize);

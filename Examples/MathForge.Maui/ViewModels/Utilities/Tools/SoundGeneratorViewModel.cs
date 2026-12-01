@@ -53,11 +53,7 @@ public partial class SoundGeneratorViewModel : ObservableObject
 	    for (var i = 0; i < wave.Length; i += 2)
 	    {
 		    var sample = BitConverter.ToInt16(wave, i);
-		    SignalValues.Add(new ObservablePoint
-		    {
-			    X = i / 2.0,
-			    Y = sample / 32768.0
-		    });
+		    SignalValues.Add(new ObservablePoint { X = i / 2.0, Y = sample / 32768.0 });
 	    }
 
 	    var player = _audioManager.CreatePlayer();

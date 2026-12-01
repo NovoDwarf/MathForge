@@ -7,5 +7,5 @@ namespace MathForge.Graphics.Drawings.Abstractions.Clippers;
 
 public interface IPolygonClipper
 {
-	IEnumerable<IReadOnlyList<Float2>> Clip(IReadOnlyList<Float2> polygon, Rect2 clipRegion);
+	public IEnumerable<IReadOnlyList<Float2>> Clip(IReadOnlyList<Float2> polygon, Rect2 clipRegion);
 }

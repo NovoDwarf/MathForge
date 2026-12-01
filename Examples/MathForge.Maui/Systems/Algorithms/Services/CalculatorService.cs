@@ -34,7 +34,7 @@ public sealed partial class CalculatorService
 		};
 
 		var result = await exp.EvaluateAsync();
-		
+
 		return Convert.ToDouble(result, CultureInfo.InvariantCulture);
 	}
 
@@ -49,6 +49,7 @@ public sealed partial class CalculatorService
 		expr = expr.Replace("π", "pi");
 		expr = PowRegex().Replace(expr, "pow($1,$2)");
 		expr = expr.Replace("Exp", "exp");
+
 		return expr;
 	}
 

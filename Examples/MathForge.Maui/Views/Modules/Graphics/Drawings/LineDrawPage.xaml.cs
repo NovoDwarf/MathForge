@@ -18,7 +18,7 @@ public partial class LineDrawPage : DrawPageBase
 
     private SKPoint? _startPoint;
     private SKPoint? _endPoint;
-    
+
     private void OnCanvasTapped(object sender, TappedEventArgs e)
     {
         var pos = e.GetPosition(GridCanvas);
@@ -48,7 +48,7 @@ public partial class LineDrawPage : DrawPageBase
             DrawLine();
         }
     }
-    
+
     private void OnDrawLineClicked(object sender, EventArgs e) => DrawLine();
 
     private void DrawLine()

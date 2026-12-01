@@ -1,4 +1,5 @@
-﻿using MathForge.Core;
+using MathForge.Numerics.Exceptions;
+using MathForge.Core;
 using MathForge.Core.Attributes;
 using MathForge.Functions.Simple;
 using MathForge.Random.Generators;
@@ -90,14 +91,11 @@ public partial class NormalGammaDistribution : MathEntity
         if (double.IsNaN(Beta) || double.IsInfinity(Beta))
             throw new ArgumentException("Beta must be finite.", nameof(Beta));
 
-        if (Kappa <= 0.0)
-            throw new ArgumentOutOfRangeException(nameof(Kappa), "Kappa must be greater than 0.");
+        MathArgumentException.ThrowIfNegativeOrZero(Kappa, nameof(Kappa), "Kappa must be greater than 0.");
 
-        if (Alpha <= 0.0)
-            throw new ArgumentOutOfRangeException(nameof(Alpha), "Alpha must be greater than 0.");
+        MathArgumentException.ThrowIfNegativeOrZero(Alpha, nameof(Alpha), "Alpha must be greater than 0.");
 
-        if (Beta <= 0.0)
-            throw new ArgumentOutOfRangeException(nameof(Beta), "Beta must be greater than 0.");
+        MathArgumentException.ThrowIfNegativeOrZero(Beta, nameof(Beta), "Beta must be greater than 0.");
     }
 
     private double GetLogProbabilityDensity(double mu, double tau)

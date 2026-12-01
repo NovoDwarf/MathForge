@@ -1,9 +1,5 @@
 using MathForge.LinearAlgebra.Vectors;
 
-
-
-
-
 namespace MathForge.Interpolations.Spline;
 
 public class BezierInterpolation

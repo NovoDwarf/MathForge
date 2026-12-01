@@ -30,9 +30,9 @@ public partial class CategoricalDistribution : Distribution
     public double[] Probabilities { get; private set; } = [];
 
     public int CategoryCount => Probabilities.Length;
-    
+
     private double[] _cumulativeProbabilities = [];
-    
+
     public override double Sample(IRandom random)
     {
         var value = random.NextDouble();
@@ -95,7 +95,7 @@ public partial class CategoricalDistribution : Distribution
 
         return Probabilities[category];
     }
-    
+
     public override string ToString()
     {
         var probabilities = string.Join(", ", Probabilities.Select(p => p.ToString("F3")));
@@ -169,7 +169,7 @@ public partial class CategoricalDistribution : Distribution
 
         return mode;
     }
-    
+
     private double GetVariance()
     {
         var mean = Mean;
@@ -183,8 +183,8 @@ public partial class CategoricalDistribution : Distribution
 
         return variance;
     }
-    
-    private double GetSkewness() 
+
+    private double GetSkewness()
     {
         var variance = Variance;
 
@@ -202,9 +202,9 @@ public partial class CategoricalDistribution : Distribution
         }
 
         return thirdMoment / Math.Pow(variance, 1.5);
-        
+
     }
-    
+
     private double GetKurtosis()
     {
         var variance = Variance;

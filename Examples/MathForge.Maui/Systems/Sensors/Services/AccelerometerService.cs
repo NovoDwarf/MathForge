@@ -23,7 +23,7 @@ public sealed class AccelerometerService
 	private void OnReading(object? sender, AccelerometerChangedEventArgs e)
 	{
 		var a = e.Reading.Acceleration;
-		
+
 		Reading?.Invoke(this, new Vector3(a.X, a.Y, a.Z));
 	}
 }

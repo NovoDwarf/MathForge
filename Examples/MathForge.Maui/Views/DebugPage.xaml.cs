@@ -8,6 +8,6 @@ public partial class DebugPage : ContentPage
 	{
 		InitializeComponent();
 	}
-	
+
 	public string Route => Routes.DebugRoute;
 }

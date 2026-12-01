@@ -1,9 +1,12 @@
-﻿using MathForge.Functions.Internals.Error;
+using JetBrains.Annotations;
+using MathForge.Functions.Internals.Error;
+using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Functions.Simple;
 
 public static class ErrorFunction
 {
+	[Pure]
 	public static double Calculate(double x, ErrorFunctionAlgorithm algorithm = ErrorFunctionAlgorithm.Auto)
 	{
 		return algorithm switch

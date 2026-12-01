@@ -15,12 +15,12 @@ public partial class CirclesDrawPage : DrawPageBase
     }
 
 	protected override GridCanvas? GetGridCanvas() => GridCanvas;
-	
+
 	private bool _waitingForStartPoint = true;
 
     private SKPoint? _centerPoint;
     private SKPoint? _radiusPoint;
-    
+
     private void OnCanvasTapped(object? sender, TappedEventArgs e)
     {
         var pos = e.GetPosition(GridCanvas);
@@ -50,7 +50,7 @@ public partial class CirclesDrawPage : DrawPageBase
             DrawCircle();
         }
     }
-    
+
     private void OnDrawLineClicked(object sender, EventArgs e) => DrawCircle();
 
     private void DrawCircle()
@@ -75,7 +75,7 @@ public partial class CirclesDrawPage : DrawPageBase
         GridCanvas.PrepareNextGeneration();
 
         var enumerable = centerPoints.ToList();
-        
+
         foreach (var p in enumerable)
             GridCanvas.AddPoint(new SKPoint(p.X, p.Y), p.Z);
 

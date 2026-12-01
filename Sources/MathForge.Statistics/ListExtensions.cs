@@ -1,4 +1,4 @@
-﻿
+
 using NovoDwarf.Utilities.Extensions;
 
 namespace MathForge;
@@ -21,7 +21,7 @@ public static class ListExtensions
 
 			var mean = samples.Average();
 
-			return samples.Select(x => (x - mean) * (x - mean)).Average();
+			return samples.Average(x => (x - mean) * (x - mean));
 		}
 
 		public double Skewness()
@@ -34,7 +34,7 @@ public static class ListExtensions
 			if (stdDev == 0)
 				return 0;
 
-			var thirdMoment = samples.Select(x => Math.Pow((x - mean) / stdDev, 3)).Average();
+			var thirdMoment = samples.Average(x => Math.Pow((x - mean) / stdDev, 3));
 			return thirdMoment;
 		}
 
@@ -42,11 +42,12 @@ public static class ListExtensions
 		{
 			ArgumentException.ThrowIfNullOrEmpty(samples);
 
-			var sorted = samples.OrderBy(x => x).ToList();
+			var sorted = samples.Order().ToList();
 			var count = sorted.Count;
 
 			if (count % 2 == 0)
 				return (sorted[count / 2 - 1] + sorted[count / 2]) / 2.0;
+
 			return sorted[count / 2];
 		}
 
@@ -67,7 +68,7 @@ public static class ListExtensions
 			if (stdDev == 0)
 				return 0;
 
-			var fourthMoment = samples.Select(x => Math.Pow((x - mean) / stdDev, 4)).Average();
+			var fourthMoment = samples.Average(x => Math.Pow((x - mean) / stdDev, 4));
 			return fourthMoment - 3;
 		}
 	}

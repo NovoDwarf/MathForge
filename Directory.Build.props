@@ -2,8 +2,6 @@
 
     <PropertyGroup>
         <ProjectTargetFrameworks>net10.0;net11.0</ProjectTargetFrameworks>
-        <ProjectVersion>1.0.0</ProjectVersion>
-        <ProjectAssemblyVersion>1.0.0.0</ProjectAssemblyVersion>
         <ProjectAuthors>NovoDwarf</ProjectAuthors>
         <ProjectCopyright>NovoDwarf</ProjectCopyright>
         <ProjectRepositoryUrl>https://github.com/NovoDwarf/MathForge</ProjectRepositoryUrl>
@@ -15,114 +13,39 @@
         <Nullable>enable</Nullable>
     </PropertyGroup>
 
-    <PropertyGroup Condition="'$(IsPackable)' != 'false'">
-        <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+    <ItemGroup>
+        <PackageReference Include="Meziantou.Analyzer" Version="3.0.342" PrivateAssets="all" />
+        <PackageReference Include="Roslynator.Analyzers" Version="5.0.1" PrivateAssets="all" />
+    </ItemGroup>
+
+    <ItemGroup Condition="'$(MSBuildProjectName)' == 'MathForge.Mathematics' Or '$(MSBuildProjectName)' == 'MathForge.Numerical' Or '$(MSBuildProjectName)' == 'MathForge.Physics'">
+        <PackageReference Include="JetBrains.Annotations" Version="2026.2.0" />
+    </ItemGroup>
+
+    <PropertyGroup Condition="'$(MSBuildProjectName)' == 'MathForge.Mathematics' Or '$(MSBuildProjectName)' == 'MathForge.Numerical' Or '$(MSBuildProjectName)' == 'MathForge.Physics'">
+        <DefineConstants>$(DefineConstants);JETBRAINS_ANNOTATIONS</DefineConstants>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="Exists('$(MSBuildProjectDirectory)/README.md') and '$(IsPackable)' != 'false'">
+        <Version>1.1.0-rc.1</Version>
         <Authors>$(ProjectAuthors)</Authors>
         <Copyright>$(ProjectCopyright)</Copyright>
         <PackageProjectUrl>$(ProjectRepositoryUrl)</PackageProjectUrl>
         <RepositoryUrl>$(ProjectRepositoryUrl)</RepositoryUrl>
         <RepositoryType>git</RepositoryType>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <PackageTags>mathematics;dotnet;mathforge</PackageTags>
+        <Description>$(MSBuildProjectName) library for MathForge.</Description>
+        <DebugType>portable</DebugType>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <AllowedOutputExtensionsInPackageBuildOutputFolder>$(AllowedOutputExtensionsInPackageBuildOutputFolder);.pdb</AllowedOutputExtensionsInPackageBuildOutputFolder>
     </PropertyGroup>
 
-    <PropertyGroup Condition="'$(MSBuildProjectName)' == 'MathForge.Core'">
-        <Version>1.0.1-dev1</Version>
-        <AssemblyVersion>1.0.1.1</AssemblyVersion>
-        <FileVersion>1.0.1.1</FileVersion>
-        <Description>Core contracts for MathForge</Description>
-    </PropertyGroup>
+    <ItemGroup Condition="Exists('$(MSBuildProjectDirectory)/README.md') and '$(IsPackable)' != 'false'">
+        <None Include="$(MSBuildProjectDirectory)/README.md" Pack="true" PackagePath="/" />
+    </ItemGroup>
 
-    <PropertyGroup Condition="'$(MSBuildProjectName)' == 'MathForge.Mathematics'">
-        <Version>1.0.0-dev3</Version>
-        <AssemblyVersion>1.0.0.3</AssemblyVersion>
-        <FileVersion>1.0.0.3</FileVersion>
-        <Description>MathForge</Description>
-    </PropertyGroup>
-
-    <PropertyGroup Condition="'$(MSBuildProjectName)' == 'MathForge.Probability'">
-        <Version>1.0.1-dev3</Version>
-        <AssemblyVersion>1.0.1.3</AssemblyVersion>
-        <FileVersion>1.0.1.3</FileVersion>
-        <Description>Probability module from MathForge</Description>
-    </PropertyGroup>
-
-    <PropertyGroup Condition="'$(MSBuildProjectName)' == 'MathForge.Ballistics'">
-        <Version>1.0.0</Version>
-        <AssemblyVersion>1.0.0.0</AssemblyVersion>
-        <FileVersion>1.0.0.0</FileVersion>
-        <Description>Ballistics module from MathForge</Description>
-    </PropertyGroup>
-
-    <PropertyGroup Condition="'$(MSBuildProjectName)' == 'MathForge.Compression'">
-        <Version>1.0.0</Version>
-        <AssemblyVersion>1.0.0.0</AssemblyVersion>
-        <FileVersion>1.0.0.0</FileVersion>
-        <Description>Compression module from MathForge</Description>
-    </PropertyGroup>
-
-    <PropertyGroup Condition="'$(MSBuildProjectName)' == 'MathForge.Cryptography'">
-        <Version>1.0.0</Version>
-        <AssemblyVersion>1.0.0.0</AssemblyVersion>
-        <FileVersion>1.0.0.0</FileVersion>
-        <Description>Cryptography module from MathForge</Description>
-    </PropertyGroup>
-
-    <PropertyGroup Condition="'$(MSBuildProjectName)' == 'MathForge.DependencyInjection'">
-        <Version>1.0.0</Version>
-        <AssemblyVersion>1.0.0.0</AssemblyVersion>
-        <FileVersion>1.0.0.0</FileVersion>
-        <Description>Dependency injection module from MathForge</Description>
-    </PropertyGroup>
-
-    <PropertyGroup Condition="'$(MSBuildProjectName)' == 'MathForge.Graphics'">
-        <Version>1.0.1-dev1</Version>
-        <AssemblyVersion>1.0.0.0</AssemblyVersion>
-        <FileVersion>1.0.0.0</FileVersion>
-        <Description>Graphics module from MathForge</Description>
-    </PropertyGroup>
-
-    <PropertyGroup Condition="'$(MSBuildProjectName)' == 'MathForge.MachineLearning'">
-        <Version>1.0.0</Version>
-        <AssemblyVersion>1.0.0.0</AssemblyVersion>
-        <FileVersion>1.0.0.0</FileVersion>
-        <Description>ML module from MathForge</Description>
-    </PropertyGroup>
-
-    <PropertyGroup Condition="'$(MSBuildProjectName)' == 'MathForge.Numerical'">
-        <Version>1.0.1-dev3</Version>
-        <AssemblyVersion>1.0.1.3</AssemblyVersion>
-        <FileVersion>1.0.1.3</FileVersion>
-        <Description>Numerical module from MathForge</Description>
-    </PropertyGroup>
-
-    <PropertyGroup Condition="'$(MSBuildProjectName)' == 'MathForge.Optimization'">
-        <Version>1.0.0</Version>
-        <AssemblyVersion>1.0.0.0</AssemblyVersion>
-        <FileVersion>1.0.0.0</FileVersion>
-        <Description>Optimization module from MathForge</Description>
-    </PropertyGroup>
-
-    <PropertyGroup Condition="'$(MSBuildProjectName)' == 'MathForge.Processing'">
-        <Version>1.0.0</Version>
-        <AssemblyVersion>1.0.0.0</AssemblyVersion>
-        <FileVersion>1.0.0.0</FileVersion>
-        <Description>Processing module from MathForge</Description>
-    </PropertyGroup>
-
-    <PropertyGroup Condition="'$(MSBuildProjectName)' == 'MathForge.SourceGenerators'">
-        <Version>1.0.0</Version>
-        <AssemblyVersion>1.0.0.0</AssemblyVersion>
-        <FileVersion>1.0.0.0</FileVersion>
-        <Description>Source generator module from MathForge</Description>
-    </PropertyGroup>
-
-    <PropertyGroup Condition="'$(MSBuildProjectName)' == 'MathForge.System'">
-        <Version>1.0.0</Version>
-        <AssemblyVersion>1.0.0.0</AssemblyVersion>
-        <FileVersion>1.0.0.0</FileVersion>
-        <Description>System module from MathForge</Description>
-    </PropertyGroup>
-    
     <ItemGroup Condition="'$(MSBuildProjectName)' != 'MathForge.Analyzers.CodeFixes' and '$(MSBuildProjectName)' != 'MathForge.Analyzers' and '$(MSBuildProjectName)' != 'MathForge.SourceGenerators' and '$(MSBuildProjectName)' != 'MathForge.Tests.Analyzers'">
         <ProjectReference Include="$(MSBuildThisFileDirectory)Sources/MathForge.Analyzers/MathForge.Analyzers.csproj"
                           OutputItemType="Analyzer" ReferenceOutputAssembly="false"/>

@@ -37,7 +37,7 @@ public static class StatsUtils
 	{
 		ArgumentException.ThrowIfNullOrEmpty(samples);
 
-		var sorted = samples.OrderBy(x => x).ToList();
+		var sorted = samples.Order().ToList();
 		var min = sorted[0];
 		var max = sorted[^1];
 		var median = sorted.Median();

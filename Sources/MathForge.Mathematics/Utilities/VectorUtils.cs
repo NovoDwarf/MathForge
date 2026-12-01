@@ -36,7 +36,7 @@ public static class VectorUtils
 
 		return (ax + t * dx, ay + t * dy);
 	}
-	
+
 	#region 2D Vector Math
 
 	public static T Dot<T>(T ax, T ay, T bx, T by) where T : INumber<T>
@@ -48,7 +48,7 @@ public static class VectorUtils
 	{
 		return ax * by - ay * bx;
 	}
-	
+
 	public static T DistanceSquared<T>(T ax, T ay, T bx, T by) where T : INumber<T>
 	{
 		var dx = ax - bx;
@@ -56,7 +56,7 @@ public static class VectorUtils
 
 		return dx * dx + dy * dy;
 	}
-	
+
 	#endregion
-	
+
 }

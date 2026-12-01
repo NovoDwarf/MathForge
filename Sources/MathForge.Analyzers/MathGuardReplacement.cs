@@ -107,8 +107,7 @@ internal static class MathGuardReplacement
             return null;
         }
 
-        if (creation.ArgumentList is null ||
-            creation.ArgumentList.Arguments.Any(argument => argument.NameColon is not null))
+        if (creation.ArgumentList?.Arguments.Any(argument => argument.NameColon is not null) != false)
         {
             return null;
         }

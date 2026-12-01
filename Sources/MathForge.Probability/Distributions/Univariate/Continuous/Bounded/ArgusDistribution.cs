@@ -1,4 +1,5 @@
-﻿using MathForge.Core.Attributes;
+﻿using MathForge.Numerics.Exceptions;
+using MathForge.Core.Attributes;
 using MathForge.Random.Generators;
 
 namespace MathForge.Distributions.Univariate.Continuous.Bounded;
@@ -7,23 +8,23 @@ namespace MathForge.Distributions.Univariate.Continuous.Bounded;
 public partial class ArgusDistribution : Distribution
 {
     public override double Expected => GetExpected();
-    
+
     public override double Mean => GetExpected();
-    
+
     public override double Median => Quantile(0.5);
-    
+
     public override double Mode => Chi / Math.Sqrt(2.0);
-    
+
     public override double Variance => GetVariance();
-    
+
     public override double Skewness => GetSkewness();
-    
+
     public override double Kurtosis => GetKurtosis();
-    
+
     public override double StandardDeviation => Math.Sqrt(Variance);
-    
+
     public override double Minimum => 0.0;
-    
+
     public override double Maximum => Chi;
 
     [EntityParameter(nameof(Chi))]
@@ -94,7 +95,7 @@ public partial class ArgusDistribution : Distribution
 
         if (x >= Chi)
             return 1.0;
-        
+
         var ratio = x / Chi;
         var u = 1.0 - ratio * ratio;
 
@@ -121,8 +122,7 @@ public partial class ArgusDistribution : Distribution
         if (double.IsNaN(Chi) || double.IsInfinity(Chi))
             throw new ArgumentException("Chi must be a finite number.", nameof(Chi));
 
-        if (Chi <= 0.0)
-            throw new ArgumentOutOfRangeException(nameof(Chi), "Chi must be greater than 0.");
+        MathArgumentException.ThrowIfNegativeOrZero(Chi, nameof(Chi), "Chi must be greater than 0.");
 
         _normalizationConstant = 3.0 / (Chi * Chi * Chi);
     }

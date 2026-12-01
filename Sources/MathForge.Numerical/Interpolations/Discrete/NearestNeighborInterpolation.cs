@@ -25,7 +25,7 @@ public static class NearestNeighborInterpolation
 			(true, true)   => bottomRight
 		};
 	}
-	
+
 	public static T Interpolate<T>(
 		T frontTopLeft, T frontTopRight,
 		T frontBottomLeft, T frontBottomRight,

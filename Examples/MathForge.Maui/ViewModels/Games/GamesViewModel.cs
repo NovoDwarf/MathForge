@@ -25,7 +25,7 @@ public class GamesViewModel : BaseViewModel
 	}
 
 	public ObservableCollection<PreviewViewModel> Games { get; private set; } = [];
-	
+
 	private void Initialize()
     {
         var isDark = _themeService.IsDarkMode;

@@ -1,6 +1,6 @@
 using MathForge.LinearAlgebra.Vectors;
 
-namespace MathForge.Physics;
+namespace MathForge.Physics.Mechanics;
 
 /// <summary>An immutable particle state: position in meters and velocity in meters per second.</summary>
 public readonly record struct KinematicState
@@ -9,7 +9,7 @@ public readonly record struct KinematicState
     {
         PhysicsValidation.RequireFinite(position, nameof(position));
         PhysicsValidation.RequireFinite(velocity, nameof(velocity));
-        
+
         Position = position;
         Velocity = velocity;
     }

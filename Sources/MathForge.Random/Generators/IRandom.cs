@@ -2,23 +2,23 @@ namespace MathForge.Random.Generators;
 
 public interface IRandom
 {
-	ulong NextUInt64();
+	public ulong NextUInt64();
 
-	uint NextUInt32();
+	public uint NextUInt32();
 
-	int Next();
+	public int Next();
 
-	int Next(int max);
+	public int Next(int max);
 
-	int Next(int min, int max);
+	public int Next(int min, int max);
 
-	void NextBytes(Span<byte> buffer);
-	
-	double NextDouble();
+	public void NextBytes(Span<byte> buffer);
 
-	double NextDouble(double min, double max);
-	
-	float NextSingle();
+	public double NextDouble();
 
-	bool NextBoolean();
+	public double NextDouble(double min, double max);
+
+	public float NextSingle();
+
+	public bool NextBoolean();
 }

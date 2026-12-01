@@ -1,4 +1,5 @@
-﻿using MathForge.Core.Attributes;
+﻿using MathForge.Numerics.Exceptions;
+using MathForge.Core.Attributes;
 using MathForge.Random.Generators;
 
 namespace MathForge.Distributions.Univariate.Continuous.Bounded;
@@ -7,23 +8,23 @@ namespace MathForge.Distributions.Univariate.Continuous.Bounded;
 public partial class WignerSemicircleDistribution : Distribution
 {
     public override double Expected => 0.0;
-    
+
     public override double Mean => 0.0;
-    
+
     public override double Median => 0.0;
-    
+
     public override double Mode => 0.0;
-    
+
     public override double Variance => R * R / 4.0;
-    
+
     public override double Skewness => 0.0;
-    
+
     public override double Kurtosis => -1.0;
-    
+
     public override double StandardDeviation => R / 2.0;
-    
+
     public override double Minimum => -R;
-    
+
     public override double Maximum => R;
 
     [EntityParameter(nameof(R))]
@@ -57,7 +58,7 @@ public partial class WignerSemicircleDistribution : Distribution
 
         if (p == 1.0)
             return Maximum;
-        
+
         var low = -R;
         var high = R;
 
@@ -116,7 +117,6 @@ public partial class WignerSemicircleDistribution : Distribution
         if (double.IsNaN(R) || double.IsInfinity(R))
             throw new ArgumentException("R must be finite.", nameof(R));
 
-        if (R <= 0.0)
-            throw new ArgumentOutOfRangeException(nameof(R), "R must be greater than 0.");
+        MathArgumentException.ThrowIfNegativeOrZero(R, nameof(R), "R must be greater than 0.");
     }
 }

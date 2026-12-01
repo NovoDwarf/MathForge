@@ -1,12 +1,15 @@
-﻿using MathForge.Functions.Internals.Gamma;
+using JetBrains.Annotations;
+using MathForge.Functions.Internals.Gamma;
+using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Functions.Simple;
 
 public static class GammaFunction
 {
+	[Pure]
 	public static double Calculate(double x, GammaAlgorithm algorithm = GammaAlgorithm.Lanczos)
 	{
-		ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(x, 0);
+		MathArgumentException.ThrowIfLessThanOrEqual(x, 0);
 
 		return algorithm switch
 		{

@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics.Exceptions;
 
 namespace MathForge.LinearAlgebra.Matrices;
 
@@ -12,14 +13,14 @@ public sealed class Matrix<T>
 
 	public Matrix(int rows, int columns)
 	{
-		ArgumentOutOfRangeException.ThrowIfNegativeOrZero(rows);
-		ArgumentOutOfRangeException.ThrowIfNegativeOrZero(columns);
+		MathArgumentException.ThrowIfNegativeOrZero(rows);
+		MathArgumentException.ThrowIfNegativeOrZero(columns);
 
 		Rows = rows;
 		Columns = columns;
 
 		_elements = new T[checked(rows * columns)];
-	
+
 		Array.Fill(_elements, T.Zero);
 	}
 
@@ -31,12 +32,11 @@ public sealed class Matrix<T>
 
 	private int GetIndex(int row, int column)
 	{
-		ArgumentOutOfRangeException.ThrowIfNegative(row);
-		ArgumentOutOfRangeException.ThrowIfNegative(column);
+		MathArgumentException.ThrowIfNegative(row);
+		MathArgumentException.ThrowIfNegative(column);
 
-		ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(row, Rows);
-
-		ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(column, Columns);
+		MathArgumentException.ThrowIfGreaterThanOrEqual(row, Rows);
+		MathArgumentException.ThrowIfGreaterThanOrEqual(column, Columns);
 
 		return row * Columns + column;
 	}

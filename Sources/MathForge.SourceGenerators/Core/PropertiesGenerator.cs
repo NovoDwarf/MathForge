@@ -49,13 +49,13 @@ public class PropertiesGenerator : IIncrementalGenerator
 			try
 			{
 				var sourceCode = GenerateProperties(classSymbol);
-				
+
 				context.AddSource($"{classSymbol.Name}_Properties.g.cs", sourceCode);
 			}
 			catch (Exception ex)
 			{
 				var diagnostic = Diagnostic.Create(PropertiesDiagnostics.ErrorGeneratingProperty, Location.None, classSymbol.Name, ex.Message);
-				
+
 				context.ReportDiagnostic(diagnostic);
 			}
 		}

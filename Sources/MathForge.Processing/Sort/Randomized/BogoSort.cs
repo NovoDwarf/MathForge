@@ -10,7 +10,7 @@ public sealed class BogoSort<T> : Sorting<T> where T : IComparable<T>
 	{
 		_random = random;
 	}
-	
+
 	public override void Sort(T[] array)
 	{
 		while (!IsSorted(array))

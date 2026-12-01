@@ -11,7 +11,7 @@ public class BetaRegularizedIncompleteFunction
 		}
 
 		const int steps = 1000;
-		
+
 		var sum = 0.0;
 		var step = x / steps;
 

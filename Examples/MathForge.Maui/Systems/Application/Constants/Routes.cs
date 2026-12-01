@@ -18,7 +18,7 @@ public static class Routes
 	public const string RandomsRoute = ModulesRoute + "/Randoms";
 	public const string SortingRoute = ModulesRoute + "/Sorting";
 	public const string UtilityRoute = ModulesRoute + "/Utility";
-	
+
 	// Common -> Algorithms -> Utility
 	public const string ConverterRoute = UtilityRoute + "/Converter";
 }

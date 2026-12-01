@@ -1,4 +1,5 @@
-﻿using MathForge.Core.Attributes;
+﻿using MathForge.Numerics.Exceptions;
+using MathForge.Core.Attributes;
 using MathForge.Functions.Simple;
 using MathForge.Random.Generators;
 using MathForge.Sampling.Transforms;
@@ -9,23 +10,23 @@ namespace MathForge.Distributions.Univariate.Continuous.Semibounded;
 public partial class LevyDistribution : Distribution
 {
     public override double Expected => double.PositiveInfinity;
-    
+
     public override double Mean => double.PositiveInfinity;
-    
+
     public override double Median => Location + Scale / (Math.Pow(InverseNormalCDF(0.75), 2));
-    
+
     public override double Mode => Location + Scale / 3;
-    
+
     public override double Variance => double.PositiveInfinity;
-    
+
     public override double Skewness => double.NaN;
-    
+
     public override double Kurtosis => double.NaN;
-    
+
     public override double StandardDeviation => double.PositiveInfinity;
-    
+
     public override double Minimum => Location;
-    
+
     public override double Maximum => double.PositiveInfinity;
 
     public double Location { get; private set; } = 0;
@@ -34,14 +35,13 @@ public partial class LevyDistribution : Distribution
 
     protected override void Validate()
     {
-        if (Scale <= 0)
-            throw new ArgumentOutOfRangeException(nameof(Scale), "Scale must be positive");
+        MathArgumentException.ThrowIfNegativeOrZero(Scale, nameof(Scale), "Scale must be positive");
     }
 
     public override double Sample(IRandom random)
     {
         var (z, _) = BoxMullerTransform.Transform(random);
-        
+
         return Location + Scale / (z * z);
     }
 
@@ -61,7 +61,7 @@ public partial class LevyDistribution : Distribution
             }
         }
     }
-    
+
     public override double ProbabilityDensity(double x)
     {
         if (x <= Location)
@@ -70,7 +70,7 @@ public partial class LevyDistribution : Distribution
         var numerator = Math.Sqrt(Scale / (2 * Math.PI));
         var exponent = -Scale / (2 * (x - Location));
         var denominator = Math.Pow(x - Location, 1.5);
-        
+
         return numerator * Math.Exp(exponent) / denominator;
     }
 
@@ -87,7 +87,7 @@ public partial class LevyDistribution : Distribution
     {
         return 1 - ErrorFunction.Calculate(x);
     }
-    
+
     private static double InverseNormalCDF(double p)
     {
         if (p <= 0 || p >= 1)
@@ -141,7 +141,7 @@ public partial class LevyDistribution : Distribution
         return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q /
                (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
     }
-    
+
     public override string ToString() => $"Levy Distribution [Location = {Location}, Scale = {Scale}]";
 
     public override bool Equals(object? obj) => obj is LevyDistribution other && Location == other.Location && Scale == other.Scale;

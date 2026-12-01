@@ -14,9 +14,9 @@ public class GridModel
 
 	public bool IsEmpty(int x, int y)
 	{
-		return !CurrentPoints.Any(p => (int)p.Point.X == x && (int)p.Point.Y == y);
+		return !CurrentPoints.Exists(p => (int)p.Point.X == x && (int)p.Point.Y == y);
 	}
-	
+
 	public void AddPoint(SKPoint point, float intensity = 1f)
 	{
 		CurrentPoints.Add((point, intensity));

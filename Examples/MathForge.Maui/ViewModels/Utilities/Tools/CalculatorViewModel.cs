@@ -41,7 +41,7 @@ public sealed partial class CalculatorViewModel : BaseViewModel
     [RelayCommand]
     private void Clear()
     {
-        Expression = "";
+        Expression = string.Empty;
         Result = "0";
     }
 
@@ -71,7 +71,7 @@ public sealed partial class CalculatorViewModel : BaseViewModel
         }
         catch
         {
-            Result = "";
+            Result = string.Empty;
         }
     }
 
@@ -91,7 +91,7 @@ public sealed partial class CalculatorViewModel : BaseViewModel
         }
         catch
         {
-            Result = "";
+            Result = string.Empty;
         }
     }
 }

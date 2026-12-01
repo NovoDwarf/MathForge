@@ -13,7 +13,7 @@ public sealed class TreeSort<T> : Sorting<T> where T : IComparable<T>
 			root = Insert(root, t);
 
 		var index = 0;
-		
+
 		Traverse(root, array, ref index);
 	}
 

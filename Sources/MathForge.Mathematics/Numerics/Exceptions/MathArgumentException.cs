@@ -4,140 +4,149 @@ using MathForge.LinearAlgebra.Vectors;
 
 namespace MathForge.Numerics.Exceptions;
 
+/// <summary>Provides guards for numeric arguments.</summary>
+/// <remarks>Each guard throws <see cref="ArgumentOutOfRangeException"/> when its condition is met.
+/// Comparison guards use the numeric type's comparison semantics; they do not reject NaN on their own.</remarks>
 public static class MathArgumentException
 {
-    public static void ThrowIfNotFinite<TNumber>(TNumber number, string? paramName = null)
+    /// <summary>Throws when the value is NaN or infinite.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The value satisfies the guard condition.</exception>
+    public static void ThrowIfNotFinite<TNumber>(TNumber number, [CallerArgumentExpression(nameof(number))] string? paramName = null)
         where TNumber : INumber<TNumber>
     {
         ThrowIfNotFinite(number, paramName, "Value should be a finite.");
     }
 
+    /// <summary>Throws when the value is NaN or infinite.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The value satisfies the guard condition.</exception>
     public static void ThrowIfNotFinite<TNumber>(TNumber number, string? paramName, string message)
         where TNumber : INumber<TNumber>
     {
         if (!TNumber.IsFinite(number))
-        {
             throw new ArgumentOutOfRangeException(paramName ?? nameof(number), number, message);
-        }
     }
 
-    public static void ThrowIfNotInRange<TNumber>(TNumber number, Range<TNumber> range, string? paramName = null)
+    /// <summary>Throws when the value is outside the specified range, including its endpoint rules.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The value satisfies the guard condition.</exception>
+    public static void ThrowIfNotInRange<TNumber>(TNumber number, Range<TNumber> range, [CallerArgumentExpression(nameof(number))] string? paramName = null)
         where TNumber : INumber<TNumber>
     {
         ThrowIfNotInRange(number, range, paramName, "Value must belong to the specified range.");
     }
 
+    /// <summary>Throws when the value is outside the specified range, including its endpoint rules.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The value satisfies the guard condition.</exception>
     public static void ThrowIfNotInRange<TNumber>(TNumber number, Range<TNumber> range, string? paramName, string message)
         where TNumber : INumber<TNumber>
     {
         if (!range.Contains(number))
-        {
             throw new ArgumentOutOfRangeException(paramName ?? nameof(number), number, message);
-        }
     }
 
-    public static void ThrowIfIsNaN<TNumber>(TNumber number, string? paramName = null)
+    /// <summary>Throws when the value is NaN.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The value satisfies the guard condition.</exception>
+    public static void ThrowIfIsNaN<TNumber>(TNumber number, [CallerArgumentExpression(nameof(number))] string? paramName = null)
         where TNumber : INumber<TNumber>
     {
         ThrowIfIsNaN(number, paramName, "Value should be a number.");
     }
 
+    /// <summary>Throws when the value is NaN.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The value satisfies the guard condition.</exception>
     public static void ThrowIfIsNaN<TNumber>(TNumber number, string? paramName, string message)
         where TNumber : INumber<TNumber>
     {
         if (TNumber.IsNaN(number))
-        {
             throw new ArgumentOutOfRangeException(paramName ?? nameof(number), message);
-        }
     }
 
+    /// <summary>Throws when the value is positive or negative infinity.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The value satisfies the guard condition.</exception>
     public static void ThrowIfIsInfinity<TNumber>(TNumber number, [CallerArgumentExpression(nameof(number))] string? paramName = null, string message = "Value must not be infinite.")
         where TNumber : INumber<TNumber>
     {
         if (TNumber.IsInfinity(number))
-        {
             throw new ArgumentOutOfRangeException(paramName, number, message);
-        }
     }
 
+    /// <summary>Throws when the value equals zero.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The value satisfies the guard condition.</exception>
     public static void ThrowIfZero<TNumber>(TNumber number, [CallerArgumentExpression(nameof(number))] string? paramName = null, string message = "Value must not be zero.")
         where TNumber : INumber<TNumber>
     {
         if (number == TNumber.Zero)
-        {
             throw new ArgumentOutOfRangeException(paramName, number, message);
-        }
     }
 
+    /// <summary>Throws when the value is less than zero.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The value satisfies the guard condition.</exception>
     public static void ThrowIfNegative<TNumber>(TNumber number, [CallerArgumentExpression(nameof(number))] string? paramName = null, string message = "Value must not be negative.")
         where TNumber : INumber<TNumber>
     {
         if (number < TNumber.Zero)
-        {
             throw new ArgumentOutOfRangeException(paramName, number, message);
-        }
     }
 
+    /// <summary>Throws when the value is less than or equal to zero.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The value satisfies the guard condition.</exception>
     public static void ThrowIfNegativeOrZero<TNumber>(TNumber number, [CallerArgumentExpression(nameof(number))] string? paramName = null, string message = "Value must be positive.")
         where TNumber : INumber<TNumber>
     {
         if (number <= TNumber.Zero)
-        {
             throw new ArgumentOutOfRangeException(paramName, number, message);
-        }
     }
 
+    /// <summary>Throws when the value is greater than zero.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The value satisfies the guard condition.</exception>
     public static void ThrowIfPositive<TNumber>(TNumber number, [CallerArgumentExpression(nameof(number))] string? paramName = null, string message = "Value must not be positive.")
         where TNumber : INumber<TNumber>
     {
         if (number > TNumber.Zero)
-        {
             throw new ArgumentOutOfRangeException(paramName, number, message);
-        }
     }
 
+    /// <summary>Throws when the value is greater than or equal to zero.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The value satisfies the guard condition.</exception>
     public static void ThrowIfPositiveOrZero<TNumber>(TNumber number, [CallerArgumentExpression(nameof(number))] string? paramName = null, string message = "Value must be negative.")
         where TNumber : INumber<TNumber>
     {
         if (number >= TNumber.Zero)
-        {
             throw new ArgumentOutOfRangeException(paramName, number, message);
-        }
     }
 
+    /// <summary>Throws when the value is less than the specified bound.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The value satisfies the guard condition.</exception>
     public static void ThrowIfLessThan<TNumber>(TNumber number, TNumber other, [CallerArgumentExpression(nameof(number))] string? paramName = null, string? message = null)
         where TNumber : INumber<TNumber>
     {
         if (number < other)
-        {
             throw new ArgumentOutOfRangeException(paramName, number, message ?? $"Value must be greater than or equal to {other}.");
-        }
     }
 
+    /// <summary>Throws when the value is less than or equal to the specified bound.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The value satisfies the guard condition.</exception>
     public static void ThrowIfLessThanOrEqual<TNumber>(TNumber number, TNumber other, [CallerArgumentExpression(nameof(number))] string? paramName = null, string? message = null)
         where TNumber : INumber<TNumber>
     {
         if (number <= other)
-        {
             throw new ArgumentOutOfRangeException(paramName, number, message ?? $"Value must be greater than {other}.");
-        }
     }
 
+    /// <summary>Throws when the value is greater than the specified bound.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The value satisfies the guard condition.</exception>
     public static void ThrowIfGreaterThan<TNumber>(TNumber number, TNumber other, [CallerArgumentExpression(nameof(number))] string? paramName = null, string? message = null)
         where TNumber : INumber<TNumber>
     {
         if (number > other)
-        {
             throw new ArgumentOutOfRangeException(paramName, number, message ?? $"Value must be less than or equal to {other}.");
-        }
     }
 
+    /// <summary>Throws when the value is greater than or equal to the specified bound.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The value satisfies the guard condition.</exception>
     public static void ThrowIfGreaterThanOrEqual<TNumber>(TNumber number, TNumber other, [CallerArgumentExpression(nameof(number))] string? paramName = null, string? message = null)
         where TNumber : INumber<TNumber>
     {
         if (number >= other)
-        {
             throw new ArgumentOutOfRangeException(paramName, number, message ?? $"Value must be less than {other}.");
-        }
     }
 }

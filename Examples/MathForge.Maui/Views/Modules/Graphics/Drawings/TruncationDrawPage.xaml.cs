@@ -20,19 +20,19 @@ public partial class TruncationDrawPage : DrawPageBase
         (new Vector2(200, 50),  new Vector2(200, 500)),
         (new Vector2(20, 200),  new Vector2(600, 200))
     ];
-    
+
     private readonly Transform2D _transform = new() { PixelSize = 5f };
-    
+
 	public TruncationDrawPage()
 	{
 		InitializeComponent();
-        
+
         AlgorithmPicker.SelectedIndex = 0;
         SelectClipper(0);
 	}
-    
+
     protected override GridCanvas? GetGridCanvas() => null;
-    
+
     public override void OnPinchUpdated(object sender, PinchGestureUpdatedEventArgs e)
     {
         if (e.Status == GestureStatus.Started)
@@ -55,7 +55,7 @@ public partial class TruncationDrawPage : DrawPageBase
         _cachedCellsX = -1; // Invalidate grid cache when zoom changes
         Canvas.InvalidateSurface();
     }
-    
+
     public override void OnPanUpdated(object sender, PanUpdatedEventArgs e)
     {
         switch (e.StatusType)
@@ -79,13 +79,13 @@ public partial class TruncationDrawPage : DrawPageBase
                 break;
         }
     }
-    
+
     private SKPath? _gridPath;
     private int _cachedCellsX = -1;
     private int _cachedCellsY = -1;
-	
+
     private ILineClipper _clipper = null!;
-    
+
     private void OnAlgorithmChanged(object sender, EventArgs e)
     {
         SelectClipper(AlgorithmPicker.SelectedIndex);
@@ -96,7 +96,7 @@ public partial class TruncationDrawPage : DrawPageBase
     {
         return new Vector2(p.X * _transform.PixelSize, p.Y * _transform.PixelSize);
     }
-    
+
     private (float Width, float Height, int CellsX, int CellsY) GetView(SKImageInfo info)
     {
         var worldWidth  = info.Width  / _transform.Zoom / _transform.PixelSize;
@@ -110,7 +110,6 @@ public partial class TruncationDrawPage : DrawPageBase
         );
     }
 
-    
     private void SelectClipper(int index)
     {
         _clipper = index switch
@@ -171,7 +170,6 @@ public partial class TruncationDrawPage : DrawPageBase
         canvas.DrawPath(_gridPath, _gridStyle.GridPaint);
     }
 
-    
     private void DrawClipRect(SKCanvas canvas)
     {
         // Matrix transformation is applied to canvas, so we just need to multiply by PixelSize
@@ -184,7 +182,6 @@ public partial class TruncationDrawPage : DrawPageBase
         );
     }
 
-    
     private void DrawLines(SKCanvas canvas)
     {
         foreach (var (a, b) in _lines)

@@ -1,4 +1,4 @@
-﻿using MathForge.Noises.Abstractions;
+using MathForge.Noises.Abstractions;
 using MathForge.Noises.Options;
 
 namespace MathForge.Noises.Fractal;

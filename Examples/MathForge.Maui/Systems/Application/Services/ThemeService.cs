@@ -18,13 +18,13 @@ public interface IThemeService
 public class ThemeService : IThemeService
 {
     public event EventHandler<AppTheme>? ThemeChanged;
-    
+
     public ThemeService()
     {
         var savedTheme = Preferences.Get(PreferenceKeys.Theme, nameof(AppTheme.Unspecified));
-        
+
         Set(Enum.TryParse(savedTheme, out AppTheme theme) ? theme : AppTheme.Unspecified);
-        
+
         Microsoft.Maui.Controls.Application.Current!.RequestedThemeChanged += (sender, args) =>
         {
             ThemeChanged?.Invoke(this, args.RequestedTheme);
@@ -42,11 +42,11 @@ public class ThemeService : IThemeService
     public void Set(AppTheme theme)
     {
         Save(theme);
-        
+
         Microsoft.Maui.Controls.Application.Current!.UserAppTheme = theme;
-        
+
         ThemeChanged?.Invoke(this, theme);
     }
-    
+
     private static void Save(AppTheme theme) => Preferences.Set(PreferenceKeys.Theme, theme.ToString());
 }

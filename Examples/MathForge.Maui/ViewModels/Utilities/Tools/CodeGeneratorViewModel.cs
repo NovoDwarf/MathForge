@@ -28,10 +28,9 @@ public partial class CodeGeneratorViewModel : BaseViewModel
 	[RelayCommand]
 	private async Task Generate()
 	{
-		if (string.IsNullOrWhiteSpace(InputText))
-		{
-			await Shell.Current.DisplayAlertAsync("Ошибка", "Введите данные для генерации кода", "OK");
+		if (!string.IsNullOrWhiteSpace(InputText))
 			return;
-		}
+
+		await Shell.Current.DisplayAlertAsync("Ошибка", "Введите данные для генерации кода", "OK");
 	}
 }

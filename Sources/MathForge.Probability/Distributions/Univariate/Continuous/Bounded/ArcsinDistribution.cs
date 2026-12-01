@@ -7,23 +7,23 @@ namespace MathForge.Distributions.Univariate.Continuous.Bounded;
 public partial class ArcsinDistribution : Distribution
 {
 	public override double Expected => 0.5;
-	
+
 	public override double Mean => 0.5;
-	
+
 	public override double Median => 0.5;
-	
+
 	public override double Mode => double.NaN;
-	
+
 	public override double Variance => 0.125;
-	
+
 	public override double Skewness => 0.0;
-	
+
 	public override double Kurtosis => -1.5;
-	
+
 	public override double StandardDeviation => Math.Sqrt(Variance);
-	
+
 	public override double Minimum => 0.0;
-	
+
 	public override double Maximum => 1.0;
 
 	public override double Sample(IRandom random)
@@ -76,6 +76,6 @@ public partial class ArcsinDistribution : Distribution
 	{
 		return typeof(ArcsinDistribution).GetHashCode();
 	}
-	
+
 	protected override void Validate() { }
 }

@@ -77,7 +77,7 @@ public sealed class SplitMix64 : IRandom
 			}
 		}
 	}
-	
+
 	public double NextDouble()
 		=> (NextUInt64() >> 11) * (1.0 / (1UL << 53));
 
@@ -87,7 +87,7 @@ public sealed class SplitMix64 : IRandom
 
 		return min + NextDouble() * (max - min);
 	}
-	
+
 	public float NextSingle()
 		=> (float)NextDouble();
 

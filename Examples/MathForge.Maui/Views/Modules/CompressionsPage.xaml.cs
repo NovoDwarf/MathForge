@@ -8,6 +8,6 @@ public partial class CompressionsPage : ContentPage, ILightPage
 	{
 		InitializeComponent();
 	}
-	
+
 	public string Route => "Algorithms/Compressions";
 }

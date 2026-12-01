@@ -7,6 +7,6 @@ public interface INeighborhood2D
 	public IReadOnlyList<Int2> Offsets2D { get; }
 
 	public IEnumerable<Int2> GetNeighbors(int x, int y);
-	
+
 	public IEnumerable<Int2> GetNeighbors(Int2 coordinate);
 }

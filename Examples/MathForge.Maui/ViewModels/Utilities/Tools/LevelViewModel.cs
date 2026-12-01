@@ -47,8 +47,7 @@ public sealed class LevelService
         _accelerometer.Start();
     }
 
-    public void Stop() =>
-        _accelerometer.Stop();
+    public void Stop() => _accelerometer.Stop();
 
     public void Calibrate()
     {

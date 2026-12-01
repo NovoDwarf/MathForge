@@ -1,6 +1,8 @@
 using MathForge.LinearAlgebra.Vectors;
+using MathForge.Physics.Mechanics.Forces;
+using MathForge.Physics.Quantities;
 
-namespace MathForge.Physics;
+namespace MathForge.Physics.Mechanics;
 
 /// <summary>Immutable mass and force configuration for a material point. State is owned by the caller.</summary>
 public sealed class Particle
@@ -9,6 +11,7 @@ public sealed class Particle
 
     public Particle(Mass mass, params IForceModel[] forces)
     {
+        ArgumentNullException.ThrowIfNull(forces);
         PhysicsValidation.RequirePositive(mass.Kilograms, nameof(mass));
 
         _forces = (IForceModel[])forces.Clone();
@@ -31,7 +34,7 @@ public sealed class Particle
 
         foreach (var force in _forces)
             total += PhysicsValidation.RequireFiniteResult(force.CalculateForce(Mass, time, state));
-        
+
         return PhysicsValidation.RequireFiniteResult(total);
     }
 

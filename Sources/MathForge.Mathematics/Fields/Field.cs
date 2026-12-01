@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Fields;
 
@@ -19,8 +20,8 @@ public sealed partial class Field<T> : IDisposable
 
     private Field(int width, int height, T[] buffer, bool isPooled)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
+        MathArgumentException.ThrowIfNegativeOrZero(width);
+        MathArgumentException.ThrowIfNegativeOrZero(height);
 
         var length = checked(width * height);
 
@@ -30,7 +31,7 @@ public sealed partial class Field<T> : IDisposable
         Width = width;
         Height = height;
         Length = length;
-        
+
         _values = buffer;
         _isPooled = isPooled;
     }
@@ -62,8 +63,8 @@ public sealed partial class Field<T> : IDisposable
 
     private static T[] CreateBuffer(int width, int height)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
+        MathArgumentException.ThrowIfNegativeOrZero(width);
+        MathArgumentException.ThrowIfNegativeOrZero(height);
         return new T[checked(width * height)];
     }
 }
