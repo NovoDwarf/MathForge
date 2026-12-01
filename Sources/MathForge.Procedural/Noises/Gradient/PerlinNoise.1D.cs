@@ -1,36 +1,34 @@
-﻿using MathForge.Noises.Abstractions;
+﻿using System.Numerics;
+using System.Runtime.CompilerServices;
+using MathForge.Interpolations.Linear;
+using MathForge.Noises.Abstractions;
 
 namespace MathForge.Noises.Gradient;
 
-public partial class PerlinNoise : INoise1D<float>
+public sealed partial class PerlinNoise<T> where T : IFloatingPointIeee754<T>
 {
-	/// <summary>
-	///     Generates a 1D Perlin noise value at the specified x coordinate.
-	/// </summary>
-	/// <param name="x">Coordinate of the point</param>
-	/// <returns>Return the noise value at the specified point</returns>
-	public float Sample(float x)
+	public T Sample(T x)
 	{
-		float y = 0, z = 0;
+		var y = T.Zero;
+		var z = T.Zero;
+
 		ApplyInput(ref x, ref y, ref z);
 
-		var floor = (int)Math.Floor(x) & (_options.Size - 1);
-		x -= (float)Math.Floor(x);
+		var ix = GetCell(ref x);
 
-		var u = Fade(x);
+		var u = Smootherstep.Calculate(x);
 
-		var a = _permutation[floor];
-		var b = _permutation[floor + 1];
+		var a = _permutation.Hash(ix);
+		var b = _permutation.Hash(ix + 1);
 
-		var value = Lerp(u, Grad(a, x), Grad(b, x - 1));
+		var value = LinearInterpolation.Interpolate(u, Grad(a, x), Grad(b, x - T.One));
 
-		return ApplyOutput(value);
+		return ApplyOutput(value, T.CreateChecked(0.5f));
 	}
 
-	private static float Grad(int hash, float x)
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	private static T Grad(int hash, T x)
 	{
-		var h = hash & 15;
-		var g = 1f + (h & 7);
-		return ((h & 8) != 0 ? -g : g) * x;
+		return (hash & 1) == 0 ? x : -x;
 	}
 }

@@ -1,56 +1,44 @@
-﻿using MathForge.Noises.Abstractions;
+﻿using System.Numerics;
+using System.Runtime.CompilerServices;
+using MathForge.Interpolations.Linear;
 
 namespace MathForge.Noises.Gradient;
 
-public partial class PerlinNoise : INoise2D
+public sealed partial class PerlinNoise<T> where T : IFloatingPointIeee754<T>
 {
-	/// <summary>
-	///     Generates a 2D Perlin noise value for a single point.
-	/// </summary>
-	/// <param name="x">X coordinate of the point</param>
-	/// <param name="y">Y coordinate of the point</param>
-	/// <returns>Return the noise value at the specified point</returns>
-	public float Sample(float x, float y)
+	public T Sample(T x, T y)
 	{
-		float z = 0;
+		var z = T.Zero;
+
 		ApplyInput(ref x, ref y, ref z);
 
-		var X = (int)Math.Floor(x) & (_options.Size - 1);
-		var Y = (int)Math.Floor(y) & (_options.Size - 1);
+		var ix = GetCell(ref x);
+		var iy = GetCell(ref y);
 
-		x -= (float)Math.Floor(x);
-		y -= (float)Math.Floor(y);
+		var u = Smootherstep.Calculate(x);
+		var v = Smootherstep.Calculate(y);
 
-		var u = Fade(x);
-		var v = Fade(y);
+		var a = _permutation.Hash(ix);
+		var b = _permutation.Hash(ix + 1);
 
-		var aa = _permutation[_permutation[X] + Y];
-		var ba = _permutation[_permutation[X + 1] + Y];
-		var ab = _permutation[_permutation[X] + Y + 1];
-		var bb = _permutation[_permutation[X + 1] + Y + 1];
+		var aa = _permutation[a + iy];
+		var ab = _permutation[a + iy + 1];
 
-		var value =
-			Lerp(v,
-				Lerp(u,
-					Grad(aa, x, y),
-					Grad(ba, x - 1, y)),
-				Lerp(u,
-					Grad(ab, x, y - 1),
-					Grad(bb, x - 1, y - 1)));
+		var ba = _permutation[b + iy];
+		var bb = _permutation[b + iy + 1];
 
-		return ApplyOutput(value);
+		var lower = LinearInterpolation.Interpolate(u, Grad(aa, x, y), Grad(ba, x - T.One, y));
+		var upper = LinearInterpolation.Interpolate(u, Grad(ab, x, y - T.One), Grad(bb, x - T.One, y - T.One));
+
+		return ApplyOutput(LinearInterpolation.Interpolate(v, lower, upper), T.CreateChecked(2f));
 	}
 
-
-	private static float Grad(int hash, float x, float y)
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	private static T Grad(int hash, T x, T y)
 	{
-		var h = hash & 3;
-		return h switch
-		{
-			0 => x + y,
-			1 => -x + y,
-			2 => x - y,
-			_ => -x - y
-		};
+		var u = (hash & 1) == 0 ? x : -x;
+		var v = (hash & 2) == 0 ? y : -y;
+
+		return u + v;
 	}
 }
