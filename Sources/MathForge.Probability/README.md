@@ -8,7 +8,7 @@ Probability distributions and sampling.
 
 - `Distribution` exposes density, cumulative distribution, quantile, and sampling APIs.
 - Includes normal, binomial, gamma, and other distributions.
-- The module is experimental and some operations are incomplete.
+- The module is experimental. `UniformDistribution.Quantile`, `BetaDistribution.Quantile`, and `TriangularDistribution.Quantile` are placeholders and currently return the input probability.
 
 ## Usage
 

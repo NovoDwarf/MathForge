@@ -8,7 +8,7 @@ Numerical functions and interpolation methods.
 
 - Linear, bilinear, nearest-neighbor and polynomial interpolation.
 - Gamma, beta, factorial, and error functions.
-- Some algorithms and interpolation types remain incomplete.
+- Some algorithms and interpolation types remain incomplete. For example, the Numerical Recipes gamma implementation returns its input, and the zeta function does not implement analytic continuation.
 
 ## Usage
 

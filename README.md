@@ -21,7 +21,7 @@ MathForge is a collection of .NET libraries for mathematics, numerical methods, 
 - [MathForge.Random](Sources/MathForge.Random/README.md) - Random number generation abstractions and implementations.
 - [MathForge.Statistics](Sources/MathForge.Statistics/README.md) - Descriptive statistics and list extensions.
 
-The release workflow currently packages Core, Cryptography, Graphs, Mathematics, Optimization, Physics, Processing, Random, and Statistics. Numerical, Probability, and Procedural remain in CI but are excluded from release because they contain unfinished or incorrect public operations; Graphics is also excluded because it depends on Probability. Empty projects and internal build tools are not released.
+The release workflow packages Core, Cryptography, Graphics, Graphs, Mathematics, Numerical, Optimization, Physics, Probability, Processing, Random, and Statistics. Some public operations are incomplete; see the individual package READMEs before use. Procedural remains in CI but is excluded from release while its public operations are unfinished. Empty projects and internal build tools are not released.
 
 ## Build and test
 
