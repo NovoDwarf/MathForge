@@ -1,4 +1,7 @@
 ﻿
+using MathForge.Buffers.Transformers;
+using MathForge.Numerics.Constants;
+
 namespace MathForge.Cryptography.Classical.Monoalphabetic;
 
 public sealed class SimpleSubstitutionCipher : Cipher
@@ -11,32 +14,22 @@ public sealed class SimpleSubstitutionCipher : Cipher
 		ArgumentNullException.ThrowIfNull(substitutionMap);
 
 		_encryptionMap = CreateMap(substitutionMap);
-		_decryptionMap = CreateInverseMap(_encryptionMap);
+		_decryptionMap = LookupTableTransformer.CreateInverseMap(_encryptionMap);
 	}
 
-	public override byte[] Encrypt(ReadOnlySpan<byte> data)
+	public override void Encrypt(ReadOnlySpan<byte> source, Span<byte> destination)
 	{
-		var encrypted = new byte[data.Length];
-
-		for (var i = 0; i < data.Length; i++)
-			encrypted[i] = _encryptionMap[data[i]];
-
-		return encrypted;
+		LookupTableTransformer.Transform(source, destination, _encryptionMap);
 	}
 
-	public override byte[] Decrypt(ReadOnlySpan<byte> data)
+	public override void Decrypt(ReadOnlySpan<byte> source, Span<byte> destination)
 	{
-		var decrypted = new byte[data.Length];
-
-		for (var i = 0; i < data.Length; i++)
-			decrypted[i] = _decryptionMap[data[i]];
-
-		return decrypted;
+		LookupTableTransformer.Transform(source, destination, _decryptionMap);
 	}
 
 	private static byte[] CreateMap(IReadOnlyDictionary<byte, byte> substitutionMap)
 	{
-		var map = new byte[256];
+		var map = new byte[BitConstants.Range8];
 
 		for (var i = 0; i < map.Length; i++)
 			map[i] = (byte)i;
@@ -45,24 +38,5 @@ public sealed class SimpleSubstitutionCipher : Cipher
 			map[pair.Key] = pair.Value;
 
 		return map;
-	}
-
-	private static byte[] CreateInverseMap(byte[] map)
-	{
-		var inverse = new byte[256];
-		var used = new bool[256];
-
-		for (var i = 0; i < map.Length; i++)
-		{
-			var value = map[i];
-
-			if (used[value])
-				throw new ArgumentException("The substitution map must be bijective", nameof(map));
-
-			used[value] = true;
-			inverse[value] = (byte)i;
-		}
-
-		return inverse;
 	}
 }
