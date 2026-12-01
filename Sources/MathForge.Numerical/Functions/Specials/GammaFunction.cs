@@ -2,7 +2,7 @@ using JetBrains.Annotations;
 using MathForge.Functions.Internals.Gamma;
 using MathForge.Numerics.Exceptions;
 
-namespace MathForge.Functions.Simple;
+namespace MathForge.Functions.Specials;
 
 public static class GammaFunction
 {
@@ -15,7 +15,6 @@ public static class GammaFunction
 		{
 			GammaAlgorithm.Lanczos => GammaLanczos.Calculate(x),
 			GammaAlgorithm.NumericalRecipes => GammaNumericalRecipes.Calculate(x),
-
 			_ => throw new ArgumentOutOfRangeException(nameof(algorithm))
 		};
 	}

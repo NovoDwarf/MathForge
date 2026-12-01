@@ -11,5 +11,6 @@
     
     <ItemGroup>
       <ProjectReference Include="..\MathForge.Mathematics\MathForge.Mathematics.csproj" />
+      <ProjectReference Include="..\MathForge.Random\MathForge.Random.csproj" />
     </ItemGroup>
 </Project>

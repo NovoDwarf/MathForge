@@ -1,6 +1,7 @@
-using MathForge.Numerics.Exceptions;
 using JetBrains.Annotations;
-namespace MathForge.Functions.Simple;
+using MathForge.Numerics.Exceptions;
+
+namespace MathForge.Functions.Specials;
 
 public class BetaFunction
 {

@@ -2,7 +2,7 @@
 using MathForge.Functions.Internals.Factorial;
 using MathForge.Numerics.Exceptions;
 
-namespace MathForge.Functions.Simple;
+namespace MathForge.Functions.Specials;
 
 public class FactorialFunction
 {

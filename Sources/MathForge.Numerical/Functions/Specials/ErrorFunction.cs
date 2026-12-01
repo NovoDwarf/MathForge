@@ -1,8 +1,7 @@
 using JetBrains.Annotations;
 using MathForge.Functions.Internals.Error;
-using MathForge.Numerics.Exceptions;
 
-namespace MathForge.Functions.Simple;
+namespace MathForge.Functions.Specials;
 
 public static class ErrorFunction
 {
@@ -13,7 +12,6 @@ public static class ErrorFunction
 		{
 			ErrorFunctionAlgorithm.Auto => ErrorAbramowitzStegun.Calculate(x),
 			ErrorFunctionAlgorithm.AbramowitzStegun => ErrorAbramowitzStegun.Calculate(x),
-
 			_ => throw new ArgumentOutOfRangeException(nameof(algorithm))
 		};
 	}

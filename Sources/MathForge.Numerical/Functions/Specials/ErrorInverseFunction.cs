@@ -1,10 +1,9 @@
 using JetBrains.Annotations;
-using MathForge.LinearAlgebra.Vectors;
 using MathForge.Numerics.Exceptions;
 using Range = MathForge.LinearAlgebra.Vectors.Range;
 
 
-namespace MathForge.Functions.Simple;
+namespace MathForge.Functions.Specials;
 
 public static class ErrorInverseFunction
 {
