@@ -11,8 +11,8 @@ public partial class ProbabilityPage : ContentPage, ILightPage
 
 		InitializeComponent();
 	}
-	
+
 	public string Route => "Algorithms/Distributions";
-	
+
 
 }

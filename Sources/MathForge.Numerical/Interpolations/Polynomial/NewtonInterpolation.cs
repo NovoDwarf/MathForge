@@ -8,9 +8,9 @@ namespace MathForge.Interpolations.Polynomial;
 
 public static class NewtonInterpolation
 {
-	
+
 	// TODO: recalculating coefficients every interpolation
-	
+
 	public static double Interpolate(ReadOnlySpan<Float2> values, double x)
 	{
 		if (values.Length == 0)

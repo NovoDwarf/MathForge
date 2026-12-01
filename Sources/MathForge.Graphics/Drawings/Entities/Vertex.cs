@@ -1,9 +1,5 @@
 using MathForge.LinearAlgebra.Vectors;
 
-
-
-
-
 namespace MathForge.Graphics.Drawings.Entities;
 
 public sealed class Vertex

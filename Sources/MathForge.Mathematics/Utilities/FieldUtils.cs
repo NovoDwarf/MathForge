@@ -19,7 +19,7 @@ public static class FieldUtils
 		var sourceB = b.Values;
 		var destination = result.Values;
 
-		for (var i = 0; i < destination.Length; i++) 
+		for (var i = 0; i < destination.Length; i++)
 			destination[i] = sourceA[i] + sourceB[i];
 
 		return result;
@@ -35,7 +35,7 @@ public static class FieldUtils
 		var sourceB = b.Values;
 		var destination = result.Values;
 
-		for (var i = 0; i < destination.Length; i++) 
+		for (var i = 0; i < destination.Length; i++)
 			destination[i] = sourceA[i] - sourceB[i];
 
 		return result;
@@ -51,7 +51,7 @@ public static class FieldUtils
 		var sourceB = b.Values;
 		var destination = result.Values;
 
-		for (var i = 0; i < destination.Length; i++) 
+		for (var i = 0; i < destination.Length; i++)
 			destination[i] = sourceA[i] * sourceB[i];
 
 		return result;
@@ -67,7 +67,7 @@ public static class FieldUtils
 		var sourceB = b.Values;
 		var destination = result.Values;
 
-		for (var i = 0; i < destination.Length; i++) 
+		for (var i = 0; i < destination.Length; i++)
 			destination[i] = sourceA[i] / sourceB[i];
 
 		return result;
@@ -79,7 +79,7 @@ public static class FieldUtils
 		var source = field.Values;
 		var destination = result.Values;
 
-		for (var i = 0; i < destination.Length; i++) 
+		for (var i = 0; i < destination.Length; i++)
 			destination[i] = source[i] * value;
 
 		return result;
@@ -89,9 +89,7 @@ public static class FieldUtils
 	{
 		EnsureSameSize(a, b);
 
-		var result = new Field<T>(
-			a.Width,
-			a.Height);
+		var result = new Field<T>(a.Width, a.Height);
 
 		var sourceA = a.Values;
 		var sourceB = b.Values;
@@ -115,7 +113,7 @@ public static class FieldUtils
 		var sourceB = b.Values;
 		var destination = result.Values;
 
-		for (var i = 0; i < destination.Length; i++) 
+		for (var i = 0; i < destination.Length; i++)
 			destination[i] = T.Max(sourceA[i], sourceB[i]);
 
 		return result;
@@ -130,7 +128,7 @@ public static class FieldUtils
 		var source = field.Values;
 		var destination = result.Values;
 
-		for (var i = 0; i < destination.Length; i++) 
+		for (var i = 0; i < destination.Length; i++)
 			destination[i] = function(source[i]);
 
 		return result;
@@ -145,7 +143,7 @@ public static class FieldUtils
 		var sourceA = a.Values;
 		var sourceB = b.Values;
 
-		for (var i = 0; i < output.Length; i++) 
+		for (var i = 0; i < output.Length; i++)
 			output[i] = sourceA[i] + sourceB[i];
 	}
 
@@ -157,7 +155,7 @@ public static class FieldUtils
 		var output = destination.Values;
 		var input = source.Values;
 
-		for (var i = 0; i < output.Length; i++) 
+		for (var i = 0; i < output.Length; i++)
 			output[i] = input[i] * value;
 	}
 

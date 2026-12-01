@@ -47,11 +47,11 @@ internal sealed class VectorUtilityEmitter
         var typeName = GeneratorUtils.GetTypeName(model.Symbol);
         var scalarType = GeneratorUtils.GetTypeName(model.ScalarType);
         var kind = NumericTypeRules.GetKind(model.ScalarType);
-        
+
         var invalidTolerance = kind is NumericTypeKind.Float32 or NumericTypeKind.Float64
             ? $"!{scalarType}.IsFinite(epsilon) || epsilon < 0"
             : "epsilon < 0";
-        
+
         var conditions = string.Join(" && ", model.Coordinates.Select(coordinate =>
             kind is NumericTypeKind.Byte or NumericTypeKind.Int32 or NumericTypeKind.Int64
                 ? $"global::System.Math.Abs((decimal){coordinate.Name} - other.{coordinate.Name}) <= epsilon"
@@ -81,7 +81,7 @@ internal sealed class VectorUtilityEmitter
     {
         var typeName = model.Symbol.Name;
         var coordinates = string.Join(", ", model.Coordinates.Select(coordinate => $"{{{coordinate.Name}}}"));
-        
+
         return $"""public override string ToString() => $"{typeName}({coordinates})";""";
     }
 }

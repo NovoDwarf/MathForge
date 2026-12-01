@@ -96,7 +96,7 @@ public partial class PreviewSquareView : ContentView
 
         var payloadProperty = _viewModel.GetType().GetProperty("Payload");
 
-        if (payloadProperty != null && payloadProperty.CanWrite)
+        if (payloadProperty?.CanWrite == true)
             payloadProperty.SetValue(_viewModel, Payload);
     }
 

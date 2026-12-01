@@ -12,7 +12,7 @@ public readonly partial record struct Float4
 		Z = z;
 		W = w;
 	}
-	
+
 	public Float4(double x, double y, double z, double w)
 	{
 		X = (float)x;

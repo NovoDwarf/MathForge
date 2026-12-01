@@ -14,7 +14,7 @@ namespace MathForge.Analyzers;
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(MathArgumentExceptionCodeFixProvider)), Shared]
 public sealed class MathArgumentExceptionCodeFixProvider : CodeFixProvider
 {
-    public override ImmutableArray<string> FixableDiagnosticIds => ImmutableArray.Create(MathArgumentExceptionAnalyzer.DiagnosticId);
+    public override ImmutableArray<string> FixableDiagnosticIds => [MathArgumentExceptionAnalyzer.DiagnosticId];
 
     public override FixAllProvider GetFixAllProvider() => WellKnownFixAllProviders.BatchFixer;
 
@@ -22,10 +22,9 @@ public sealed class MathArgumentExceptionCodeFixProvider : CodeFixProvider
     {
         var root = await context.Document.GetSyntaxRootAsync(context.CancellationToken).ConfigureAwait(false);
         var statement = root?.FindNode(context.Span).FirstAncestorOrSelf<IfStatementSyntax>();
+
         if (statement is null)
-        {
             return;
-        }
 
         context.RegisterCodeFix(
             CodeAction.Create("Use MathArgumentException", token => ReplaceAsync(context.Document, statement, token),
@@ -36,13 +35,13 @@ public sealed class MathArgumentExceptionCodeFixProvider : CodeFixProvider
     {
         var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
         var model = await document.GetSemanticModelAsync(cancellationToken).ConfigureAwait(false);
+
         if (root is null || model is null)
-        {
             return document;
-        }
 
         var replacement = MathGuardReplacement.TryCreate(statement, model, cancellationToken);
-        return replacement is null ? document : document.WithSyntaxRoot(root.ReplaceNode(statement,
-            replacement.WithAdditionalAnnotations(Formatter.Annotation, Simplifier.Annotation)));
+        return replacement is null
+            ? document
+            : document.WithSyntaxRoot(root.ReplaceNode(statement, replacement.WithAdditionalAnnotations(Formatter.Annotation, Simplifier.Annotation)));
     }
 }

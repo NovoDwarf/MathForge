@@ -1,4 +1,5 @@
-﻿using MathForge.Core.Attributes;
+﻿using MathForge.Numerics.Exceptions;
+using MathForge.Core.Attributes;
 using MathForge.Random.Generators;
 using MathForge.Utilities;
 
@@ -29,20 +30,19 @@ public partial class CauchyDistribution : Distribution
 
 	[Core.Attributes.EntityParameter(nameof(Location))]
 	public double Location { get; private set; } = 0;
-	
+
 	[Core.Attributes.EntityParameter(nameof(Scale))]
 	public double Scale { get; private set; } = 1;
 
 	protected override void Validate()
 	{
-		if (Scale <= 0)
-			throw new ArgumentOutOfRangeException(nameof(Scale), "Scale must be positive");
+		MathArgumentException.ThrowIfNegativeOrZero(Scale, nameof(Scale), "Scale must be positive");
 	}
 
 	public override double Sample(IRandom random)
 	{
 		var u = random.NextDouble();
-		
+
 		return Location + Scale * Math.Tan(Math.PI * (u - 0.5));
 	}
 
@@ -57,7 +57,7 @@ public partial class CauchyDistribution : Distribution
 
 		return Location + Scale * Math.Tan(Math.PI * (p - 0.5));
 	}
-	
+
 	public override string ToString() => $"Cauchy Distribution [Location = {Location}, Scale = {Scale}]";
 
 	public override bool Equals(object? obj) => obj is CauchyDistribution other && DoubleUtils.Approximately(Location, other.Location) && DoubleUtils.Approximately(Scale, other.Scale);

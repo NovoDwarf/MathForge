@@ -1,0 +1,25 @@
+<Solution>
+  <Folder Name="/Sources/">
+    <Project Path="Sources/MathForge.Core/MathForge.Core.csproj" />
+    <Project Path="Sources/MathForge.Cryptography/MathForge.Cryptography.csproj" />
+    <Project Path="Sources/MathForge.Graphics/MathForge.Graphics.csproj" />
+    <Project Path="Sources/MathForge.Graphs/MathForge.Graphs.csproj" />
+    <Project Path="Sources/MathForge.Mathematics/MathForge.Mathematics.csproj" />
+    <Project Path="Sources/MathForge.Numerical/MathForge.Numerical.csproj" />
+    <Project Path="Sources/MathForge.Optimization/MathForge.Optimization.csproj" />
+    <Project Path="Sources/MathForge.Physics/MathForge.Physics.csproj" />
+    <Project Path="Sources/MathForge.Probability/MathForge.Probability.csproj" />
+    <Project Path="Sources/MathForge.Procedural/MathForge.Procedural.csproj" />
+    <Project Path="Sources/MathForge.Processing/MathForge.Processing.csproj" />
+    <Project Path="Sources/MathForge.Random/MathForge.Random.csproj" />
+    <Project Path="Sources/MathForge.Statistics/MathForge.Statistics.csproj" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="Tests/MathForge.Tests.Analyzers/MathForge.Tests.Analyzers.csproj" />
+    <Project Path="Tests/MathForge.Tests.Graphics/MathForge.Tests.Graphics.csproj" />
+    <Project Path="Tests/MathForge.Tests.Graphs/MathForge.Tests.Graphs.csproj" />
+    <Project Path="Tests/MathForge.Tests.Mathematics/MathForge.Tests.Mathematics.csproj" />
+    <Project Path="Tests/MathForge.Tests.Physics/MathForge.Tests.Physics.csproj" />
+    <Project Path="Tests/MathForge.Tests.Probability/MathForge.Tests.Probability.csproj" />
+  </Folder>
+</Solution>

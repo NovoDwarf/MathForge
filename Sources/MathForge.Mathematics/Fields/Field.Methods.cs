@@ -1,5 +1,6 @@
 using System.Buffers;
 using System.Runtime.CompilerServices;
+using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Fields;
 
@@ -36,8 +37,8 @@ public sealed partial class Field<T>
 
     public static Field<T> Rent(int width, int height)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
+        MathArgumentException.ThrowIfNegativeOrZero(width);
+        MathArgumentException.ThrowIfNegativeOrZero(height);
 
         var length = checked(width * height);
         var buffer = ArrayPool<T>.Shared.Rent(length);

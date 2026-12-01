@@ -10,18 +10,14 @@ public static class GoldenSectionSearch
     public static OptimizationResult Minimize(Func<double, double> objective, Range<double> bound, double tolerance = 1e-8, int maxIterations = 1000)
     {
         ArgumentNullException.ThrowIfNull(objective);
-        
+
         MathArgumentException.ThrowIfNotFinite(bound.Start);
         MathArgumentException.ThrowIfNotFinite(bound.End);
-        
-        if (bound.Start >= bound.End)
-            throw new ArgumentException("Lower bound must be less than upper bound.");
 
-        if (!double.IsFinite(tolerance) || tolerance <= 0)
-            throw new ArgumentOutOfRangeException(nameof(tolerance));
-        
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxIterations);
-        
+        MathArgumentException.ThrowIfNotFinite(tolerance);
+        MathArgumentException.ThrowIfLessThan(tolerance, 0);
+        MathArgumentException.ThrowIfNegativeOrZero(maxIterations);
+
         var a = bound.Start;
         var b = bound.End;
 
@@ -63,5 +59,3 @@ public static class GoldenSectionSearch
         return new OptimizationResult(point, value, iterations, b - a <= tolerance);
     }
 }
-
-public sealed record OptimizationResult(double Point, double Value, int Iterations, bool Converged);

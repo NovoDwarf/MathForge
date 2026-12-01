@@ -1,4 +1,5 @@
-﻿using MathForge.Core.Attributes;
+﻿using MathForge.Numerics.Exceptions;
+using MathForge.Core.Attributes;
 using MathForge.Functions.Simple;
 using MathForge.Random.Generators;
 using MathForge.Sampling.Transforms;
@@ -10,23 +11,23 @@ namespace MathForge.Distributions.Univariate.Continuous.Semibounded;
 public partial class GammaDistribution : Distribution
 {
     public override double Expected => Shape * Scale;
-    
+
     public override double Mean => Shape * Scale;
-    
+
     public override double Median => DoubleUtils.Approximately(Scale, 1) ? Scale * Math.Log(2) : Scale * (Shape - 1.0 / 3.0);
 
     public override double Mode => Shape >= 1 ? (Shape - 1) * Scale : 0;
 
     public override double Variance => Shape * Scale * Scale;
-    
+
     public override double Skewness => 2.0 / Math.Sqrt(Shape);
-    
+
     public override double Kurtosis => 6.0 / Shape;
-    
+
     public override double StandardDeviation => Math.Sqrt(Variance);
-    
+
     public override double Minimum => 0;
-    
+
     public override double Maximum => double.PositiveInfinity;
 
     [EntityParameter(nameof(Shape))]
@@ -37,10 +38,10 @@ public partial class GammaDistribution : Distribution
 
     protected override void Validate()
     {
-        ArgumentOutOfRangeException.ThrowIfLessThan(Shape, 0);
-        ArgumentOutOfRangeException.ThrowIfLessThan(Scale, 0);
+        MathArgumentException.ThrowIfLessThan(Shape, 0);
+        MathArgumentException.ThrowIfLessThan(Scale, 0);
     }
-    
+
     public override double Sample(IRandom random)
     {
         return Shape >= 1.0
@@ -58,10 +59,10 @@ public partial class GammaDistribution : Distribution
             case 0: return 0;
             case 1: return double.PositiveInfinity;
         }
-        
+
         double low = 0;
         double high = 1;
-        
+
         while (CumulativeDistribution(high) < p)
         {
             high *= 2;
@@ -86,7 +87,7 @@ public partial class GammaDistribution : Distribution
 
         return (low + high) / 2;
     }
-    
+
     public override double ProbabilityDensity(double x)
     {
         if (x < 0)
@@ -104,7 +105,7 @@ public partial class GammaDistribution : Distribution
 
         var numerator = Math.Pow(x, Shape - 1) * Math.Exp(-x / Scale);
         var denominator = GammaFunction.Calculate(Shape) * Math.Pow(Scale, Shape);
-        
+
         return numerator / denominator;
     }
 
@@ -115,12 +116,12 @@ public partial class GammaDistribution : Distribution
 
         return LowerIncompleteGamma(Shape, x / Scale) / GammaFunction.Calculate(Shape);
     }
-    
+
     private static double LowerIncompleteGamma(double s, double x)
     {
-        if (x == 0) 
+        if (x == 0)
             return 0;
-        if (double.IsPositiveInfinity(x)) 
+        if (double.IsPositiveInfinity(x))
             return GammaFunction.Calculate(s);
 
         const int steps = 1000;
@@ -179,7 +180,7 @@ public partial class GammaDistribution : Distribution
             return z * w;
         }
     }
-    
+
     public override string ToString() => $"Gamma Distribution [Shape = {Shape}, Scale = {Scale}]";
 
     public override bool Equals(object? obj) => obj is GammaDistribution other && Shape == other.Shape && Scale == other.Scale;

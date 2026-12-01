@@ -57,7 +57,7 @@ public sealed class SimpleSubstitutionCipher : Cipher
 			var value = map[i];
 
 			if (used[value])
-				throw new ArgumentException("The substitution map must be bijective.");
+				throw new ArgumentException("The substitution map must be bijective", nameof(map));
 
 			used[value] = true;
 			inverse[value] = (byte)i;

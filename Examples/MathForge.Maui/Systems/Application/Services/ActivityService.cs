@@ -37,7 +37,7 @@ public interface IStateable : INavigable
 public class ActivityService
 {
     private const int MaxRecents = 10;
-    
+
     private readonly List<ActivityEntry> _items = [];
 
     public ActivityService()
@@ -80,7 +80,7 @@ public class ActivityService
     {
         return _items.FirstOrDefault(x => x.Route == key)?.Parameters;
     }
-    
+
     public void MarkRecent(string key)
     {
         var entry = _items.FirstOrDefault(x => x.Route == key);
@@ -103,7 +103,7 @@ public class ActivityService
         UpdatePopularity(entry);
         SaveToPreferences();
     }
-    
+
     private void UpdatePopularity(ActivityEntry entry)
     {
         entry.Parameters.TryAdd("AccessCount", 0);

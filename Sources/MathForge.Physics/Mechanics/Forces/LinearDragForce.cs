@@ -1,6 +1,7 @@
 using MathForge.LinearAlgebra.Vectors;
+using MathForge.Physics.Quantities;
 
-namespace MathForge.Physics;
+namespace MathForge.Physics.Mechanics.Forces;
 
 /// <summary>A drag force proportional to velocity relative to the medium.</summary>
 public sealed class LinearDragForce : IForceModel

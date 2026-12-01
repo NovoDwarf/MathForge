@@ -1,4 +1,5 @@
-﻿using MathForge.Core.Attributes;
+using MathForge.Numerics.Exceptions;
+using MathForge.Core.Attributes;
 using MathForge.Random.Generators;
 
 namespace MathForge.Distributions.Univariate.Discrete.Finite;
@@ -127,14 +128,12 @@ public partial class ZipfDistribution : Distribution
 
     protected override void Validate()
     {
-        if (N <= 0)
-            throw new ArgumentOutOfRangeException(nameof(N), "N must be greater than zero.");
+        MathArgumentException.ThrowIfNegativeOrZero(N, nameof(N), "N must be greater than zero.");
 
         if (double.IsNaN(S) || double.IsInfinity(S))
             throw new ArgumentException("S must be a finite number.", nameof(S));
 
-        if (S <= 0)
-            throw new ArgumentOutOfRangeException(nameof(S), "S must be greater than zero.");
+        MathArgumentException.ThrowIfNegativeOrZero(S, nameof(S), "S must be greater than zero.");
     }
 
     private double GetMean()

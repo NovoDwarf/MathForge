@@ -8,22 +8,22 @@ namespace MathForge.Distributions.Univariate.Discrete.Infinite;
 public partial class ZetaDistribution : Distribution
 {
     public override double Expected => GetExpected();
-    
+
     public override double Mean => GetExpected();
-    
+
     public override double Median => Quantile(0.5);
-    
+
     public override double Mode => 1.0;
-    
+
     public override double Variance => GetVariance();
-    
+
     public override double Skewness => GetSkewness();
-    
+
     public override double Kurtosis => GetKurtosis();
-    
+
     public override double StandardDeviation => Math.Sqrt(Variance);
     public override double Minimum => 1.0;
-    
+
     public override double Maximum => double.PositiveInfinity;
 
     [EntityParameter(nameof(S))]
@@ -193,5 +193,5 @@ public partial class ZetaDistribution : Distribution
     {
         return RiemannZetaFunction.Calculate(S - order) / _zeta;
     }
-    
+
 }

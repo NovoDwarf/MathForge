@@ -10,8 +10,8 @@ public partial class UtilityPage : ContentPage, ILightPage
 		BindingContext = viewModel;
 		InitializeComponent();
 	}
-	
+
 	public string Route => "Algorithms/Utility";
-	
+
 
 }

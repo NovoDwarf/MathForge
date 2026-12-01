@@ -28,15 +28,15 @@ public class MooreNeighborhood : INeighborhood2D, INeighborhood3D
 	];
 
 	public static MooreNeighborhood Default { get; } = new();
-	
+
 	private MooreNeighborhood()
 	{
 	}
-	
+
 	public IReadOnlyList<Int2> Offsets2D => OffsetsInternal2D;
 
 	public IReadOnlyList<Int3> Offsets3D => OffsetsInternal3D;
-	
+
 	public IEnumerable<Int2> GetNeighbors(int x, int y)
 	{
 		foreach (var offset in OffsetsInternal2D)

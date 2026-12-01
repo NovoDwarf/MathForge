@@ -23,7 +23,7 @@ public partial class GridCanvas : SKCanvasView
     {
         return Model.IsEmpty(x, y);
     }
-    
+
     public void AddPoint(SKPoint point, float intensity = 1f)
     {
         Model.AddPoint(point, intensity);
@@ -57,11 +57,11 @@ public partial class GridCanvas : SKCanvasView
     }
 
     public void SetZoom(float scaleFactor, SKPoint pivotScreen) => Transform.SetZoom(scaleFactor, pivotScreen);
-    
+
     public void Pan(SKPoint delta) => Transform.Pan(delta);
-   
+
     public SKPoint ScreenToWorld(SKPoint screen) => Transform.ScreenToWorld(screen);
-    
+
     public SKPointI ScreenToGrid(SKPoint screen) => new(
         (int)Math.Round(Transform.ScreenToWorld(screen).X / PixelScale),
         (int)Math.Round(Transform.ScreenToWorld(screen).Y / PixelScale)

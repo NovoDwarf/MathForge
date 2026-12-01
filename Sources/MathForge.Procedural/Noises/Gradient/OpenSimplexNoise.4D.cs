@@ -1,5 +1,5 @@
-﻿using System.Runtime.CompilerServices;
-using MathForge.Graphics;
+using System.Runtime.CompilerServices;
+using MathForge.Core;
 using MathForge.Noises.Options;
 
 namespace MathForge.Noises.Gradient;

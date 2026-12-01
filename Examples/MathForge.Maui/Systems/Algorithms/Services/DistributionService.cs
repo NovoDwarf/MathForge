@@ -4,10 +4,10 @@ using MathForge.Distributions.Univariate.Discrete.Finite;
 
 namespace MathForge.Maui.Systems.Algorithms.Services;
 
-public sealed class DistributionService 
+public sealed class DistributionService
 {
 	private readonly Dictionary<Type, object> _viewModels = [];
-	
+
 	public DistributionService()
 	{
 		Distributions = typeof(BernoulliDistribution).Assembly
@@ -15,12 +15,12 @@ public sealed class DistributionService
 			.Where(t => !t.IsAbstract && typeof(Distribution).IsAssignableFrom(t))
 			.Select(t => (Distribution)Activator.CreateInstance(t)!)
 			.ToList();
-		
+
 		Initialize(Distributions);
 	}
 
 	public IEnumerable<Distribution> Distributions { get; }
-	
+
 	public void Open(Distribution distribution)
 	{
 		var distType = distribution.GetType();
@@ -35,7 +35,7 @@ public sealed class DistributionService
 
 		Shell.Current.Navigation.PushAsync(page);
 	}
-	
+
 	private void Initialize(IEnumerable<Distribution> distributions)
 	{
 		_viewModels.Clear();

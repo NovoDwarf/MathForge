@@ -1,9 +1,5 @@
 using MathForge.LinearAlgebra.Vectors;
 
-
-
-
-
 namespace MathForge.Interpolations.Polynomial;
 
 public static class LagrangeInterpolation

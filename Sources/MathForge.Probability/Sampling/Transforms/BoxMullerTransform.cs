@@ -10,6 +10,8 @@ public static class BoxMullerTransform
 {
 	public static Float2 Transform(IRandom random, BoxMullerAlgorithm algorithm = BoxMullerAlgorithm.Auto)
 	{
+		ArgumentNullException.ThrowIfNull(random);
+
 		return algorithm switch
 		{
 			BoxMullerAlgorithm.Auto => BoxMullerPolar.Transform(random),

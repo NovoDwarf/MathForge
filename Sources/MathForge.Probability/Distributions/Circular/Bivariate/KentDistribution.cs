@@ -1,4 +1,5 @@
-﻿using MathForge.Core;
+﻿using MathForge.Numerics.Exceptions;
+using MathForge.Core;
 using MathForge.Core.Attributes;
 using MathForge.Random.Generators;
 
@@ -8,7 +9,7 @@ namespace MathForge.Distributions.Circular.Bivariate;
 public partial class KentDistribution : MathEntity
 {
     // TODO: rework this class to distribution
-    
+
     public double[] Mean => (double[])_gamma1.Clone();
 
     public double[] Mode => (double[])_gamma1.Clone();
@@ -32,7 +33,7 @@ public partial class KentDistribution : MathEntity
     private double[] _gamma3 = [];
 
     private double _logNormalizationConstant;
-    
+
     public double[] Sample(IRandom random)
     {
         ArgumentNullException.ThrowIfNull(random);
@@ -46,7 +47,7 @@ public partial class KentDistribution : MathEntity
                 return x;
         }
     }
-    
+
     public double ProbabilityDensity(double[] x)
     {
         ValidateVector(x, nameof(x));
@@ -61,7 +62,7 @@ public partial class KentDistribution : MathEntity
 
         return GetLogKernel(x) - _logNormalizationConstant;
     }
-    
+
     public override string ToString()
     {
         return $"Kent Distribution [Kappa = {Kappa:F3}, Beta = {Beta:F3}]";
@@ -105,18 +106,12 @@ public partial class KentDistribution : MathEntity
         if (double.IsNaN(Kappa) || double.IsInfinity(Kappa))
             throw new ArgumentException("Kappa must be finite.", nameof(Kappa));
 
-        if (Kappa <= 0)
-            throw new ArgumentOutOfRangeException(
-                nameof(Kappa),
-                "Kappa must be greater than 0.");
+        MathArgumentException.ThrowIfNegativeOrZero(Kappa, nameof(Kappa), "Kappa must be greater than 0.");
 
         if (double.IsNaN(Beta) || double.IsInfinity(Beta))
             throw new ArgumentException("Beta must be finite.", nameof(Beta));
 
-        if (Beta < 0)
-            throw new ArgumentOutOfRangeException(
-                nameof(Beta),
-                "Beta must be greater than or equal to 0.");
+        MathArgumentException.ThrowIfNegative(Beta, nameof(Beta), "Beta must be greater than or equal to 0.");
 
         if (2.0 * Beta >= Kappa)
             throw new ArgumentOutOfRangeException(

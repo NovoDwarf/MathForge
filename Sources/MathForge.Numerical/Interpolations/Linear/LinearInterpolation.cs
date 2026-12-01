@@ -7,7 +7,7 @@ public static class LinearInterpolation
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static float Interpolate(float a, float b, float t)
 		=> a + (b - a) * t;
-	
+
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static double Interpolate(double a, double b, double t)
 		=> a + (b - a) * t;

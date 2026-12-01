@@ -1,6 +1,7 @@
 using MathForge.LinearAlgebra.Vectors;
+using MathForge.Physics.Quantities;
 
-namespace MathForge.Physics;
+namespace MathForge.Physics.Mechanics.Forces;
 
 /// <summary>A Hooke spring with a fixed anchor and zero rest length.</summary>
 public sealed class SpringForce : IForceModel
@@ -24,7 +25,7 @@ public sealed class SpringForce : IForceModel
 
         if (Stiffness == 0.0)
             return Double3.Zero;
-        
+
         return PhysicsValidation.RequireFiniteResult((Anchor - state.Position) * Stiffness);
     }
 }

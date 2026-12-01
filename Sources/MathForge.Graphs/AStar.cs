@@ -22,7 +22,7 @@ public sealed class AStar<TVertex> where TVertex : notnull
 
 		var gScores = new Dictionary<TVertex, double> { [start] = 0 };
 		var fScores = new Dictionary<TVertex, double> { [start] = _heuristic(start, goal) };
-        
+
 		openSet.Enqueue(start, fScores[start]);
 
 		while (openSet.Count > 0)
@@ -38,7 +38,7 @@ public sealed class AStar<TVertex> where TVertex : notnull
 
 				if (gScores.TryGetValue(neighbor, out var neighborScore) && !(tentativeGScore < neighborScore))
 					continue;
-	            
+
 				cameFrom[neighbor] = current;
 				gScores[neighbor] = tentativeGScore;
 
@@ -48,9 +48,9 @@ public sealed class AStar<TVertex> where TVertex : notnull
 			}
 		}
 
-		return new ShortestPathResult<TVertex, double>(false, double.PositiveInfinity, []);
+		return new ShortestPathResult<TVertex, double>(found: false, double.PositiveInfinity, []);
 	}
-    
+
 	private static ShortestPathResult<TVertex, double> BuildResult(TVertex current, TVertex start, Dictionary<TVertex, TVertex> cameFrom, double distance)
 	{
 		var path = new List<TVertex> { current };
@@ -63,6 +63,6 @@ public sealed class AStar<TVertex> where TVertex : notnull
 
 		path.Reverse();
 
-		return new ShortestPathResult<TVertex, double>(true, distance, path);
+		return new ShortestPathResult<TVertex, double>(found: true, distance, path);
 	}
 }

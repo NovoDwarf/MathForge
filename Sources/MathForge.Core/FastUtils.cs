@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 
-namespace MathForge.Graphics;
+namespace MathForge.Core;
 
 public static class FastUtils
 {

@@ -8,23 +8,23 @@ namespace MathForge.Distributions.Univariate.Continuous.Bounded;
 public partial class BatesDistribution : Distribution
 {
     public override double Expected => 0.5;
-    
+
     public override double Mean => 0.5;
-    
+
     public override double Median => 0.5;
-    
+
     public override double Mode => 0.5;
-    
+
     public override double Variance => 1.0 / (12.0 * N);
-    
+
     public override double Skewness => 0.0;
-    
+
     public override double Kurtosis => -6.0 / (5.0 * N);
-    
+
     public override double StandardDeviation => Math.Sqrt(Variance);
-    
+
     public override double Minimum => 0.0;
-    
+
     public override double Maximum => 1.0;
 
     [EntityParameter(nameof(N))]
@@ -44,7 +44,7 @@ public partial class BatesDistribution : Distribution
     {
         if (p < 0.0 || p > 1.0)
             throw new ArgumentOutOfRangeException(nameof(p), "Probability must be between 0 and 1.");
-        
+
         if (p == 0.0)
             return 0.0;
 

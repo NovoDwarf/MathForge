@@ -37,11 +37,11 @@ public sealed class BresenhamLineRasterizer : ILineRasterizer
 				point = new Float2(point.X + sx, point.Y);
 			}
 
-			if (e2 < dx)
-			{
-				error += dx;
-				point = new Float2(point.X, point.Y + sy);
-			}
+			if (!(e2 < dx))
+				continue;
+
+			error += dx;
+			point = new Float2(point.X, point.Y + sy);
 		}
 	}
 }

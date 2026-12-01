@@ -1,20 +1,19 @@
 using MathForge.LinearAlgebra.Vectors;
 using MathForge.Graphics.Drawings.Abstractions.Rasterizers;
+using MathForge.Numerics.Exceptions;
 using Float3 = MathForge.LinearAlgebra.Vectors.Float3;
 
 namespace MathForge.Graphics.Drawings.Circles;
 
 public sealed class BresenhamCircleRasterizer : ICircleRasterizer
 {
-	private BresenhamCircleRasterizer()
-	{
-	}
+	private BresenhamCircleRasterizer() { }
 
 	public static BresenhamCircleRasterizer Default { get; } = new();
 
 	public IEnumerable<Float3> Rasterize(int centerX, int centerY, int radius)
 	{
-		ArgumentOutOfRangeException.ThrowIfNegative(radius);
+		MathArgumentException.ThrowIfNegative(radius);
 
 		var x = 0;
 		var y = radius;

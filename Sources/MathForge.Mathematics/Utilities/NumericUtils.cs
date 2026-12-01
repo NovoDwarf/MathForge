@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Utilities;
 
@@ -46,7 +47,7 @@ public static class NumericUtils<T> where T : INumber<T>
         }
 
         var scale = T.Max(T.Abs(a), T.Abs(b));
-       
+
         return hasFiniteDifference
             ? difference / scale <= relativeTolerance
             : T.Abs(a / scale - b / scale) <= relativeTolerance;
@@ -84,10 +85,8 @@ public static class NumericUtils<T> where T : INumber<T>
 
     private static void ValidateTolerance(T tolerance, string parameterName)
     {
-        if (!T.IsFinite(tolerance))
-            throw new ArgumentOutOfRangeException(parameterName, "Tolerance must be finite and non-negative.");
-      
-        if (tolerance < T.Zero)
-            throw new ArgumentOutOfRangeException(parameterName, "Tolerance must be finite and non-negative.");
+        const string message = "Tolerance must be finite and non-negative.";
+        MathArgumentException.ThrowIfNotFinite(tolerance, parameterName, message);
+        MathArgumentException.ThrowIfNegative(tolerance, parameterName, message);
     }
 }

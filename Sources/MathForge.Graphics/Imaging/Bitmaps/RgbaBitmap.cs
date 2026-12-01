@@ -40,7 +40,7 @@ public sealed class RgbaBitmap : IDisposable
 		B[x, y] = color.B;
 		A[x, y] = color.A;
 	}
-	
+
 	public ColorF GetPixel(int x, int y)
 	{
 		return new ColorF(
@@ -49,7 +49,7 @@ public sealed class RgbaBitmap : IDisposable
 			B[x, y],
 			A[x, y]);
 	}
-	
+
 	public void Dispose()
 	{
 		R.Dispose();

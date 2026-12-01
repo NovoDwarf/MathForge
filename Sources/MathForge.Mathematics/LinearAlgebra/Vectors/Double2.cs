@@ -13,5 +13,5 @@ public readonly partial record struct Double2
 
 	public double X { get; }
 	public double Y { get; }
-	
+
 }

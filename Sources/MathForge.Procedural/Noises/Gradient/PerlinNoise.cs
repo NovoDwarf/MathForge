@@ -1,4 +1,4 @@
-﻿using MathForge.Noises.Options;
+using MathForge.Noises.Options;
 
 namespace MathForge.Noises.Gradient;
 

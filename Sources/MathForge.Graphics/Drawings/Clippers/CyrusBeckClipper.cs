@@ -53,18 +53,12 @@ public sealed class CyrusBeckClipper : ILineClipper
             var t = numerator / directionComponent;
 
             if (directionComponent < 0f)
-            {
                 tEnter = MathF.Max(tEnter, t);
-            }
             else
-            {
                 tLeave = MathF.Min(tLeave, t);
-            }
 
             if (!(tEnter > tLeave))
-            {
                 continue;
-            }
 
             clipped = default;
             return false;
@@ -72,6 +66,7 @@ public sealed class CyrusBeckClipper : ILineClipper
 
         var clippedStart = line.Start.Position + tEnter * direction;
         var clippedEnd = line.Start.Position + tLeave * direction;
+
         clipped = new Segment2(new Point2(clippedStart.X, clippedStart.Y), new Point2(clippedEnd.X, clippedEnd.Y));
 
         return true;

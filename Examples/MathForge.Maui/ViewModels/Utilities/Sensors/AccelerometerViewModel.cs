@@ -54,23 +54,23 @@ public sealed partial class AccelerometerViewModel : BaseViewModel
 
     public string Orientation { get; private set; } = "—";
     public string MagnitudeDescription => DescribeMagnitude(Magnitude);
-    
+
     public string Status => IsActive ? "Активен ●" : "Остановлен ○";
     public Color StatusColor => IsActive ? Colors.Green : Colors.Red;
     public Color ButtonColor => IsActive ? Color.FromArgb("#FF4444") : Color.FromArgb("#44AA44");
     public string ButtonText => IsActive ? "Остановить" : "Запустить";
-    
+
     public string XStats => $"min: {_xStats.Min:F2} max: {_xStats.Max:F2}";
     public string YStats => $"min: {_yStats.Min:F2} max: {_yStats.Max:F2}";
     public string ZStats => $"min: {_zStats.Min:F2} max: {_zStats.Max:F2}";
-    
+
     public ISeries[] XSeries { get; }
     public ISeries[] YSeries { get; }
     public ISeries[] ZSeries { get; }
 
     public Axis[] XAxes { get; }
     public Axis[] YAxes { get; }
-    
+
     [RelayCommand]
     private void Toggle()
     {
@@ -90,11 +90,11 @@ public sealed partial class AccelerometerViewModel : BaseViewModel
         ClearHistory();
         RaiseStatsChanged();
     }
-    
+
     private void Start()
     {
         if (!AccelerometerService.IsSupported)
-        { 
+        {
             Alerts.SensorNotSupported("Accelerometer");
             return;
         }

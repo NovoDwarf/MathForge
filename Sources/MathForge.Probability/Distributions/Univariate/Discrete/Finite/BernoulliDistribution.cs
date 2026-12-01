@@ -7,9 +7,9 @@ namespace MathForge.Distributions.Univariate.Discrete.Finite;
 public partial class BernoulliDistribution : Distribution
 {
     public override double Expected => Probability;
-    
+
     public override double Mean => Probability;
-    
+
     public override double Median => Probability switch
     {
         < 0.5 => 0,
@@ -25,7 +25,7 @@ public partial class BernoulliDistribution : Distribution
     };
 
     public override double Variance => Probability * (1 - Probability);
-    
+
     public override double Skewness => Probability is 0 or 1
         ? double.NaN
         : (1 - 2 * Probability) / Math.Sqrt(Probability * (1 - Probability));
@@ -35,14 +35,14 @@ public partial class BernoulliDistribution : Distribution
         : (1 - 6 * Probability * (1 - Probability)) / (Probability * (1 - Probability));
 
     public override double StandardDeviation => Math.Sqrt(Variance);
-    
+
     public override double Minimum => 0;
-    
+
     public override double Maximum => 1;
 
     [EntityParameter(nameof(Probability))]
     public double Probability { get; private set; } = 0.5;
-    
+
     public double Q => 1 - Probability;
 
     protected override void Validate()
@@ -50,7 +50,7 @@ public partial class BernoulliDistribution : Distribution
         if (Probability is < 0 or > 1)
             throw new ArgumentOutOfRangeException(nameof(Probability), "Probability must be between 0 and 1.");
     }
-    
+
     public override double Sample(IRandom random) => random.NextDouble() < Probability ? 1.0 : 0.0;
 
     public override double Quantile(double p)
@@ -61,7 +61,6 @@ public partial class BernoulliDistribution : Distribution
         return p <= 1 - Probability ? 0 : 1;
     }
 
-    
     public override double ProbabilityDensity(double x)
     {
         return x switch

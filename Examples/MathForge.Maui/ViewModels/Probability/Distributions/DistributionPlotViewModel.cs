@@ -71,7 +71,7 @@ public partial class DistributionPlotViewModel : BaseViewModel
 
 	public void Subscribe(IHasDistribution distributionSource)
 	{
-		if (_distributionSource != null) 
+		if (_distributionSource != null)
 			_distributionSource.DistributionChanged -= OnDistributionChanged;
 
 		_distributionSource = distributionSource;

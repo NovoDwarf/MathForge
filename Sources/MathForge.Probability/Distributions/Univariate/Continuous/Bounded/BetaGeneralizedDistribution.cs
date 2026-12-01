@@ -1,4 +1,5 @@
-﻿using MathForge.Core.Attributes;
+﻿using MathForge.Numerics.Exceptions;
+using MathForge.Core.Attributes;
 using MathForge.Functions.Simple;
 using MathForge.Random.Generators;
 
@@ -8,23 +9,23 @@ namespace MathForge.Distributions.Univariate.Continuous.Bounded;
 public partial class BetaGeneralizedDistribution : Distribution
 {
     public override double Expected => GetExpected();
-    
+
     public override double Mean => GetExpected();
-    
+
     public override double Median => Quantile(0.5);
-    
+
     public override double Mode => GetMode();
-    
+
     public override double Variance => GetVariance();
-    
+
     public override double Skewness => GetSkewness();
-    
+
     public override double Kurtosis => GetKurtosis();
-    
+
     public override double StandardDeviation => Math.Sqrt(Variance);
-    
+
     public override double Minimum => 0.0;
-    
+
     public override double Maximum => Scale;
 
     [EntityParameter(nameof(Alpha))]
@@ -114,17 +115,13 @@ public partial class BetaGeneralizedDistribution : Distribution
         ValidateParameter(P, nameof(P));
         ValidateParameter(Scale, nameof(Scale));
 
-        if (Alpha <= 0.0)
-            throw new ArgumentOutOfRangeException(nameof(Alpha), "Alpha must be greater than 0.");
+        MathArgumentException.ThrowIfNegativeOrZero(Alpha, nameof(Alpha), "Alpha must be greater than 0.");
 
-        if (Beta <= 0.0)
-            throw new ArgumentOutOfRangeException(nameof(Beta), "Beta must be greater than 0.");
+        MathArgumentException.ThrowIfNegativeOrZero(Beta, nameof(Beta), "Beta must be greater than 0.");
 
-        if (P <= 0.0)
-            throw new ArgumentOutOfRangeException(nameof(P), "P must be greater than 0.");
+        MathArgumentException.ThrowIfNegativeOrZero(P, nameof(P), "P must be greater than 0.");
 
-        if (Scale <= 0.0)
-            throw new ArgumentOutOfRangeException(nameof(Scale), "Scale must be greater than 0.");
+        MathArgumentException.ThrowIfNegativeOrZero(Scale, nameof(Scale), "Scale must be greater than 0.");
     }
 
     private double GetExpected()

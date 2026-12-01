@@ -28,7 +28,7 @@ public partial class UniformDistribution : Distribution
 
 	[EntityParameter(nameof(Minimum))]
 	public double MinimumI { get; private set; } = 0;
-	
+
 	[EntityParameter(nameof(Maximum))]
 	public double MaximumI { get; private set; } = 10;
 
@@ -54,13 +54,13 @@ public partial class UniformDistribution : Distribution
 	{
 		if (x < MinimumI)
 			return 0;
-		
+
 		if (x > MaximumI)
 			return 1;
-		
+
 		return (x - MinimumI) / (MaximumI - MinimumI);
 	}
-	
+
 	public override string ToString() => $"Uniform Distribution [Min = {MinimumI}, Max = {MaximumI}]";
 
 	public override bool Equals(object? obj) => obj is UniformDistribution other && MinimumI == other.MinimumI && MaximumI == other.MaximumI;

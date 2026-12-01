@@ -222,9 +222,9 @@ public sealed partial class TreeNodeViewModel : BaseViewModel
 
 	internal void RemoveChild(TreeNodeViewModel node)
 	{
-		if (!_childrenIndex.Remove(node.Id)) 
+		if (!_childrenIndex.Remove(node.Id))
 			return;
-		
+
 		Children.Remove(node);
 		OnPropertyChanged(nameof(HasChildren));
 	}

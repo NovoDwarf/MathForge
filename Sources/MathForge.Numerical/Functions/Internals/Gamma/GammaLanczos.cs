@@ -14,13 +14,13 @@ internal static class GammaLanczos
 		9.9843695780195716e-6,
 		1.5056327351493116e-7
 	];
-	
+
 	public static double Calculate(double x)
 	{
 		if (x < 0.5)
 			return Math.PI / (Math.Sin(Math.PI * x) * Calculate(1 - x));
 
-		x -= 1;
+        x--;
 
 		var a = Coef[0];
 		var t = x + G + 0.5;

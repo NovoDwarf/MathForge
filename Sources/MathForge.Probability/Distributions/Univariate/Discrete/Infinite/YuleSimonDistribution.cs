@@ -1,4 +1,5 @@
-﻿using MathForge.Core.Attributes;
+﻿using MathForge.Numerics.Exceptions;
+using MathForge.Core.Attributes;
 using MathForge.Random.Generators;
 
 namespace MathForge.Distributions.Univariate.Discrete.Infinite;
@@ -7,28 +8,28 @@ namespace MathForge.Distributions.Univariate.Discrete.Infinite;
 public partial class YuleSimonDistribution : Distribution
 {
     public override double Expected => GetExpected();
-    
+
     public override double Mean => GetExpected();
-    
+
     public override double Median => Quantile(0.5);
-    
+
     public override double Mode => 1.0;
-    
+
     public override double Variance => GetVariance();
-    
+
     public override double Skewness => GetSkewness();
-    
+
     public override double Kurtosis => GetKurtosis();
-    
+
     public override double StandardDeviation => Math.Sqrt(Variance);
-    
+
     public override double Minimum => 1.0;
-    
+
     public override double Maximum => double.PositiveInfinity;
 
     [EntityParameter(nameof(Rho))]
     public double Rho { get; private set; } = 2.0;
-    
+
     public override double Sample(IRandom random)
     {
         var p = SampleBetaOneRho(random);
@@ -131,8 +132,7 @@ public partial class YuleSimonDistribution : Distribution
         if (double.IsNaN(Rho) || double.IsInfinity(Rho))
             throw new ArgumentException("Rho must be a finite number.", nameof(Rho));
 
-        if (Rho <= 0.0)
-            throw new ArgumentOutOfRangeException(nameof(Rho), "Rho must be greater than 0.");
+        MathArgumentException.ThrowIfNegativeOrZero(Rho, nameof(Rho), "Rho must be greater than 0.");
     }
 
     private double GetExpected()
@@ -207,7 +207,7 @@ public partial class YuleSimonDistribution : Distribution
 
         for (var k = 1; k < 1000000; k++)
         {
-            if (k > 1) 
+            if (k > 1)
                 probability *= (k - 1.0) / (k + Rho);
 
             sum += Math.Pow(k, order) * probability;

@@ -8,8 +8,8 @@ public partial class ProccessingPage : ContentPage, ILightPage
 	{
 		InitializeComponent();
 	}
-	
+
 	public string Route => "Algorithms/Sorting";
-	
+
 
 }

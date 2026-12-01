@@ -3,7 +3,6 @@ using MathForge.LinearAlgebra.Vectors;
 using MathForge.Graphics.Drawings.Abstractions.Clippers;
 using MathForge.Graphics.Drawings.Entities;
 
-
 namespace MathForge.Graphics.Drawings.Clippers;
 
 public sealed class LiangBarskyClipper : ILineClipper
@@ -48,9 +47,7 @@ public sealed class LiangBarskyClipper : ILineClipper
             if (p[i] == 0f)
             {
                 if (q[i] < 0f)
-                {
                     return false;
-                }
 
                 continue;
             }
@@ -58,18 +55,12 @@ public sealed class LiangBarskyClipper : ILineClipper
             var u = q[i] / p[i];
 
             if (p[i] < 0f)
-            {
                 u1 = MathF.Max(u1, u);
-            }
             else
-            {
                 u2 = MathF.Min(u2, u);
-            }
 
             if (u1 > u2)
-            {
                 return false;
-            }
         }
 
         x0 += u1 * dx;

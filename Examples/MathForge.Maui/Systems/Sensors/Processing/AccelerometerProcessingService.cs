@@ -16,7 +16,7 @@ public sealed class AccelerometerProcessingService
 		_gx += Alpha * (raw.X - _gx);
 		_gy += Alpha * (raw.Y - _gy);
 		_gz += Alpha * (raw.Z - _gz);
-		
+
 		var lx = raw.X - _gx;
 		var ly = raw.Y - _gy;
 		var lz = raw.Z - _gz;

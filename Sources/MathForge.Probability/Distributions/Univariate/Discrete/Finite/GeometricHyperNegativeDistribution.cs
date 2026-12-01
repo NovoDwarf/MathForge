@@ -1,4 +1,5 @@
-﻿using MathForge.Core.Attributes;
+﻿using MathForge.Numerics.Exceptions;
+using MathForge.Core.Attributes;
 using MathForge.Random.Generators;
 
 namespace MathForge.Distributions.Univariate.Discrete.Finite;
@@ -36,7 +37,7 @@ public partial class GeometricHyperNegativeDistribution : Distribution
     public int RequiredSuccesses { get; private set; } = 1;
 
     public int PopulationSize => Successes + Failures;
-    
+
     public override double Sample(IRandom random)
     {
         var successes = 0;
@@ -127,7 +128,7 @@ public partial class GeometricHyperNegativeDistribution : Distribution
 
         return numerator / denominator;
     }
-    
+
     public override string ToString()
     {
         return $"Negative Hypergeometric Distribution " +
@@ -151,14 +152,11 @@ public partial class GeometricHyperNegativeDistribution : Distribution
 
     protected override void Validate()
     {
-        if (Successes <= 0)
-            throw new ArgumentOutOfRangeException(nameof(Successes), "Number of successes must be greater than zero.");
+        MathArgumentException.ThrowIfNegativeOrZero(Successes, nameof(Successes), "Number of successes must be greater than zero.");
 
-        if (Failures < 0)
-            throw new ArgumentOutOfRangeException(nameof(Failures), "Number of failures cannot be negative.");
+        MathArgumentException.ThrowIfNegative(Failures, nameof(Failures), "Number of failures cannot be negative.");
 
-        if (RequiredSuccesses <= 0)
-            throw new ArgumentOutOfRangeException(nameof(RequiredSuccesses), "Required number of successes must be greater than zero.");
+        MathArgumentException.ThrowIfNegativeOrZero(RequiredSuccesses, nameof(RequiredSuccesses), "Required number of successes must be greater than zero.");
 
         if (RequiredSuccesses > Successes)
             throw new ArgumentOutOfRangeException(nameof(RequiredSuccesses), "Required successes cannot exceed total successes.");

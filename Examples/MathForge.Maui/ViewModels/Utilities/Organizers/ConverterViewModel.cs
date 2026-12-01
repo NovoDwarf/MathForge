@@ -32,12 +32,11 @@ public partial class ConverterViewModel : BaseViewModel
     [ObservableProperty] public partial CategoryItem? SelectedCategory { get; set; }
     [ObservableProperty] public partial ObservableCollection<CategoryItem> Categories { get; set; } = [];
 
-    
     [ObservableProperty] public partial UnitItem? SelectedFromUnit { get; set; }
     [ObservableProperty] public partial UnitItem? SelectedToUnit { get; set; }
     [ObservableProperty] public partial ObservableCollection<UnitItem> FromUnits { get; set; } = [];
     [ObservableProperty] public partial ObservableCollection<UnitItem> ToUnits { get; set; } = [];
-    
+
     [ObservableProperty] public partial string InputValue { get; set; } = string.Empty;
     [ObservableProperty] public partial string ResultText { get; set; } = string.Empty;
     [ObservableProperty] public partial bool HasResult { get; set; }
@@ -58,7 +57,7 @@ public partial class ConverterViewModel : BaseViewModel
             { "Input", InputValue }
         };
     }
-    
+
     public override void Load(IDictionary<string, object?> parameters)
     {
         if (parameters.TryGetValue("Group", out var group))
@@ -66,17 +65,17 @@ public partial class ConverterViewModel : BaseViewModel
 
         if (parameters.TryGetValue("Category", out var category))
             SelectedCategory = Categories.FirstOrDefault(cat => cat.Id == (category as string));
-        
+
         if (parameters.TryGetValue("FromUnit", out var fromUnit))
             SelectedFromUnit = FromUnits.FirstOrDefault(cat => cat.Id == (fromUnit as string));
-        
+
         if (parameters.TryGetValue("ToUnit", out var toUnit))
             SelectedFromUnit = ToUnits.FirstOrDefault(cat => cat.Id == (toUnit as string));
-        
+
         if (parameters.TryGetValue("Input", out var input))
             SelectedFromUnit = input as UnitItem;
     }
-    
+
     private async Task LoadCategoriesAsync()
     {
         Categories.Clear();

@@ -84,10 +84,7 @@ public sealed partial class FlashlightViewModel : BaseViewModel
     {
         if (!await Flashlight.IsSupportedAsync())
         {
-            await Shell.Current.DisplayAlertAsync(
-                "Уведомление",
-                "Фонарик не поддерживается данным устройством",
-                "ОК");
+            await Shell.Current.DisplayAlertAsync("Уведомление", "Фонарик не поддерживается данным устройством", "ОК");
             return;
         }
 

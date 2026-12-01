@@ -2,6 +2,7 @@
 using SkiaSharp;
 using SkiaSharp.Views.Maui;
 using MathForge.Graphics.Fractals.Geometric;
+using MathForge.LinearAlgebra.Vectors;
 
 namespace MathForge.Maui.Views.Modules.Graphics.Fractals;
 
@@ -11,7 +12,7 @@ public partial class KochCurvePage : ContentPage
 	{
 		InitializeComponent();
 	}
-	
+
 	private float _scale = 1f;
 	private Vector2 _offset = Vector2.Zero;
 
@@ -29,8 +30,8 @@ public partial class KochCurvePage : ContentPage
 			StrokeWidth = 1
 		};
 
-		var start = new Vector2(0, 0);
-		var end = new Vector2(800, 0);
+		var start = new Float2(0, 0);
+		var end = new Float2(800, 0);
 
 		_koch.DrawAdaptive(
 			start,
@@ -47,16 +48,12 @@ public partial class KochCurvePage : ContentPage
 					sb.X, sb.Y,
 					paint);
 			});
-		
+
 		return;
 
-		Vector2 WorldToScreen(Vector2 p) =>
-			new(
-				p.X * _scale + _offset.X,
-				p.Y * _scale + _offset.Y
-			);
+		Float2 WorldToScreen(Float2 p) => new(p.X * _scale + _offset.X, p.Y * _scale + _offset.Y);
 	}
-	
+
 	private void OnTouch(object sender, SKTouchEventArgs e)
 	{
 		if (e.ActionType == SKTouchAction.WheelChanged)

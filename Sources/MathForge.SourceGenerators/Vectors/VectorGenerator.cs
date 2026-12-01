@@ -32,7 +32,7 @@ public sealed class VectorGenerator : IIncrementalGenerator
                                 .CreateSyntaxProvider(static (node, _) => HasVectorAttributeSyntax(node), static (syntaxContext, _) => syntaxContext.SemanticModel.GetDeclaredSymbol((TypeDeclarationSyntax)syntaxContext.Node))
                                 .Where(static symbol => symbol is not null)
                                 .Select(static (symbol, _) => symbol!);
-        
+
         context.RegisterSourceOutput(context.CompilationProvider.Combine(candidates.Collect()), static (productionContext, input) => Execute(productionContext, input.Left, input.Right));
     }
 
@@ -46,7 +46,7 @@ public sealed class VectorGenerator : IIncrementalGenerator
             return;
 
         var registry = new VectorTypeRegistry(models);
-        
+
         var mathEmitter = new VectorMathEmitter();
         var operatorEmitter = new VectorOperatorEmitter(registry);
         var constantsEmitter = new VectorConstantsEmitter();
@@ -101,7 +101,7 @@ public sealed class VectorGenerator : IIncrementalGenerator
             {
                 var hasVectorAttribute = symbol.GetAttributes().Any(static attribute => attribute.AttributeClass?.Name == "VectorAttribute");
 
-                if (hasVectorAttribute) 
+                if (hasVectorAttribute)
                     context.ReportDiagnostic(Diagnostic.Create(VectorDiagnostics.InvalidAttribute, symbol.Locations.FirstOrDefault(), symbol.Name));
 
                 continue;
@@ -119,7 +119,7 @@ public sealed class VectorGenerator : IIncrementalGenerator
 
             if (!IsValidDeclaration(symbol))
             {
-                context.ReportDiagnostic(Diagnostic.Create(VectorDiagnostics.InvalidDeclaration, location, symbol.Name)); 
+                context.ReportDiagnostic(Diagnostic.Create(VectorDiagnostics.InvalidDeclaration, location, symbol.Name));
                 continue;
             }
 
@@ -130,7 +130,7 @@ public sealed class VectorGenerator : IIncrementalGenerator
             {
                 var property = symbol.GetMembers(CoordinateNames[i]).OfType<IPropertySymbol>().FirstOrDefault();
 
-                if (property is null || property.IsStatic || property.Parameters.Length != 0 || property.GetMethod is null || property.DeclaredAccessibility != Accessibility.Public)
+                if (property?.IsStatic != false || property.Parameters.Length != 0 || property.GetMethod is null || property.DeclaredAccessibility != Accessibility.Public)
                 {
                     valid = false;
                     break;
@@ -139,7 +139,7 @@ public sealed class VectorGenerator : IIncrementalGenerator
                 coordinates.Add(property);
             }
 
-            if (!valid || coordinates.Any(property => !SymbolEqualityComparer.Default.Equals(property.Type, coordinates[0].Type)))
+            if (!valid || coordinates.Exists(property => !SymbolEqualityComparer.Default.Equals(property.Type, coordinates[0].Type)))
             {
                 context.ReportDiagnostic(Diagnostic.Create(VectorDiagnostics.InvalidCoordinates, location, symbol.Name, string.Join(", ", CoordinateNames.Take(dimension))));
                 continue;
@@ -171,7 +171,7 @@ public sealed class VectorGenerator : IIncrementalGenerator
 
         return declarations.Length > 0 && declarations.All(declaration => declaration.Modifiers.Any(SyntaxKind.PartialKeyword));
     }
-    
+
     private static bool HasVectorAttributeSyntax(SyntaxNode node)
     {
         if (node is not TypeDeclarationSyntax declaration)
@@ -183,10 +183,10 @@ public sealed class VectorGenerator : IIncrementalGenerator
                           {
                               var name = attribute.Name.ToString();
                               var lastPart = name.Substring(name.LastIndexOf('.') + 1);
-                              return lastPart is "Vector" or "VectorAttribute"; 
+                              return lastPart is "Vector" or "VectorAttribute";
                           });
     }
-    
+
     private static void RemoveDuplicateShapes(SourceProductionContext context, List<VectorModel> models)
     {
         var duplicateGroups = models
@@ -199,7 +199,7 @@ public sealed class VectorGenerator : IIncrementalGenerator
             var duplicates = group.ToArray();
             var existing = duplicates[0];
 
-            foreach (var duplicate in duplicates.Skip(1)) 
+            foreach (var duplicate in duplicates.Skip(1))
                 context.ReportDiagnostic(Diagnostic.Create(VectorDiagnostics.DuplicateVectorShape, duplicate.Symbol.Locations.FirstOrDefault(), duplicate.Symbol.Name, duplicate.Dimension, NumericTypeRules.GetTypeName(group.Key.Kind), existing.Symbol.Name));
 
             foreach (var duplicate in duplicates)

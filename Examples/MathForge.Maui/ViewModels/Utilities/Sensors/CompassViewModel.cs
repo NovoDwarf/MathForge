@@ -12,7 +12,7 @@ public sealed partial class CompassViewModel : BaseViewModel
 	public CompassViewModel(CompassService compass)
 	{
 		_compass = compass;
-		Start();
+		StartAsync();
 	}
 
 	[ObservableProperty]
@@ -24,14 +24,11 @@ public sealed partial class CompassViewModel : BaseViewModel
 	[ObservableProperty]
 	public partial bool IsActive { get; set; }
 
-	private void Start()
+	private async Task StartAsync()
 	{
 		if (!CompassService.IsSupported)
 		{
-			Shell.Current.DisplayAlertAsync(
-				"Уведомление",
-				"Магнитометр не поддерживается данным устройством!",
-				"Ок!");
+			await Shell.Current.DisplayAlertAsync("Уведомление", "Магнитометр не поддерживается данным устройством!", "Ок!");
 			return;
 		}
 

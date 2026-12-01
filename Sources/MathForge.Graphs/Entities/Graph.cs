@@ -11,14 +11,14 @@ public abstract class Graph<TVertex, TEdge> : IMutableGraph<TVertex, TEdge>
 
 	protected readonly Dictionary<TVertex, HashSet<TVertex>> Adjacency = [];
 	protected readonly Dictionary<TVertex, HashSet<TEdge>> OutgoingEdges = [];
-	
+
 	public IEnumerable<TVertex> Vertices => VertexSet;
 	public IEnumerable<TEdge> Edges => EdgeSet;
 
 	public int VertexCount => VertexSet.Count;
 
 	public int EdgeCount => EdgeSet.Count;
-	
+
 	public abstract void AddEdge(TEdge edge);
 
 	public virtual void AddVertex(TVertex vertex)
@@ -29,7 +29,7 @@ public abstract class Graph<TVertex, TEdge> : IMutableGraph<TVertex, TEdge>
 		Adjacency.Add(vertex, []);
 		OutgoingEdges.Add(vertex, []);
 	}
-	
+
 	public virtual IEnumerable<TVertex> GetNeighbors(TVertex vertex)
 	{
 		return Adjacency.TryGetValue(vertex, out var neighbors)

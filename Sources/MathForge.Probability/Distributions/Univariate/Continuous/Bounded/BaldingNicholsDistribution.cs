@@ -8,23 +8,23 @@ namespace MathForge.Distributions.Univariate.Continuous.Bounded;
 public partial class BaldingNicholsDistribution : Distribution
 {
     public override double Expected => P;
-    
+
     public override double Mean => P;
-    
+
     public override double Median => GetMedian();
-    
+
     public override double Mode => GetMode();
-    
+
     public override double Variance => GetVariance();
-    
+
     public override double Skewness => GetSkewness();
-    
+
     public override double Kurtosis => GetKurtosis();
-    
+
     public override double StandardDeviation => Math.Sqrt(Variance);
-    
+
     public override double Minimum => 0.0;
-    
+
     public override double Maximum => 1.0;
 
     [EntityParameter(nameof(P))]
@@ -242,7 +242,6 @@ public partial class BaldingNicholsDistribution : Distribution
         return (low + high) / 2.0;
     }
 
-   
     private static double SampleBeta(IRandom random, double alpha, double beta)
     {
         var x = SampleGamma(random, alpha);

@@ -75,8 +75,7 @@ public sealed class WeilerAthertonClipper : IPolygonClipper
 			{
 				var clipEnd = clipStart.Next!;
 
-				if (!TryIntersect(subjectStart.Position, subjectEnd.Position, clipStart.Position, clipEnd.Position,
-					    out var intersection))
+				if (!TryIntersect(subjectStart.Position, subjectEnd.Position, clipStart.Position, clipEnd.Position, out var intersection))
 					continue;
 
 				var subjectIntersection = new Vertex(intersection) { IsIntersection = true };
@@ -163,27 +162,24 @@ public sealed class WeilerAthertonClipper : IPolygonClipper
 			var current = start;
 			var onSubject = true;
 
-			while (true)
-			{
-				if (current.Visited && current == start)
-					break;
+            while (!current.Visited || current != start)
+            {
+                current.Visited = true;
+                polygon.Add(current.Position);
 
-				current.Visited = true;
-				polygon.Add(current.Position);
+                if (current.IsIntersection)
+                {
+                    current = current.Corresponding!;
+                    onSubject = !onSubject;
+                }
 
-				if (current.IsIntersection)
-				{
-					current = current.Corresponding!;
-					onSubject = !onSubject;
-				}
+                current = current.Next!;
 
-				current = current.Next!;
+                if (current == start && onSubject)
+                    break;
+            }
 
-				if (current == start && onSubject)
-					break;
-			}
-
-			if (polygon.Count > 0)
+            if (polygon.Count > 0)
 				yield return polygon;
 		}
 	}

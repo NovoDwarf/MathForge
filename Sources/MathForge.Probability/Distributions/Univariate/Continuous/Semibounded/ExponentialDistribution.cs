@@ -11,23 +11,23 @@ namespace MathForge.Distributions.Univariate.Continuous.Semibounded;
 public partial class ExponentialDistribution : Distribution
 {
     public override double Expected => 1.0 / Rate;
-    
+
     public override double Mean => 1.0 / Rate;
-    
+
     public override double Median => Math.Log(2) / Rate;
-    
+
     public override double Mode => 0;
-    
+
     public override double Variance => 1.0 / (Rate * Rate);
-    
+
     public override double Skewness => 2;
-    
+
     public override double Kurtosis => 6;
-    
+
     public override double StandardDeviation => 1.0 / Rate;
-    
+
     public override double Minimum => 0;
-    
+
     public override double Maximum => double.PositiveInfinity;
 
     [EntityParameter(nameof(Rate))]
@@ -35,17 +35,17 @@ public partial class ExponentialDistribution : Distribution
     public double Rate { get; private set; } = 1;
 
     public double Scale => 1 / Rate;
-    
+
     public override double Sample(IRandom random)
     {
         var u = random.Next();
-        
+
         return -Math.Log(u) / Rate;
     }
-    
+
     public override double Quantile(double p)
     {
-        MathArgumentException.ThrowIfNotInRange(p, new Range<double>(0, 1, BoundType.Exclusive, BoundType.Exclusive));
+        MathArgumentException.ThrowIfNotInRange(p, Range.New(0, 1, BoundType.Exclusive, BoundType.Exclusive));
 
         return p switch
         {
@@ -70,7 +70,7 @@ public partial class ExponentialDistribution : Distribution
 
         return 1 - Math.Exp(-Rate * x);
     }
-    
+
     public override string ToString() => $"Expo Distribution [Rate = {Rate}]";
 
     public override bool Equals(object? obj) => obj is ExponentialDistribution other && Rate == other.Rate;
@@ -79,6 +79,6 @@ public partial class ExponentialDistribution : Distribution
 
     protected override void Validate()
     {
-        
+
     }
 }

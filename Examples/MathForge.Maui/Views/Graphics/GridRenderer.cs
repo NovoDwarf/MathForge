@@ -132,7 +132,7 @@ public class GridRenderer
 
     private void DrawReferenceLine(SKCanvas canvas, GridModel model, int pixelScale, GridStyle style, float zoom)
     {
-        if (model.ReferenceStart is null || model.ReferenceEnd is null) 
+        if (model.ReferenceStart is null || model.ReferenceEnd is null)
             return;
 
         var p1 = (SKPoint)model.ReferenceStart;

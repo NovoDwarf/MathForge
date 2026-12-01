@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using MathForge.Numerics.Exceptions;
+using System.ComponentModel.DataAnnotations;
 using MathForge.Core.Attributes;
 using MathForge.Functions.Simple;
 using MathForge.Random.Generators;
@@ -10,46 +11,45 @@ namespace MathForge.Distributions.Univariate.Continuous.Semibounded;
 public partial class NormalTruncatedDistribution : Distribution
 {
     public override double Expected => GetMean();
-    
+
     public override double Mean => GetMean();
-    
+
     public override double Median => Quantile(0.5);
-    
+
     public override double Mode => GetMode();
-    
+
     public override double Variance => GetVariance();
-    
+
     public override double Skewness => GetSkewness();
-    
+
     public override double Kurtosis => GetKurtosis();
-    
+
     public override double StandardDeviation => Math.Sqrt(Variance);
-    
+
     public override double Minimum => _minimum;
-    
+
     public override double Maximum => _maximum;
 
     [EntityParameter(nameof(Mean))]
     [Range(double.NegativeInfinity, double.PositiveInfinity)]
     private double _mean = 0;
-    
+
     [EntityParameter(nameof(StandardDeviation))]
     [Range(0, double.PositiveInfinity)]
     private double _standardDeviation = 1;
-    
+
     [EntityParameter(nameof(Minimum))]
     [Range(double.NegativeInfinity, double.PositiveInfinity)]
     private double _minimum = 0;
-    
+
     [EntityParameter(nameof(Maximum))]
     [Range(double.NegativeInfinity, double.PositiveInfinity)]
     private double _maximum = 1;
 
     protected override void Validate()
     {
-        if (_standardDeviation <= 0)
-            throw new ArgumentOutOfRangeException(nameof(_standardDeviation), "Standard deviation must be positive");
-        
+        MathArgumentException.ThrowIfNegativeOrZero(_standardDeviation, nameof(_standardDeviation), "Standard deviation must be positive");
+
         if (_minimum >= _maximum)
             throw new ArgumentOutOfRangeException(nameof(_minimum), "Min must be less than max");
     }
@@ -65,7 +65,7 @@ public partial class NormalTruncatedDistribution : Distribution
 
         return x;
     }
-    
+
     public override double Quantile(double p)
     {
         if (p <= 0) return _minimum;
@@ -73,7 +73,7 @@ public partial class NormalTruncatedDistribution : Distribution
 
         var normalCDFMin = NormalCDF(_minimum, _mean, _standardDeviation);
         var normalCDFMax = NormalCDF(_maximum, _mean, _standardDeviation);
-        
+
         var quantileNormal = normalCDFMin + p * (normalCDFMax - normalCDFMin);
         return _mean + _standardDeviation * InverseNormalCDF(quantileNormal);
     }
@@ -86,7 +86,7 @@ public partial class NormalTruncatedDistribution : Distribution
         var normalPDF = NormalPDF(x, _mean, _standardDeviation);
         var normalCDFMin = NormalCDF(_minimum, _mean, _standardDeviation);
         var normalCDFMax = NormalCDF(_maximum, _mean, _standardDeviation);
-        
+
         return normalPDF / (normalCDFMax - normalCDFMin);
     }
 
@@ -100,7 +100,7 @@ public partial class NormalTruncatedDistribution : Distribution
         var normalCDFX = NormalCDF(x, _mean, _standardDeviation);
         var normalCDFMin = NormalCDF(_minimum, _mean, _standardDeviation);
         var normalCDFMax = NormalCDF(_maximum, _mean, _standardDeviation);
-        
+
         return (normalCDFX - normalCDFMin) / (normalCDFMax - normalCDFMin);
     }
 
@@ -116,7 +116,7 @@ public partial class NormalTruncatedDistribution : Distribution
         var z = (x - mean) / (stdDev * Math.Sqrt(2));
         return 0.5 * (1 + ErrorFunction.Calculate(z));
     }
-    
+
     private static double InverseNormalCDF(double p)
     {
         if (p <= 0 || p >= 1)
@@ -167,16 +167,16 @@ public partial class NormalTruncatedDistribution : Distribution
                                                _minimum == other._minimum && _maximum == other._maximum;
 
     public override int GetHashCode() => HashCode.Combine(_mean, _standardDeviation, _minimum, _maximum);
-    
+
     private double GetMean()
     {
         var alpha = (_minimum - _mean) / _standardDeviation;
         var beta = (_maximum - _mean) / _standardDeviation;
-        
+
         var z = NormalCDF(beta, 0, 1) - NormalCDF(alpha, 0, 1);
         var phiAlpha = NormalPDF(alpha, 0, 1);
         var phiBeta = NormalPDF(beta, 0, 1);
-        
+
         return _mean + _standardDeviation * (phiAlpha - phiBeta) / z;
     }
 
@@ -184,25 +184,25 @@ public partial class NormalTruncatedDistribution : Distribution
     {
         if (_mean >= _minimum && _mean <= _maximum)
             return _mean;
-            
+
         if (_mean < _minimum)
             return _minimum;
-            
+
         return _maximum;
     }
-    
+
     private double GetVariance()
     {
         var alpha = (_minimum - _mean) / _standardDeviation;
         var beta = (_maximum - _mean) / _standardDeviation;
-        
+
         var z = NormalCDF(beta, 0, 1) - NormalCDF(alpha, 0, 1);
         var phiAlpha = NormalPDF(alpha, 0, 1);
         var phiBeta = NormalPDF(beta, 0, 1);
-        
+
         var term1 = (alpha * phiAlpha - beta * phiBeta) / z;
         var term2 = Math.Pow((phiAlpha - phiBeta) / z, 2);
-        
+
         return _standardDeviation * _standardDeviation * (1 + term1 - term2);
     }
 
@@ -210,21 +210,21 @@ public partial class NormalTruncatedDistribution : Distribution
     {
         var alpha = (_minimum - _mean) / _standardDeviation;
         var beta = (_maximum - _mean) / _standardDeviation;
-        
+
         var z = NormalCDF(beta, 0, 1) - NormalCDF(alpha, 0, 1);
         var phiAlpha = NormalPDF(alpha, 0, 1);
         var phiBeta = NormalPDF(beta, 0, 1);
-        
+
         var delta = (phiAlpha - phiBeta) / z;
         var gamma = (alpha * phiAlpha - beta * phiBeta) / z;
-        
+
         var term1 = (alpha * alpha * phiAlpha - beta * beta * phiBeta) / z;
         var term2 = 3 * gamma;
         var term3 = 2 * delta * delta * delta;
-        
+
         var numerator = term1 - term2 + term3;
         var denominator = Math.Pow(1 + gamma - delta * delta, 1.5);
-        
+
         return numerator / denominator;
     }
 
@@ -232,24 +232,24 @@ public partial class NormalTruncatedDistribution : Distribution
     {
         var alpha = (_minimum - _mean) / _standardDeviation;
         var beta = (_maximum - _mean) / _standardDeviation;
-        
+
         var z = NormalCDF(beta, 0, 1) - NormalCDF(alpha, 0, 1);
         var phiAlpha = NormalPDF(alpha, 0, 1);
         var phiBeta = NormalPDF(beta, 0, 1);
-        
+
         var delta = (phiAlpha - phiBeta) / z;
         var gamma = (alpha * phiAlpha - beta * phiBeta) / z;
-        
+
         var term1 = (alpha * alpha * alpha * phiAlpha - beta * beta * beta * phiBeta) / z;
         var term2 = 4 * (alpha * alpha * phiAlpha - beta * beta * phiBeta) / z;
         var term3 = 6 * (alpha * phiAlpha - beta * phiBeta) / z;
         var term4 = 3 * (1 + gamma - delta * delta) * (1 + gamma - delta * delta);
         var term5 = 6 * delta * delta * (1 + gamma);
         var term6 = 4 * delta * delta * delta * delta;
-        
+
         var numerator = term1 - term2 + term3 + term4 - term5 + term6;
         var denominator = Math.Pow(1 + gamma - delta * delta, 2);
-        
+
         return numerator / denominator - 3;
     }
 }

@@ -1,66 +1,39 @@
 # MathForge
 
+MathForge is a collection of .NET libraries for mathematics, numerical methods, probability, graphics, and related domains.
+
 > [!WARNING]
-> This project was created for educational purposes and is still under development. It may contain bugs, incomplete features, and architectural flaws. The code is not production-ready and should be used with caution.
+> This is an educational project under active development. APIs and implementations may change and are not production-ready.
 
-A modular .NET mathematical library providing a collection of tools for mathematics, numerical computing, probability, graphics, cryptography, and other computational domains.
+## Libraries
 
-MathForge is designed as a collection of independent modules that can be used separately or combined to build mathematical applications, simulations, research tools, and other software projects.
+- [MathForge.Core](Sources/MathForge.Core/README.md) � Shared MathForge abstractions and resources.
+- [MathForge.Cryptography](Sources/MathForge.Cryptography/README.md) � Cryptography-related implementations.
+- [MathForge.Graphics](Sources/MathForge.Graphics/README.md) � Graphics algorithms, clipping, color, and fractals.
+- [MathForge.Graphs](Sources/MathForge.Graphs/README.md) � Graph structures and algorithms.
+- [MathForge.Mathematics](Sources/MathForge.Mathematics/README.md) � Mathematical types, vectors, geometry, and numeric utilities.
+- [MathForge.Numerical](Sources/MathForge.Numerical/README.md) � Numerical methods and functions.
+- [MathForge.Optimization](Sources/MathForge.Optimization/README.md) � Optimization algorithms, including golden-section search.
+- [MathForge.Physics](Sources/MathForge.Physics/README.md) � Physics models and calculations.
+- [MathForge.Probability](Sources/MathForge.Probability/README.md) � Probability distributions and sampling.
+- [MathForge.Procedural](Sources/MathForge.Procedural/README.md) � Procedural generation and noise.
+- [MathForge.Processing](Sources/MathForge.Processing/README.md) � Data processing and sorting algorithms.
+- [MathForge.Random](Sources/MathForge.Random/README.md) � Random number generation abstractions and implementations.
+- [MathForge.Statistics](Sources/MathForge.Statistics/README.md) � Descriptive statistics and list extensions.
 
-## Features
+Other projects in `Sources` are experimental, empty, or internal build tools.
 
-- Modular architecture with independent libraries.
-- Mathematical and numerical computing.
-- Probability distributions and statistical tools.
-- Cryptography and data processing.
-- Graphics and computational geometry.
-- Machine learning and optimization.
-- Graphs and dependency-related utilities.
-- Source generators and dependency injection support.
+## Build and test
 
-## Modules
+The release subset targets .NET 10 and .NET 11. Install both SDKs, then run:
 
-### Core
+```sh
+dotnet build MathForge.CI.slnx -c Release
+dotnet test MathForge.CI.slnx -c Release
+```
 
-| Module | Description |
-|---|---|
-| [MathForge.Core](Sources/MathForge.Core/README.md) | Core abstractions and shared functionality. |
-| [MathForge.Mathematics](Sources/MathForge.Mathematics/README.md) | Main mathematical entities: vectors, geometry, . |
-
-### Submodules
-
-| Module                      | Description                                                                   |
-|----------------------------------------------------------------------------------------|-------------------------------------------------------------------------------|
-| [MathForge.Ballistics](Sources/MathForge.Ballistics/README.md)     | Ballistics-related calculations and mathematical models.                      |
-| [MathForge.Compression](Sources/MathForge.Compression/README.md)    | Data compression utilities and algorithms.                                    |
-| [MathForge.Cryptography](Sources/MathForge.Cryptography/README.md)     | Cryptographic algorithms and related functionality.                           |
-| [MathForge.Graphics](Sources/MathForge.Graphics/README.md)        | Graphics, geometry, and computational visualization utilities.                |
-| [MathForge.Graphs](Sources/MathForge.Graphs/README.md)        | Graph structures and graph-related algorithms.                                |
-| [MathForge.MachineLearning](Sources/MathForge.MachineLearning/README.md)  | Machine learning algorithms and supporting mathematical tools.                |
-| [MathForge.Numerical](Sources/MathForge.Numerical/README.md)        | Numerical methods and computational mathematics.                              |
-| [MathForge.Optimization](Sources/MathForge.Optimization/README.md)     | Optimization algorithms and mathematical optimization tools.                  |
-| [MathForge.Physics](Sources/MathForge.Physics/README.md)   | Physics-related calculations and mathematical models.                 |
-| [MathForge.Probability](Sources/MathForge.Probability/README.md)      | Probability distributions, statistics, and probability-related functionality. |
-| [MathForge.Processing](Sources/MathForge.Processing/README.md)       | Data processing and computational utilities.                                  |
-| [MathForge.Random](Sources/MathForge.Random/README.md)       | Random number generators and etc.                                 |
-| [MathForge.StochasticProcesses](Sources/MathForge.StochasticProcesses/README.md)       | Stochastic processes and etc.                                  |
-| [MathForge.System](Sources/MathForge.System/README.md)           | System-level mathematical and computational utilities.                        |
-
-### Additional
-
-| Module | Description |
-|---|---|
-| [MathForge.SourceGenerators](Sources/MathForge.SourceGenerators/README.md)| Source generators for improving development workflows. |
-| [MathForge.DependencyInjection](Sources/MathForge.DependencyInjection/README.md) | Dependency injection integration and utilities. |
-
-## MathForge.Maui
-
-`MathForge.Maui` is a .NET MAUI showcase application for the MathForge ecosystem.
-
-It provides a visual interface for exploring and demonstrating the functionality of the MathForge modules.
-
-The application serves as a showcase for mathematical algorithms, calculations, visualizations, and other capabilities provided by the library.
+The MAUI example is built separately and requires the appropriate workload.
 
 ## License
 
-[**MathForge**]() is licensed under the [**MIT License**](), see [LICENSE](LICENSE) for more information.
+[MIT](LICENSE)

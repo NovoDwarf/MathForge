@@ -11,7 +11,7 @@ public readonly partial record struct Float3
 		Y = y;
 		Z = z;
 	}
-	
+
 	public Float3(double x, double y, double z)
 	{
 		X = (float)x;

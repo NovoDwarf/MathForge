@@ -1,4 +1,5 @@
-﻿using MathForge.Core.Attributes;
+﻿using MathForge.Numerics.Exceptions;
+using MathForge.Core.Attributes;
 using MathForge.Functions.Simple;
 using MathForge.Random.Generators;
 
@@ -8,39 +9,38 @@ namespace MathForge.Distributions.Univariate.Continuous.Semibounded;
 public partial class NormalLogDistribution : Distribution
 {
     public override double Expected => Math.Exp(_mean + _standardDeviation * _standardDeviation / 2);
-    
+
     public override double Mean => Math.Exp(_mean + _standardDeviation * _standardDeviation / 2);
-    
+
     public override double Median => Math.Exp(_mean);
-    
+
     public override double Mode => Math.Exp(_mean - _standardDeviation * _standardDeviation);
-    
+
     public override double Variance => GetVariance();
-    
+
     public override double Skewness => GetSkewness();
-    
+
     public override double Kurtosis => GetKurtosis();
-    
+
     public override double StandardDeviation => Math.Sqrt(Variance);
-    
+
     public override double Minimum => 0;
-    
+
     public override double Maximum => double.PositiveInfinity;
-    
+
     public double GeometricMean => Math.Exp(_mean);
-    
+
     public double HarmonicMean => Math.Exp(_mean - _standardDeviation * _standardDeviation / 2);
-    
+
     [EntityParameter(nameof(Mean))]
     private double _mean = 0;
-    
+
     [EntityParameter(nameof(StandardDeviation))]
     private double _standardDeviation = 1;
 
     protected override void Validate()
     {
-        if (_standardDeviation <= 0)
-            throw new ArgumentOutOfRangeException(nameof(_standardDeviation), "Standard deviation must be positive");
+        MathArgumentException.ThrowIfNegativeOrZero(_standardDeviation, nameof(_standardDeviation), "Standard deviation must be positive");
     }
 
     public override double Sample(IRandom random)
@@ -60,7 +60,7 @@ public partial class NormalLogDistribution : Distribution
         var z = InverseNormalCDF(p);
         return Math.Exp(_mean + _standardDeviation * z);
     }
-    
+
     public override double ProbabilityDensity(double x)
     {
         if (x <= 0)
@@ -68,7 +68,7 @@ public partial class NormalLogDistribution : Distribution
 
         var numerator = Math.Exp(-Math.Pow(Math.Log(x) - _mean, 2) / (2 * _standardDeviation * _standardDeviation));
         var denominator = x * _standardDeviation * Math.Sqrt(2 * Math.PI);
-        
+
         return numerator / denominator;
     }
 
@@ -80,7 +80,7 @@ public partial class NormalLogDistribution : Distribution
         var z = (Math.Log(x) - _mean) / _standardDeviation;
         return 0.5 * (1 + ErrorFunction.Calculate(z / Math.Sqrt(2)));
     }
-    
+
     private static double InverseNormalCDF(double p)
     {
         if (p <= 0 || p >= 1)
@@ -123,19 +123,19 @@ public partial class NormalLogDistribution : Distribution
                    (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
         }
     }
-    
+
     public override string ToString() => $"Normal Log Distribution [Mean = {_mean}, StdDev = {_standardDeviation}]";
 
     public override bool Equals(object? obj) => obj is NormalLogDistribution other && _mean == other._mean && _standardDeviation == other._standardDeviation;
 
     public override int GetHashCode() => HashCode.Combine(_mean, _standardDeviation);
-    
+
     private double GetVariance()
     {
         var expSigmaSq = Math.Exp(_standardDeviation * _standardDeviation);
         return (expSigmaSq - 1) * Math.Exp(2 * _mean + _standardDeviation * _standardDeviation);
     }
-    
+
     private double GetSkewness()
     {
         var expSigmaSq = Math.Exp(_standardDeviation * _standardDeviation);
@@ -148,7 +148,7 @@ public partial class NormalLogDistribution : Distribution
         var exp2SigmaSq = Math.Exp(2 * _standardDeviation * _standardDeviation);
         var exp3SigmaSq = Math.Exp(3 * _standardDeviation * _standardDeviation);
         var exp4SigmaSq = Math.Exp(4 * _standardDeviation * _standardDeviation);
-            
+
         return exp4SigmaSq + 2 * exp3SigmaSq + 3 * exp2SigmaSq - 6;
     }
 }

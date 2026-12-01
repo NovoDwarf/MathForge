@@ -17,9 +17,9 @@ public sealed class EntityParameterGenerator : IIncrementalGenerator
         public ITypeSymbol Type { get; } = Type;
         public bool IsWritable { get; } = IsWritable;
     }
-    
+
     private const string AttributeMetadataName = "MathForge.Core.Attributes.EntityParameterAttribute";
-    
+
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
         var types = context.SyntaxProvider.ForAttributeWithMetadataName(
@@ -123,8 +123,7 @@ public sealed class EntityParameterGenerator : IIncrementalGenerator
         }
 
         builder.Append("partial class ")
-            .Append(type.Name)
-            .AppendLine();
+            .AppendLine(type.Name);
         builder.AppendLine("{");
 
         GenerateObjectSet(builder, parameters);

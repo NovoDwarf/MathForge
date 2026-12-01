@@ -30,7 +30,7 @@ internal sealed class VectorMathEmitter
 
         return string.Join("\n\n", members);
     }
-    
+
     private static string EmitDot(VectorModel model)
     {
         var typeName = GeneratorUtils.GetTypeName(model.Symbol);
@@ -48,7 +48,7 @@ internal sealed class VectorMathEmitter
 
         return $"public {lengthType} LengthSquared => {expression};";
     }
-    
+
     private static string EmitLength(VectorModel model)
     {
         var lengthType = NumericTypeRules.GetLengthType(model);
@@ -61,19 +61,19 @@ internal sealed class VectorMathEmitter
             _ => throw new InvalidOperationException($"Unsupported length type: {lengthType}")
         };
     }
-    
+
     private static string EmitDistance(VectorModel model, bool squared)
     {
         var typeName = GeneratorUtils.GetTypeName(model.Symbol);
         var lengthType = NumericTypeRules.GetLengthType(model);
         var name = squared ? "DistanceSquared" : "Distance";
-       
+
         var differences = string.Join("\n", GetDistanceDifferences(model)
             .Select((difference, index) => $"    var delta{index} = {difference};"));
-       
+
         var sum = string.Join(" + ", Enumerable.Range(0, model.Dimension)
             .Select(index => $"delta{index} * delta{index}"));
-      
+
         var result = squared ? sum : $"global::System.Math.Sqrt((double)({sum}))";
 
         return $$"""
@@ -122,7 +122,7 @@ internal sealed class VectorMathEmitter
                     ({scalarType})(a.X * b.Y - a.Y * b.X));
             """;
     }
-    
+
     private static string EmitNormalize(VectorModel model, VectorTypeRegistry registry)
     {
         var kind = NumericTypeRules.GetKind(model.ScalarType);
@@ -137,16 +137,16 @@ internal sealed class VectorMathEmitter
 
         var resultType = GeneratorUtils.GetTypeName(resultVector.Symbol);
         var scalarType = NumericTypeRules.GetTypeName(resultKind);
-       
+
         var scale = model.Coordinates.Select(coordinate => $"global::System.Math.Abs((double){coordinate.Name})")
             .Aggregate((left, right) => $"global::System.Math.Max({left}, {right})");
-        
+
         var scaledCoordinates = string.Join("\n", model.Coordinates.Select((coordinate, index) =>
             $"    var component{index} = (double){coordinate.Name} / scale;"));
-      
+
         var lengthSquared = string.Join(" + ", Enumerable.Range(0, model.Dimension)
             .Select(index => $"component{index} * component{index}"));
-      
+
         var arguments = string.Join(", ", Enumerable.Range(0, model.Dimension)
             .Select(index => $"({scalarType})(component{index} / length)"));
 

@@ -12,5 +12,5 @@ public static class PropertiesDiagnostics
 			defaultSeverity: DiagnosticSeverity.Error,
 			isEnabledByDefault: true,
 			description: "Error generating properties for {0}: {1}.");
-	
+
 }

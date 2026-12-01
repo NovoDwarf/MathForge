@@ -8,7 +8,7 @@ public partial class NumericalPage : ContentPage, ILightPage
 	{
 		InitializeComponent();
 	}
-	
+
 	public string Route => "Algorithms/Functions";
-	
+
 }

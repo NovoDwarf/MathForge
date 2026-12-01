@@ -1,3 +1,4 @@
+using JetBrains.Annotations;
 using MathForge.Functions.Internals.RiemannZeta;
 using MathForge.Numerics.Exceptions;
 
@@ -5,6 +6,7 @@ namespace MathForge.Functions.Simple;
 
 public static class RiemannZetaFunction
 {
+	[Pure]
 	public static double Calculate(double s, RiemannZetaAlgorithm algorithm = RiemannZetaAlgorithm.Auto)
 	{
 		MathArgumentException.ThrowIfIsNaN(s);
@@ -30,7 +32,7 @@ public static class RiemannZetaFunction
 
 	private static double CalculateAnalyticContinuation(double s)
 	{
-		// TODO:
+		// TODO: implement
 		throw new NotImplementedException();
 	}
 }

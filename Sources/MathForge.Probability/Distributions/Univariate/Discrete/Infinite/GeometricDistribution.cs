@@ -7,30 +7,30 @@ namespace MathForge.Distributions.Univariate.Discrete.Infinite;
 public partial class GeometricDistribution : Distribution
 {
     public override double Expected => 1.0 / Probability;
-    
+
     public override double Mean => 1.0 / Probability;
-    
+
     public override double Median => Math.Ceiling(-Math.Log(2) / Math.Log(1 - Probability));
-    
+
     public override double Mode => 1;
-    
+
     public override double Variance => (1 - Probability) / (Probability * Probability);
-    
+
     public override double Skewness => (2 - Probability) / Math.Sqrt(1 - Probability);
-    
+
     public override double Kurtosis => 6 + (Probability * Probability) / (1 - Probability);
-    
+
     public override double StandardDeviation => Math.Sqrt(Variance);
-    
+
     public override double Minimum => 1;
-    
+
     public override double Maximum => double.PositiveInfinity;
 
     [EntityParameter(nameof(Probability))]
     public double Probability { get; set; }
 
     public double Q => 1 - Probability;
-    
+
     public override double Sample(IRandom random) => Math.Floor(Math.Log(1 - random.NextDouble()) / Math.Log(1 - Probability)) + 1;
 
     public override double Quantile(double p)
@@ -45,11 +45,11 @@ public partial class GeometricDistribution : Distribution
             _ => Math.Ceiling(Math.Log(1 - p) / Math.Log(1 - Probability))
         };
     }
-    
+
     public override double ProbabilityDensity(double x)
     {
         var k = (int)Math.Floor(x);
-        
+
         if (k < 1 || x != k)
             return 0;
 
@@ -81,6 +81,6 @@ public partial class GeometricDistribution : Distribution
 
     protected override void Validate()
     {
-        
+
     }
 }

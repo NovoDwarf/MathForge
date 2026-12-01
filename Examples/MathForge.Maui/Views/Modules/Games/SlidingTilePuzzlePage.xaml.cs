@@ -140,7 +140,7 @@ public partial class SlidingTilePuzzlePage : ContentPage
                 _viewModel.AddRandomTile();
                 GameCanvas.InvalidateSurface();
             };
-            
+
             Main.GestureRecognizers.Add(swipe);
         }
     }

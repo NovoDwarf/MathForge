@@ -6,8 +6,8 @@ public partial class CryptographyPage : ContentPage
 	{
 		InitializeComponent();
 	}
-	
+
 	public string Route => "Algorithms/Cryptography";
-	
+
 
 }

@@ -9,6 +9,6 @@ public partial class ModulesPage : ContentPage, ILightPage
 	{
 		InitializeComponent();
 	}
-	
+
 	public string Route => Routes.ModulesRoute;
 }
