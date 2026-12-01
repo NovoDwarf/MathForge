@@ -77,6 +77,15 @@ public static class MathArgumentException
         if (number == TNumber.Zero)
             throw new ArgumentOutOfRangeException(paramName, number, message);
     }
+    
+    /// <summary>Throws when the value not equals zero.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The value satisfies the guard condition.</exception>
+    public static void ThrowIfNotZero<TNumber>(TNumber number, [CallerArgumentExpression(nameof(number))] string? paramName = null, string message = "Value must be zero.")
+        where TNumber : INumber<TNumber>
+    {
+        if (number != TNumber.Zero)
+            throw new ArgumentOutOfRangeException(paramName, number, message);
+    }
 
     /// <summary>Throws when the value is less than zero.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The value satisfies the guard condition.</exception>
@@ -148,5 +157,52 @@ public static class MathArgumentException
     {
         if (number >= other)
             throw new ArgumentOutOfRangeException(paramName, number, message ?? $"Value must be less than {other}.");
+    }
+    
+    public static void ThrowIfTrue(bool value, [CallerArgumentExpression(nameof(value))] string? paramName = null, string? message = null)
+    {
+        if (value)
+            throw new ArgumentOutOfRangeException(paramName, value, message ?? "Value must be false.");
+    }
+    
+    public static void ThrowIfFalse(bool value, [CallerArgumentExpression(nameof(value))] string? paramName = null, string? message = null)
+    {
+        if (!value)
+            throw new ArgumentOutOfRangeException(paramName, value, message ?? "Value must be true.");
+    }
+    
+    public static void ThrowIfNotPowerOfTwo<TNumber>(TNumber number, [CallerArgumentExpression(nameof(number))] string? paramName = null, string? message = null)
+        where TNumber : IBinaryInteger<TNumber>
+    {
+        if (!TNumber.IsPow2(number))
+            throw new ArgumentOutOfRangeException(paramName, number, message ?? "Value must be a power of two.");
+    }
+
+    public static void ThrowIfEven<TNumber>(TNumber number, [CallerArgumentExpression(nameof(number))] string? paramName = null, string? message = null)
+        where TNumber : IBinaryInteger<TNumber>
+    {
+        if (TNumber.IsEvenInteger(number))
+            throw new ArgumentOutOfRangeException(paramName, number, message ?? "Value must be odd.");
+    }
+
+    public static void ThrowIfOdd<TNumber>(TNumber number, [CallerArgumentExpression(nameof(number))] string? paramName = null, string? message = null)
+        where TNumber : IBinaryInteger<TNumber>
+    {
+        if (TNumber.IsOddInteger(number))
+            throw new ArgumentOutOfRangeException(paramName, number, message ?? "Value must be even.");
+    }
+
+    public static void ThrowIfEquals<TNumber>(TNumber number, TNumber other, [CallerArgumentExpression(nameof(number))] string? paramName = null, string? message = null)
+        where TNumber : INumber<TNumber>
+    {
+        if (number == other)
+            throw new ArgumentOutOfRangeException(paramName, number, message ?? $"Value must not be equal to {other}.");
+    }
+    
+    public static void ThrowIfNotEquals<TNumber>(TNumber number, TNumber other, [CallerArgumentExpression(nameof(number))] string? paramName = null, string? message = null)
+        where TNumber : INumber<TNumber>
+    {
+        if (number != other)
+            throw new ArgumentOutOfRangeException(paramName, number, message ?? $"Value must be equal {other}.");
     }
 }
