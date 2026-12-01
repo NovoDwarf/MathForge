@@ -1,6 +1,7 @@
 ﻿using MathForge.Numerics.Exceptions;
 using MathForge.Core;
 using MathForge.Core.Attributes;
+using MathForge.Random.Abstractions;
 using MathForge.Random.Generators;
 
 namespace MathForge.Distributions.Circular.Bivariate;

@@ -1,7 +1,8 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using MathForge.Core.Attributes;
 using MathForge.LinearAlgebra.Vectors;
 using MathForge.Numerics.Exceptions;
+using MathForge.Random.Abstractions;
 using MathForge.Random.Generators;
 
 

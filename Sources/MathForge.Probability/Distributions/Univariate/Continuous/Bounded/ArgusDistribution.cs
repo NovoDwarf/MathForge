@@ -1,5 +1,6 @@
 ﻿using MathForge.Numerics.Exceptions;
 using MathForge.Core.Attributes;
+using MathForge.Random.Abstractions;
 using MathForge.Random.Generators;
 
 namespace MathForge.Distributions.Univariate.Continuous.Bounded;

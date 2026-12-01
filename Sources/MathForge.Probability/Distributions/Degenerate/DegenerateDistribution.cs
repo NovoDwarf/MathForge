@@ -2,6 +2,7 @@
 using MathForge.Core.Attributes;
 using MathForge.LinearAlgebra.Vectors;
 using MathForge.Numerics.Exceptions;
+using MathForge.Random.Abstractions;
 using MathForge.Random.Generators;
 using MathForge.Utilities;
 using Range = MathForge.LinearAlgebra.Vectors.Range;

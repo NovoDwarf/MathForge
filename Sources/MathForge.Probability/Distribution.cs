@@ -1,5 +1,5 @@
 using MathForge.Core;
-using MathForge.Random.Generators;
+using MathForge.Random.Abstractions;
 
 namespace MathForge;
 

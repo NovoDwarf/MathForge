@@ -1,4 +1,5 @@
 ﻿using MathForge.Core.Attributes;
+using MathForge.Random.Abstractions;
 using MathForge.Random.Generators;
 
 namespace MathForge.Distributions.Univariate.Discrete.Infinite;

@@ -1,6 +1,7 @@
 ﻿using MathForge.Numerics.Exceptions;
 using MathForge.Core.Attributes;
-using MathForge.Functions.Simple;
+using MathForge.Functions.Specials;
+using MathForge.Random.Abstractions;
 using MathForge.Random.Generators;
 using MathForge.Sampling.Transforms;
 

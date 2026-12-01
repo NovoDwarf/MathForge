@@ -1,6 +1,7 @@
 ﻿using MathForge.Numerics.Exceptions;
 using System.ComponentModel.DataAnnotations;
 using MathForge.Core.Attributes;
+using MathForge.Random.Abstractions;
 using MathForge.Random.Generators;
 
 namespace MathForge.Distributions.Univariate.Continuous.Semibounded;

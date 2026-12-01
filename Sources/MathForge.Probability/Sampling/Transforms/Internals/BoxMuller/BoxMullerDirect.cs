@@ -1,7 +1,5 @@
 using MathForge.LinearAlgebra.Vectors;
-using MathForge.Random.Generators;
-
-
+using MathForge.Random.Abstractions;
 
 namespace MathForge.Sampling.Transforms.Internals.BoxMuller;
 
