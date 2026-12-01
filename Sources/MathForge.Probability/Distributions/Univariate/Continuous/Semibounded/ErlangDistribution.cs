@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using MathForge.Core.Attributes;
 using MathForge.Functions.Simple;
 using MathForge.LinearAlgebra.Vectors;
@@ -61,7 +61,7 @@ public partial class ErlangDistribution : Distribution
 
 	public override double Quantile(double p)
 	{
-		MathArgumentException.ThrowIfNotInRange(p, Range.New(0, 1, BoundType.Exclusive, BoundType.Exclusive));
+		MathArgumentException.ThrowIfNotInRange(p, MathForge.LinearAlgebra.Vectors.Range.New(0.0, 1.0, BoundType.Exclusive, BoundType.Exclusive));
 
 		switch (p)
 		{

@@ -12,6 +12,7 @@ Descriptive statistics for collections of doubles.
 ## Usage
 
 ```csharp
+using System.Collections.Generic;
 using MathForge;
 
 IList<double> values = new List<double> { 1, 2, 3, 4, 5 };

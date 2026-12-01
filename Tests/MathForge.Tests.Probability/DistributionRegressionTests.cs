@@ -1,3 +1,4 @@
+using MathForge.Distributions.Univariate.Continuous.Semibounded;
 using MathForge.Distributions.Univariate.Continuous.Unbounded;
 using MathForge.Distributions.Univariate.Discrete.Finite;
 using MathForge.Random.Generators;
@@ -74,6 +75,28 @@ public sealed class DistributionRegressionTests
 
         var exception = Assert.Throws<ArgumentOutOfRangeException>(act);
         Assert.Equal("p", exception.ParamName);
+    }
+
+    [Fact]
+    public void ExponentialQuantile_AcceptsInteriorProbability()
+    {
+        var distribution = new ExponentialDistribution();
+        distribution.Set(1.0);
+
+        var result = distribution.Quantile(0.5);
+
+        Assert.Equal(Math.Log(2), result, 12);
+    }
+
+    [Fact]
+    public void ErlangQuantile_AcceptsInteriorProbability()
+    {
+        var distribution = new ErlangDistribution();
+        distribution.Set(2, 1.0);
+
+        var result = distribution.Quantile(0.5);
+
+        Assert.InRange(distribution.CumulativeDistribution(result), 0.499999999, 0.500000001);
     }
 
     [Fact]

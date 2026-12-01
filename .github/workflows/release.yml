@@ -43,7 +43,7 @@ jobs:
           VERSION: ${{ steps.version.outputs.value }}
         shell: bash
         run: |
-          for project in MathForge.Core MathForge.Cryptography MathForge.Graphics MathForge.Graphs MathForge.Mathematics MathForge.Numerical MathForge.Optimization MathForge.Physics MathForge.Probability MathForge.Procedural MathForge.Processing MathForge.Random MathForge.Statistics; do
+          for project in MathForge.Core MathForge.Cryptography MathForge.Graphs MathForge.Mathematics MathForge.Optimization MathForge.Physics MathForge.Processing MathForge.Random MathForge.Statistics; do
             dotnet pack "Sources/$project/$project.csproj" -c Release -o "$GITHUB_WORKSPACE/packages" -p:Version="$VERSION" -p:GeneratePackageOnBuild=false -p:ContinuousIntegrationBuild=true -warnaserror:NU5104
           done
       - uses: actions/upload-artifact@v4
