@@ -1,172 +1,202 @@
-﻿using System.Runtime.CompilerServices;
+﻿using System.Numerics;
+using System.Runtime.CompilerServices;
 using MathForge.Core;
+using MathForge.Noises.Abstractions;
 using MathForge.Noises.Options;
+using System.Numerics;
+using System.Runtime.CompilerServices;
+using MathForge.Numerics.Constants;
 
 namespace MathForge.Noises.Gradient;
 
-public partial class OpenSimplexNoise
+public sealed partial class OpenSimplexNoise<T> where T : IFloatingPointIeee754<T>
 {
-	private const double Root3Over3 = 0.577350269189626;
-	private const double FallbackRotate3D = 2.0 / 3.0;
-	private const double Rotate3DOrthogonalizer = Unskew2D;
+    private const int NGrads3DExponent = 8;
+    private const int NGrads3D = 1 << NGrads3DExponent;
 
-	private const int NGrads3DExponent = 8;
-	private const int NGrads3D = 1 << NGrads3DExponent;
+    private const double Normalizer3D = 0.07969837668935331;
+   
+    private static readonly T Root3Over3 = T.CreateChecked(0.577350269189626);
+    private static readonly T FallbackRotate3D = T.CreateChecked(2.0 / 3.0);
+    private static readonly T Rotate3DOrthogonalizer = T.CreateChecked(Unskew2DConstant);
+    private static readonly T Rsquared3D = T.CreateChecked(0.6);
 
-	private const double Normalizer3D = 0.07969837668935331;
-	private const float Rsquared3D = 0.6f;
-	private static readonly float[] Gradients3D;
+    private static readonly T ThreeQuarters3D = T.CreateChecked(0.75);
 
-	private Func<long, double, double, double, float>? _float3DFunc;
+    public T Sample(T x, T y, T z)
+    {
+        ApplyInput(ref x, ref y, ref z);
 
-	public float Sample(float x, float y, float z)
-	{
-		_float3DFunc = _options.Type3D switch
-		{
-			OpenSimplexNoise3DType.Unrotated => Noise3_UnrotatedBase,
-			OpenSimplexNoise3DType.ImproveXY => Noise3_ImproveXY,
-			OpenSimplexNoise3DType.ImproveXZ => Noise3_ImproveXZ,
-			_ => Noise3_Fallback
-		};
+        var seed = _options.Seed;
+        var value = _options.Type3D switch
+        {
+            OpenSimplexNoise3DType.Unrotated => Noise3_UnrotatedBase(seed, x, y, z),
+            OpenSimplexNoise3DType.ImproveXY => Noise3_ImproveXY(seed, x, y, z),
+            OpenSimplexNoise3DType.ImproveXZ => Noise3_ImproveXZ(seed, x, y, z),
+            _ => Noise3_Fallback(seed, x, y, z)
+        };
 
-		var sx = (x + _options.Offset.X) * _options.Scale;
-		var sy = (y + _options.Offset.Y) * _options.Scale;
-		var sz = (z + _options.Offset.Z) * _options.Scale;
+        return ApplyOutput(value);
+    }
 
-		var value = _float3DFunc(_options.Seed, sx, sy, sz);
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static T Noise3_ImproveXY(long seed, T x, T y, T z)
+    {
+        var xy = x + y;
+        var s2 = xy * Rotate3DOrthogonalizer;
+        var zz = z * Root3Over3;
 
-		if (_options.Invert)
-			value = -value;
+        var xr = x + s2 + zz;
+        var yr = y + s2 + zz;
+        var zr = xy * -Root3Over3 + zz;
 
-		value *= _options.Amplitude;
-		value += _options.Bias;
+        return Noise3_UnrotatedBase(seed, xr, yr, zr);
+    }
 
-		if (_options.Normalize)
-			value = value * 0.5f + 0.5f;
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static T Noise3_ImproveXZ(long seed, T x, T y, T z)
+    {
+        var xz = x + z;
+        var s2 = xz * Rotate3DOrthogonalizer;
+        var yy = y * Root3Over3;
 
-		if (_options.Power != 1f)
-			value = MathF.Pow(value, _options.Power);
+        var xr = x + s2 + yy;
+        var zr = z + s2 + yy;
+        var yr = xz * -Root3Over3 + yy;
 
-		if (_options.Clamp01)
-			value = Math.Clamp(value, 0f, 1f);
+        return Noise3_UnrotatedBase(seed, xr, yr, zr);
+    }
 
-		return value;
-	}
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static T Noise3_Fallback(
+        long seed, T x, T y, T z)
+    {
+        var r = FallbackRotate3D * (x + y + z);
 
-	private static float Noise3_ImproveXY(long seed, double x, double y, double z)
-	{
-		var xy = x + y;
-		var s2 = xy * Rotate3DOrthogonalizer;
-		var zz = z * Root3Over3;
-		var xr = x + s2 + zz;
-		var yr = y + s2 + zz;
-		var zr = xy * -Root3Over3 + zz;
+        var xr = r - x;
+        var yr = r - y;
+        var zr = r - z;
 
-		return Noise3_UnrotatedBase(seed, xr, yr, zr);
-	}
+        return Noise3_UnrotatedBase(seed, xr, yr, zr);
+    }
 
-	private static float Noise3_ImproveXZ(long seed, double x, double y, double z)
-	{
-		var xz = x + z;
-		var s2 = xz * Rotate3DOrthogonalizer;
-		var yy = y * Root3Over3;
-		var xr = x + s2 + yy;
-		var zr = z + s2 + yy;
-		var yr = xz * -Root3Over3 + yy;
+    private static T Noise3_UnrotatedBase(long seed, T xr, T yr, T zr)
+    {
+        unchecked
+        {
+            var xRound = T.Round(xr, MidpointRounding.AwayFromZero);
+            var yRound = T.Round(yr, MidpointRounding.AwayFromZero);
+            var zRound = T.Round(zr, MidpointRounding.AwayFromZero);
 
-		return Noise3_UnrotatedBase(seed, xr, yr, zr);
-	}
+            var xrb = int.CreateChecked(xRound);
+            var yrb = int.CreateChecked(yRound);
+            var zrb = int.CreateChecked(zRound);
 
-	public static float Noise3_Fallback(long seed, double x, double y, double z)
-	{
-		var r = FallbackRotate3D * (x + y + z);
-		double xr = r - x, yr = r - y, zr = r - z;
+            var xri = xr - xRound;
+            var yri = yr - yRound;
+            var zri = zr - zRound;
 
-		return Noise3_UnrotatedBase(seed, xr, yr, zr);
-	}
+            var xNSign = xri < T.Zero ? 1 : -1;
+            var yNSign = yri < T.Zero ? 1 : -1;
+            var zNSign = zri < T.Zero ? 1 : -1;
 
-	private static float Noise3_UnrotatedBase(long seed, double xr, double yr, double zr)
-	{
-		int xrb = FastUtils.Round(xr), yrb = FastUtils.Round(yr), zrb = FastUtils.Round(zr);
-		float xri = (float)(xr - xrb), yri = (float)(yr - yrb), zri = (float)(zr - zrb);
+            var xSign = T.CreateChecked(xNSign);
+            var ySign = T.CreateChecked(yNSign);
+            var zSign = T.CreateChecked(zNSign);
 
-		int xNSign = (int)(-1.0f - xri) | 1, yNSign = (int)(-1.0f - yri) | 1, zNSign = (int)(-1.0f - zri) | 1;
+            var ax0 = T.Abs(xri);
+            var ay0 = T.Abs(yri);
+            var az0 = T.Abs(zri);
 
-		float ax0 = xNSign * -xri, ay0 = yNSign * -yri, az0 = zNSign * -zri;
-		long xrbp = xrb * PrimeX, yrbp = yrb * PrimeY, zrbp = zrb * PrimeZ;
+            var xrbp = xrb * PrimeX;
+            var yrbp = yrb * PrimeY;
+            var zrbp = zrb * PrimeZ;
 
-		float value = 0;
-		var a = Rsquared3D - xri * xri - (yri * yri + zri * zri);
+            var value = T.Zero;
 
-		for (var l = 0;; l++)
-		{
-			if (a > 0)
-				value += a * a * (a * a) * Grad(seed, xrbp, yrbp, zrbp, xri, yri, zri);
+            var a = Rsquared3D - xri * xri - (yri * yri + zri * zri);
 
-			if (ax0 >= ay0 && ax0 >= az0)
-			{
-				var b = a + ax0 + ax0;
-				if (b > 1)
+            for (var l = 0; ; l++)
+            {
+                if (a > T.Zero) 
+                    value += Attenuate(a) * Grad(seed, xrbp, yrbp, zrbp, xri, yri, zri);
 
-				{
-					b -= 1;
-					value += b * b * (b * b) * Grad(seed, xrbp - xNSign * PrimeX, yrbp, zrbp, xri + xNSign, yri, zri);
-				}
-			}
-			else if (ay0 > ax0 && ay0 >= az0)
-			{
-				var b = a + ay0 + ay0;
+                if (ax0 >= ay0 && ax0 >= az0)
+                {
+                    var b = a + ax0 + ax0;
 
-				if (b > 1)
-				{
-					b -= 1;
-					value += b * b * (b * b) * Grad(seed, xrbp, yrbp - yNSign * PrimeY, zrbp, xri, yri + yNSign, zri);
-				}
-			}
-			else
-			{
-				var b = a + az0 + az0;
+                    if (b > T.One)
+                    {
+                        b -= T.One;
+                        value += Attenuate(b) * Grad(seed, xrbp - xNSign * PrimeX, yrbp, zrbp, xri + xSign, yri, zri);
+                    }
+                }
+                else if (ay0 > ax0 && ay0 >= az0)
+                {
+                    var b = a + ay0 + ay0;
 
-				if (b > 1)
-				{
-					b -= 1;
-					value += b * b * (b * b) * Grad(seed, xrbp, yrbp, zrbp - zNSign * PrimeZ, xri, yri, zri + zNSign);
-				}
-			}
+                    if (b > T.One)
+                    {
+                        b -= T.One;
+                        value += Attenuate(b) * Grad(seed, xrbp, yrbp - yNSign * PrimeY, zrbp, xri, yri + ySign, zri);
+                    }
+                }
+                else
+                {
+                    var b = a + az0 + az0;
 
-			if (l == 1) break;
+                    if (b > T.One)
+                    {
+                        b -= T.One;
+                        value += Attenuate(b) * Grad(seed, xrbp, yrbp, zrbp - zNSign * PrimeZ, xri, yri, zri + zSign);
+                    }
+                }
 
-			ax0 = 0.5f - ax0;
-			ay0 = 0.5f - ay0;
-			az0 = 0.5f - az0;
+                if (l == 1)
+                    break;
 
-			xri = xNSign * ax0;
-			yri = yNSign * ay0;
-			zri = zNSign * az0;
+                ax0 = Half - ax0;
+                ay0 = Half - ay0;
+                az0 = Half - az0;
 
-			a += 0.75f - ax0 - (ay0 + az0);
+                xri = xSign * ax0;
+                yri = ySign * ay0;
+                zri = zSign * az0;
 
-			xrbp += (xNSign >> 1) & PrimeX;
-			yrbp += (yNSign >> 1) & PrimeY;
-			zrbp += (zNSign >> 1) & PrimeZ;
+                a += ThreeQuarters3D - ax0 - (ay0 + az0);
 
-			xNSign = -xNSign;
-			yNSign = -yNSign;
-			zNSign = -zNSign;
+                xrbp += (xNSign >> 1) & PrimeX;
+                yrbp += (yNSign >> 1) & PrimeY;
+                zrbp += (zNSign >> 1) & PrimeZ;
 
-			seed ^= SeedFlip3D;
-		}
+                xNSign = -xNSign;
+                yNSign = -yNSign;
+                zNSign = -zNSign;
 
-		return value;
-	}
+                xSign = -xSign;
+                ySign = -ySign;
+                zSign = -zSign;
 
-	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private static float Grad(long seed, long xrvp, long yrvp, long zrvp, float dx, float dy, float dz)
-	{
-		var hash = seed ^ xrvp ^ yrvp ^ zrvp;
-		hash *= HashMultiplier;
-		hash ^= hash >> (64 - NGrads3DExponent + 2);
-		var gi = (int)hash & ((NGrads3D - 1) << 2);
-		return Gradients3D[gi | 0] * dx + Gradients3D[gi | 1] * dy + Gradients3D[gi | 2] * dz;
-	}
+                seed ^= SeedFlip3D;
+            }
+
+            return value;
+        }
+    }
+    
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static T Grad(long seed, long xrvp, long yrvp, long zrvp, T dx, T dy, T dz)
+    {
+        unchecked
+        {
+            var hash = seed ^ xrvp ^ yrvp ^ zrvp;
+
+            hash *= HashMultiplier;
+            hash ^= hash >> (BitConstants.Bits64 - NGrads3DExponent + 2);
+
+            var gi = (int)hash & ((NGrads3D - 1) << 2);
+
+            return Gradients3D[gi] * dx + Gradients3D[gi | 1] * dy + Gradients3D[gi | 2] * dz;
+        }
+    }
 }

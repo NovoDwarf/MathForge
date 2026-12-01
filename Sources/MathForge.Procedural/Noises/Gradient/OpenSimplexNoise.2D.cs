@@ -1,127 +1,141 @@
-﻿using System.Runtime.CompilerServices;
-using MathForge.Core;
-using MathForge.Noises.Options;
+﻿using MathForge.Noises.Options;
+using System.Numerics;
+using System.Runtime.CompilerServices;
 
 namespace MathForge.Noises.Gradient;
 
-public sealed partial class OpenSimplexNoise
+public sealed partial class OpenSimplexNoise<T> where T : IFloatingPointIeee754<T>
 {
-	private const double Root2Over2 = 0.7071067811865476;
-	private const double Skew2D = 0.366025403784439;
-	private const double Unskew2D = -0.21132486540518713;
+    private const int NGrads2DExponent = 7;
+    private const int NGrads2D = 1 << NGrads2DExponent;
 
-	private const int NGrads2DExponent = 7;
-	private const int NGrads2D = 1 << NGrads2DExponent;
+    private const double Normalizer2D = 0.01001634121365712;
 
-	private const double Normalizer2D = 0.01001634121365712;
-	private const float Rsquared2D = 0.5f;
-	private static readonly float[] Gradients2D;
+    private const double Skew2DConstant = 0.366025403784439;
+    private const double Unskew2DConstant = -0.21132486540518713;
+    private const double Root2Over2Constant = 0.7071067811865476;
 
-	private Func<long, double, double, float>? _float2DFunc;
+    private static readonly T Skew2D = T.CreateChecked(Skew2DConstant);
+    private static readonly T Unskew2D = T.CreateChecked(Unskew2DConstant);
+    private static readonly T Root2Over2 = T.CreateChecked(Root2Over2Constant);
+    private static readonly T Rsquared2D = T.CreateChecked(0.5);
+    private static readonly T ImproveXFactor2D = T.CreateChecked(Root2Over2Constant * (1 + 2 * Skew2DConstant));
+    private static readonly T UnskewOffset2D = T.CreateChecked(1 + Unskew2DConstant);
+    private static readonly T DiagonalOffset2D = T.CreateChecked(1 + 2 * Unskew2DConstant);
+    private static readonly T AttenuationFactor2D = T.CreateChecked(2 * (1 + 2 * Unskew2DConstant) * (1 / Unskew2DConstant + 2));
+    private static readonly T AttenuationBias2D = T.CreateChecked(-2 * (1 + 2 * Unskew2DConstant) * (1 + 2 * Unskew2DConstant));
 
-	public float Sample(float x, float y)
-	{
-		_float2DFunc = _options.Type2D switch
-		{
-			OpenSimplexNoise2DType.Unskewed => Noise2_UnskewedBase,
-			OpenSimplexNoise2DType.ImproveX => Noise2_ImproveX,
-			_ => Noise2
-		};
+    public T Sample(T x, T y)
+    {
+        ApplyInput(ref x, ref y);
 
-		var sx = (x + _options.Offset.X) * _options.Scale;
-		var sy = (y + _options.Offset.Y) * _options.Scale;
-		var value = _float2DFunc(_options.Seed, sx, sy);
+        var seed = _options.Seed;
+        var value = _options.Type2D switch
+        {
+            OpenSimplexNoise2DType.Unskewed => Noise2_UnskewedBase(seed, x, y),
+            OpenSimplexNoise2DType.ImproveX => Noise2_ImproveX(seed, x, y),
+            _ => Noise2(seed, x, y)
+        };
 
-		if (_options.Invert)
-			value = -value;
+        return ApplyOutput(value);
+    }
 
-		value *= _options.Amplitude;
-		value += _options.Bias;
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static T Noise2(long seed, T x, T y)
+    {
+        var s = Skew2D * (x + y);
 
-		if (_options.Normalize)
-			value = value * 0.5f + 0.5f;
+        var xs = x + s;
+        var ys = y + s;
 
-		if (_options.Power != 1f)
-			value = MathF.Pow(value, _options.Power);
+        return Noise2_UnskewedBase(seed, xs, ys);
+    }
 
-		if (_options.Clamp01)
-			value = Math.Clamp(value, 0f, 1f);
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static T Noise2_ImproveX(long seed, T x, T y)
+    {
+        var xx = x * Root2Over2;
+        var yy = y * ImproveXFactor2D;
 
-		return value;
-	}
+        return Noise2_UnskewedBase(seed, yy + xx, yy - xx);
+    }
 
-	private static float Noise2(long seed, double x, double y)
-	{
-		var s = Skew2D * (x + y);
-		double xs = x + s, ys = y + s;
+    private static T Noise2_UnskewedBase(long seed, T xs, T ys)
+    {
+        unchecked
+        {
+            var xFloor = T.Floor(xs);
+            var yFloor = T.Floor(ys);
 
-		return Noise2_UnskewedBase(seed, xs, ys);
-	}
+            var xsb = int.CreateChecked(xFloor);
+            var ysb = int.CreateChecked(yFloor);
 
-	private static float Noise2_ImproveX(long seed, double x, double y)
-	{
-		var xx = x * Root2Over2;
-		var yy = y * (Root2Over2 * (1 + 2 * Skew2D));
+            var xi = xs - xFloor;
+            var yi = ys - yFloor;
 
-		return Noise2_UnskewedBase(seed, yy + xx, yy - xx);
-	}
+            var xsbp = xsb * PrimeX;
+            var ysbp = ysb * PrimeY;
 
-	private static float Noise2_UnskewedBase(long seed, double xs, double ys)
-	{
-		int xsb = FastUtils.Floor(xs), ysb = FastUtils.Floor(ys);
-		float xi = (float)(xs - xsb), yi = (float)(ys - ysb);
+            var t = (xi + yi) * Unskew2D;
 
-		long xsbp = xsb * PrimeX, ysbp = ysb * PrimeY;
+            var dx0 = xi + t;
+            var dy0 = yi + t;
 
-		var t = (xi + yi) * (float)Unskew2D;
-		float dx0 = xi + t, dy0 = yi + t;
+            var value = T.Zero;
+            
+            var a0 = Rsquared2D - dx0 * dx0 - dy0 * dy0;
 
-		float value = 0;
-		var a0 = Rsquared2D - dx0 * dx0 - dy0 * dy0;
+            if (a0 > T.Zero)
+                value = Attenuate(a0) * Grad(seed, xsbp, ysbp, dx0, dy0);
+            
+            var a1 = AttenuationFactor2D * t + (AttenuationBias2D + a0);
 
-		if (a0 > 0)
-			value = a0 * a0 * (a0 * a0) * Grad(seed, xsbp, ysbp, dx0, dy0);
+            if (a1 > T.Zero)
+            {
+                var dx1 = dx0 - DiagonalOffset2D;
+                var dy1 = dy0 - DiagonalOffset2D;
 
-		var a1 = (float)(2 * (1 + 2 * Unskew2D) * (1 / Unskew2D + 2)) * t +
-		         ((float)(-2 * (1 + 2 * Unskew2D) * (1 + 2 * Unskew2D)) + a0);
+                value += Attenuate(a1) * Grad(seed, xsbp + PrimeX, ysbp + PrimeY, dx1, dy1);
+            }
 
-		if (a1 > 0)
-		{
-			var dx1 = dx0 - (float)(1 + 2 * Unskew2D);
-			var dy1 = dy0 - (float)(1 + 2 * Unskew2D);
-			value += a1 * a1 * (a1 * a1) * Grad(seed, xsbp + PrimeX, ysbp + PrimeY, dx1, dy1);
-		}
+            if (dy0 > dx0)
+            {
+                var dx2 = dx0 - Unskew2D;
+                var dy2 = dy0 - UnskewOffset2D;
 
-		if (dy0 > dx0)
-		{
-			var dx2 = dx0 - (float)Unskew2D;
-			var dy2 = dy0 - (float)(Unskew2D + 1);
-			var a2 = Rsquared2D - dx2 * dx2 - dy2 * dy2;
+                var a2 = Rsquared2D - dx2 * dx2 - dy2 * dy2;
 
-			if (a2 > 0)
-				value += a2 * a2 * (a2 * a2) * Grad(seed, xsbp, ysbp + PrimeY, dx2, dy2);
-		}
-		else
-		{
-			var dx2 = dx0 - (float)(Unskew2D + 1);
-			var dy2 = dy0 - (float)Unskew2D;
-			var a2 = Rsquared2D - dx2 * dx2 - dy2 * dy2;
+                if (a2 > T.Zero) 
+                    value += Attenuate(a2) * Grad(seed, xsbp, ysbp + PrimeY, dx2, dy2);
+            }
+            else
+            {
+                var dx2 = dx0 - UnskewOffset2D;
+                var dy2 = dy0 - Unskew2D;
 
-			if (a2 > 0)
-				value += a2 * a2 * (a2 * a2) * Grad(seed, xsbp + PrimeX, ysbp, dx2, dy2);
-		}
+                var a2 = Rsquared2D - dx2 * dx2 - dy2 * dy2;
 
-		return value;
-	}
+                if (a2 > T.Zero)
+                    value += Attenuate(a2) * Grad(seed, xsbp + PrimeX, ysbp, dx2, dy2);
+            }
 
-	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private static float Grad(long seed, long xsvp, long ysvp, float dx, float dy)
-	{
-		var hash = seed ^ xsvp ^ ysvp;
-		hash *= HashMultiplier;
-		hash ^= hash >> (64 - NGrads2DExponent + 1);
-		var gi = (int)hash & ((NGrads2D - 1) << 1);
+            return value;
+        }
+    }
+    
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static T Grad(long seed, long xsvp, long ysvp, T dx, T dy)
+    {
+        unchecked
+        {
+            var hash = seed ^ xsvp ^ ysvp;
 
-		return Gradients2D[gi | 0] * dx + Gradients2D[gi | 1] * dy;
-	}
+            hash *= HashMultiplier;
+            hash ^= hash >> (64 - NGrads2DExponent + 1);
+
+            var gi = (int)hash & ((NGrads2D - 1) << 1);
+
+            return Gradients2D[gi] * dx + Gradients2D[gi | 1] * dy;
+        }
+    }
 }
