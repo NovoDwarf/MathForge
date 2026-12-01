@@ -1,6 +1,8 @@
-﻿namespace MathForge.Noises.Abstractions;
+﻿using System.Numerics;
 
-public interface INoise2D
+namespace MathForge.Noises.Abstractions;
+
+public interface INoise2D<T> where T : IFloatingPointIeee754<T>
 {
-	public float Sample(float x, float y);
+	public T Sample(T x, T y);
 }
