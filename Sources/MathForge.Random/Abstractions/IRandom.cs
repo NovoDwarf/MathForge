@@ -1,4 +1,4 @@
-namespace MathForge.Random.Generators;
+namespace MathForge.Random.Abstractions;
 
 public interface IRandom
 {
