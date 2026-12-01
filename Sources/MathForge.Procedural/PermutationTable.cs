@@ -1,3 +1,7 @@
+using System.Runtime.CompilerServices;
+using MathForge.NumberTheory;
+using MathForge.Numerics.Exceptions;
+using MathForge.Random.Abstractions;
 using MathForge.Random.Generators;
 
 namespace MathForge;
@@ -5,37 +9,47 @@ namespace MathForge;
 public sealed class PermutationTable
 {
 	private readonly int[] _table;
+	private readonly int _mask;
 
 	public int Size { get; }
 
-	public PermutationTable(IRandom generator, int size = 256, long seed = 0)
+	public PermutationTable(int size = 256, long seed = 0) : this(new SplitMix64(seed), size) { }
+
+	public PermutationTable(IRandom generator, int size = 256)
 	{
-		if (size <= 0 || (size & (size - 1)) != 0)
-			throw new ArgumentOutOfRangeException(nameof(size), "Size must be a positive power of two.");
+		ArgumentNullException.ThrowIfNull(generator);
+		MathArgumentException.ThrowIfNotPowerOfTwo(size);
 
 		Size = size;
 
-		var permutation = new int[size];
+		_table = new int[checked(size * 2)];
+		_mask = _table.Length - 1;
+		
+		var permutation = _table.AsSpan(0, size);
 
 		for (var i = 0; i < size; i++)
 			permutation[i] = i;
 
-		for (var i = size - 1; i > 0; i--)
-		{
-			var j = generator.Next(i + 1);
-			(permutation[i], permutation[j]) = (permutation[j], permutation[i]);
-		}
+		FisherYatesShuffle.Shuffle(permutation, generator);
 
-		_table = new int[size * 2];
-
-		for (var i = 0; i < _table.Length; i++)
-			_table[i] = permutation[i & (size - 1)];
+		permutation.CopyTo(_table.AsSpan(size));
 	}
 
-	public int this[int index] => _table[index & (_table.Length - 1)];
+	public int this[int index]
+	{
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		get => _table[index & _mask];
+	}
 
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public int Hash(int x) => this[x];
-	public int Hash(int x, int y) => this[this[x] + y];
-	public int Hash(int x, int y, int z) => this[this[this[x] + y] + z];
-	public int Hash(int x, int y, int z, int w) => this[this[this[this[x] + y] + z] + w];
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public int Hash(int x, int y) => this[unchecked(this[x] + y)];
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public int Hash(int x, int y, int z) => this[unchecked(Hash(x, y) + z)];
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public int Hash(int x, int y, int z, int w) => this[unchecked(Hash(x, y, z) + w)];
 }
