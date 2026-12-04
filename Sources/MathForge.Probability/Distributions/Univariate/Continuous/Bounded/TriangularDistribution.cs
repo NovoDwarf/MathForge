@@ -62,7 +62,15 @@ public partial class TriangularDistribution : Distribution
 
 	public override double Quantile(double p)
 	{
-		return p; // TODO: impelement this
+		if (double.IsNaN(p) || p < 0 || p > 1)
+			throw new ArgumentOutOfRangeException(nameof(p));
+
+		var width = MaximumI - MinimumI;
+		var modeProbability = (ModeI - MinimumI) / width;
+
+		return p < modeProbability
+			? MinimumI + Math.Sqrt(p * width * (ModeI - MinimumI))
+			: MaximumI - Math.Sqrt((1 - p) * width * (MaximumI - ModeI));
 	}
 
 	public override double ProbabilityDensity(double x)
@@ -81,10 +89,10 @@ public partial class TriangularDistribution : Distribution
 
 	public override double CumulativeDistribution(double x)
 	{
-		if (x < MinimumI)
+		if (x <= MinimumI)
 			return 0;
 
-		if (x > MaximumI)
+		if (x >= MaximumI)
 			return 1;
 
 		if (x <= ModeI)

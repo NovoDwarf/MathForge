@@ -46,7 +46,10 @@ public partial class UniformDistribution : Distribution
 
 	public override double Quantile(double p)
 	{
-		return p; // TODO: impelement this
+		if (double.IsNaN(p) || p < 0 || p > 1)
+			throw new ArgumentOutOfRangeException(nameof(p));
+
+		return MinimumI * (1 - p) + MaximumI * p;
 	}
 
 	public override double ProbabilityDensity(double x) => x < MinimumI || x > MaximumI ? 0 : 1.0 / (MaximumI - MinimumI);
