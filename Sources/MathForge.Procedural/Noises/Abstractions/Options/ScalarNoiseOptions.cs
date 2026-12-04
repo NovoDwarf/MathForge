@@ -1,11 +1,8 @@
 using System.Numerics;
-using MathForge.LinearAlgebra.Vectors;
-using MathForge.Random.Abstractions;
-using MathForge.Random.Generators;
 
-namespace MathForge.Noises.Options;
+namespace MathForge.Noises.Abstractions.Options;
 
-public abstract record BaseNoiseOptions<T> where T : IFloatingPointIeee754<T>
+public abstract record ScalarNoiseOptions<T> where T : IFloatingPointIeee754<T>
 {
 	public T Scale { get; init; } = T.One;
 
@@ -19,7 +16,7 @@ public abstract record BaseNoiseOptions<T> where T : IFloatingPointIeee754<T>
 
 	public bool Normalize01 { get; init; }
 
-	public bool Clamp01 { get; init; } = true;
+	public bool Clamp01 { get; init; }
 
 	public bool Invert { get; init; }
 }
