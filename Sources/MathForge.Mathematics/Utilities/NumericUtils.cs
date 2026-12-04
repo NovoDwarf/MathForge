@@ -86,6 +86,7 @@ public static class NumericUtils<T> where T : INumber<T>
     private static void ValidateTolerance(T tolerance, string parameterName)
     {
         const string message = "Tolerance must be finite and non-negative.";
+        
         MathArgumentException.ThrowIfNotFinite(tolerance, parameterName, message);
         MathArgumentException.ThrowIfNegative(tolerance, parameterName, message);
     }

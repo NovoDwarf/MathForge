@@ -17,49 +17,73 @@ public static class FloatingPointComparer
 
     [Pure]
     public static bool NearlyEquals(double a, double b, double absoluteTolerance = DoubleAbsoluteTolerance, double relativeTolerance = DoubleRelativeTolerance)
-        => NumericUtils<double>.ApproximatelySmart(a, b, absoluteTolerance, relativeTolerance);
+    {
+        return NumericUtils<double>.ApproximatelySmart(a, b, absoluteTolerance, relativeTolerance);
+    }
 
     [Pure]
     public static bool NearlyEquals(float a, float b, float absoluteTolerance = SingleAbsoluteTolerance, float relativeTolerance = SingleRelativeTolerance)
-        => NumericUtils<float>.ApproximatelySmart(a, b, absoluteTolerance, relativeTolerance);
+    {
+        return NumericUtils<float>.ApproximatelySmart(a, b, absoluteTolerance, relativeTolerance);
+    }
 
     [Pure]
     public static bool IsNearlyZero(double value, double absoluteTolerance = DoubleAbsoluteTolerance)
-        => NearlyEquals(value, 0.0, absoluteTolerance, 0.0);
+    {
+        return NearlyEquals(value, 0.0, absoluteTolerance, 0.0);
+    }
 
     [Pure]
     public static bool IsNearlyZero(float value, float absoluteTolerance = SingleAbsoluteTolerance)
-        => NearlyEquals(value, 0f, absoluteTolerance, 0f);
+    {
+        return NearlyEquals(value, 0f, absoluteTolerance, 0f);
+    }
 
     [Pure]
     public static bool LessThan(double a, double b, double absoluteTolerance = DoubleAbsoluteTolerance, double relativeTolerance = DoubleRelativeTolerance)
-        => !NearlyEquals(a, b, absoluteTolerance, relativeTolerance) && a < b;
+    {
+        return !NearlyEquals(a, b, absoluteTolerance, relativeTolerance) && a < b;
+    }
 
     [Pure]
     public static bool LessThan(float a, float b, float absoluteTolerance = SingleAbsoluteTolerance, float relativeTolerance = SingleRelativeTolerance)
-        => !NearlyEquals(a, b, absoluteTolerance, relativeTolerance) && a < b;
+    {
+        return !NearlyEquals(a, b, absoluteTolerance, relativeTolerance) && a < b;
+    }
 
     [Pure]
     public static bool GreaterThan(double a, double b, double absoluteTolerance = DoubleAbsoluteTolerance, double relativeTolerance = DoubleRelativeTolerance)
-        => !NearlyEquals(a, b, absoluteTolerance, relativeTolerance) && a > b;
+    {
+        return !NearlyEquals(a, b, absoluteTolerance, relativeTolerance) && a > b;
+    }
 
     [Pure]
     public static bool GreaterThan(float a, float b, float absoluteTolerance = SingleAbsoluteTolerance, float relativeTolerance = SingleRelativeTolerance)
-        => !NearlyEquals(a, b, absoluteTolerance, relativeTolerance) && a > b;
+    {
+        return !NearlyEquals(a, b, absoluteTolerance, relativeTolerance) && a > b;
+    }
 
     [Pure]
     public static bool LessThanOrEqual(double a, double b, double absoluteTolerance = DoubleAbsoluteTolerance, double relativeTolerance = DoubleRelativeTolerance)
-        => NearlyEquals(a, b, absoluteTolerance, relativeTolerance) || a < b;
+    {
+        return NearlyEquals(a, b, absoluteTolerance, relativeTolerance) || a < b;
+    }
 
     [Pure]
     public static bool LessThanOrEqual(float a, float b, float absoluteTolerance = SingleAbsoluteTolerance, float relativeTolerance = SingleRelativeTolerance)
-        => NearlyEquals(a, b, absoluteTolerance, relativeTolerance) || a < b;
+    {
+        return NearlyEquals(a, b, absoluteTolerance, relativeTolerance) || a < b;
+    }
 
     [Pure]
     public static bool GreaterThanOrEqual(double a, double b, double absoluteTolerance = DoubleAbsoluteTolerance, double relativeTolerance = DoubleRelativeTolerance)
-        => NearlyEquals(a, b, absoluteTolerance, relativeTolerance) || a > b;
+    {
+        return NearlyEquals(a, b, absoluteTolerance, relativeTolerance) || a > b;
+    }
 
     [Pure]
     public static bool GreaterThanOrEqual(float a, float b, float absoluteTolerance = SingleAbsoluteTolerance, float relativeTolerance = SingleRelativeTolerance)
-        => NearlyEquals(a, b, absoluteTolerance, relativeTolerance) || a > b;
+    {
+        return NearlyEquals(a, b, absoluteTolerance, relativeTolerance) || a > b;
+    }
 }
