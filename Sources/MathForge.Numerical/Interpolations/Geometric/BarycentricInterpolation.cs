@@ -1,6 +1,13 @@
+using System.Numerics;
+
 namespace MathForge.Interpolations.Geometric;
 
 public class BarycentricInterpolation
 {
-	// TODO: implement
+    public static T Interpolate<T>(T first, T second, T third, T secondWeight, T thirdWeight)
+        where T : IFloatingPoint<T>
+    {
+        var firstWeight = T.One - secondWeight - thirdWeight;
+        return first * firstWeight + second * secondWeight + third * thirdWeight;
+    }
 }
