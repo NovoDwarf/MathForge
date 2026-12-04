@@ -15,7 +15,7 @@ public sealed class HomophonicSubstitutionCipher : Cipher
 
     private readonly IRandom _random;
 
-    public HomophonicSubstitutionCipher(long seed) : this(new SplitMix64(seed), new Xoroshiro128PlusPlus(Random.Shared.NextInt64())) { }
+    public HomophonicSubstitutionCipher(ulong seed) : this(new SplitMix64(), new Xoroshiro128PlusPlus()) { }
 
     public HomophonicSubstitutionCipher(IRandom permutationRandom, IRandom homophoneRandom)
     {
