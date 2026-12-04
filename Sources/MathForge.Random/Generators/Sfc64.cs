@@ -11,7 +11,9 @@ public sealed class Sfc64 : Random64
 	private ulong _c;
 	private ulong _counter;
 
-	public Sfc64(long seed = 0)
+	public Sfc64() : this(RandomSeed.Create()) { }
+	
+	public Sfc64(ulong seed)
 	{
 		var random = new SplitMix64(seed);
 
