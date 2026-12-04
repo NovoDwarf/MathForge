@@ -1,6 +1,6 @@
 using MathForge.Random.Abstractions;
 
-namespace MathForge.NumberTheory;
+namespace MathForge.Random.Sampling;
 
 public static class FisherYatesShuffle
 {
