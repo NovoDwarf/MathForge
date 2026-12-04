@@ -1,97 +1,172 @@
+using System.Numerics;
+using System.Runtime.CompilerServices;
 using MathForge.Noises.Abstractions;
-using MathForge.Noises.Options;
+using MathForge.Noises.Abstractions.Scalar;
+using MathForge.Noises.Fractal.Enums;
+using MathForge.Noises.Fractal.Options;
+using MathForge.Noises.Infrastructure;
+using MathForge.Numerics.Constants;
 
 namespace MathForge.Noises.Fractal;
 
-public class FractalNoise : INoise1D<float>, INoise2D, INoise3D
+public sealed class FractalNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, INoise4D<T>
+    where T : IFloatingPointIeee754<T>
 {
-	public FractalNoise(INoise3D noise, FractalNoiseOptions? options = null)
-	{
-		Options = options ?? new FractalNoiseOptions();
-		Noise = noise;
-	}
+    private readonly record struct Octave(T Frequency, T Amplitude);
 
-	private INoise3D Noise { get; }
-	private FractalNoiseOptions Options { get; }
+    private readonly FractalNoiseOptions<T> _options;
+    private readonly Octave[] _octaves;
 
-	public float Sample(float x)
-	{
-		return Fractal(x, 0, 0);
-	}
+    private readonly INoise1D<T>? _noise1D;
+    private readonly INoise2D<T>? _noise2D;
+    private readonly INoise3D<T>? _noise3D;
+    private readonly INoise4D<T>? _noise4D;
 
-	public float Sample(float x, float y)
-	{
-		return Fractal(x, y, 0);
-	}
+    public FractalNoise(INoise<T> noise, FractalNoiseOptions<T>? options = null)
+    {
+        ArgumentNullException.ThrowIfNull(noise);
 
-	public float Sample(float x, float y, float z)
-	{
-		return Fractal(x, y, z);
-	}
+        _options = options ?? new();
 
-	private float Fractal(float x, float y, float z)
-	{
-		x = x * Options.Scale + Options.Offset.X;
-		y = y * Options.Scale + Options.Offset.Y;
-		z = z * Options.Scale + Options.Offset.Z;
+        ArgumentOutOfRangeException.ThrowIfLessThan(_options.Octaves, 1);
 
-		var total = 0f;
-		var frequency = 1f;
-		var amplitude = 1f;
-		var maxValue = 0f;
+        _noise1D = noise as INoise1D<T>;
+        _noise2D = noise as INoise2D<T>;
+        _noise3D = noise as INoise3D<T>;
+        _noise4D = noise as INoise4D<T>;
 
-		for (var i = 0; i < Options.Octaves; i++)
-		{
-			var n = Noise.Sample(x * frequency, y * frequency, z * frequency);
+        _octaves = CreateOctaves();
+    }
 
-			switch (Options.Type)
-			{
-				case FractalType.Billow:
-					n = Math.Abs(n);
-					break;
+    private Octave[] CreateOctaves()
+    {
+        var octaves = new Octave[_options.Octaves];
 
-				case FractalType.Turbulence:
-					n = 2f * MathF.Abs(n) - 1f;
-					break;
+        var frequency = T.One;
+        var amplitude = T.One;
+        var total = T.Zero;
 
-				case FractalType.Ridged:
-					n = 1f - Math.Abs(n);
-					n *= n;
-					break;
+        for (var i = 0; i < octaves.Length; i++)
+        {
+            octaves[i] = new Octave(frequency, amplitude);
 
-				case FractalType.FBM:
-					break;
-				default:
-					throw new ArgumentOutOfRangeException();
-			}
+            total += T.Abs(amplitude);
 
-			total += n * amplitude;
-			maxValue += amplitude;
+            frequency *= _options.Lacunarity;
+            amplitude *= _options.Persistence;
+        }
 
-			amplitude *= Options.Persistence;
-			frequency *= Options.Lacunarity;
-		}
+        if (!_options.NormalizeAmplitude) 
+            return octaves;
+        
+        for (var i = 0; i < octaves.Length; i++) 
+            octaves[i] = octaves[i] with { Amplitude = octaves[i].Amplitude / total };
 
-		var value = Options.Normalize ? total / maxValue : total;
+        return octaves;
+    }
 
-		if (Options.Power != 1f)
-			value = MathF.Pow(value, Options.Power);
+    public T Sample(T x)
+    {
+        var noise = _noise1D ?? throw new NotSupportedException();
 
-		if (Options.Invert)
-			value = 1f - value;
+        x = Coordinate(x, _options.Offset.X);
 
-		value = value * Options.Amplitude + Options.Bias;
+        var total = T.Zero;
 
-		if (!Options.Clamp01)
-			return value;
+        foreach (var octave in _octaves)
+        {
+            var n = noise.Sample(x * octave.Frequency);
+            total += Transform(n) * octave.Amplitude;
+        }
 
-		value = value switch
-		{
-			< 0 => 0,
-			> 1 => 1,
-			_ => value
-		};
+        return Output(total);
+    }
 
-		return value;
-	}
+    public T Sample(T x, T y)
+    {
+        var noise = _noise2D ?? throw new NotSupportedException();
+
+        x = Coordinate(x, _options.Offset.X);
+        y = Coordinate(y, _options.Offset.Y);
+
+        var total = T.Zero;
+
+        foreach (var (f, amplitude) in _octaves)
+        {
+            var n = noise.Sample(x * f, y * f);
+
+            total += Transform(n) * amplitude;
+        }
+
+        return Output(total);
+    }
+
+    public T Sample(T x, T y, T z)
+    {
+        var noise = _noise3D ?? throw new NotSupportedException();
+
+        x = Coordinate(x, _options.Offset.X);
+        y = Coordinate(y, _options.Offset.Y);
+        z = Coordinate(z, _options.Offset.Z);
+
+        var total = T.Zero;
+
+        foreach (var (f, amplitude) in _octaves)
+        {
+            var n = noise.Sample(x * f, y * f, z * f);
+
+            total += Transform(n) * amplitude;
+        }
+
+        return Output(total);
+    }
+
+    public T Sample(T x, T y, T z, T w)
+    {
+        var noise = _noise4D ?? throw new NotSupportedException();
+
+        x = Coordinate(x, _options.Offset.X);
+        y = Coordinate(y, _options.Offset.Y);
+        z = Coordinate(z, _options.Offset.Z);
+        w = Coordinate(w, _options.Offset.W);
+
+        var total = T.Zero;
+
+        foreach (var (f, amplitude) in _octaves)
+        {
+            var n = noise.Sample(x * f, y * f, z * f, w * f);
+
+            total += Transform(n) * amplitude;
+        }
+
+        return Output(total);
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private T Coordinate(T value, T offset) => NoiseTransform<T>.Coordinate(value, _options.Scale, offset);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private T Output(T value) => NoiseTransform<T>.Output(value, _options);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private T Transform(T value)
+    {
+        return _options.Type switch
+        {
+            FractalType.FBM => value,
+            FractalType.Billow => T.Abs(value),
+            FractalType.Turbulence => Numbers<T>.Two * T.Abs(value) - T.One,
+            FractalType.Ridged => Ridged(value),
+
+            _ => throw new ArgumentOutOfRangeException()
+        };
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static T Ridged(T value)
+    {
+        var ridge = T.One - T.Abs(value);
+
+        return ridge * ridge;
+    }
 }
