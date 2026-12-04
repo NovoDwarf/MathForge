@@ -5,6 +5,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <ProjectReference Include="..\MathForge.Hashing\MathForge.Hashing.csproj" />
       <ProjectReference Include="..\MathForge.Mathematics\MathForge.Mathematics.csproj" />
     </ItemGroup>
 
