@@ -1,7 +1,9 @@
 ﻿using System.Numerics;
 using System.Runtime.CompilerServices;
 using MathForge.Noises.Abstractions;
-using MathForge.Noises.Options;
+using MathForge.Noises.Abstractions.Scalar;
+using MathForge.Noises.Gradient.Options;
+using MathForge.Numerics.Constants;
 
 namespace MathForge.Noises.Gradient;
 
@@ -18,14 +20,15 @@ public sealed partial class OpenSimplexNoise<T> : INoise2D<T>, INoise3D<T>, INoi
 
     private const long HashMultiplier = 0x53A3F72DEEC546F5L;
     
-    private static readonly T Half = T.CreateChecked(0.5);
-
+    private static readonly T Half = Numbers<T>.Half;
+    private static readonly T Four = Numbers<T>.Four;
+    
     private static readonly T[] Gradients2D;
     private static readonly T[] Gradients3D;
     private static readonly T[] Gradients4D;
 
     private readonly OpenSimplexOptions<T> _options;
-    private readonly long _seed;
+    private readonly ulong _seed;
     
     static OpenSimplexNoise()
     {
@@ -318,7 +321,7 @@ public sealed partial class OpenSimplexNoise<T> : INoise2D<T>, INoise3D<T>, INoi
        value = value * _options.Amplitude + _options.Bias;
 
        if (_options.Normalize01)
-          value = value * Half + Half;
+          value = value * Numbers<T>.Half + Numbers<T>.Half;
 
        if (_options.Power != T.One)
           value = T.Pow(value, _options.Power);

@@ -1,4 +1,4 @@
-namespace MathForge.Noises.Options;
+namespace MathForge.Noises.Gradient.Enums;
 
 public enum OpenSimplexNoise3DType
 {

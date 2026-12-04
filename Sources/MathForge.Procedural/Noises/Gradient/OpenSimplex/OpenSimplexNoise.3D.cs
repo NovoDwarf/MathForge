@@ -2,9 +2,9 @@
 using System.Runtime.CompilerServices;
 using MathForge.Core;
 using MathForge.Noises.Abstractions;
-using MathForge.Noises.Options;
 using System.Numerics;
 using System.Runtime.CompilerServices;
+using MathForge.Noises.Gradient.Enums;
 using MathForge.Numerics.Constants;
 
 namespace MathForge.Noises.Gradient;
@@ -15,7 +15,8 @@ public sealed partial class OpenSimplexNoise<T> where T : IFloatingPointIeee754<
     private const int NGrads3D = 1 << NGrads3DExponent;
 
     private const double Normalizer3D = 0.07969837668935331;
-   
+    private const ulong SeedFlip3D = 0xAD2AB84D169129D7UL;
+    
     private static readonly T Root3Over3 = T.CreateChecked(0.577350269189626);
     private static readonly T FallbackRotate3D = T.CreateChecked(2.0 / 3.0);
     private static readonly T Rotate3DOrthogonalizer = T.CreateChecked(Unskew2DConstant);
@@ -27,20 +28,19 @@ public sealed partial class OpenSimplexNoise<T> where T : IFloatingPointIeee754<
     {
         ApplyInput(ref x, ref y, ref z);
 
-        var seed = _options.Seed;
         var value = _options.Type3D switch
         {
-            OpenSimplexNoise3DType.Unrotated => Noise3_UnrotatedBase(seed, x, y, z),
-            OpenSimplexNoise3DType.ImproveXY => Noise3_ImproveXY(seed, x, y, z),
-            OpenSimplexNoise3DType.ImproveXZ => Noise3_ImproveXZ(seed, x, y, z),
-            _ => Noise3_Fallback(seed, x, y, z)
+            OpenSimplexNoise3DType.Unrotated => Noise3_UnrotatedBase(_seed, x, y, z),
+            OpenSimplexNoise3DType.ImproveXY => Noise3_ImproveXY(_seed, x, y, z),
+            OpenSimplexNoise3DType.ImproveXZ => Noise3_ImproveXZ(_seed, x, y, z),
+            _ => Noise3_Fallback(_seed, x, y, z)
         };
 
         return ApplyOutput(value);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static T Noise3_ImproveXY(long seed, T x, T y, T z)
+    private static T Noise3_ImproveXY(ulong seed, T x, T y, T z)
     {
         var xy = x + y;
         var s2 = xy * Rotate3DOrthogonalizer;
@@ -54,7 +54,7 @@ public sealed partial class OpenSimplexNoise<T> where T : IFloatingPointIeee754<
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static T Noise3_ImproveXZ(long seed, T x, T y, T z)
+    private static T Noise3_ImproveXZ(ulong seed, T x, T y, T z)
     {
         var xz = x + z;
         var s2 = xz * Rotate3DOrthogonalizer;
@@ -68,8 +68,7 @@ public sealed partial class OpenSimplexNoise<T> where T : IFloatingPointIeee754<
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static T Noise3_Fallback(
-        long seed, T x, T y, T z)
+    public static T Noise3_Fallback(ulong seed, T x, T y, T z)
     {
         var r = FallbackRotate3D * (x + y + z);
 
@@ -80,7 +79,7 @@ public sealed partial class OpenSimplexNoise<T> where T : IFloatingPointIeee754<
         return Noise3_UnrotatedBase(seed, xr, yr, zr);
     }
 
-    private static T Noise3_UnrotatedBase(long seed, T xr, T yr, T zr)
+    private static T Noise3_UnrotatedBase(ulong seed, T xr, T yr, T zr)
     {
         unchecked
         {
@@ -185,12 +184,11 @@ public sealed partial class OpenSimplexNoise<T> where T : IFloatingPointIeee754<
     }
     
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static T Grad(long seed, long xrvp, long yrvp, long zrvp, T dx, T dy, T dz)
+    private static T Grad(ulong seed, long xrvp, long yrvp, long zrvp, T dx, T dy, T dz)
     {
         unchecked
         {
-            var hash = seed ^ xrvp ^ yrvp ^ zrvp;
-
+            var hash = unchecked(seed ^ (ulong)xrvp ^ (ulong)yrvp ^ (ulong)zrvp);
             hash *= HashMultiplier;
             hash ^= hash >> (BitConstants.Bits64 - NGrads3DExponent + 2);
 

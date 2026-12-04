@@ -1,7 +1,7 @@
 ﻿using System.Numerics;
 using System.Runtime.CompilerServices;
 using MathForge.Noises.Abstractions;
-using MathForge.Noises.Options;
+using MathForge.Noises.Gradient.Enums;
 using MathForge.Numerics.Constants;
 
 namespace MathForge.Noises.Gradient;
@@ -23,7 +23,6 @@ public sealed partial class OpenSimplexNoise<T> where T : IFloatingPointIeee754<
     private static readonly T Unskew4D = T.CreateChecked(Unskew4DConstant);
     private static readonly T LatticeStep4D = T.CreateChecked(LatticeStep4DConstant);
     private static readonly T Rsquared4D = T.CreateChecked(0.6);
-    private static readonly T Four4D = T.CreateChecked(4);
     private static readonly T StartingLatticeFactor4D = T.CreateChecked(1.25);
     private static readonly T ScoreFactor4D = T.CreateChecked(-1.0 / Unskew4DConstant);
     private static readonly T LatticeUnskewStep4D = T.CreateChecked(LatticeStep4DConstant * 4 * Unskew4DConstant);
@@ -41,14 +40,13 @@ public sealed partial class OpenSimplexNoise<T> where T : IFloatingPointIeee754<
     {
         ApplyInput(ref x, ref y, ref z, ref w);
 
-        var seed = _options.Seed;
         var value = _options.Type4D switch
         {
-            OpenSimplexNoise4DType.Unskewed => Noise4_UnskewedBase(seed, x, y, z, w),
-            OpenSimplexNoise4DType.ImproveXYZ => Noise4_ImproveXYZ(seed, x, y, z, w),
-            OpenSimplexNoise4DType.ImproveXYZ_ImproveXZ => Noise4_ImproveXYZ_ImproveXZ(seed, x, y, z, w),
-            OpenSimplexNoise4DType.ImproveXYZ_ImproveXY => Noise4_ImproveXYZ_ImproveXY(seed, x, y, z, w),
-            OpenSimplexNoise4DType.Fallback => Noise4_Fallback(seed, x, y, z, w),
+            OpenSimplexNoise4DType.Unskewed => Noise4_UnskewedBase(_seed, x, y, z, w),
+            OpenSimplexNoise4DType.ImproveXYZ => Noise4_ImproveXYZ(_seed, x, y, z, w),
+            OpenSimplexNoise4DType.ImproveXYZ_ImproveXZ => Noise4_ImproveXYZ_ImproveXZ(_seed, x, y, z, w),
+            OpenSimplexNoise4DType.ImproveXYZ_ImproveXY => Noise4_ImproveXYZ_ImproveXY(_seed, x, y, z, w),
+            OpenSimplexNoise4DType.Fallback => Noise4_Fallback(_seed, x, y, z, w),
             _ => throw new ArgumentOutOfRangeException(nameof(_options.Type4D))
         };
 
@@ -56,7 +54,7 @@ public sealed partial class OpenSimplexNoise<T> where T : IFloatingPointIeee754<
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static T Noise4_ImproveXYZ_ImproveXY(long seed, T x, T y, T z, T w)
+    private static T Noise4_ImproveXYZ_ImproveXY(ulong seed, T x, T y, T z, T w)
     {
         var xy = x + y;
 
@@ -74,7 +72,7 @@ public sealed partial class OpenSimplexNoise<T> where T : IFloatingPointIeee754<
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static T Noise4_ImproveXYZ_ImproveXZ(long seed, T x, T y, T z, T w)
+    private static T Noise4_ImproveXYZ_ImproveXZ(ulong seed, T x, T y, T z, T w)
     {
         var xz = x + z;
 
@@ -92,7 +90,7 @@ public sealed partial class OpenSimplexNoise<T> where T : IFloatingPointIeee754<
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static T Noise4_ImproveXYZ(long seed, T x, T y, T z, T w)
+    private static T Noise4_ImproveXYZ(ulong seed, T x, T y, T z, T w)
     {
         var xyz = x + y + z;
 
@@ -108,7 +106,7 @@ public sealed partial class OpenSimplexNoise<T> where T : IFloatingPointIeee754<
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static T Noise4_Fallback(long seed, T x, T y, T z, T w)
+    private static T Noise4_Fallback(ulong seed, T x, T y, T z, T w)
     {
         var s = Skew4D * (x + y + z + w);
 
@@ -120,7 +118,7 @@ public sealed partial class OpenSimplexNoise<T> where T : IFloatingPointIeee754<
         return Noise4_UnskewedBase(seed, xs, ys, zs, ws);
     }
 
-    private static T Noise4_UnskewedBase(long seed, T xs, T ys, T zs, T ws)
+    private static T Noise4_UnskewedBase(ulong seed, T xs, T ys, T zs, T ws)
     {
         unchecked
         {
@@ -144,17 +142,16 @@ public sealed partial class OpenSimplexNoise<T> where T : IFloatingPointIeee754<
 
             startingLattice = Math.Clamp(startingLattice, 0, 4);
 
-            seed += startingLattice * SeedOffset4D;
+            seed = unchecked(seed + (ulong)startingLattice * (ulong)SeedOffset4D);
 
-            var startingLatticeOffset =
-                T.CreateChecked(startingLattice) * -LatticeStep4D;
+            var startingLatticeOffset = T.CreateChecked(startingLattice) * -LatticeStep4D;
 
             xsi += startingLatticeOffset;
             ysi += startingLatticeOffset;
             zsi += startingLatticeOffset;
             wsi += startingLatticeOffset;
 
-            var ssi = (siSum + startingLatticeOffset * Four4D) * Unskew4D;
+            var ssi = (siSum + startingLatticeOffset * Four) * Unskew4D;
             
             var xsvp = xsb * PrimeX;
             var ysvp = ysb * PrimeY;
@@ -238,11 +235,11 @@ public sealed partial class OpenSimplexNoise<T> where T : IFloatingPointIeee754<
     }
     
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static T Grad(long seed, long xsvp, long ysvp, long zsvp, long wsvp, T dx, T dy, T dz, T dw)
+    private static T Grad(ulong seed, long xsvp, long ysvp, long zsvp, long wsvp, T dx, T dy, T dz, T dw)
     {
         unchecked
         {
-            var hash = seed ^ xsvp ^ ysvp ^ zsvp ^ wsvp;
+            var hash = unchecked(seed ^ (ulong)xsvp ^ (ulong)ysvp ^ (ulong)zsvp ^ (ulong)wsvp);
 
             hash *= HashMultiplier;
             hash ^= hash >> (BitConstants.Bits64 - NGrads4DExponent + 2);

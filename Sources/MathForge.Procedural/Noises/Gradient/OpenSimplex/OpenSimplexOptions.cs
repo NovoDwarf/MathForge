@@ -1,16 +1,11 @@
 using System.Numerics;
-using MathForge.LinearAlgebra.Vectors;
+using MathForge.Noises.Abstractions.Options;
+using MathForge.Noises.Gradient.Enums;
 
-namespace MathForge.Noises.Options;
+namespace MathForge.Noises.Gradient.Options;
 
 public sealed record OpenSimplexOptions<T> : SeedNoiseOptions<T> where T : IFloatingPointIeee754<T>
 {
-	public OpenSimplexOptions()
-	{
-		Seed = 0;
-		Clamp01 = false;
-	}
-
 	public OpenSimplexNoise2DType Type2D { get; init; } = OpenSimplexNoise2DType.Default;
 
 	public OpenSimplexNoise3DType Type3D { get; init; } = OpenSimplexNoise3DType.Unrotated;

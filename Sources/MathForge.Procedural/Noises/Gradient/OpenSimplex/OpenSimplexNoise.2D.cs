@@ -1,6 +1,7 @@
-﻿using MathForge.Noises.Options;
-using System.Numerics;
+﻿using System.Numerics;
 using System.Runtime.CompilerServices;
+using MathForge.Noises.Gradient.Enums;
+using MathForge.Numerics.Constants;
 
 namespace MathForge.Noises.Gradient;
 
@@ -18,7 +19,6 @@ public sealed partial class OpenSimplexNoise<T> where T : IFloatingPointIeee754<
     private static readonly T Skew2D = T.CreateChecked(Skew2DConstant);
     private static readonly T Unskew2D = T.CreateChecked(Unskew2DConstant);
     private static readonly T Root2Over2 = T.CreateChecked(Root2Over2Constant);
-    private static readonly T Rsquared2D = T.CreateChecked(0.5);
     private static readonly T ImproveXFactor2D = T.CreateChecked(Root2Over2Constant * (1 + 2 * Skew2DConstant));
     private static readonly T UnskewOffset2D = T.CreateChecked(1 + Unskew2DConstant);
     private static readonly T DiagonalOffset2D = T.CreateChecked(1 + 2 * Unskew2DConstant);
@@ -29,19 +29,18 @@ public sealed partial class OpenSimplexNoise<T> where T : IFloatingPointIeee754<
     {
         ApplyInput(ref x, ref y);
 
-        var seed = _options.Seed;
         var value = _options.Type2D switch
         {
-            OpenSimplexNoise2DType.Unskewed => Noise2_UnskewedBase(seed, x, y),
-            OpenSimplexNoise2DType.ImproveX => Noise2_ImproveX(seed, x, y),
-            _ => Noise2(seed, x, y)
+            OpenSimplexNoise2DType.Unskewed => Noise2_UnskewedBase(_seed, x, y),
+            OpenSimplexNoise2DType.ImproveX => Noise2_ImproveX(_seed, x, y),
+            _ => Noise2(_seed, x, y)
         };
 
         return ApplyOutput(value);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static T Noise2(long seed, T x, T y)
+    private static T Noise2(ulong seed, T x, T y)
     {
         var s = Skew2D * (x + y);
 
@@ -52,7 +51,7 @@ public sealed partial class OpenSimplexNoise<T> where T : IFloatingPointIeee754<
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static T Noise2_ImproveX(long seed, T x, T y)
+    private static T Noise2_ImproveX(ulong seed, T x, T y)
     {
         var xx = x * Root2Over2;
         var yy = y * ImproveXFactor2D;
@@ -60,7 +59,7 @@ public sealed partial class OpenSimplexNoise<T> where T : IFloatingPointIeee754<
         return Noise2_UnskewedBase(seed, yy + xx, yy - xx);
     }
 
-    private static T Noise2_UnskewedBase(long seed, T xs, T ys)
+    private static T Noise2_UnskewedBase(ulong seed, T xs, T ys)
     {
         unchecked
         {
@@ -83,7 +82,7 @@ public sealed partial class OpenSimplexNoise<T> where T : IFloatingPointIeee754<
 
             var value = T.Zero;
             
-            var a0 = Rsquared2D - dx0 * dx0 - dy0 * dy0;
+            var a0 = Half - dx0 * dx0 - dy0 * dy0;
 
             if (a0 > T.Zero)
                 value = Attenuate(a0) * Grad(seed, xsbp, ysbp, dx0, dy0);
@@ -103,7 +102,7 @@ public sealed partial class OpenSimplexNoise<T> where T : IFloatingPointIeee754<
                 var dx2 = dx0 - Unskew2D;
                 var dy2 = dy0 - UnskewOffset2D;
 
-                var a2 = Rsquared2D - dx2 * dx2 - dy2 * dy2;
+                var a2 = Half - dx2 * dx2 - dy2 * dy2;
 
                 if (a2 > T.Zero) 
                     value += Attenuate(a2) * Grad(seed, xsbp, ysbp + PrimeY, dx2, dy2);
@@ -113,7 +112,7 @@ public sealed partial class OpenSimplexNoise<T> where T : IFloatingPointIeee754<
                 var dx2 = dx0 - UnskewOffset2D;
                 var dy2 = dy0 - Unskew2D;
 
-                var a2 = Rsquared2D - dx2 * dx2 - dy2 * dy2;
+                var a2 = Half - dx2 * dx2 - dy2 * dy2;
 
                 if (a2 > T.Zero)
                     value += Attenuate(a2) * Grad(seed, xsbp + PrimeX, ysbp, dx2, dy2);
@@ -124,12 +123,11 @@ public sealed partial class OpenSimplexNoise<T> where T : IFloatingPointIeee754<
     }
     
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static T Grad(long seed, long xsvp, long ysvp, T dx, T dy)
+    private static T Grad(ulong seed, long xsvp, long ysvp, T dx, T dy)
     {
         unchecked
         {
-            var hash = seed ^ xsvp ^ ysvp;
-
+            var hash = unchecked(seed ^ (ulong)xsvp ^ (ulong)ysvp);
             hash *= HashMultiplier;
             hash ^= hash >> (64 - NGrads2DExponent + 1);
 
