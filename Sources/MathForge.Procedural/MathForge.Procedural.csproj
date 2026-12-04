@@ -7,6 +7,7 @@
     
     <ItemGroup>
       <ProjectReference Include="..\MathForge.Core\MathForge.Core.csproj" />
+      <ProjectReference Include="..\MathForge.Hashing\MathForge.Hashing.csproj" />
       <ProjectReference Include="..\MathForge.Mathematics\MathForge.Mathematics.csproj" />
       <ProjectReference Include="..\MathForge.Numerical\MathForge.Numerical.csproj" />
       <ProjectReference Include="..\MathForge.Random\MathForge.Random.csproj" />
