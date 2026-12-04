@@ -1,67 +1,71 @@
-﻿using System.Runtime.CompilerServices;
+using System.Numerics;
+using System.Runtime.CompilerServices;
+using MathForge.Hashing.Abstractions;
 using MathForge.Noises.Abstractions;
-using MathForge.Noises.Options;
+using MathForge.Noises.Abstractions.Scalar;
+using MathForge.Noises.Infrastructure;
+using MathForge.Noises.Spectral.Options;
+using MathForge.Random.Generators;
+using MathForge.Utilities;
 
 namespace MathForge.Noises.Spectral;
 
-public sealed partial class WhiteNoise : INoise1D<float>, INoise2D, INoise3D
+public sealed class WhiteNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, INoise4D<T>
+    where T : IFloatingPointIeee754<T>
 {
-	private readonly WhiteNoiseOptions _options;
+    private readonly WhiteNoiseOptions<T> _options;
+    private readonly IHash64 _hash;
+    private readonly ulong _seed;
 
-	public WhiteNoise(WhiteNoiseOptions? options = null)
-	{
-		_options = options ?? new WhiteNoiseOptions();
+    public WhiteNoise(WhiteNoiseOptions<T>? options = null)
+    {
+        _options = options ?? new();
+        _seed = _options.ResolveSeed();
+        _hash = _options.Hash;
+    }
 
-		//_options.Seed = _options.Seed == -1 ? _options.Random.Next() : _options.Seed;
-	}
+    public T Sample(T x) => Output(Hash(_seed, x, _options.Offset.X));
 
-	private float ApplyOutput(float value)
-	{
-		if (_options.Invert)
-			value = -value;
+    public T Sample(T x, T y)
+    {
+        var hash = Hash(_seed, x, _options.Offset.X);
+        hash = Hash(hash, y, _options.Offset.Y);
 
-		value = value * _options.Amplitude + _options.Bias;
+        return Output(hash);
+    }
 
-		if (_options.Normalize)
-			value = value * 0.5f + 0.5f;
+    public T Sample(T x, T y, T z)
+    {
+        var hash = Hash(_seed, x, _options.Offset.X);
+        hash = Hash(hash, y, _options.Offset.Y);
+        hash = Hash(hash, z, _options.Offset.Z);
 
-		if (_options.Power != 1f)
-			value = MathF.Pow(value, _options.Power);
+        return Output(hash);
+    }
 
-		if (_options.Clamp01)
-			value = Math.Clamp(value, 0f, 1f);
+    public T Sample(T x, T y, T z, T w)
+    {
+        var hash = Hash(_seed, x, _options.Offset.X);
+        hash = Hash(hash, y, _options.Offset.Y);
+        hash = Hash(hash, z, _options.Offset.Z);
+        hash = Hash(hash, w, _options.Offset.W);
 
-		return value;
-	}
+        return Output(hash);
+    }
 
-	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private static uint Hash(float x, float y, float z, int seed)
-	{
-		unchecked
-		{
-			var h = (uint)BitConverter.SingleToInt32Bits(x);
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private ulong Hash(ulong seed, T coordinate, T offset)
+    {
+        coordinate = NoiseTransform<T>.Coordinate(coordinate, _options.Scale, offset);
+        
+        var cell = long.CreateChecked(T.Floor(coordinate));
 
-			h ^= (uint)BitConverter.SingleToInt32Bits(y) * 0x9E3779B9u;
-			h ^= (uint)BitConverter.SingleToInt32Bits(z) * 0x85EBCA6Bu;
-			h ^= (uint)seed * 0xC2B2AE35u;
+        return _hash.Combine(seed, unchecked((ulong)cell));
+    }
 
-			h ^= h >> 16;
-			h *= 0x85EBCA6Bu;
-			h ^= h >> 13;
-			h *= 0xC2B2AE35u;
-			h ^= h >> 16;
-
-			return h;
-		}
-	}
-
-	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private static float ToNoise(uint hash)
-	{
-		return (hash & 0xFFFFFF) / 16777215f * 2f - 1f;
-	}
-}
-
-public record WhiteNoiseOptions : SeedNoiseOptions
-{
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private T Output(ulong hash)
+    {
+        return NoiseTransform<T>.Output(RandomConvert.ToSigned<T>(hash), _options);
+    }
 }
