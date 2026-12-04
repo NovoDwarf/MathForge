@@ -9,7 +9,9 @@ public sealed partial class PerlinNoise<T> where T : IFloatingPointIeee754<T>
 {
 	public T Sample(T x, T y, T z)
 	{
-		ApplyInput(ref x, ref y, ref z);
+		var w = T.Zero;
+		
+		ApplyInput(ref x, ref y, ref z, ref w);
 
 		var ix = GetCell(ref x);
 		var iy = GetCell(ref y);
@@ -17,7 +19,7 @@ public sealed partial class PerlinNoise<T> where T : IFloatingPointIeee754<T>
 
 		var u = Smootherstep.Calculate(x);
 		var v = Smootherstep.Calculate(y);
-		var w = Smootherstep.Calculate(z);
+		var uv = Smootherstep.Calculate(z);
 
 		var a = _permutation[ix] + iy;
 		var b = _permutation[ix + 1] + iy;
@@ -52,7 +54,7 @@ public sealed partial class PerlinNoise<T> where T : IFloatingPointIeee754<T>
 		var y0 = LinearInterpolation.Interpolate(v, x00, x10);
 		var y2 = LinearInterpolation.Interpolate(v, x01, x11);
 
-		var value = LinearInterpolation.Interpolate(w, y0, y2);
+		var value = LinearInterpolation.Interpolate(uv, y0, y2);
 
 		return ApplyOutput(value, T.CreateChecked(2f));
 	}

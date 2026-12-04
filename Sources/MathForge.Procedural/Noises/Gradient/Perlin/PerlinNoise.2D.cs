@@ -9,8 +9,9 @@ public sealed partial class PerlinNoise<T> where T : IFloatingPointIeee754<T>
 	public T Sample(T x, T y)
 	{
 		var z = T.Zero;
-
-		ApplyInput(ref x, ref y, ref z);
+		var w = T.Zero;
+		
+		ApplyInput(ref x, ref y, ref z, ref w);
 
 		var ix = GetCell(ref x);
 		var iy = GetCell(ref y);
