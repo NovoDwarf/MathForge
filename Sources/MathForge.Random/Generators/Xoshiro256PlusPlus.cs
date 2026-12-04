@@ -12,7 +12,9 @@ public sealed class Xoshiro256PlusPlus : Random64
 	private ulong _s2;
 	private ulong _s3;
 
-	public Xoshiro256PlusPlus(long seed = 0)
+	public Xoshiro256PlusPlus() : this(RandomSeed.Create()) { }
+	
+	public Xoshiro256PlusPlus(ulong seed)
 	{
 		var random = new SplitMix64(seed);
 
