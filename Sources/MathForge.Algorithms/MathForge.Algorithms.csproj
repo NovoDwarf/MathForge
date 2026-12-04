@@ -2,6 +2,7 @@
 
     <PropertyGroup>
         <TargetFrameworks>$(ProjectTargetFrameworks)</TargetFrameworks>
+        <RootNamespace>MathForge.Processing</RootNamespace>
     </PropertyGroup>
 
     <ItemGroup>
