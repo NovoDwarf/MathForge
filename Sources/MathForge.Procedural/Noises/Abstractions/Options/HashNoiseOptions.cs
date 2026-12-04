@@ -1,4 +1,6 @@
 using System.Numerics;
+using MathForge.Hashing.Abstractions;
+using MathForge.Hashing.Functions;
 
 namespace MathForge.Noises.Abstractions.Options;
 
