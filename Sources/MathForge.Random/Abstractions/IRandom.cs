@@ -22,3 +22,4 @@ public interface IRandom
 
 	public bool NextBoolean();
 }
+

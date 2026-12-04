@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using System.Runtime.CompilerServices;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
+using MathForge.Utilities;
 
 namespace MathForge.Random.Abstractions;
 
@@ -84,7 +85,7 @@ public abstract class Random64 : IRandom
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public double NextDouble()
 	{
-		return (NextUInt64() >> 11) * (1.0 / (1UL << 53));
+		return RandomConvert.ToDouble(NextUInt64());
 	}
 
 	public double NextDouble(double min, double max)
@@ -104,7 +105,7 @@ public abstract class Random64 : IRandom
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public float NextSingle()
 	{
-		return (NextUInt64() >> 40) * (1.0f / (1UL << 24));
+		return RandomConvert.ToSingle(NextUInt64());
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
