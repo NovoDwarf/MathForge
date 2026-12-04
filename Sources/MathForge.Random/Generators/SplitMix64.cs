@@ -12,24 +12,34 @@ public sealed class SplitMix64 : Random64
 
 	private ulong _state;
 
-	public SplitMix64(long seed = 0)
+	public SplitMix64() : this(RandomSeed.Create()) { }
+	
+	public SplitMix64(ulong seed)
 	{
-		_state = unchecked((ulong)seed);
+		_state = seed;
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public override ulong NextUInt64()
 	{
+		return Mix(unchecked(_state += Gamma));
+	}
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static ulong Mix(ulong value)
+	{
 		unchecked
 		{
-			_state += Gamma;
+			value = (value ^ (value >> 30)) * Multiplier1;
+			value = (value ^ (value >> 27)) * Multiplier2;
 
-			var z = _state;
-
-			z = (z ^ (z >> 30)) * Multiplier1;
-			z = (z ^ (z >> 27)) * Multiplier2;
-
-			return z ^ (z >> 31);
+			return value ^ (value >> 31);
 		}
+	}
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static ulong Combine(ulong seed, ulong value)
+	{
+		return Mix(unchecked(seed + value + Gamma));
 	}
 }
