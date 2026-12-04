@@ -12,7 +12,9 @@ public sealed class RomuTrio : Random64
 	private ulong _y;
 	private ulong _z;
 
-	public RomuTrio(long seed = 0)
+	public RomuTrio() : this(RandomSeed.Create()) { }
+	
+	public RomuTrio(ulong seed)
 	{
 		var random = new SplitMix64(seed);
 
