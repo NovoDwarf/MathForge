@@ -3,8 +3,9 @@ using MathForge.NumberTheory;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 using MathForge.Random.Generators;
+using MathForge.Random.Sampling;
 
-namespace MathForge;
+namespace MathForge.Noises.Infrastructure;
 
 public sealed class PermutationTable
 {
@@ -13,7 +14,7 @@ public sealed class PermutationTable
 
 	public int Size { get; }
 
-	public PermutationTable(int size = 256, long seed = 0) : this(new SplitMix64(seed), size) { }
+	public PermutationTable(int size = 256, ulong seed = 0) : this(new SplitMix64(seed), size) { }
 
 	public PermutationTable(IRandom generator, int size = 256)
 	{
