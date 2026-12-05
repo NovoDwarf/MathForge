@@ -4,7 +4,7 @@ using MathForge.Random.Abstractions;
 
 namespace MathForge.Random.Generators;
 
-public sealed class RomuTrio : Random64
+public sealed class Romu : Random64
 {
 	private const ulong Multiplier = 15241094284759029579UL;
 
@@ -12,9 +12,9 @@ public sealed class RomuTrio : Random64
 	private ulong _y;
 	private ulong _z;
 
-	public RomuTrio() : this(RandomSeed.Create()) { }
+	public Romu() : this(RandomSeed.Create()) { }
 	
-	public RomuTrio(ulong seed)
+	public Romu(ulong seed)
 	{
 		var random = new SplitMix64(seed);
 
