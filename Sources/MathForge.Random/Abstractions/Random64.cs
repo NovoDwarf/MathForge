@@ -66,7 +66,6 @@ public abstract class Random64 : IRandom
 		while (buffer.Length - offset >= sizeof(ulong))
 		{
 			BinaryPrimitives.WriteUInt64LittleEndian(buffer[offset..], NextUInt64());
-            
 			offset += sizeof(ulong);
 		}
 
