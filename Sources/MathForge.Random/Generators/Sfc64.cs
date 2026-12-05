@@ -4,6 +4,9 @@ using MathForge.Random.Abstractions;
 
 namespace MathForge.Random.Generators;
 
+/// <summary>
+/// Chris Doty-Humphrey’s Small Fast Chaotic pseudo random number generator
+/// </summary>
 public sealed class Sfc64 : Random64
 {
 	private ulong _a;
@@ -11,7 +14,7 @@ public sealed class Sfc64 : Random64
 	private ulong _c;
 	private ulong _counter;
 
-	public Sfc64() : this(RandomSeed.Create()) { }
+	public Sfc64() : this(RandomSeed.Create64()) { }
 	
 	public Sfc64(ulong seed)
 	{

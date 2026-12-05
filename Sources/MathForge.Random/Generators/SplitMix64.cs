@@ -11,7 +11,7 @@ public sealed class SplitMix64 : Random64
 
 	private ulong _state;
 
-	public SplitMix64() : this(RandomSeed.Create()) { }
+	public SplitMix64() : this(RandomSeed.Create64()) { }
 
 	public SplitMix64(ulong seed)
 	{
@@ -21,6 +21,6 @@ public sealed class SplitMix64 : Random64
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public override ulong NextUInt64()
 	{
-		return SplitMixHash.Mix(unchecked(_state += Gamma));
+		return SplitMix64Hash.Mix(unchecked(_state += Gamma));
 	}
 }

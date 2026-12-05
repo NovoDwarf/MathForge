@@ -4,6 +4,9 @@ using MathForge.Random.Abstractions;
 
 namespace MathForge.Random.Generators;
 
+/// <summary>
+/// Mark A. Overton’s quad and trio rotate-multiply-based generators
+/// </summary>
 public sealed class Romu : Random64
 {
 	private const ulong Multiplier = 15241094284759029579UL;
@@ -12,7 +15,7 @@ public sealed class Romu : Random64
 	private ulong _y;
 	private ulong _z;
 
-	public Romu() : this(RandomSeed.Create()) { }
+	public Romu() : this(RandomSeed.Create64()) { }
 	
 	public Romu(ulong seed)
 	{

@@ -11,7 +11,7 @@ public sealed class Xoroshiro128PlusPlus : Random64
 	private ulong _s0;
 	private ulong _s1;
 
-	public Xoroshiro128PlusPlus() : this(RandomSeed.Create()) { }
+	public Xoroshiro128PlusPlus() : this(RandomSeed.Create64()) { }
 	
 	public Xoroshiro128PlusPlus(ulong seed)
 	{

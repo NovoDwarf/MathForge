@@ -12,7 +12,7 @@ public sealed class Xoshiro256StarStar : Random64
 	private ulong _s2;
 	private ulong _s3;
 
-	public Xoshiro256StarStar() : this(RandomSeed.Create()) { }
+	public Xoshiro256StarStar() : this(RandomSeed.Create64()) { }
 	
 	public Xoshiro256StarStar(ulong seed)
 	{
