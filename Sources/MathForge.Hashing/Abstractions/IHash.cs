@@ -10,8 +10,3 @@ public interface IHash<T> where T : unmanaged, IBinaryInteger<T>, IUnsignedNumbe
 
 	public T Combine(T seed, T value);
 }
-
-
-public interface IHash32 : IHash<uint>;
-
-public interface IHash64 : IHash<ulong>;
