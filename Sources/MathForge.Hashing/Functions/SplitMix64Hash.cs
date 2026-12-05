@@ -4,16 +4,19 @@ using MathForge.Hashing.Abstractions;
 
 namespace MathForge.Hashing.Functions;
 
-public sealed class SplitMixHash : IHash64
+public sealed class SplitMix64Hash : IHash64
 {
 	private const ulong Gamma = 0x9E3779B97F4A7C15UL;
 	private const ulong Multiplier1 = 0xBF58476D1CE4E5B9UL;
 	private const ulong Multiplier2 = 0x94D049BB133111EBUL;
 
-	public static SplitMixHash Instance { get; } = new();
+	public static SplitMix64Hash Instance { get; } = new();
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public ulong Hash(ulong value) => Mix(value);
+	public ulong Hash(ulong value)
+	{
+		return Mix(value);
+	}
 
 	public ulong Hash(ReadOnlySpan<byte> data)
 	{
@@ -43,8 +46,6 @@ public sealed class SplitMixHash : IHash64
 	{
 		return Mix(seed ^ Mix(unchecked(value + Gamma)));
 	}
-
-
 	
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static ulong Mix(ulong value)
