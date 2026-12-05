@@ -5,7 +5,16 @@ namespace MathForge.Random;
 
 public static class RandomSeed
 {
-	public static ulong Create()
+	public static uint Create32()
+	{
+		Span<byte> buffer = stackalloc byte[sizeof(uint)];
+
+		RandomNumberGenerator.Fill(buffer);
+
+		return BinaryPrimitives.ReadUInt32LittleEndian(buffer);
+	}
+	
+	public static ulong Create64()
 	{
 		Span<byte> buffer = stackalloc byte[sizeof(ulong)];
 
