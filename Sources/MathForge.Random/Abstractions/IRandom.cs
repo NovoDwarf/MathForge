@@ -1,3 +1,5 @@
+using System.Numerics;
+
 namespace MathForge.Random.Abstractions;
 
 public interface IRandom
@@ -21,5 +23,7 @@ public interface IRandom
 	public float NextSingle();
 
 	public bool NextBoolean();
+	
+	public T NextFloatingPoint<T>() where T : IFloatingPointIeee754<T>;
 }
 
