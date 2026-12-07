@@ -1,5 +1,5 @@
 using System.Numerics;
-using MathForge.Numerical.Logarithmic;
+using MathForge.Numerics.Logarithmic;
 
 namespace MathForge.Numerical.Functions.Specials.Zeta;
 
