@@ -1,6 +1,6 @@
 ﻿using MathForge.LinearAlgebra.Vectors;
 
-namespace MathForge.Graphics.Fractals.Geometric;
+namespace MathForge.Fractals.Geometric;
 
 public class KochCurve
 {
