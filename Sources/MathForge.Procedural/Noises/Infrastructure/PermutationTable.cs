@@ -1,5 +1,4 @@
 using System.Runtime.CompilerServices;
-using MathForge.NumberTheory;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 using MathForge.Random.Generators;
