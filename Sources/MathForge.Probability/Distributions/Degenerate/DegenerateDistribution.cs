@@ -1,63 +1,209 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using MathForge.Abstractions;
+using MathForge.Characteristics.Modality;
+using MathForge.Characteristics.Moments;
+using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
-using MathForge.LinearAlgebra.Vectors;
-using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
-using MathForge.Random.Generators;
-using MathForge.Utilities;
-using Range = MathForge.LinearAlgebra.Vectors.Range;
-
+using System.Numerics;
+using MathForge.Characteristics.Entropy;
+using MathForge.Characteristics.GeneratingFunctions;
+using MathForge.Characteristics.Modality.Sets;
+using MathForge.Characteristics.Reliability;
+using MathForge.Intervals;
+using MathForge.Numerics.Exceptions;
+using MathForge.Numerics.Integers;
 
 namespace MathForge.Distributions.Degenerate;
 
-[Categories("Distributions", "Degenerate")]
-public sealed partial class DegenerateDistribution : Distribution
+[Categories("Distributions", "Univariate", "Discrete", "Degenerate", "Bounded")]
+public sealed partial class DegenerateDistribution<T>
+    : Distribution<T>,
+      IUnivariateDistribution<T, T>,
+      IDiscreteDistribution<T, T>,
+      IUnivariateMoments<T>,
+      IRawMoments<T>,
+      ICentralMoments<T>,
+      IStandardizedMoments<T>,
+      ICumulants<T>,
+      IIntervalSupport<T>,
+      IMode<T>,
+      ISurvivalFunction<T>,
+      ILogMomentGeneratingFunction<T>,
+      IShannonEntropy<T>
+    where T : IFloatingPointIeee754<T>
 {
-	public override double Expected => Constant;
+    public DegenerateDistribution() : this(T.One) { }
 
-	public override double Mean => Constant;
+    public DegenerateDistribution(T constant)
+    {
+        MathArgumentException.ThrowIfNotFinite(constant);
+        
+        Constant = constant;
 
-	public override double Median => Constant;
+        Support = Interval.Closed(constant, constant);
+        ModalSet = new SingletonModalSet<T>(constant);
+    }
 
-	public override double Mode => Constant;
+    public T Constant { get; }
 
-	public override double Variance => 0;
+    #region Characteristics
 
-	public override double Skewness => double.NaN;
+    public T Mean => Constant;
 
-	public override double Kurtosis => double.NaN;
+    public T Median => Constant;
 
-	public override double StandardDeviation => 0;
+    public T Mode => Constant;
 
-	public override double Minimum => Constant;
+    public T Variance => T.Zero;
 
-	public override double Maximum => Constant;
+    public T StandardDeviation => T.Zero;
 
-	[Range(0, double.MaxValue)]
-	[EntityParameter(nameof(Constant))]
-	public double Constant { get; private set; } = 1;
+    public T Skewness => T.NaN;
 
-	public override double Sample(IRandom random) => Constant;
+    public T ExcessKurtosis => T.NaN;
 
-	public override double Quantile(double p)
-	{
-		MathArgumentException.ThrowIfNotInRange(p, Range.New(0d, 1d));
+    public T Kurtosis => T.NaN;
 
-		return Constant;
-	}
+    public T Entropy => T.Zero;
 
-	public override double ProbabilityDensity(double x) => DoubleUtils.Approximately(x, Constant) ? double.PositiveInfinity : 0;
+    public T Minimum => Constant;
 
-	public override double CumulativeDistribution(double x) => x < Constant ? 0 : 1;
+    public T Maximum => Constant;
 
-	public override string ToString() => $"Degenerate Distribution [Constant = {Constant}]";
+    public Interval<T> Support { get; }
 
-	public override bool Equals(object? obj) => obj is DegenerateDistribution other && DoubleUtils.Approximately(Constant, other.Constant);
+    public IModalSet<T> ModalSet { get; }
 
-	public override int GetHashCode() => Id.GetHashCode();
+    public UnivariateMoments<T> Moments => UnivariateMoments<T>.Degenerate(Constant);
 
-	protected override void Validate()
-	{
-		MathArgumentException.ThrowIfIsNaN(Constant);
-	}
+    public bool Contains(T value) => value == Constant;
+
+    #endregion
+
+    #region Sampling
+
+    public override T Sample(IRandom random) => Constant;
+
+    #endregion
+
+    #region Probability Functions
+
+    public T Quantile(T p)
+    {
+        MathArgumentException.ThrowIfNotFinite(p);
+        MathArgumentException.ThrowIfNotInRange(p, Interval.Normalized<T>());
+        
+        return Constant;
+    }
+
+    public T ProbabilityMass(T x)
+    {
+        if (T.IsNaN(x))
+            return T.NaN;
+
+        return x == Constant ? T.One : T.Zero;
+    }
+
+    public T LogProbabilityMass(T x)
+    {
+        if (T.IsNaN(x))
+            return T.NaN;
+
+        return x == Constant ? T.Zero : T.NegativeInfinity;
+    }
+
+    public T CumulativeDistribution(T x)
+    {
+        if (T.IsNaN(x))
+            return T.NaN;
+
+        return x < Constant ? T.Zero : T.One;
+    }
+
+    public T SurvivalFunction(T x)
+    {
+        if (T.IsNaN(x))
+            return T.NaN;
+
+        return x < Constant ? T.One : T.Zero;
+    }
+
+    public T LogSurvivalFunction(T x)
+    {
+        if (T.IsNaN(x))
+            return T.NaN;
+
+        return x < Constant ? T.Zero : T.NegativeInfinity;
+    }
+
+    #endregion
+
+    #region Moments
+
+    public T RawMoment(int order)
+    {
+        return IntegerPower.Calculate(Constant, order);
+    }
+
+    public T CentralMoment(int order)
+    {
+        MathArgumentException.ThrowIfNegative(order);
+
+        return order == 0 ? T.One : T.Zero;
+    }
+
+    public T StandardizedMoment(int order)
+    {
+        MathArgumentException.ThrowIfNegative(order);
+
+        return T.NaN;
+    }
+
+    public T Cumulant(int order)
+    {
+        MathArgumentException.ThrowIfNegativeOrZero(order);
+
+        return order == 1 ? Constant : T.Zero;
+    }
+
+    #endregion
+
+    #region Generating Functions
+
+    public T MomentGeneratingFunction(T t)
+    {
+        return T.Exp(LogMomentGeneratingFunction(t));
+    }
+
+    public T LogMomentGeneratingFunction(T t)
+    {
+        if (T.IsNaN(t))
+            return T.NaN;
+
+        if (Constant == T.Zero)
+            return T.Zero;
+
+        return Constant * t;
+    }
+
+    #endregion
+
+    #region Equality
+
+    public override string ToString()
+    {
+        return $"Degenerate Distribution [Constant = {Constant}]";
+    }
+
+    public override bool Equals(object? obj)
+    {
+        return obj is DegenerateDistribution<T> other && Constant.Equals(other.Constant);
+    }
+
+    public override int GetHashCode()
+    {
+        return HashCode.Combine(typeof(DegenerateDistribution<T>), Constant);
+    }
+
+    #endregion
 }
