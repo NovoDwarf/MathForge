@@ -1,5 +1,6 @@
 using System.Numerics;
 using System.Runtime.CompilerServices;
+using MathForge.Intervals;
 using MathForge.LinearAlgebra.Vectors;
 
 namespace MathForge.Numerics.Exceptions;
@@ -26,20 +27,20 @@ public static class MathArgumentException
             throw new ArgumentOutOfRangeException(paramName ?? nameof(number), number, message);
     }
 
-    /// <summary>Throws when the value is outside the specified range, including its endpoint rules.</summary>
+    /// <summary>Throws when the value is outside the specified interval, including its endpoint rules.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The value satisfies the guard condition.</exception>
-    public static void ThrowIfNotInRange<TNumber>(TNumber number, Range<TNumber> range, [CallerArgumentExpression(nameof(number))] string? paramName = null)
+    public static void ThrowIfNotInRange<TNumber>(TNumber number, Interval<TNumber> interval, [CallerArgumentExpression(nameof(number))] string? paramName = null)
         where TNumber : INumber<TNumber>
     {
-        ThrowIfNotInRange(number, range, paramName, "Value must belong to the specified range.");
+        ThrowIfNotInRange(number, interval, paramName, "Value must belong to the specified interval.");
     }
 
-    /// <summary>Throws when the value is outside the specified range, including its endpoint rules.</summary>
+    /// <summary>Throws when the value is outside the specified interval, including its endpoint rules.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The value satisfies the guard condition.</exception>
-    public static void ThrowIfNotInRange<TNumber>(TNumber number, Range<TNumber> range, string? paramName, string message)
+    public static void ThrowIfNotInRange<TNumber>(TNumber number, Interval<TNumber> interval, string? paramName, string message)
         where TNumber : INumber<TNumber>
     {
-        if (!range.Contains(number))
+        if (!interval.Contains(number))
             throw new ArgumentOutOfRangeException(paramName ?? nameof(number), number, message);
     }
 
