@@ -1,8 +1,8 @@
 using MathForge.LinearAlgebra.Vectors;
 using MathForge.Random.Abstractions;
-using MathForge.Sampling.Transforms.Internals.BoxMuller;
+using MathForge.Sampling.Algorithms.Transforms.Internals.BoxMuller;
 
-namespace MathForge.Sampling.Transforms;
+namespace MathForge.Sampling.Algorithms.Transforms;
 
 public static class BoxMullerTransform
 {
@@ -19,11 +19,4 @@ public static class BoxMullerTransform
 			_ => throw new ArgumentOutOfRangeException(nameof(algorithm))
 		};
 	}
-}
-
-public enum BoxMullerAlgorithm
-{
-	Auto,
-	Direct,
-	Polar
 }

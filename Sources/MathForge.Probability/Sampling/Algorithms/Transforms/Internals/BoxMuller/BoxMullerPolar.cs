@@ -1,7 +1,7 @@
 using MathForge.LinearAlgebra.Vectors;
 using MathForge.Random.Abstractions;
 
-namespace MathForge.Sampling.Transforms.Internals.BoxMuller;
+namespace MathForge.Sampling.Algorithms.Transforms.Internals.BoxMuller;
 
 public static class BoxMullerPolar
 {
