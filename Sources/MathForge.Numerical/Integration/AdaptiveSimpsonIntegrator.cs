@@ -1,0 +1,72 @@
+using System.Numerics;
+using MathForge.Numerics.Constants;
+using MathForge.Numerics.Exceptions;
+
+namespace MathForge.Numerical.Integration;
+
+public static class AdaptiveSimpsonIntegrator
+{
+	public static T Integrate<T>(Func<T, T> function, T lower, T upper, T tolerance, int maxDepth = 24)
+		where T : IFloatingPointIeee754<T>
+	{
+		ArgumentNullException.ThrowIfNull(function);
+
+		MathArgumentException.ThrowIfNotFinite(tolerance);
+		MathArgumentException.ThrowIfNegativeOrZero(tolerance);
+        MathArgumentException.ThrowIfNegative(maxDepth);
+
+        MathArgumentException.ThrowIfNotFinite(lower);
+        MathArgumentException.ThrowIfNotFinite(upper);
+
+		if (lower == upper)
+			return T.Zero;
+
+		if (lower > upper)
+			return -Integrate(function, upper, lower, tolerance, maxDepth);
+       
+		var middle = T.Lerp(lower, upper, Numbers<T>.Half);
+
+		var fa = function(lower);
+		var fm = function(middle);
+		var fb = function(upper);
+
+		var whole = Simpson(lower, upper, fa, fm, fb);
+
+		return IntegrateCore(function, lower, upper, fa, fm, fb, whole, tolerance, maxDepth);
+	}
+
+	private static T IntegrateCore<T>(Func<T, T> function, T a, T b, T fa, T fm, T fb, T whole, T tolerance, int depth)
+		where T : IFloatingPointIeee754<T>
+	{
+		var half = Numbers<T>.Half;
+		var fifteen = T.CreateChecked(15);
+
+		var m = T.Lerp(a, b, half);
+		var lm = T.Lerp(a, m, half);
+		var rm = T.Lerp(m, b, half);
+
+		if (lm == a || lm == m || rm == m || rm == b)
+			return whole;
+
+		var flm = function(lm);
+		var frm = function(rm);
+
+		var left = Simpson(a, m, fa, flm, fm);
+		var right = Simpson(m, b, fm, frm, fb);
+
+		var sum = left + right;
+		var delta = sum - whole;
+
+		if (depth == 0 || T.Abs(delta) <= fifteen * tolerance)
+			return sum + delta / fifteen;
+
+		return IntegrateCore(function, a, m, fa, flm, fm, left, tolerance * half, depth - 1)
+		       +
+		       IntegrateCore(function, m, b, fm, frm, fb, right, tolerance * half, depth - 1);
+	}
+
+	private static T Simpson<T>(T a, T b, T fa, T fm, T fb) where T : IFloatingPointIeee754<T>
+	{
+		return (b - a) / Numbers<T>.Six * (fa + Numbers<T>.Four * fm + fb);
+	}
+}
