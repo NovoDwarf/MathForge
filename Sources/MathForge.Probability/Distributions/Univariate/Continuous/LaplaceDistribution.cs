@@ -1,4 +1,4 @@
-﻿namespace MathForge.Distributions.Univariate.Continuous.Unbounded;
+﻿namespace MathForge.Distributions.Univariate.Continuous;
 
 public partial class LaplaceDistribution
 {
