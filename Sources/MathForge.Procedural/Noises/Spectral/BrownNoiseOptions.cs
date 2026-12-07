@@ -1,8 +1,7 @@
 using System.Numerics;
 using MathForge.Noises.Abstractions.Options;
-using MathForge.Noises.Fractal.Options;
 
-namespace MathForge.Noises.Spectral.Options;
+namespace MathForge.Noises.Spectral;
 
 public sealed record BrownNoiseOptions<T> : SeedNoiseOptions<T>
 	where T : IFloatingPointIeee754<T>

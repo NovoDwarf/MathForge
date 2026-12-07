@@ -3,9 +3,6 @@ using System.Runtime.CompilerServices;
 using MathForge.Noises.Abstractions;
 using MathForge.Noises.Abstractions.Scalar;
 using MathForge.Noises.Fractal;
-using MathForge.Noises.Fractal.Enums;
-using MathForge.Noises.Fractal.Options;
-using MathForge.Noises.Spectral.Options;
 using MathForge.Numerics.Constants;
 using MathForge.Random.Generators;
 

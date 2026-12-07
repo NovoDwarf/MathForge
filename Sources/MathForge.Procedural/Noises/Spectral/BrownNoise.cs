@@ -2,11 +2,8 @@
 using MathForge.Noises.Abstractions;
 using MathForge.Noises.Abstractions.Scalar;
 using MathForge.Noises.Fractal;
-using MathForge.Noises.Fractal.Enums;
-using MathForge.Noises.Fractal.Options;
 using MathForge.Noises.Gradient;
-using MathForge.Noises.Gradient.Options;
-using MathForge.Noises.Spectral.Options;
+using MathForge.Noises.Gradient.Perlin;
 using MathForge.Numerics.Constants;
 using MathForge.Random.Generators;
 

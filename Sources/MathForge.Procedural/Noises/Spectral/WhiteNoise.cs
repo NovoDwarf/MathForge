@@ -4,7 +4,6 @@ using MathForge.Hashing.Abstractions;
 using MathForge.Noises.Abstractions;
 using MathForge.Noises.Abstractions.Scalar;
 using MathForge.Noises.Infrastructure;
-using MathForge.Noises.Spectral.Options;
 using MathForge.Random.Generators;
 using MathForge.Utilities;
 

@@ -2,7 +2,6 @@
 using MathForge.Noises.Abstractions;
 using MathForge.Noises.Abstractions.Scalar;
 using MathForge.Noises.Infrastructure;
-using MathForge.Noises.Spectral.Options;
 using MathForge.Numerics.Constants;
 
 namespace MathForge.Noises.Spectral;
