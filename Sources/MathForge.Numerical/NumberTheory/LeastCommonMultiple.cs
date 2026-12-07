@@ -1,7 +1,7 @@
 using System.Numerics;
 using JetBrains.Annotations;
 
-namespace MathForge.NumberTheory;
+namespace MathForge.Numerical.NumberTheory;
 
 public static class LeastCommonMultiple
 {
