@@ -1,13 +1,8 @@
 ﻿using System.Numerics;
 using System.Runtime.CompilerServices;
-using MathForge.Core;
-using MathForge.Noises.Abstractions;
-using System.Numerics;
-using System.Runtime.CompilerServices;
-using MathForge.Noises.Gradient.Enums;
 using MathForge.Numerics.Constants;
 
-namespace MathForge.Noises.Gradient;
+namespace MathForge.Noises.Gradient.OpenSimplex;
 
 public sealed partial class OpenSimplexNoise<T> where T : IFloatingPointIeee754<T>
 {
