@@ -1,4 +1,4 @@
-﻿namespace MathForge.Distributions.Univariate.Continuous.Bounded;
+﻿namespace MathForge.Distributions.Univariate.Continuous;
 
 public class BernoulliContiniousDistribution
 {
