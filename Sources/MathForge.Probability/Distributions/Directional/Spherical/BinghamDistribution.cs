@@ -1,6 +1,6 @@
 ﻿using MathForge.Core.Attributes;
 
-namespace MathForge.Distributions.Circular.Multivariate;
+namespace MathForge.Distributions.Directional.Spherical;
 
 [Categories("Distributions", "Circular", "Multivariate")]
 public class BinghamDistribution

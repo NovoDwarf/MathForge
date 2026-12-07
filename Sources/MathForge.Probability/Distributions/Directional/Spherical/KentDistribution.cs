@@ -1,10 +1,9 @@
-﻿using MathForge.Numerics.Exceptions;
-using MathForge.Core;
+﻿using MathForge.Core;
 using MathForge.Core.Attributes;
+using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
-using MathForge.Random.Generators;
 
-namespace MathForge.Distributions.Circular.Bivariate;
+namespace MathForge.Distributions.Directional.Spherical;
 
 [Categories("Distributions", "Circular", "Bivariate")]
 public partial class KentDistribution : MathEntity
@@ -21,7 +20,7 @@ public partial class KentDistribution : MathEntity
     public double Kappa { get; private set; } = 1.0;
 
     [EntityParameter(nameof(Beta))]
-    public double Beta { get; private set; } = 0.0;
+    public double Beta { get; private set; }
 
     [EntityParameter(nameof(MeanDirection))]
     public double[] MeanDirection { get; private set; } = [1.0, 0.0, 0.0];
@@ -107,17 +106,15 @@ public partial class KentDistribution : MathEntity
         if (double.IsNaN(Kappa) || double.IsInfinity(Kappa))
             throw new ArgumentException("Kappa must be finite.", nameof(Kappa));
 
-        MathArgumentException.ThrowIfNegativeOrZero(Kappa, nameof(Kappa), "Kappa must be greater than 0.");
+        MathArgumentException.ThrowIfNegativeOrZero(Kappa, "Kappa must be greater than 0.");
 
         if (double.IsNaN(Beta) || double.IsInfinity(Beta))
             throw new ArgumentException("Beta must be finite.", nameof(Beta));
 
-        MathArgumentException.ThrowIfNegative(Beta, nameof(Beta), "Beta must be greater than or equal to 0.");
+        MathArgumentException.ThrowIfNegative(Beta, "Beta must be greater than or equal to 0.");
 
         if (2.0 * Beta >= Kappa)
-            throw new ArgumentOutOfRangeException(
-                nameof(Beta),
-                "Beta must satisfy 2 * Beta < Kappa.");
+            throw new ArgumentOutOfRangeException(nameof(Beta), "Beta must satisfy 2 * Beta < Kappa.");
 
         ValidateDirection(MeanDirection, nameof(MeanDirection));
         ValidateDirection(MajorAxis, nameof(MajorAxis));
@@ -125,11 +122,7 @@ public partial class KentDistribution : MathEntity
         var dot = Dot(MeanDirection, MajorAxis);
 
         if (Math.Abs(dot) > 1e-10)
-        {
-            throw new ArgumentException(
-                "MajorAxis must be orthogonal to MeanDirection.",
-                nameof(MajorAxis));
-        }
+            throw new ArgumentException("MajorAxis must be orthogonal to MeanDirection.", nameof(MajorAxis));
     }
 
     private void BuildCoordinateSystem()
@@ -145,8 +138,7 @@ public partial class KentDistribution : MathEntity
         var x2 = Dot(_gamma2, x);
         var x3 = Dot(_gamma3, x);
 
-        return Kappa * x1 +
-               Beta * (x2 * x2 - x3 * x3);
+        return Kappa * x1 + Beta * (x2 * x2 - x3 * x3);
     }
 
     private double GetMaximumLogKernel()
@@ -276,20 +268,12 @@ public partial class KentDistribution : MathEntity
     private static void ValidateDirection(double[] vector, string parameterName)
     {
         if (vector is null || vector.Length != 3)
-        {
-            throw new ArgumentException(
-                "Direction must contain exactly 3 components.",
-                parameterName);
-        }
+            throw new ArgumentException("Direction must contain exactly 3 components.", parameterName);
 
         foreach (var value in vector)
         {
             if (double.IsNaN(value) || double.IsInfinity(value))
-            {
-                throw new ArgumentException(
-                    "Direction must contain finite values.",
-                    parameterName);
-            }
+                throw new ArgumentException("Direction must contain finite values.", parameterName);
         }
 
         if (Dot(vector, vector) <= 1e-20)

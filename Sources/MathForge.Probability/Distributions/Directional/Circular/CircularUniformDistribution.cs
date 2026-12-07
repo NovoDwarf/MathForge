@@ -1,6 +1,6 @@
 ﻿using MathForge.Core.Attributes;
 
-namespace MathForge.Distributions.Circular.Univariate;
+namespace MathForge.Distributions.Directional.Circular;
 
 [Categories("Distributions", "Circular", "Univariate")]
 public class CircularUniformDistribution
