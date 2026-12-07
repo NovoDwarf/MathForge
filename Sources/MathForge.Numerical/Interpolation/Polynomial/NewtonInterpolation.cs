@@ -1,10 +1,6 @@
 using MathForge.LinearAlgebra.Vectors;
 
-
-
-
-
-namespace MathForge.Interpolations.Polynomial;
+namespace MathForge.Numerical.Interpolation.Polynomial;
 
 public static class NewtonInterpolation
 {

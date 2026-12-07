@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace MathForge.Interpolations.Geometric;
+namespace MathForge.Numerical.Interpolation.Geometric;
 
 public class BarycentricInterpolation
 {

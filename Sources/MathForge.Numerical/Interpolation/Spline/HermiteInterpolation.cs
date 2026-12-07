@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace MathForge.Interpolations.Spline;
+namespace MathForge.Numerical.Interpolation.Spline;
 
 public class HermiteInterpolation
 {

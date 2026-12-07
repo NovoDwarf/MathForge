@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 using JetBrains.Annotations;
 using MathForge.Numerics.Constants;
 
-namespace MathForge;
+namespace MathForge.Numerical.Interpolation;
 
 public static class Smootherstep
 {

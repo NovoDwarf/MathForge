@@ -1,6 +1,6 @@
 using MathForge.LinearAlgebra.Vectors;
 
-namespace MathForge.Interpolations.Linear;
+namespace MathForge.Numerical.Interpolation.Linear;
 
 public static class BilinearInterpolation
 {

@@ -1,11 +1,7 @@
 using MathForge.LinearAlgebra.Vectors;
-
-
-
-
 using Float3 = MathForge.LinearAlgebra.Vectors.Float3;
 
-namespace MathForge.Interpolations.Linear;
+namespace MathForge.Numerical.Interpolation.Linear;
 
 public class TrilinearInterpolation
 {

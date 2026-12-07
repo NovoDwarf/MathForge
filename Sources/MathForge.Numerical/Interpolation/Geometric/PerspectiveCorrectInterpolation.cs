@@ -1,4 +1,4 @@
-namespace MathForge.Interpolations.Geometric;
+namespace MathForge.Numerical.Interpolation.Geometric;
 
 public class PerspectiveCorrectInterpolation
 {

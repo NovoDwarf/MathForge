@@ -2,7 +2,7 @@
 using System.Runtime.CompilerServices;
 using JetBrains.Annotations;
 
-namespace MathForge.Interpolations.Linear;
+namespace MathForge.Numerical.Interpolation.Linear;
 
 public static class LinearInterpolation
 {

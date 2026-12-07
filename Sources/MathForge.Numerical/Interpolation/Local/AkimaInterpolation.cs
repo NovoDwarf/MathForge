@@ -1,4 +1,4 @@
-namespace MathForge.Interpolations.Local;
+namespace MathForge.Numerical.Interpolation.Local;
 
 public class AkimaInterpolation
 {
