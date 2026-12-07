@@ -1,4 +1,4 @@
-using MathForge.NumberTheory;
+using MathForge.Numerical.NumberTheory;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
