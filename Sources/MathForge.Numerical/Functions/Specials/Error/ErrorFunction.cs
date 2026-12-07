@@ -1,7 +1,7 @@
 using JetBrains.Annotations;
-using MathForge.Functions.Internals.Error;
+using MathForge.Numerical.Functions.Specials.Error.Internals;
 
-namespace MathForge.Functions.Specials;
+namespace MathForge.Numerical.Functions.Specials.Error;
 
 public static class ErrorFunction
 {

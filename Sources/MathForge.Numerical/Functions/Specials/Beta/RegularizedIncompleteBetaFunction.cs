@@ -1,6 +1,8 @@
-﻿namespace MathForge.Functions.Specials;
+﻿using MathForge.Numerical.Functions.Specials.Gamma;
 
-public class BetaRegularizedIncompleteFunction
+namespace MathForge.Numerical.Functions.Specials.Beta;
+
+public class RegularizedIncompleteBetaFunction
 {
 	public static double Calculate(double x, double a, double b)
 	{

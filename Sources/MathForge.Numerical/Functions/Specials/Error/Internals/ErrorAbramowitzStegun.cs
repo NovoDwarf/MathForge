@@ -1,4 +1,4 @@
-namespace MathForge.Functions.Internals.Error;
+namespace MathForge.Numerical.Functions.Specials.Error.Internals;
 
 public class ErrorAbramowitzStegun
 {

@@ -1,9 +1,9 @@
 using JetBrains.Annotations;
+using MathForge.Intervals;
 using MathForge.Numerics.Exceptions;
-using Range = MathForge.LinearAlgebra.Vectors.Range;
 
 
-namespace MathForge.Functions.Specials;
+namespace MathForge.Numerical.Functions.Specials.Error;
 
 public static class ErrorInverseFunction
 {
@@ -12,7 +12,7 @@ public static class ErrorInverseFunction
 	[Pure]
 	public static double Calculate(double y)
 	{
-		MathArgumentException.ThrowIfNotInRange(y, Range.New(-1d, 1d));
+		MathArgumentException.ThrowIfNotInRange(y, Interval.New(-1d, 1d));
 
 		var sign = y < 0 ? -1 : 1;
 		y = Math.Abs(y);

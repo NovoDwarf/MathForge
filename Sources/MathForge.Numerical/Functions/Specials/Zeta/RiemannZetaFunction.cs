@@ -1,8 +1,8 @@
 using JetBrains.Annotations;
-using MathForge.Functions.Internals.RiemannZeta;
+using MathForge.Numerical.Functions.Specials.Zeta.Internals;
 using MathForge.Numerics.Exceptions;
 
-namespace MathForge.Functions.Specials;
+namespace MathForge.Numerical.Functions.Specials.Zeta;
 
 public static class RiemannZetaFunction
 {

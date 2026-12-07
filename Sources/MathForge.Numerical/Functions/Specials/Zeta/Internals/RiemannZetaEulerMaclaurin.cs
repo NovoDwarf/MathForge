@@ -1,4 +1,4 @@
-namespace MathForge.Functions.Internals.RiemannZeta;
+namespace MathForge.Numerical.Functions.Specials.Zeta.Internals;
 
 internal static class RiemannZetaEulerMaclaurin
 {
@@ -11,9 +11,9 @@ internal static class RiemannZetaEulerMaclaurin
 
 		var sum = 0.0;
 
-		for (var k = 1; k <= n; k++)
-			sum += 1.0 / Math.Pow(k, s);
-
+		for (var k = 1; k < n; k++)
+			sum += Math.Pow(k, -s);
+		
 		var nPower = Math.Pow(n, -s);
 
 		sum += nPower * n / (s - 1.0);

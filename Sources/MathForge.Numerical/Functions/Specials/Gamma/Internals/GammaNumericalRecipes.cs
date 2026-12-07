@@ -1,4 +1,4 @@
-namespace MathForge.Functions.Internals.Gamma;
+namespace MathForge.Numerical.Functions.Specials.Gamma.Internals;
 
 internal static class GammaNumericalRecipes
 {

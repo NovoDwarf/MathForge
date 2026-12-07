@@ -1,8 +1,8 @@
 using JetBrains.Annotations;
-using MathForge.Functions.Internals.Gamma;
+using MathForge.Numerical.Functions.Specials.Gamma.Internals;
 using MathForge.Numerics.Exceptions;
 
-namespace MathForge.Functions.Internals.RiemannZeta;
+namespace MathForge.Numerical.Functions.Specials.Zeta.Internals;
 
 internal static class RiemannZetaReflection
 {
