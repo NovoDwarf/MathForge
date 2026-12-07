@@ -2,8 +2,6 @@ using System.Numerics;
 using System.Runtime.CompilerServices;
 using MathForge.Noises.Abstractions;
 using MathForge.Noises.Abstractions.Scalar;
-using MathForge.Noises.Fractal.Enums;
-using MathForge.Noises.Fractal.Options;
 using MathForge.Noises.Infrastructure;
 using MathForge.Numerics.Constants;
 

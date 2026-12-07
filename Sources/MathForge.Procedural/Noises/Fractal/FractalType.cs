@@ -1,4 +1,4 @@
-namespace MathForge.Noises.Fractal.Enums;
+namespace MathForge.Noises.Fractal;
 
 public enum FractalType
 {
