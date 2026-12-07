@@ -1,13 +1,11 @@
 ﻿using System.Numerics;
 using System.Runtime.CompilerServices;
-using MathForge.Noises.Abstractions;
 using MathForge.Noises.Abstractions.Scalar;
-using MathForge.Noises.Gradient.Options;
 using MathForge.Noises.Infrastructure;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Generators;
 
-namespace MathForge.Noises.Gradient;
+namespace MathForge.Noises.Gradient.Perlin;
 
 public sealed partial class PerlinNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, INoise4D<T>
     where T : IFloatingPointIeee754<T>
