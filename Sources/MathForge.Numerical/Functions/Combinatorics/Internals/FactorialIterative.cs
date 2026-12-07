@@ -1,4 +1,4 @@
-namespace MathForge.Functions.Internals.Factorial;
+namespace MathForge.Numerical.Functions.Combinatorics.Internals;
 
 public class FactorialIterative
 {

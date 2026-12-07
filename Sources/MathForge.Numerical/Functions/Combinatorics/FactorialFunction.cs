@@ -1,8 +1,8 @@
 ﻿using JetBrains.Annotations;
-using MathForge.Functions.Internals.Factorial;
+using MathForge.Numerical.Functions.Combinatorics.Internals;
 using MathForge.Numerics.Exceptions;
 
-namespace MathForge.Functions.Specials;
+namespace MathForge.Numerical.Functions.Combinatorics;
 
 public class FactorialFunction
 {
