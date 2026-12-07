@@ -1,4 +1,4 @@
-namespace MathForge.LinearAlgebra.Vectors;
+namespace MathForge.Intervals;
 
 public enum BoundType
 {
