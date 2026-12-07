@@ -1,13 +1,12 @@
-using MathForge.LinearAlgebra.Vectors;
+using MathForge.Intervals;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
-
 
 namespace MathForge.Optimization;
 
 public static class GoldenSectionSearch
 {
-    public static OptimizationResult Minimize(Func<double, double> objective, Range<double> bound, double tolerance = 1e-8, int maxIterations = 1000)
+    public static OptimizationResult Minimize(Func<double, double> objective, Interval<double> bound, double tolerance = 1e-8, int maxIterations = 1000)
     {
         ArgumentNullException.ThrowIfNull(objective);
 
@@ -21,8 +20,8 @@ public static class GoldenSectionSearch
         var a = bound.Start;
         var b = bound.End;
 
-        var x1 = b - MathConstants.InverseGoldenRatio * (b - a);
-        var x2 = a + MathConstants.InverseGoldenRatio * (b - a);
+        var x1 = b - MathC.InverseGoldenRatio * (b - a);
+        var x2 = a + MathC.InverseGoldenRatio * (b - a);
 
         var f1 = objective(x1);
         var f2 = objective(x2);
@@ -37,7 +36,7 @@ public static class GoldenSectionSearch
                 x2 = x1;
                 f2 = f1;
 
-                x1 = b - MathConstants.InverseGoldenRatio * (b - a);
+                x1 = b - MathC.InverseGoldenRatio * (b - a);
                 f1 = objective(x1);
             }
             else
@@ -46,7 +45,7 @@ public static class GoldenSectionSearch
                 x1 = x2;
                 f1 = f2;
 
-                x2 = a + MathConstants.InverseGoldenRatio * (b - a);
+                x2 = a + MathC.InverseGoldenRatio * (b - a);
                 f2 = objective(x2);
             }
 
