@@ -14,6 +14,6 @@ public abstract record SeedNoiseOptions<T> : ScalarNoiseOptions<T> where T : IFl
 	{
 		return Seed
 		       ?? Random?.NextUInt64()
-		       ?? RandomSeed.Create();
+		       ?? RandomSeed.Create64();
 	}
 }
