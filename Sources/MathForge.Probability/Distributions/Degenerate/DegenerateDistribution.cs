@@ -1,35 +1,34 @@
-﻿using MathForge.Abstractions;
-using MathForge.Characteristics.Modality;
-using MathForge.Characteristics.Moments;
-using MathForge.Characteristics.Support;
-using MathForge.Core.Attributes;
-using MathForge.Random.Abstractions;
-using System.Numerics;
+﻿using System.Numerics;
+using MathForge.Abstractions;
 using MathForge.Characteristics.Entropy;
 using MathForge.Characteristics.GeneratingFunctions;
+using MathForge.Characteristics.Modality;
 using MathForge.Characteristics.Modality.Sets;
+using MathForge.Characteristics.Moments;
 using MathForge.Characteristics.Reliability;
+using MathForge.Characteristics.Support;
+using MathForge.Core.Attributes;
 using MathForge.Intervals;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Integers;
+using MathForge.Random.Abstractions;
 
 namespace MathForge.Distributions.Degenerate;
 
 [Categories("Distributions", "Univariate", "Discrete", "Degenerate", "Bounded")]
-public sealed partial class DegenerateDistribution<T>
-    : Distribution<T>,
-      IUnivariateDistribution<T, T>,
-      IDiscreteDistribution<T, T>,
-      IUnivariateMoments<T>,
-      IRawMoments<T>,
-      ICentralMoments<T>,
-      IStandardizedMoments<T>,
-      ICumulants<T>,
-      IIntervalSupport<T>,
-      IMode<T>,
-      ISurvivalFunction<T>,
-      ILogMomentGeneratingFunction<T>,
-      IShannonEntropy<T>
+public sealed class DegenerateDistribution<T> : Distribution<T>, 
+    IUnivariateDistribution<T, T>,
+    IDiscreteDistribution<T, T>,
+    IUnivariateMoments<T>,
+    IRawMoments<T>,
+    ICentralMoments<T>,
+    IStandardizedMoments<T>,
+    ICumulants<T>,
+    IIntervalSupport<T>,
+    IMode<T>,
+    ISurvivalFunction<T>,
+    ILogMomentGeneratingFunction<T>,
+    IShannonEntropy<T>
     where T : IFloatingPointIeee754<T>
 {
     public DegenerateDistribution() : this(T.One) { }
@@ -119,6 +118,14 @@ public sealed partial class DegenerateDistribution<T>
 
         return x < Constant ? T.Zero : T.One;
     }
+    
+    public T LogCumulativeDistribution(T x)
+    {
+        if (T.IsNaN(x))
+            return T.NaN;
+
+        return x < Constant ? T.Zero : T.NegativeInfinity;
+    }
 
     public T SurvivalFunction(T x)
     {
@@ -190,20 +197,14 @@ public sealed partial class DegenerateDistribution<T>
 
     #region Equality
 
-    public override string ToString()
-    {
-        return $"Degenerate Distribution [Constant = {Constant}]";
-    }
+    public override string ToString() 
+        => $"Degenerate Distribution [Constant = {Constant}]";
 
-    public override bool Equals(object? obj)
-    {
-        return obj is DegenerateDistribution<T> other && Constant.Equals(other.Constant);
-    }
+    public override bool Equals(object? obj) 
+        => obj is DegenerateDistribution<T> other && Constant.Equals(other.Constant);
 
-    public override int GetHashCode()
-    {
-        return HashCode.Combine(typeof(DegenerateDistribution<T>), Constant);
-    }
+    public override int GetHashCode() 
+        => HashCode.Combine(typeof(DegenerateDistribution<T>), Constant);
 
     #endregion
 }
