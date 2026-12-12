@@ -10,7 +10,7 @@
     <Project Path="Sources/MathForge.Physics/MathForge.Physics.csproj" />
     <Project Path="Sources/MathForge.Probability/MathForge.Probability.csproj" />
     <Project Path="Sources/MathForge.Procedural/MathForge.Procedural.csproj" />
-    <Project Path="Sources/MathForge.Processing/MathForge.Processing.csproj" />
+    <Project Path="Sources/MathForge.Algorithms/MathForge.Algorithms.csproj" />
     <Project Path="Sources/MathForge.Random/MathForge.Random.csproj" />
     <Project Path="Sources/MathForge.Statistics/MathForge.Statistics.csproj" />
   </Folder>
@@ -19,6 +19,9 @@
     <Project Path="Tests/MathForge.Tests.Graphics/MathForge.Tests.Graphics.csproj" />
     <Project Path="Tests/MathForge.Tests.Graphs/MathForge.Tests.Graphs.csproj" />
     <Project Path="Tests/MathForge.Tests.Mathematics/MathForge.Tests.Mathematics.csproj" />
+    <Project Path="Tests/MathForge.Tests.SourceGenerators/MathForge.Tests.SourceGenerators.csproj" />
+    <Project Path="Tests/MathForge.Tests.Random/MathForge.Tests.Random.csproj" />
+    <Project Path="Tests/MathForge.Tests.Numerical/MathForge.Tests.Numerical.csproj" />
     <Project Path="Tests/MathForge.Tests.Physics/MathForge.Tests.Physics.csproj" />
     <Project Path="Tests/MathForge.Tests.Probability/MathForge.Tests.Probability.csproj" />
   </Folder>
