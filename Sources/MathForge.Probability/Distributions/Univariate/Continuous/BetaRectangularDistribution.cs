@@ -1,6 +1,10 @@
 ﻿namespace MathForge.Distributions.Univariate.Continuous;
 
-public class BetaRectangularDistribution
+[UsedImplicitly]
+public sealed class BetaRectangularDistribution
 {
-	// TODO: impelement this
+	public BetaRectangularDistribution()
+	{
+		throw new NotImplementedException();
+	}
 }

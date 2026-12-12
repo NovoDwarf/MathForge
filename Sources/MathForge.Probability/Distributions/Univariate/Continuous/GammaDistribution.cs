@@ -17,18 +17,18 @@ using MathForge.Sampling.Continuous;
 namespace MathForge.Distributions.Univariate.Continuous;
 
 [Categories("Distributions", "Univariate", "Continuous", "Semibounded")]
-public sealed partial class GammaDistribution<T>
-    : ContinuousDistribution<T>,
-      IUnivariateMoments<T>,
-      IRawMoments<T>,
-      ICentralMoments<T>,
-      IStandardizedMoments<T>,
-      ICumulants<T>,
-      ILowerBoundedSupport<T>,
-      IMode<T>,
-      IHazardFunction<T>,
-      ILogMomentGeneratingFunction<T>,
-      IDifferentialEntropy<T>
+[UsedImplicitly]
+public sealed class GammaDistribution<T> : ContinuousDistribution<T>, 
+    IUnivariateMoments<T>,
+    IRawMoments<T>,
+    ICentralMoments<T>,
+    IStandardizedMoments<T>,
+    ICumulants<T>,
+    ILowerBoundedSupport<T>,
+    IMode<T>,
+    IHazardFunction<T>,
+    ILogMomentGeneratingFunction<T>,
+    IDifferentialEntropy<T>
     where T : IFloatingPointIeee754<T>
 {
     private static readonly T Two = Numbers<T>.Two;
@@ -124,20 +124,14 @@ public sealed partial class GammaDistribution<T>
         return T.CreateSaturating(Math.Exp(logDensity));
     }
 
-    public override T LogProbabilityDensity(T x)
-    {
-        return T.CreateSaturating(CalculateLogDensity(x));
-    }
+    public override T LogProbabilityDensity(T x) 
+        => T.CreateSaturating(CalculateLogDensity(x));
 
-    public override T CumulativeDistribution(T x)
-    {
-        return T.CreateSaturating(StandardGammaFunctions.CumulativeDistribution(_shape, Standardize(x)));
-    }
+    public override T CumulativeDistribution(T x) 
+        => T.CreateSaturating(StandardGammaFunctions.CumulativeDistribution(_shape, Standardize(x)));
 
-    public T LogCumulativeDistribution(T x)
-    {
-        return T.CreateSaturating(StandardGammaFunctions.LogCumulativeDistribution(_shape, Standardize(x)));
-    }
+    public override T LogCumulativeDistribution(T x) 
+        => T.CreateSaturating(StandardGammaFunctions.LogCumulativeDistribution(_shape, Standardize(x)));
 
     public override T Quantile(T p)
     {
@@ -190,30 +184,20 @@ public sealed partial class GammaDistribution<T>
 
     #region Reliability
 
-    public T SurvivalFunction(T x)
-    {
-        return T.CreateSaturating(StandardGammaFunctions.SurvivalFunction(_shape, Standardize(x)));
-    }
+    public T SurvivalFunction(T x) 
+        => T.CreateSaturating(StandardGammaFunctions.SurvivalFunction(_shape, Standardize(x)));
 
-    public T LogSurvivalFunction(T x)
-    {
-        return T.CreateSaturating(StandardGammaFunctions.LogSurvivalFunction(_shape, Standardize(x)));
-    }
+    public T LogSurvivalFunction(T x) 
+        => T.CreateSaturating(StandardGammaFunctions.LogSurvivalFunction(_shape, Standardize(x)));
 
-    public T HazardFunction(T x)
-    {
-        return T.CreateSaturating(Math.Exp(CalculateLogHazard(x)));
-    }
+    public T HazardFunction(T x) 
+        => T.CreateSaturating(Math.Exp(CalculateLogHazard(x)));
 
-    public T LogHazardFunction(T x)
-    {
-        return T.CreateSaturating(CalculateLogHazard(x));
-    }
+    public T LogHazardFunction(T x) 
+        => T.CreateSaturating(CalculateLogHazard(x));
 
-    public T CumulativeHazardFunction(T x)
-    {
-        return -LogSurvivalFunction(x);
-    }
+    public T CumulativeHazardFunction(T x) 
+        => -LogSurvivalFunction(x);
 
     private double CalculateLogHazard(T x)
     {
@@ -266,12 +250,8 @@ public sealed partial class GammaDistribution<T>
         }
     }
 
-    public T StandardizedMoment(int order)
-    {
-        MathArgumentException.ThrowIfNegative(order);
-
-        return T.CreateSaturating(StandardGammaFunctions.StandardizedMoment(_shape, order));
-    }
+    public T StandardizedMoment(int order) 
+        => T.CreateSaturating(StandardGammaFunctions.StandardizedMoment(_shape, order));
 
     public T Cumulant(int order)
     {
@@ -293,10 +273,8 @@ public sealed partial class GammaDistribution<T>
 
     #region Generating Functions
 
-    public T MomentGeneratingFunction(T t)
-    {
-        return T.Exp(LogMomentGeneratingFunction(t));
-    }
+    public T MomentGeneratingFunction(T t) 
+        => T.Exp(LogMomentGeneratingFunction(t));
 
     public T LogMomentGeneratingFunction(T t)
     {
@@ -330,29 +308,21 @@ public sealed partial class GammaDistribution<T>
 
     #region Transformations
 
-    private double Standardize(T x)
-    {
-        return double.CreateChecked(x) / _scale;
-    }
+    private double Standardize(T x) 
+        => double.CreateChecked(x) / _scale;
 
     #endregion
 
     #region Equality
 
-    public override string ToString()
-    {
-        return $"Gamma Distribution [Shape = {Shape}, Scale = {Scale}]";
-    }
+    public override string ToString() 
+        => $"Gamma Distribution [Shape = {Shape}, Scale = {Scale}]";
 
     public override bool Equals(object? obj)
-    {
-        return obj is GammaDistribution<T> other && Shape.Equals(other.Shape) && Scale.Equals(other.Scale);
-    }
+        => obj is GammaDistribution<T> other && Shape.Equals(other.Shape) && Scale.Equals(other.Scale);
 
-    public override int GetHashCode()
-    {
-        return HashCode.Combine(typeof(GammaDistribution<T>), Shape, Scale);
-    }
+    public override int GetHashCode() 
+        => HashCode.Combine(typeof(GammaDistribution<T>), Shape, Scale);
 
     #endregion
 }

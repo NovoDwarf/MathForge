@@ -5,7 +5,6 @@ using MathForge.Characteristics.Moments;
 using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
-using MathForge.Functions;
 using MathForge.Functions.Argus;
 using MathForge.Intervals;
 using MathForge.Numerics.Exceptions;
@@ -13,8 +12,8 @@ using MathForge.Numerics.Exceptions;
 namespace MathForge.Distributions.Univariate.Continuous;
 
 [Categories("Distributions", "Univariate", "Continuous", "Bounded")]
-public sealed partial class ArgusDistribution<T>
-    : ContinuousDistribution<T>,
+[UsedImplicitly]
+public sealed class ArgusDistribution<T> : ContinuousDistribution<T>,
       IUnivariateMoments<T>,
       IRawMoments<T>,
       ICentralMoments<T>,
@@ -25,7 +24,6 @@ public sealed partial class ArgusDistribution<T>
     where T : IFloatingPointIeee754<T>
 {
     private readonly ArgusFunctions _functions;
-    private readonly UnivariateMoments<T> _moments;
 
     public ArgusDistribution() : this(T.One, T.One) { }
 
@@ -43,8 +41,8 @@ public sealed partial class ArgusDistribution<T>
         Scale = scale;
 
         _functions = new ArgusFunctions(double.CreateChecked(chi), double.CreateChecked(scale));
-        _moments = _functions.CalculateMoments().ConvertTo<T>();
-
+       
+        Moments = _functions.CalculateMoments().ConvertTo<T>();
         StandardDeviation = T.CreateSaturating(_functions.StandardDeviation);
         Mode = T.CreateSaturating(_functions.Mode);
         Support = Interval.Closed(T.Zero, scale);
@@ -63,17 +61,17 @@ public sealed partial class ArgusDistribution<T>
 
     public T Maximum => Scale;
 
-    public T Mean => _moments.Mean;
+    public T Mean => Moments.Mean;
 
-    public T Variance => _moments.Variance;
+    public T Variance => Moments.Variance;
 
     public T StandardDeviation { get; }
 
-    public T Skewness => _moments.Skewness;
+    public T Skewness => Moments.Skewness;
 
-    public T ExcessKurtosis => _moments.ExcessKurtosis;
+    public T ExcessKurtosis => Moments.ExcessKurtosis;
 
-    public T Kurtosis => _moments.Kurtosis;
+    public T Kurtosis => Moments.Kurtosis;
 
     public T Mode { get; }
 
@@ -81,7 +79,7 @@ public sealed partial class ArgusDistribution<T>
 
     public IModalSet<T> ModalSet { get; }
 
-    public UnivariateMoments<T> Moments => _moments;
+    public UnivariateMoments<T> Moments { get; }
 
     public bool Contains(T value) => Support.Contains(value);
 
@@ -90,24 +88,16 @@ public sealed partial class ArgusDistribution<T>
     #region Probability Functions
 
     public override T ProbabilityDensity(T x)
-    {
-        return T.CreateSaturating(_functions.ProbabilityDensity(double.CreateChecked(x)));
-    }
+        => T.CreateSaturating(_functions.ProbabilityDensity(double.CreateChecked(x)));
 
-    public override T LogProbabilityDensity(T x)
-    {
-        return T.CreateSaturating(_functions.LogProbabilityDensity(double.CreateChecked(x)));
-    }
+    public override T LogProbabilityDensity(T x) 
+        => T.CreateSaturating(_functions.LogProbabilityDensity(double.CreateChecked(x)));
 
-    public override T CumulativeDistribution(T x)
-    {
-        return T.CreateSaturating(_functions.CumulativeDistribution(double.CreateChecked(x)));
-    }
+    public override T CumulativeDistribution(T x) 
+        => T.CreateSaturating(_functions.CumulativeDistribution(double.CreateChecked(x)));
 
-    public T LogCumulativeDistribution(T x)
-    {
-        return T.CreateSaturating(_functions.LogCumulativeDistribution(double.CreateChecked(x)));
-    }
+    public override T LogCumulativeDistribution(T x) 
+        => T.CreateSaturating(_functions.LogCumulativeDistribution(double.CreateChecked(x)));
 
     public override T Quantile(T p)
     {
@@ -120,70 +110,46 @@ public sealed partial class ArgusDistribution<T>
 
     #region Reliability
 
-    public T SurvivalFunction(T x)
-    {
-        return T.CreateSaturating(_functions.SurvivalFunction(double.CreateChecked(x)));
-    }
+    public T SurvivalFunction(T x) 
+        => T.CreateSaturating(_functions.SurvivalFunction(double.CreateChecked(x)));
 
-    public T LogSurvivalFunction(T x)
-    {
-        return T.CreateSaturating(_functions.LogSurvivalFunction(double.CreateChecked(x)));
-    }
+    public T LogSurvivalFunction(T x) 
+        => T.CreateSaturating(_functions.LogSurvivalFunction(double.CreateChecked(x)));
 
     public T HazardFunction(T x)
-    {
-        return T.CreateSaturating(_functions.HazardFunction(double.CreateChecked(x)));
-    }
+        => T.CreateSaturating(_functions.HazardFunction(double.CreateChecked(x)));
 
-    public T LogHazardFunction(T x)
-    {
-        return T.CreateSaturating(
-            _functions.LogHazardFunction(
-                double.CreateChecked(x)));
-    }
+    public T LogHazardFunction(T x) 
+        => T.CreateSaturating(_functions.LogHazardFunction(double.CreateChecked(x)));
 
-    public T CumulativeHazardFunction(T x)
-    {
-        return -LogSurvivalFunction(x);
-    }
+    public T CumulativeHazardFunction(T x) 
+        => -LogSurvivalFunction(x);
 
     #endregion
 
     #region Moments
 
-    public T RawMoment(int order)
-    {
-        return T.CreateSaturating(_functions.RawMoment(order));
-    }
+    public T RawMoment(int order) 
+        => T.CreateSaturating(_functions.RawMoment(order));
 
-    public T CentralMoment(int order)
-    {
-        return T.CreateSaturating(_functions.CentralMoment(order));
-    }
+    public T CentralMoment(int order) 
+        => T.CreateSaturating(_functions.CentralMoment(order));
 
-    public T StandardizedMoment(int order)
-    {
-        return T.CreateSaturating(_functions.StandardizedMoment(order));
-    }
+    public T StandardizedMoment(int order) 
+        => T.CreateSaturating(_functions.StandardizedMoment(order));
 
     #endregion
 
     #region Equality
 
-    public override string ToString()
-    {
-        return $"Argus Distribution [Chi = {Chi}, Scale = {Scale}]";
-    }
+    public override string ToString() 
+        => $"Argus Distribution [Chi = {Chi}, Scale = {Scale}]";
 
-    public override bool Equals(object? obj)
-    {
-        return obj is ArgusDistribution<T> other && Chi.Equals(other.Chi) && Scale.Equals(other.Scale);
-    }
+    public override bool Equals(object? obj) 
+        => obj is ArgusDistribution<T> other && Chi.Equals(other.Chi) && Scale.Equals(other.Scale);
 
-    public override int GetHashCode()
-    {
-        return HashCode.Combine(typeof(ArgusDistribution<T>), Chi, Scale);
-    }
+    public override int GetHashCode() 
+        => HashCode.Combine(typeof(ArgusDistribution<T>), Chi, Scale);
 
     #endregion
 }

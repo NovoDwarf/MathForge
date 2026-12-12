@@ -7,7 +7,6 @@ using MathForge.Characteristics.Moments;
 using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
-using MathForge.Functions.Beta;
 using MathForge.Functions.Normal;
 using MathForge.Intervals;
 using MathForge.Numerics.Constants;

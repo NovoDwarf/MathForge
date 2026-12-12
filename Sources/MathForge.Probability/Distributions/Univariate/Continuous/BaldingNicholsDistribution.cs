@@ -13,26 +13,23 @@ using MathForge.Random.Abstractions;
 namespace MathForge.Distributions.Univariate.Continuous;
 
 [Categories("Distributions", "Univariate", "Continuous", "Bounded")]
-public sealed partial class BaldingNicholsDistribution<T>
-    : ContinuousDistribution<T>,
-      IUnivariateMoments<T>,
-      IRawMoments<T>,
-      ICentralMoments<T>,
-      IStandardizedMoments<T>,
-      IIntervalSupport<T>,
-      IModalDistribution<T>,
-      IHazardFunction<T>,
-      IDifferentialEntropy<T>
+[UsedImplicitly]
+public sealed class BaldingNicholsDistribution<T> : ContinuousDistribution<T>,
+    IUnivariateMoments<T>,
+    IRawMoments<T>,
+    ICentralMoments<T>,
+    IStandardizedMoments<T>,
+    IIntervalSupport<T>,
+    IModalDistribution<T>,
+    IHazardFunction<T>,
+    IDifferentialEntropy<T>
     where T : IFloatingPointIeee754<T>
 {
-    private static readonly Interval<T> SupportInterval =
-        Interval.Closed(T.Zero, T.One);
+    private static readonly Interval<T> SupportInterval = Interval.Closed(T.Zero, T.One);
 
     private readonly BetaDistribution<T> _distribution;
 
-    public BaldingNicholsDistribution()
-        : this(Numbers<T>.Half, T.CreateChecked(0.1))
-    { }
+    public BaldingNicholsDistribution() : this(Numbers<T>.Half, T.CreateChecked(0.1)) { }
 
     public BaldingNicholsDistribution(T p, T fst)
     {
@@ -79,8 +76,7 @@ public sealed partial class BaldingNicholsDistribution<T>
 
     public T Variance => P * (T.One - P) * Fst;
 
-    public T StandardDeviation =>
-        T.Sqrt(P) * T.Sqrt(T.One - P) * T.Sqrt(Fst);
+    public T StandardDeviation => T.Sqrt(P) * T.Sqrt(T.One - P) * T.Sqrt(Fst);
 
     public T Skewness => _distribution.Skewness;
 
@@ -94,8 +90,7 @@ public sealed partial class BaldingNicholsDistribution<T>
 
     public IModalSet<T> ModalSet => _distribution.ModalSet;
 
-    public UnivariateMoments<T> Moments =>
-        new(Mean, Variance, Skewness, ExcessKurtosis);
+    public UnivariateMoments<T> Moments => new(Mean, Variance, Skewness, ExcessKurtosis);
 
     public bool Contains(T value) => Support.Contains(value);
 
@@ -103,106 +98,72 @@ public sealed partial class BaldingNicholsDistribution<T>
 
     #region Sampling
 
-    public override T Sample(IRandom random)
-    {
-        return _distribution.Sample(random);
-    }
+    public override T Sample(IRandom random) 
+        => _distribution.Sample(random);
 
     #endregion
 
     #region Probability Functions
 
-    public override T Quantile(T p)
-    {
-        return _distribution.Quantile(p);
-    }
+    public override T Quantile(T p) 
+        => _distribution.Quantile(p);
 
     public override T ProbabilityDensity(T x)
-    {
-        return _distribution.ProbabilityDensity(x);
-    }
+        => _distribution.ProbabilityDensity(x);
 
     public override T LogProbabilityDensity(T x)
-    {
-        return _distribution.LogProbabilityDensity(x);
-    }
+        => _distribution.LogProbabilityDensity(x);
 
     public override T CumulativeDistribution(T x)
-    {
-        return _distribution.CumulativeDistribution(x);
-    }
+        => _distribution.CumulativeDistribution(x);
 
-    public T LogCumulativeDistribution(T x)
-    {
-        return _distribution.LogCumulativeDistribution(x);
-    }
+    public override T LogCumulativeDistribution(T x) 
+        => _distribution.LogCumulativeDistribution(x);
 
     #endregion
 
     #region Reliability
 
-    public T SurvivalFunction(T x)
-    {
-        return _distribution.SurvivalFunction(x);
-    }
+    public T SurvivalFunction(T x) 
+        => _distribution.SurvivalFunction(x);
 
-    public T LogSurvivalFunction(T x)
-    {
-        return _distribution.LogSurvivalFunction(x);
-    }
+    public T LogSurvivalFunction(T x) 
+        => _distribution.LogSurvivalFunction(x);
 
-    public T HazardFunction(T x)
-    {
-        return _distribution.HazardFunction(x);
-    }
+    public T HazardFunction(T x) 
+        => _distribution.HazardFunction(x);
 
-    public T LogHazardFunction(T x)
-    {
-        return _distribution.LogHazardFunction(x);
-    }
+    public T LogHazardFunction(T x) 
+        => _distribution.LogHazardFunction(x);
 
     public T CumulativeHazardFunction(T x)
-    {
-        return _distribution.CumulativeHazardFunction(x);
-    }
+        => _distribution.CumulativeHazardFunction(x);
 
     #endregion
 
     #region Moments
 
-    public T RawMoment(int order)
-    {
-        return _distribution.RawMoment(order);
-    }
+    public T RawMoment(int order) 
+        => _distribution.RawMoment(order);
 
     public T CentralMoment(int order)
-    {
-        return _distribution.CentralMoment(order);
-    }
+        => _distribution.CentralMoment(order);
 
-    public T StandardizedMoment(int order)
-    {
-        return _distribution.StandardizedMoment(order);
-    }
+    public T StandardizedMoment(int order) 
+        => _distribution.StandardizedMoment(order);
 
     #endregion
 
     #region Equality
 
-    public override string ToString()
-    {
-        return $"Balding-Nichols Distribution [P = {P}, Fst = {Fst}]";
-    }
+    public override string ToString() 
+        => $"Balding-Nichols Distribution [P = {P}, Fst = {Fst}]";
 
-    public override bool Equals(object? obj)
-    {
-        return obj is BaldingNicholsDistribution<T> other && P.Equals(other.P) && Fst.Equals(other.Fst);
-    }
+    public override bool Equals(object? obj) 
+        => obj is BaldingNicholsDistribution<T> other && P.Equals(other.P) && Fst.Equals(other.Fst);
 
-    public override int GetHashCode()
-    {
-        return HashCode.Combine(typeof(BaldingNicholsDistribution<T>), P, Fst);
-    }
+    public override int GetHashCode() 
+        => HashCode.Combine(typeof(BaldingNicholsDistribution<T>), P, Fst);
 
     #endregion
 }

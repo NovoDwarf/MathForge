@@ -8,8 +8,6 @@ using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
 using MathForge.Functions.Beta;
 using MathForge.Intervals;
-using MathForge.Numerical.Functions.Specials.Beta;
-using MathForge.Numerical.Functions.Specials.Gamma;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
@@ -19,23 +17,22 @@ namespace MathForge.Distributions.Univariate.Continuous;
 
 
 [Categories("Distributions", "Univariate", "Continuous", "Bounded")]
-public sealed partial class BetaDistribution<T>
-    : ContinuousDistribution<T>,
-      IUnivariateMoments<T>,
-      IRawMoments<T>,
-      ICentralMoments<T>,
-      IStandardizedMoments<T>,
-      IIntervalSupport<T>,
-      IModalDistribution<T>,
-      IHazardFunction<T>,
-      IDifferentialEntropy<T>
+[UsedImplicitly]
+public sealed class BetaDistribution<T> : ContinuousDistribution<T>,
+    IUnivariateMoments<T>,
+    IRawMoments<T>,
+    ICentralMoments<T>,
+    IStandardizedMoments<T>,
+    IIntervalSupport<T>,
+    IModalDistribution<T>,
+    IHazardFunction<T>,
+    IDifferentialEntropy<T>
     where T : IFloatingPointIeee754<T>
 {
     private static readonly T Half = Numbers<T>.Half;
     private static readonly Interval<T> SupportInterval = Interval.Closed(T.Zero, T.One);
 
     private readonly BetaFunctions _functions;
-    private readonly UnivariateMoments<T> _moments;
 
     public BetaDistribution() : this(T.One, T.One) { }
 
@@ -51,7 +48,7 @@ public sealed partial class BetaDistribution<T>
         Beta = beta;
 
         _functions = new BetaFunctions(double.CreateChecked(alpha), double.CreateChecked(beta));
-        _moments = _functions.Moments.ConvertTo<T>();
+        Moments = _functions.Moments.ConvertTo<T>();
 
         ModalSet = CalculateModalSet();
     }
@@ -72,23 +69,23 @@ public sealed partial class BetaDistribution<T>
 
     public T Maximum => T.One;
 
-    public T Mean => _moments.Mean;
+    public T Mean => Moments.Mean;
 
     public override T Median => IsSymmetric ? Half : base.Median;
 
-    public T Variance => _moments.Variance;
+    public T Variance => Moments.Variance;
 
     public T StandardDeviation => T.CreateSaturating(_functions.StandardDeviation);
 
-    public T Skewness => _moments.Skewness;
+    public T Skewness => Moments.Skewness;
 
-    public T ExcessKurtosis => _moments.ExcessKurtosis;
+    public T ExcessKurtosis => Moments.ExcessKurtosis;
 
-    public T Kurtosis => _moments.Kurtosis;
+    public T Kurtosis => Moments.Kurtosis;
 
     public T DifferentialEntropy => T.CreateSaturating(_functions.DifferentialEntropy);
 
-    public UnivariateMoments<T> Moments => _moments;
+    public UnivariateMoments<T> Moments { get; }
 
     public Interval<T> Support => SupportInterval;
 
@@ -127,73 +124,49 @@ public sealed partial class BetaDistribution<T>
         return T.CreateSaturating(_functions.Quantile(double.CreateChecked(p)));
     }
 
-    public override T ProbabilityDensity(T x)
-    {
-        return T.CreateSaturating(_functions.ProbabilityDensity(double.CreateChecked(x)));
-    }
+    public override T ProbabilityDensity(T x) 
+        => T.CreateSaturating(_functions.ProbabilityDensity(double.CreateChecked(x)));
 
     public override T LogProbabilityDensity(T x)
-    {
-        return T.CreateSaturating(_functions.LogProbabilityDensity(double.CreateChecked(x)));
-    }
+        => T.CreateSaturating(_functions.LogProbabilityDensity(double.CreateChecked(x)));
 
     public override T CumulativeDistribution(T x)
-    {
-        return T.CreateSaturating(_functions.CumulativeDistribution(double.CreateChecked(x)));
-    }
+        => T.CreateSaturating(_functions.CumulativeDistribution(double.CreateChecked(x)));
 
-    public T LogCumulativeDistribution(T x)
-    {
-        return T.CreateSaturating(_functions.LogCumulativeDistribution(double.CreateChecked(x)));
-    }
+    public override T LogCumulativeDistribution(T x) 
+        => T.CreateSaturating(_functions.LogCumulativeDistribution(double.CreateChecked(x)));
 
     #endregion
 
     #region Reliability
 
     public T SurvivalFunction(T x)
-    {
-        return T.CreateSaturating(_functions.SurvivalFunction(double.CreateChecked(x)));
-    }
+        => T.CreateSaturating(_functions.SurvivalFunction(double.CreateChecked(x)));
 
     public T LogSurvivalFunction(T x)
-    {
-        return T.CreateSaturating(_functions.LogSurvivalFunction(double.CreateChecked(x)));
-    }
+        => T.CreateSaturating(_functions.LogSurvivalFunction(double.CreateChecked(x)));
 
-    public T HazardFunction(T x)
-    {
-        return T.CreateSaturating(_functions.HazardFunction(double.CreateChecked(x)));
-    }
+    public T HazardFunction(T x) 
+        => T.CreateSaturating(_functions.HazardFunction(double.CreateChecked(x)));
 
-    public T LogHazardFunction(T x)
-    {
-        return T.CreateSaturating(_functions.LogHazardFunction(double.CreateChecked(x)));
-    }
+    public T LogHazardFunction(T x) 
+        => T.CreateSaturating(_functions.LogHazardFunction(double.CreateChecked(x)));
 
     public T CumulativeHazardFunction(T x)
-    {
-        return -LogSurvivalFunction(x);
-    }
+        => -LogSurvivalFunction(x);
 
     #endregion
 
     #region Moments
 
     public T RawMoment(int order)
-    {
-        return T.CreateSaturating(_functions.RawMoment(order));
-    }
+        => T.CreateSaturating(_functions.RawMoment(order));
 
     public T CentralMoment(int order)
-    {
-        return T.CreateSaturating(_functions.CentralMoment(order));
-    }
+        => T.CreateSaturating(_functions.CentralMoment(order));
 
     public T StandardizedMoment(int order)
-    {
-        return T.CreateSaturating(_functions.StandardizedMoment(order));
-    }
+        => T.CreateSaturating(_functions.StandardizedMoment(order));
 
     #endregion
 
@@ -222,20 +195,14 @@ public sealed partial class BetaDistribution<T>
 
     #region Equality
 
-    public override string ToString()
-    {
-        return $"Beta Distribution [Alpha = {Alpha}, Beta = {Beta}]";
-    }
+    public override string ToString() 
+        => $"Beta Distribution [Alpha = {Alpha}, Beta = {Beta}]";
 
-    public override bool Equals(object? obj)
-    {
-        return obj is BetaDistribution<T> other && Alpha.Equals(other.Alpha) && Beta.Equals(other.Beta);
-    }
+    public override bool Equals(object? obj) 
+        => obj is BetaDistribution<T> other && Alpha.Equals(other.Alpha) && Beta.Equals(other.Beta);
 
-    public override int GetHashCode()
-    {
-        return HashCode.Combine(typeof(BetaDistribution<T>), Alpha, Beta);
-    }
+    public override int GetHashCode() 
+        => HashCode.Combine(typeof(BetaDistribution<T>), Alpha, Beta);
 
     #endregion
 }

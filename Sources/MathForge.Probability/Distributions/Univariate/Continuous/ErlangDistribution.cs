@@ -17,18 +17,18 @@ using MathForge.Sampling.Continuous;
 namespace MathForge.Distributions.Univariate.Continuous;
 
 [Categories("Distributions", "Univariate", "Continuous", "Semibounded")]
-public sealed partial class ErlangDistribution<T>
-    : ContinuousDistribution<T>,
-      IUnivariateMoments<T>,
-      IRawMoments<T>,
-      ICentralMoments<T>,
-      IStandardizedMoments<T>,
-      ICumulants<T>,
-      ILowerBoundedSupport<T>,
-      IMode<T>,
-      IHazardFunction<T>,
-      ILogMomentGeneratingFunction<T>,
-      IDifferentialEntropy<T>
+[UsedImplicitly]
+public sealed class ErlangDistribution<T> : ContinuousDistribution<T>,
+    IUnivariateMoments<T>,
+    IRawMoments<T>,
+    ICentralMoments<T>,
+    IStandardizedMoments<T>,
+    ICumulants<T>,
+    ILowerBoundedSupport<T>,
+    IMode<T>,
+    IHazardFunction<T>,
+    ILogMomentGeneratingFunction<T>,
+    IDifferentialEntropy<T>
     where T : IFloatingPointIeee754<T>
 {
     private static readonly T Two = Numbers<T>.Two;
@@ -114,10 +114,8 @@ public sealed partial class ErlangDistribution<T>
 
     #region Sampling
 
-    public override T Sample(IRandom random)
-    {
-        return ErlangSampler.Sample(random, Shape, Rate);
-    }
+    public override T Sample(IRandom random) 
+        => ErlangSampler.Sample(random, Shape, Rate);
 
     #endregion
 
@@ -136,28 +134,21 @@ public sealed partial class ErlangDistribution<T>
         if (IsExponential)
             return -T.LogP1(-p) / Rate;
 
-        var quantile = StandardGammaFunctions.Quantile(
-            _shape, double.CreateChecked(p));
+        var quantile = StandardGammaFunctions.Quantile(_shape, double.CreateChecked(p));
 
         return T.CreateSaturating(quantile / _rate);
     }
 
-    public override T ProbabilityDensity(T x)
-    {
-        return T.CreateSaturating(Math.Exp(EvaluateLogDensity(x)));
-    }
+    public override T ProbabilityDensity(T x) 
+        => T.CreateSaturating(Math.Exp(EvaluateLogDensity(x)));
 
-    public override T LogProbabilityDensity(T x)
-    {
-        return T.CreateSaturating(EvaluateLogDensity(x));
-    }
+    public override T LogProbabilityDensity(T x) 
+        => T.CreateSaturating(EvaluateLogDensity(x));
 
-    public override T CumulativeDistribution(T x)
-    {
-        return T.CreateSaturating(StandardGammaFunctions.CumulativeDistribution(_shape, StandardizeCore(x)));
-    }
+    public override T CumulativeDistribution(T x) 
+        => T.CreateSaturating(StandardGammaFunctions.CumulativeDistribution(_shape, StandardizeCore(x)));
 
-    public T LogCumulativeDistribution(T x)
+    public override T LogCumulativeDistribution(T x)
     {
         if (T.IsNaN(x))
             return T.NaN;
@@ -185,11 +176,7 @@ public sealed partial class ErlangDistribution<T>
             return double.NegativeInfinity;
 
         if (x == T.Zero)
-        {
-            return IsExponential
-                ? _logRate
-                : double.NegativeInfinity;
-        }
+            return IsExponential ? _logRate : double.NegativeInfinity;
 
         var value = double.CreateChecked(x);
         var z = _rate * value;
@@ -200,9 +187,7 @@ public sealed partial class ErlangDistribution<T>
         if (IsExponential)
             return _logRate - z;
 
-        var logZ = z > 0.0
-            ? Math.Log(z)
-            : _logRate + Math.Log(value);
+        var logZ = z > 0.0 ? Math.Log(z) : _logRate + Math.Log(value);
 
         return _logRate + StandardGammaFunctions.LogProbabilityDensity(_shape, z, logZ, _logGamma);
     }
@@ -212,14 +197,10 @@ public sealed partial class ErlangDistribution<T>
     #region Reliability
 
     public T SurvivalFunction(T x)
-    {
-        return T.CreateSaturating(StandardGammaFunctions.SurvivalFunction(_shape, StandardizeCore(x)));
-    }
+        => T.CreateSaturating(StandardGammaFunctions.SurvivalFunction(_shape, StandardizeCore(x)));
 
     public T LogSurvivalFunction(T x)
-    {
-        return T.CreateSaturating(StandardGammaFunctions.LogSurvivalFunction(_shape, StandardizeCore(x)));
-    }
+        => T.CreateSaturating(StandardGammaFunctions.LogSurvivalFunction(_shape, StandardizeCore(x)));
 
     public T HazardFunction(T x)
     {
@@ -235,15 +216,11 @@ public sealed partial class ErlangDistribution<T>
         return T.CreateSaturating(Math.Exp(EvaluateLogHazard(x)));
     }
 
-    public T LogHazardFunction(T x)
-    {
-        return T.CreateSaturating(EvaluateLogHazard(x));
-    }
+    public T LogHazardFunction(T x) 
+        => T.CreateSaturating(EvaluateLogHazard(x));
 
     public T CumulativeHazardFunction(T x)
-    {
-        return -LogSurvivalFunction(x);
-    }
+        => -LogSurvivalFunction(x);
 
     private double EvaluateLogHazard(T x)
     {
@@ -304,12 +281,8 @@ public sealed partial class ErlangDistribution<T>
         }
     }
 
-    public T StandardizedMoment(int order)
-    {
-        MathArgumentException.ThrowIfNegative(order);
-
-        return T.CreateSaturating(StandardGammaFunctions.StandardizedMoment(_shape, order));
-    }
+    public T StandardizedMoment(int order) 
+        => T.CreateSaturating(StandardGammaFunctions.StandardizedMoment(_shape, order));
 
     public T Cumulant(int order)
     {
@@ -331,15 +304,11 @@ public sealed partial class ErlangDistribution<T>
 
     #region Generating Functions
 
-    public T MomentGeneratingFunction(T t)
-    {
-        return T.CreateSaturating(Math.Exp(EvaluateLogMgf(t)));
-    }
+    public T MomentGeneratingFunction(T t) 
+        => T.CreateSaturating(Math.Exp(EvaluateLogMgf(t)));
 
-    public T LogMomentGeneratingFunction(T t)
-    {
-        return T.CreateSaturating(EvaluateLogMgf(t));
-    }
+    public T LogMomentGeneratingFunction(T t) 
+        => T.CreateSaturating(EvaluateLogMgf(t));
 
     private double EvaluateLogMgf(T t)
     {
@@ -371,39 +340,27 @@ public sealed partial class ErlangDistribution<T>
 
     #region Transformations
 
-    public T Standardize(T x)
-    {
-        return T.CreateSaturating(StandardizeCore(x));
-    }
+    public T Standardize(T x) 
+        => T.CreateSaturating(StandardizeCore(x));
 
     public T Destandardize(T x)
-    {
-        return T.CreateSaturating(double.CreateChecked(x) / _rate);
-    }
+        => T.CreateSaturating(double.CreateChecked(x) / _rate);
 
-    private double StandardizeCore(T x)
-    {
-        return _rate * double.CreateChecked(x);
-    }
+    private double StandardizeCore(T x) 
+        => _rate * double.CreateChecked(x);
 
     #endregion
 
     #region Equality
 
-    public override string ToString()
-    {
-        return $"Erlang Distribution [Shape = {Shape}, Rate = {Rate}]";
-    }
+    public override string ToString() 
+        => $"Erlang Distribution [Shape = {Shape}, Rate = {Rate}]";
 
-    public override bool Equals(object? obj)
-    {
-        return obj is ErlangDistribution<T> other && Shape == other.Shape && Rate.Equals(other.Rate);
-    }
+    public override bool Equals(object? obj) 
+        => obj is ErlangDistribution<T> other && Shape == other.Shape && Rate.Equals(other.Rate);
 
-    public override int GetHashCode()
-    {
-        return HashCode.Combine(typeof(ErlangDistribution<T>), Shape, Rate);
-    }
+    public override int GetHashCode() 
+        => HashCode.Combine(typeof(ErlangDistribution<T>), Shape, Rate);
 
     #endregion
 }

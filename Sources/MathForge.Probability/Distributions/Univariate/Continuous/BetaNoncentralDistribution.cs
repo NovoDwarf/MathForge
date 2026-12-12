@@ -1,6 +1,10 @@
 ﻿namespace MathForge.Distributions.Univariate.Continuous;
 
+[UsedImplicitly]
 public class BetaNoncentralDistribution
 {
-	// TODO: impelement this
+	public BetaNoncentralDistribution()
+	{
+		throw new NotImplementedException();
+	}
 }

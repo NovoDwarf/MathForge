@@ -16,23 +16,22 @@ using MathForge.Sampling;
 namespace MathForge.Distributions.Univariate.Continuous;
 
 [Categories("Distributions", "Univariate", "Continuous", "Bounded")]
-public sealed partial class IrwinHallDistribution<T>
-    : ContinuousDistribution<T>,
-        IUnivariateMoments<T>,
-        IRawMoments<T>,
-        ICentralMoments<T>,
-        IStandardizedMoments<T>,
-        IIntervalSupport<T>,
-        IModalDistribution<T>,
-        IHazardFunction<T>,
-        ILogMomentGeneratingFunction<T>,
-        ICumulants<T>
+[UsedImplicitly]
+public sealed class IrwinHallDistribution<T> : ContinuousDistribution<T>,
+    IUnivariateMoments<T>,
+    IRawMoments<T>,
+    ICentralMoments<T>,
+    IStandardizedMoments<T>,
+    IIntervalSupport<T>,
+    IModalDistribution<T>,
+    IHazardFunction<T>,
+    ILogMomentGeneratingFunction<T>,
+    ICumulants<T>
     where T : IFloatingPointIeee754<T>
 {
     private static readonly T Half = Numbers<T>.Half;
 
     private readonly IrwinHallFunctions _functions;
-    private readonly UnivariateMoments<T> _moments;
 
     public IrwinHallDistribution() : this(1) { }
 
@@ -42,20 +41,17 @@ public sealed partial class IrwinHallDistribution<T>
 
         var maximum = T.CreateSaturating(n);
 
-        if (!T.IsFinite(maximum) || double.CreateChecked(maximum) != n)
-            throw new ArgumentOutOfRangeException(nameof(n), "N cannot be represented exactly by the numeric type.");
+        MathArgumentException.ThrowIfNotFinite(maximum);
+        MathArgumentException.ThrowIfNotEquals(double.CreateChecked(maximum), n);
 
         N = n;
         Maximum = maximum;
 
         _functions = new IrwinHallFunctions(n);
-        _moments = _functions.Moments.ConvertTo<T>();
+        Moments = _functions.Moments.ConvertTo<T>();
 
         Support = Interval.Closed(T.Zero, Maximum);
-
-        ModalSet = IsUniform
-            ? new IntervalModalSet<T>(Support)
-            : new SingletonModalSet<T>(Mean);
+        ModalSet = IsUniform ? new IntervalModalSet<T>(Support) : new SingletonModalSet<T>(Mean);
     }
 
     public int N { get; }
@@ -68,21 +64,21 @@ public sealed partial class IrwinHallDistribution<T>
 
     public T Maximum { get; }
 
-    public T Mean => _moments.Mean;
+    public T Mean => Moments.Mean;
 
     public override T Median => Mean;
 
-    public T Variance => _moments.Variance;
+    public T Variance => Moments.Variance;
 
     public T StandardDeviation => T.CreateSaturating(_functions.StandardDeviation);
 
-    public T Skewness => _moments.Skewness;
+    public T Skewness => Moments.Skewness;
 
-    public T ExcessKurtosis => _moments.ExcessKurtosis;
+    public T ExcessKurtosis => Moments.ExcessKurtosis;
 
-    public T Kurtosis => _moments.Kurtosis;
+    public T Kurtosis => Moments.Kurtosis;
 
-    public UnivariateMoments<T> Moments => _moments;
+    public UnivariateMoments<T> Moments { get; }
 
     public Interval<T> Support { get; }
 
@@ -95,13 +91,7 @@ public sealed partial class IrwinHallDistribution<T>
     #region Sampling
 
     public override T Sample(IRandom random)
-    {
-        ArgumentNullException.ThrowIfNull(random);
-
-        return IsUniform 
-            ? random.NextFloatingPoint<T>() 
-            : IrwinHallSampler.Sample<T>(random, N);
-    }
+        => IsUniform ? random.NextFloatingPoint<T>() : IrwinHallSampler.Sample<T>(random, N);
 
     #endregion
 
@@ -126,111 +116,75 @@ public sealed partial class IrwinHallDistribution<T>
         return T.CreateSaturating(_functions.Quantile(double.CreateChecked(p)));
     }
 
-    public override T ProbabilityDensity(T x)
-    {
-        return T.CreateSaturating(_functions.ProbabilityDensity(double.CreateChecked(x)));
-    }
+    public override T ProbabilityDensity(T x) 
+        => T.CreateSaturating(_functions.ProbabilityDensity(double.CreateChecked(x)));
 
-    public override T LogProbabilityDensity(T x)
-    {
-        return T.CreateSaturating(_functions.LogProbabilityDensity(double.CreateChecked(x)));
-    }
+    public override T LogProbabilityDensity(T x) 
+        => T.CreateSaturating(_functions.LogProbabilityDensity(double.CreateChecked(x)));
 
-    public override T CumulativeDistribution(T x)
-    {
-        return T.CreateSaturating(_functions.CumulativeDistribution(double.CreateChecked(x)));
-    }
+    public override T CumulativeDistribution(T x) 
+        => T.CreateSaturating(_functions.CumulativeDistribution(double.CreateChecked(x)));
 
-    public T LogCumulativeDistribution(T x)
-    {
-        return T.CreateSaturating(_functions.LogCumulativeDistribution(double.CreateChecked(x)));
-    }
+    public override T LogCumulativeDistribution(T x) 
+        => T.CreateSaturating(_functions.LogCumulativeDistribution(double.CreateChecked(x)));
 
     #endregion
 
     #region Reliability
 
-    public T SurvivalFunction(T x)
-    {
-        return T.CreateSaturating(_functions.SurvivalFunction(double.CreateChecked(x)));
-    }
+    public T SurvivalFunction(T x) 
+        => T.CreateSaturating(_functions.SurvivalFunction(double.CreateChecked(x)));
 
-    public T LogSurvivalFunction(T x)
-    {
-        return T.CreateSaturating(_functions.LogSurvivalFunction(double.CreateChecked(x)));
-    }
+    public T LogSurvivalFunction(T x) 
+        => T.CreateSaturating(_functions.LogSurvivalFunction(double.CreateChecked(x)));
 
     public T HazardFunction(T x)
-    {
-        return T.CreateSaturating(_functions.HazardFunction(double.CreateChecked(x)));
-    }
+        => T.CreateSaturating(_functions.HazardFunction(double.CreateChecked(x)));
 
     public T LogHazardFunction(T x)
-    {
-        return T.CreateSaturating(_functions.LogHazardFunction(double.CreateChecked(x)));
-    }
+        => T.CreateSaturating(_functions.LogHazardFunction(double.CreateChecked(x)));
 
     public T CumulativeHazardFunction(T x)
-    {
-        return -LogSurvivalFunction(x);
-    }
+        => -LogSurvivalFunction(x);
 
     #endregion
 
     #region Moments
 
     public T RawMoment(int order)
-    {
-        return T.CreateSaturating(_functions.RawMoment(order));
-    }
+        => T.CreateSaturating(_functions.RawMoment(order));
 
     public T CentralMoment(int order)
-    {
-        return T.CreateSaturating(_functions.CentralMoment(order));
-    }
+        => T.CreateSaturating(_functions.CentralMoment(order));
 
     public T StandardizedMoment(int order)
-    {
-        return T.CreateSaturating(_functions.StandardizedMoment(order));
-    }
+        => T.CreateSaturating(_functions.StandardizedMoment(order));
 
-    public T Cumulant(int order)
-    {
-        return T.CreateSaturating(_functions.Cumulant(order));
-    }
+    public T Cumulant(int order) 
+        => T.CreateSaturating(_functions.Cumulant(order));
 
     #endregion
 
     #region Generating Functions
 
-    public T MomentGeneratingFunction(T t)
-    {
-        return T.CreateSaturating(_functions.MomentGeneratingFunction(double.CreateChecked(t)));
-    }
+    public T MomentGeneratingFunction(T t) 
+        => T.CreateSaturating(_functions.MomentGeneratingFunction(double.CreateChecked(t)));
 
-    public T LogMomentGeneratingFunction(T t)
-    {
-        return T.CreateSaturating(_functions.LogMomentGeneratingFunction(double.CreateChecked(t)));
-    }
+    public T LogMomentGeneratingFunction(T t) 
+        => T.CreateSaturating(_functions.LogMomentGeneratingFunction(double.CreateChecked(t)));
 
     #endregion
 
     #region Equality
 
-    public override string ToString()
-    {
-        return $"Irwin-Hall Distribution [N = {N}]";
-    }
+    public override string ToString() 
+        => $"Irwin-Hall Distribution [N = {N}]";
 
-    public override bool Equals(object? obj)
-    {
-        return obj is IrwinHallDistribution<T> other && N == other.N;
-    }
+    public override bool Equals(object? obj) 
+        => obj is IrwinHallDistribution<T> other && N == other.N;
 
     public override int GetHashCode()
-    {
-        return HashCode.Combine(typeof(IrwinHallDistribution<T>), N);
-    }
+        => HashCode.Combine(typeof(IrwinHallDistribution<T>), N);
 
     #endregion
 }

@@ -9,7 +9,6 @@ using MathForge.Characteristics.Quantilies;
 using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
-using MathForge.Distributions;
 using MathForge.Functions;
 using MathForge.Intervals;
 using MathForge.Numerics.Constants;

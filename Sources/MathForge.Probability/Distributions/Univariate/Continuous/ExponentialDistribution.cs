@@ -19,28 +19,31 @@ using MathForge.Sampling.Continuous;
 namespace MathForge.Distributions.Univariate.Continuous;
 
 [Categories("Distributions", "Univariate", "Continuous", "Semibounded")]
-public sealed partial class ExponentialDistribution<T>
-    : ContinuousDistribution<T>,
-      IUnivariateMoments<T>,
-      IRawMoments<T>,
-      ICentralMoments<T>,
-      IStandardizedMoments<T>,
-      ICumulants<T>,
-      ILowerBoundedSupport<T>,
-      IMode<T>,
-      IHazardFunction<T>,
-      ILogMomentGeneratingFunction<T>,
-      IDifferentialEntropy<T>,
-      IQuartiles<T>,
-      IMedianAbsoluteDeviation<T>
+[UsedImplicitly]
+public sealed class ExponentialDistribution<T> : ContinuousDistribution<T>,
+    IUnivariateMoments<T>,
+    IRawMoments<T>,
+    ICentralMoments<T>,
+    IStandardizedMoments<T>,
+    ICumulants<T>,
+    ILowerBoundedSupport<T>,
+    IMode<T>,
+    IHazardFunction<T>,
+    ILogMomentGeneratingFunction<T>,
+    IDifferentialEntropy<T>,
+    IQuartiles<T>,
+    IMedianAbsoluteDeviation<T>
     where T : IFloatingPointIeee754<T>
 {
+    private static readonly T Half = Numbers<T>.Half;
+    private static readonly T Quarter = Numbers<T>.Quarter;
+    
     private static readonly T Two = Numbers<T>.Two;
     private static readonly T Three = Numbers<T>.Three;
     private static readonly T Six = Numbers<T>.Six;
 
-    private static readonly T LogTwo = T.Log(Two);
-    private static readonly T LogThree = T.Log(Three);
+    private static readonly T LogTwo = Numbers<T>.Log2;
+    private static readonly T LogThree = Numbers<T>.Log3;
 
     private readonly T _logRate;
 
@@ -91,13 +94,13 @@ public sealed partial class ExponentialDistribution<T>
 
     public T DifferentialEntropy => T.One - _logRate;
 
-    public T FirstQuartile => -T.LogP1(-T.CreateChecked(0.25)) / Rate;
+    public T FirstQuartile => -T.LogP1(-Quarter) / Rate;
 
     public T ThirdQuartile => Two * LogTwo / Rate;
 
     public T InterquartileRange => LogThree / Rate;
 
-    public T MedianAbsoluteDeviation => T.Asinh(Numbers<T>.Half) / Rate;
+    public T MedianAbsoluteDeviation => T.Asinh(Half) / Rate;
 
     public IModalSet<T> ModalSet { get; }
 
@@ -109,21 +112,15 @@ public sealed partial class ExponentialDistribution<T>
 
     #region Sampling
 
-    public override T Sample(IRandom random)
-    {
-        return ExponentialSampler.Sample(random, Rate);
-    }
+    public override T Sample(IRandom random) 
+        => ExponentialSampler.Sample(random, Rate);
 
     #endregion
 
     #region Probability Functions
 
-    public override T Quantile(T p)
-    {
-        ValidateProbability(p);
-
-        return StandardExponentialFunctions.Quantile(p) / Rate;
-    }
+    public override T Quantile(T p) 
+        => StandardExponentialFunctions.Quantile(p) / Rate;
 
     public override T ProbabilityDensity(T x)
     {
@@ -150,12 +147,10 @@ public sealed partial class ExponentialDistribution<T>
         return _logRate - Standardize(x);
     }
 
-    public override T CumulativeDistribution(T x)
-    {
-        return StandardExponentialFunctions.CumulativeDistribution(Standardize(x));
-    }
+    public override T CumulativeDistribution(T x) 
+        => StandardExponentialFunctions.CumulativeDistribution(Standardize(x));
 
-    public T LogCumulativeDistribution(T x)
+    public override T LogCumulativeDistribution(T x)
     {
         if (T.IsNaN(x))
             return T.NaN;
@@ -175,15 +170,11 @@ public sealed partial class ExponentialDistribution<T>
 
     #region Reliability
 
-    public T SurvivalFunction(T x)
-    {
-        return StandardExponentialFunctions.SurvivalFunction(Standardize(x));
-    }
+    public T SurvivalFunction(T x) 
+        => StandardExponentialFunctions.SurvivalFunction(Standardize(x));
 
-    public T LogSurvivalFunction(T x)
-    {
-        return StandardExponentialFunctions.LogSurvivalFunction(Standardize(x));
-    }
+    public T LogSurvivalFunction(T x) 
+        => StandardExponentialFunctions.LogSurvivalFunction(Standardize(x));
 
     public T HazardFunction(T x)
     {
@@ -198,15 +189,11 @@ public sealed partial class ExponentialDistribution<T>
         if (T.IsNaN(x))
             return T.NaN;
 
-        return x < T.Zero
-            ? T.NegativeInfinity
-            : _logRate;
+        return x < T.Zero ? T.NegativeInfinity : _logRate;
     }
 
-    public T CumulativeHazardFunction(T x)
-    {
-        return -LogSurvivalFunction(x);
-    }
+    public T CumulativeHazardFunction(T x) 
+        => -LogSurvivalFunction(x);
 
     #endregion
 
@@ -237,12 +224,8 @@ public sealed partial class ExponentialDistribution<T>
         };
     }
 
-    public T StandardizedMoment(int order)
-    {
-        MathArgumentException.ThrowIfNegative(order);
-
-        return T.CreateSaturating(StandardExponentialFunctions.StandardizedMoment(order));
-    }
+    public T StandardizedMoment(int order) 
+        => T.CreateSaturating(StandardExponentialFunctions.StandardizedMoment(order));
 
     public T Cumulant(int order)
     {
@@ -307,33 +290,23 @@ public sealed partial class ExponentialDistribution<T>
     #region Transformations
 
     public T Standardize(T x)
-    {
-        return Rate * x;
-    }
+        => Rate * x;
 
-    public T Destandardize(T x)
-    {
-        return x / Rate;
-    }
+    public T Destandardize(T x) 
+        => x / Rate;
 
     #endregion
 
     #region Equality
 
-    public override string ToString()
-    {
-        return $"Exponential Distribution [Rate = {Rate}]";
-    }
+    public override string ToString() 
+        => $"Exponential Distribution [Rate = {Rate}]";
 
-    public override bool Equals(object? obj)
-    {
-        return obj is ExponentialDistribution<T> other && Rate.Equals(other.Rate);
-    }
+    public override bool Equals(object? obj) 
+        => obj is ExponentialDistribution<T> other && Rate.Equals(other.Rate);
 
-    public override int GetHashCode()
-    {
-        return HashCode.Combine(typeof(ExponentialDistribution<T>), Rate);
-    }
+    public override int GetHashCode() 
+        => HashCode.Combine(typeof(ExponentialDistribution<T>), Rate);
 
     #endregion
 }

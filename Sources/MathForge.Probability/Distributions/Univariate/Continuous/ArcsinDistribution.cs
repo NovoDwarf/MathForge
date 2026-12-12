@@ -13,16 +13,16 @@ using MathForge.Numerics.Exceptions;
 namespace MathForge.Distributions.Univariate.Continuous;
 
 [Categories("Distributions", "Univariate", "Continuous", "Bounded")]
-public sealed partial class ArcsinDistribution<T>
-    : ContinuousDistribution<T>,
-      IUnivariateMoments<T>,
-      IRawMoments<T>,
-      ICentralMoments<T>,
-      IStandardizedMoments<T>,
-      IIntervalSupport<T>,
-      IMultipleModes<T>,
-      IHazardFunction<T>,
-      IDifferentialEntropy<T>
+[UsedImplicitly]
+public sealed class ArcsinDistribution<T> : ContinuousDistribution<T>,
+    IUnivariateMoments<T>,
+    IRawMoments<T>,
+    ICentralMoments<T>,
+    IStandardizedMoments<T>,
+    IIntervalSupport<T>,
+    IMultipleModes<T>,
+    IHazardFunction<T>,
+    IDifferentialEntropy<T>
     where T : IFloatingPointIeee754<T>
 {
     private static readonly T Half = Numbers<T>.Half;
@@ -135,7 +135,7 @@ public sealed partial class ArcsinDistribution<T>
         return LowerTail(x);
     }
 
-    public T LogCumulativeDistribution(T x)
+    public override T LogCumulativeDistribution(T x)
     {
         if (T.IsNaN(x))
             return T.NaN;

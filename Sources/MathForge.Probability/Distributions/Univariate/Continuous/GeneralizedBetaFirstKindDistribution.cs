@@ -7,9 +7,7 @@ using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
 using MathForge.Functions;
-using MathForge.Functions.Beta;
 using MathForge.Intervals;
-using MathForge.Numerical.Functions.Specials.Gamma;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
@@ -18,16 +16,16 @@ using MathForge.Sampling.Continuous;
 namespace MathForge.Distributions.Univariate.Continuous;
 
 [Categories("Distributions", "Univariate", "Continuous", "Bounded")]
-public sealed partial class GeneralizedBetaFirstKindDistribution<T>
-    : ContinuousDistribution<T>,
-      IUnivariateMoments<T>,
-      IRawMoments<T>,
-      ICentralMoments<T>,
-      IStandardizedMoments<T>,
-      IIntervalSupport<T>,
-      IModalDistribution<T>,
-      IHazardFunction<T>,
-      IDifferentialEntropy<T>
+[UsedImplicitly]
+public sealed class GeneralizedBetaFirstKindDistribution<T> : ContinuousDistribution<T>,
+    IUnivariateMoments<T>,
+    IRawMoments<T>,
+    ICentralMoments<T>,
+    IStandardizedMoments<T>,
+    IIntervalSupport<T>,
+    IModalDistribution<T>,
+    IHazardFunction<T>,
+    IDifferentialEntropy<T>
     where T : IFloatingPointIeee754<T>
 {
     private static readonly T Two = Numbers<T>.Two;
@@ -142,73 +140,49 @@ public sealed partial class GeneralizedBetaFirstKindDistribution<T>
         return T.CreateSaturating(_functions.Quantile(double.CreateChecked(p)));
     }
 
-    public override T ProbabilityDensity(T x)
-    {
-        return T.CreateSaturating(_functions.ProbabilityDensity(double.CreateChecked(x)));
-    }
+    public override T ProbabilityDensity(T x) 
+        => T.CreateSaturating(_functions.ProbabilityDensity(double.CreateChecked(x)));
 
     public override T LogProbabilityDensity(T x)
-    {
-        return T.CreateSaturating(_functions.LogProbabilityDensity(double.CreateChecked(x)));
-    }
+        => T.CreateSaturating(_functions.LogProbabilityDensity(double.CreateChecked(x)));
 
-    public override T CumulativeDistribution(T x)
-    {
-        return T.CreateSaturating(_functions.CumulativeDistribution(double.CreateChecked(x)));
-    }
+    public override T CumulativeDistribution(T x) 
+        => T.CreateSaturating(_functions.CumulativeDistribution(double.CreateChecked(x)));
 
-    public T LogCumulativeDistribution(T x)
-    {
-        return T.CreateSaturating(_functions.LogCumulativeDistribution(double.CreateChecked(x)));
-    }
+    public override T LogCumulativeDistribution(T x) 
+        => T.CreateSaturating(_functions.LogCumulativeDistribution(double.CreateChecked(x)));
 
     #endregion
 
     #region Reliability
 
-    public T SurvivalFunction(T x)
-    {
-        return T.CreateSaturating(_functions.SurvivalFunction(double.CreateChecked(x)));
-    }
+    public T SurvivalFunction(T x) 
+        => T.CreateSaturating(_functions.SurvivalFunction(double.CreateChecked(x)));
 
-    public T LogSurvivalFunction(T x)
-    {
-        return T.CreateSaturating(_functions.LogSurvivalFunction(double.CreateChecked(x)));
-    }
+    public T LogSurvivalFunction(T x) 
+        => T.CreateSaturating(_functions.LogSurvivalFunction(double.CreateChecked(x)));
 
-    public T HazardFunction(T x)
-    {
-        return T.CreateSaturating(_functions.HazardFunction(double.CreateChecked(x)));
-    }
+    public T HazardFunction(T x) 
+        => T.CreateSaturating(_functions.HazardFunction(double.CreateChecked(x)));
 
-    public T LogHazardFunction(T x)
-    {
-        return T.CreateSaturating(_functions.LogHazardFunction(double.CreateChecked(x)));
-    }
+    public T LogHazardFunction(T x) 
+        => T.CreateSaturating(_functions.LogHazardFunction(double.CreateChecked(x)));
 
-    public T CumulativeHazardFunction(T x)
-    {
-        return -LogSurvivalFunction(x);
-    }
+    public T CumulativeHazardFunction(T x) 
+        => -LogSurvivalFunction(x);
 
     #endregion
 
     #region Moments
 
-    public T RawMoment(int order)
-    {
-        return T.CreateSaturating(_functions.RawMoment(order));
-    }
+    public T RawMoment(int order) 
+        => T.CreateSaturating(_functions.RawMoment(order));
 
     public T CentralMoment(int order)
-    {
-        return T.CreateSaturating(_functions.CentralMoment(order));
-    }
+        => T.CreateSaturating(_functions.CentralMoment(order));
 
-    public T StandardizedMoment(int order)
-    {
-        return T.CreateSaturating(_functions.StandardizedMoment(order));
-    }
+    public T StandardizedMoment(int order) 
+        => T.CreateSaturating(_functions.StandardizedMoment(order));
 
     #endregion
 
@@ -218,43 +192,32 @@ public sealed partial class GeneralizedBetaFirstKindDistribution<T>
     {
         if (IsUniform)
             return new IntervalModalSet<T>(Support);
-
-        var alphaP = _functions.AlphaP;
-
-        if (alphaP < 1.0 && Beta < T.One)
-            return new FiniteModalSet<T>([Minimum, Maximum]);
-
-        if (alphaP <= 1.0 && Beta >= T.One)
-            return new SingletonModalSet<T>(Minimum);
-
-        if (alphaP >= 1.0 && Beta <= T.One)
-            return new SingletonModalSet<T>(Maximum);
-
-        return new SingletonModalSet<T>(T.CreateSaturating(_functions.InteriorMode));
+        
+        return _functions.AlphaP switch
+        {
+            < 1.0 when Beta < T.One => new FiniteModalSet<T>([Minimum, Maximum]),
+            <= 1.0 when Beta >= T.One => new SingletonModalSet<T>(Minimum),
+            >= 1.0 when Beta <= T.One => new SingletonModalSet<T>(Maximum),
+            _ => new SingletonModalSet<T>(T.CreateSaturating(_functions.InteriorMode))
+        };
     }
 
     #endregion
 
     #region Equality
 
-    public override string ToString()
-    {
-        return $"Generalized Beta First Kind Distribution [Alpha = {Alpha}, Beta = {Beta}, P = {P}, Scale = {Scale}]";
-    }
+    public override string ToString() 
+        => $"Generalized Beta First Kind Distribution [Alpha = {Alpha}, Beta = {Beta}, P = {P}, Scale = {Scale}]";
 
-    public override bool Equals(object? obj)
-    {
-        return obj is GeneralizedBetaFirstKindDistribution<T> other
-               && Alpha.Equals(other.Alpha)
-               && Beta.Equals(other.Beta)
-               && P.Equals(other.P)
-               && Scale.Equals(other.Scale);
-    }
+    public override bool Equals(object? obj) 
+        => obj is GeneralizedBetaFirstKindDistribution<T> other
+           && Alpha.Equals(other.Alpha)
+           && Beta.Equals(other.Beta)
+           && P.Equals(other.P)
+           && Scale.Equals(other.Scale);
 
-    public override int GetHashCode()
-    {
-        return HashCode.Combine(typeof(GeneralizedBetaFirstKindDistribution<T>), Alpha, Beta, P, Scale);
-    }
+    public override int GetHashCode() 
+        => HashCode.Combine(typeof(GeneralizedBetaFirstKindDistribution<T>), Alpha, Beta, P, Scale);
 
     #endregion
 }

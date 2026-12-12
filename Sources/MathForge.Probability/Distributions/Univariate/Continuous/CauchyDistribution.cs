@@ -15,12 +15,12 @@ using MathForge.Sampling.Continuous;
 namespace MathForge.Distributions.Univariate.Continuous;
 
 [Categories("Distributions", "Univariate", "Continuous", "Unbounded")]
-public sealed partial class CauchyDistribution<T>
-    : ContinuousDistribution<T>,
-      IUnivariateMoments<T>,
-      IMode<T>,
-      IHazardFunction<T>,
-      IDifferentialEntropy<T>
+[UsedImplicitly]
+public sealed class CauchyDistribution<T> : ContinuousDistribution<T>,
+    IUnivariateMoments<T>,
+    IMode<T>,
+    IHazardFunction<T>,
+    IDifferentialEntropy<T>
     where T : IFloatingPointIeee754<T>
 {
     private static readonly T Half = Numbers<T>.Half;
@@ -53,8 +53,7 @@ public sealed partial class CauchyDistribution<T>
 
     public T Scale { get; }
 
-    public bool IsStandard =>
-        Location == T.Zero && Scale == T.One;
+    public bool IsStandard => Location == T.Zero && Scale == T.One;
 
     public bool IsSymmetric => true;
 
@@ -100,10 +99,8 @@ public sealed partial class CauchyDistribution<T>
 
     #region Sampling
 
-    public override T Sample(IRandom random)
-    {
-        return CauchySampler.Sample(random, Location, Scale);
-    }
+    public override T Sample(IRandom random) 
+        => CauchySampler.Sample(random, Location, Scale);
 
     #endregion
 
@@ -116,10 +113,8 @@ public sealed partial class CauchyDistribution<T>
         return StandardCauchyFunctions.Quantile(p, Location, Scale);
     }
 
-    public override T ProbabilityDensity(T x)
-    {
-        return T.Exp(LogProbabilityDensity(x));
-    }
+    public override T ProbabilityDensity(T x) 
+        => T.Exp(LogProbabilityDensity(x));
 
     public override T LogProbabilityDensity(T x)
     {
@@ -134,12 +129,10 @@ public sealed partial class CauchyDistribution<T>
         return -LogPi - _logScale - StandardCauchyFunctions.LogQuadraticTerm(logAbsoluteZ);
     }
 
-    public override T CumulativeDistribution(T x)
-    {
-        return T.Exp(LogCumulativeDistribution(x));
-    }
+    public override T CumulativeDistribution(T x) 
+        => T.Exp(LogCumulativeDistribution(x));
 
-    public T LogCumulativeDistribution(T x)
+    public override T LogCumulativeDistribution(T x)
     {
         if (T.IsNaN(x))
             return T.NaN;
@@ -155,9 +148,7 @@ public sealed partial class CauchyDistribution<T>
 
         var logTail = CalculateLogTail(x);
 
-        return x < Location
-            ? logTail
-            : LogMath.LogOneMinusExp(logTail);
+        return x < Location ? logTail : LogMath.LogOneMinusExp(logTail);
     }
 
     #endregion
@@ -185,15 +176,11 @@ public sealed partial class CauchyDistribution<T>
 
         var logTail = CalculateLogTail(x);
 
-        return x > Location
-            ? logTail
-            : LogMath.LogOneMinusExp(logTail);
+        return x > Location ? logTail : LogMath.LogOneMinusExp(logTail);
     }
 
-    public T HazardFunction(T x)
-    {
-        return T.Exp(LogHazardFunction(x));
-    }
+    public T HazardFunction(T x) 
+        => T.Exp(LogHazardFunction(x));
 
     public T LogHazardFunction(T x)
     {
@@ -206,15 +193,11 @@ public sealed partial class CauchyDistribution<T>
         return LogProbabilityDensity(x) - LogSurvivalFunction(x);
     }
 
-    public T CumulativeHazardFunction(T x)
-    {
-        return -LogSurvivalFunction(x);
-    }
+    public T CumulativeHazardFunction(T x) 
+        => -LogSurvivalFunction(x);
 
-    private T CalculateLogTail(T x)
-    {
-        return StandardCauchyFunctions.LogTail(LogAbsoluteStandardized(x));
-    }
+    private T CalculateLogTail(T x) 
+        => StandardCauchyFunctions.LogTail(LogAbsoluteStandardized(x));
 
     #endregion
 
@@ -252,9 +235,7 @@ public sealed partial class CauchyDistribution<T>
         var standardized = difference / Scale;
 
         if (T.IsFinite(standardized) && standardized >= T.BitIncrement(T.Zero) && T.IsNormal(standardized))
-        {
             return T.Log(standardized);
-        }
 
         return T.Log(difference) - _logScale;
     }
@@ -263,20 +244,14 @@ public sealed partial class CauchyDistribution<T>
 
     #region Equality
 
-    public override string ToString()
-    {
-        return $"Cauchy Distribution [Location = {Location}, Scale = {Scale}]";
-    }
+    public override string ToString() 
+        => $"Cauchy Distribution [Location = {Location}, Scale = {Scale}]";
 
     public override bool Equals(object? obj)
-    {
-        return obj is CauchyDistribution<T> other && Location.Equals(other.Location) && Scale.Equals(other.Scale);
-    }
+        => obj is CauchyDistribution<T> other && Location.Equals(other.Location) && Scale.Equals(other.Scale);
 
-    public override int GetHashCode()
-    {
-        return HashCode.Combine(typeof(CauchyDistribution<T>), Location, Scale);
-    }
+    public override int GetHashCode() 
+        => HashCode.Combine(typeof(CauchyDistribution<T>), Location, Scale);
 
     #endregion
 }

@@ -14,16 +14,16 @@ using MathForge.Numerics.Exceptions;
 namespace MathForge.Distributions.Univariate.Continuous;
 
 [Categories("Distributions", "Univariate", "Continuous", "Bounded")]
-public sealed partial class ArgusLimitDistribution<T>
-    : ContinuousDistribution<T>,
-      IUnivariateMoments<T>,
-      IRawMoments<T>,
-      ICentralMoments<T>,
-      IStandardizedMoments<T>,
-      IIntervalSupport<T>,
-      IMode<T>,
-      IHazardFunction<T>,
-      IDifferentialEntropy<T>
+[UsedImplicitly]
+public sealed class ArgusLimitDistribution<T> : ContinuousDistribution<T>,
+    IUnivariateMoments<T>,
+    IRawMoments<T>,
+    ICentralMoments<T>,
+    IStandardizedMoments<T>,
+    IIntervalSupport<T>,
+    IMode<T>,
+    IHazardFunction<T>,
+    IDifferentialEntropy<T>
     where T : IFloatingPointIeee754<T>
 {
     private static readonly T Two = Numbers<T>.Two;
@@ -144,7 +144,7 @@ public sealed partial class ArgusLimitDistribution<T>
         return T.Clamp(result, T.Zero, T.One);
     }
 
-    public T LogCumulativeDistribution(T x)
+    public override T LogCumulativeDistribution(T x)
     {
         if (T.IsNaN(x))
             return T.NaN;
@@ -192,13 +192,11 @@ public sealed partial class ArgusLimitDistribution<T>
         if (x >= Maximum)
             return T.NegativeInfinity;
 
-        return (Three * Half) * LogComplementarySquare(x);
+        return Three * Half * LogComplementarySquare(x);
     }
 
-    public T HazardFunction(T x)
-    {
-        return T.Exp(LogHazardFunction(x));
-    }
+    public T HazardFunction(T x) 
+        => T.Exp(LogHazardFunction(x));
 
     public T LogHazardFunction(T x)
     {
@@ -214,29 +212,21 @@ public sealed partial class ArgusLimitDistribution<T>
         return T.Log(Three) + LogNormalizedValue(x) - T.Log(Scale) - LogComplementarySquare(x);
     }
 
-    public T CumulativeHazardFunction(T x)
-    {
-        return -LogSurvivalFunction(x);
-    }
+    public T CumulativeHazardFunction(T x) 
+        => -LogSurvivalFunction(x);
 
     #endregion
 
     #region Moments
 
     public T RawMoment(int order)
-    {
-        return T.CreateSaturating(ArgusLimitFunctions.RawMoment(double.CreateChecked(Scale), order));
-    }
+        => T.CreateSaturating(ArgusLimitFunctions.RawMoment(double.CreateChecked(Scale), order));
 
     public T CentralMoment(int order)
-    {
-        return T.CreateSaturating(ArgusLimitFunctions.CentralMoment(double.CreateChecked(Scale), order));
-    }
+        => T.CreateSaturating(ArgusLimitFunctions.CentralMoment(double.CreateChecked(Scale), order));
 
-    public T StandardizedMoment(int order)
-    {
-        return T.CreateSaturating(ArgusLimitFunctions.StandardizedMoment(order));
-    }
+    public T StandardizedMoment(int order) 
+        => T.CreateSaturating(ArgusLimitFunctions.StandardizedMoment(order));
 
     #endregion
 
@@ -246,7 +236,7 @@ public sealed partial class ArgusLimitDistribution<T>
     {
         var y = x / Scale;
 
-        return ((Scale - x) / Scale) * (T.One + y);
+        return (Scale - x) / Scale * (T.One + y);
     }
 
     private T LogComplementarySquare(T x)
@@ -263,29 +253,21 @@ public sealed partial class ArgusLimitDistribution<T>
     {
         var y = x / Scale;
 
-        return y > T.Zero
-            ? T.Log(y)
-            : T.Log(x) - T.Log(Scale);
+        return y > T.Zero ? T.Log(y) : T.Log(x) - T.Log(Scale);
     }
 
     #endregion
 
     #region Equality
 
-    public override string ToString()
-    {
-        return $"Argus Limit Distribution [Scale = {Scale}]";
-    }
+    public override string ToString() 
+        => $"Argus Limit Distribution [Scale = {Scale}]";
 
-    public override bool Equals(object? obj)
-    {
-        return obj is ArgusLimitDistribution<T> other && Scale.Equals(other.Scale);
-    }
+    public override bool Equals(object? obj) 
+        => obj is ArgusLimitDistribution<T> other && Scale.Equals(other.Scale);
 
     public override int GetHashCode()
-    {
-        return HashCode.Combine(typeof(ArgusLimitDistribution<T>), Scale);
-    }
+        => HashCode.Combine(typeof(ArgusLimitDistribution<T>), Scale);
 
     #endregion
 }

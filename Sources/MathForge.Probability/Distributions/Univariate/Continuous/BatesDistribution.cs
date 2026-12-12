@@ -16,17 +16,17 @@ using MathForge.Sampling;
 namespace MathForge.Distributions.Univariate.Continuous;
 
 [Categories("Distributions", "Univariate", "Continuous", "Bounded")]
-public sealed partial class BatesDistribution<T>
-    : ContinuousDistribution<T>,
-      IUnivariateMoments<T>,
-      IRawMoments<T>,
-      ICentralMoments<T>,
-      IStandardizedMoments<T>,
-      IIntervalSupport<T>,
-      IModalDistribution<T>,
-      IHazardFunction<T>,
-      ILogMomentGeneratingFunction<T>,
-      ICumulants<T>
+[UsedImplicitly]
+public sealed class BatesDistribution<T> : ContinuousDistribution<T>, 
+    IUnivariateMoments<T>,
+    IRawMoments<T>,
+    ICentralMoments<T>,
+    IStandardizedMoments<T>,
+    IIntervalSupport<T>,
+    IModalDistribution<T>,
+    IHazardFunction<T>,
+    ILogMomentGeneratingFunction<T>,
+    ICumulants<T>
     where T : IFloatingPointIeee754<T>
 {
     private static readonly T Half = Numbers<T>.Half;
@@ -113,111 +113,75 @@ public sealed partial class BatesDistribution<T>
         return T.CreateSaturating(_functions.Quantile(double.CreateChecked(p)));
     }
 
-    public override T ProbabilityDensity(T x)
-    {
-        return T.CreateSaturating(_functions.ProbabilityDensity(double.CreateChecked(x)));
-    }
+    public override T ProbabilityDensity(T x) 
+        => T.CreateSaturating(_functions.ProbabilityDensity(double.CreateChecked(x)));
 
     public override T LogProbabilityDensity(T x)
-    {
-        return T.CreateSaturating(_functions.LogProbabilityDensity(double.CreateChecked(x)));
-    }
+        => T.CreateSaturating(_functions.LogProbabilityDensity(double.CreateChecked(x)));
 
-    public override T CumulativeDistribution(T x)
-    {
-        return T.CreateSaturating(_functions.CumulativeDistribution(double.CreateChecked(x)));
-    }
+    public override T CumulativeDistribution(T x) 
+        => T.CreateSaturating(_functions.CumulativeDistribution(double.CreateChecked(x)));
 
-    public T LogCumulativeDistribution(T x)
-    {
-        return T.CreateSaturating(_functions.LogCumulativeDistribution(double.CreateChecked(x)));
-    }
+    public override T LogCumulativeDistribution(T x) 
+        => T.CreateSaturating(_functions.LogCumulativeDistribution(double.CreateChecked(x)));
 
     #endregion
 
     #region Reliability
 
-    public T SurvivalFunction(T x)
-    {
-        return T.CreateSaturating(_functions.SurvivalFunction(double.CreateChecked(x)));
-    }
+    public T SurvivalFunction(T x) 
+        => T.CreateSaturating(_functions.SurvivalFunction(double.CreateChecked(x)));
 
-    public T LogSurvivalFunction(T x)
-    {
-        return T.CreateSaturating(_functions.LogSurvivalFunction(double.CreateChecked(x)));
-    }
+    public T LogSurvivalFunction(T x) 
+        => T.CreateSaturating(_functions.LogSurvivalFunction(double.CreateChecked(x)));
 
-    public T HazardFunction(T x)
-    {
-        return T.CreateSaturating(_functions.HazardFunction(double.CreateChecked(x)));
-    }
+    public T HazardFunction(T x) 
+        => T.CreateSaturating(_functions.HazardFunction(double.CreateChecked(x)));
 
     public T LogHazardFunction(T x)
-    {
-        return T.CreateSaturating(_functions.LogHazardFunction(double.CreateChecked(x)));
-    }
+        => T.CreateSaturating(_functions.LogHazardFunction(double.CreateChecked(x)));
 
-    public T CumulativeHazardFunction(T x)
-    {
-        return -LogSurvivalFunction(x);
-    }
+    public T CumulativeHazardFunction(T x) 
+        => -LogSurvivalFunction(x);
 
     #endregion
 
     #region Moments
 
-    public T RawMoment(int order)
-    {
-        return T.CreateSaturating(_functions.RawMoment(order));
-    }
+    public T RawMoment(int order) 
+        => T.CreateSaturating(_functions.RawMoment(order));
 
-    public T CentralMoment(int order)
-    {
-        return T.CreateSaturating(_functions.CentralMoment(order));
-    }
+    public T CentralMoment(int order) 
+        => T.CreateSaturating(_functions.CentralMoment(order));
 
-    public T StandardizedMoment(int order)
-    {
-        return T.CreateSaturating(_functions.StandardizedMoment(order));
-    }
+    public T StandardizedMoment(int order) 
+        => T.CreateSaturating(_functions.StandardizedMoment(order));
 
-    public T Cumulant(int order)
-    {
-        return T.CreateSaturating(_functions.Cumulant(order));
-    }
+    public T Cumulant(int order) 
+        => T.CreateSaturating(_functions.Cumulant(order));
 
     #endregion
 
     #region Generating Functions
 
-    public T MomentGeneratingFunction(T t)
-    {
-        return T.CreateSaturating(_functions.MomentGeneratingFunction(double.CreateChecked(t)));
-    }
+    public T MomentGeneratingFunction(T t) 
+        => T.CreateSaturating(_functions.MomentGeneratingFunction(double.CreateChecked(t)));
 
-    public T LogMomentGeneratingFunction(T t)
-    {
-        return T.CreateSaturating(_functions.LogMomentGeneratingFunction(double.CreateChecked(t)));
-    }
+    public T LogMomentGeneratingFunction(T t) 
+        => T.CreateSaturating(_functions.LogMomentGeneratingFunction(double.CreateChecked(t)));
 
     #endregion
 
     #region Equality
 
-    public override string ToString()
-    {
-        return $"Bates Distribution [N = {N}]";
-    }
+    public override string ToString() 
+        => $"Bates Distribution [N = {N}]";
 
     public override bool Equals(object? obj)
-    {
-        return obj is BatesDistribution<T> other && N == other.N;
-    }
+        => obj is BatesDistribution<T> other && N == other.N;
 
-    public override int GetHashCode()
-    {
-        return HashCode.Combine(typeof(BatesDistribution<T>), N);
-    }
+    public override int GetHashCode() 
+        => HashCode.Combine(typeof(BatesDistribution<T>), N);
 
     #endregion
 }

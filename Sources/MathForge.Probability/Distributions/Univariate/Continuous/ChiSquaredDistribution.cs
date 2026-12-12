@@ -3,7 +3,11 @@
 namespace MathForge.Distributions.Univariate.Continuous;
 
 [Categories("Distributions", "Univariate", "Continious", "Semibounded")]
-public partial class ChiSquaredDistribution
+[UsedImplicitly]
+public sealed class ChiSquaredDistribution
 {
-	// TODO: impelement this
+	public ChiSquaredDistribution()
+	{
+		throw new NotImplementedException();
+	}
 }

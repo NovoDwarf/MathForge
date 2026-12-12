@@ -1,6 +1,10 @@
 ﻿namespace MathForge.Distributions.Univariate.Continuous;
 
-public class KumaraswamyDistribution
+[UsedImplicitly]
+public sealed class KumaraswamyDistribution
 {
-	// TODO: impelement this
+	public KumaraswamyDistribution()
+	{
+		throw new NotImplementedException();
+	}
 }

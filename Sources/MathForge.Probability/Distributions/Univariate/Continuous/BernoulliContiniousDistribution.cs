@@ -1,6 +1,10 @@
 ﻿namespace MathForge.Distributions.Univariate.Continuous;
 
-public class BernoulliContiniousDistribution
+[UsedImplicitly]
+public sealed class BernoulliContiniousDistribution
 {
-	// TODO: impelement this
+	public BernoulliContiniousDistribution()
+	{
+		throw new NotImplementedException();
+	}
 }
