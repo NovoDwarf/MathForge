@@ -1,9 +1,8 @@
-﻿using Int2 = MathForge.LinearAlgebra.Vectors.Int2;
-using Int3 = MathForge.LinearAlgebra.Vectors.Int3;
+﻿using MathForge.LinearAlgebra.Vectors;
 
 namespace MathForge.Neighborhoods;
 
-public class MooreNeighborhood : INeighborhood2D, INeighborhood3D
+public sealed class MooreNeighborhood : INeighborhood2D, INeighborhood3D
 {
 	private static readonly Int2[] OffsetsInternal2D =
 	[
@@ -29,9 +28,7 @@ public class MooreNeighborhood : INeighborhood2D, INeighborhood3D
 
 	public static MooreNeighborhood Default { get; } = new();
 
-	private MooreNeighborhood()
-	{
-	}
+	private MooreNeighborhood() { }
 
 	public IReadOnlyList<Int2> Offsets2D => OffsetsInternal2D;
 
@@ -45,10 +42,8 @@ public class MooreNeighborhood : INeighborhood2D, INeighborhood3D
 		}
 	}
 
-	public IEnumerable<Int2> GetNeighbors(Int2 coordinate)
-	{
-		return GetNeighbors(coordinate.X, coordinate.Y);
-	}
+	public IEnumerable<Int2> GetNeighbors(Int2 coordinate) 
+		=> GetNeighbors(coordinate.X, coordinate.Y);
 
 	public IEnumerable<Int3> GetNeighbors(int x, int y, int z)
 	{
@@ -58,8 +53,6 @@ public class MooreNeighborhood : INeighborhood2D, INeighborhood3D
 		}
 	}
 
-	public IEnumerable<Int3> GetNeighbors(Int3 coordinate)
-	{
-		return GetNeighbors(coordinate.X, coordinate.Y, coordinate.Z);
-	}
+	public IEnumerable<Int3> GetNeighbors(Int3 coordinate) 
+		=> GetNeighbors(coordinate.X, coordinate.Y, coordinate.Z);
 }

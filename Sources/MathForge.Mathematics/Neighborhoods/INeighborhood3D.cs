@@ -1,4 +1,4 @@
-﻿using Int3 = MathForge.LinearAlgebra.Vectors.Int3;
+﻿using MathForge.LinearAlgebra.Vectors;
 
 namespace MathForge.Neighborhoods;
 

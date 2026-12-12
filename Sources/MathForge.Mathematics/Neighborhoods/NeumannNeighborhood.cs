@@ -38,10 +38,8 @@ public class NeumannNeighborhood : INeighborhood2D, INeighborhood3D
 		}
 	}
 
-	public IEnumerable<Int2> GetNeighbors(Int2 coordinate)
-	{
-		return GetNeighbors(coordinate.X, coordinate.Y);
-	}
+	public IEnumerable<Int2> GetNeighbors(Int2 coordinate) 
+		=> GetNeighbors(coordinate.X, coordinate.Y);
 
 	public IEnumerable<Int3> GetNeighbors(int x, int y, int z)
 	{
@@ -51,8 +49,6 @@ public class NeumannNeighborhood : INeighborhood2D, INeighborhood3D
 		}
 	}
 
-	public IEnumerable<Int3> GetNeighbors(Int3 coordinate)
-	{
-		return GetNeighbors(coordinate.X, coordinate.Y, coordinate.Z);
-	}
+	public IEnumerable<Int3> GetNeighbors(Int3 coordinate) 
+		=> GetNeighbors(coordinate.X, coordinate.Y, coordinate.Z);
 }
