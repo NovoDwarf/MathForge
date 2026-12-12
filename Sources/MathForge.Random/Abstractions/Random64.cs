@@ -1,3 +1,4 @@
+using System.Numerics;
 using System.Buffers.Binary;
 using System.Runtime.CompilerServices;
 using MathForge.Numerics.Constants;
@@ -9,6 +10,9 @@ namespace MathForge.Random.Abstractions;
 public abstract class Random64 : IRandom
 {
 	public abstract ulong NextUInt64();
+
+	public T NextFloatingPoint<T>() where T : IFloatingPointIeee754<T>
+	    => RandomFloatingPoint.Next<T>(this);
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public uint NextUInt32()

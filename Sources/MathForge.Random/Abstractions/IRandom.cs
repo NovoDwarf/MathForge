@@ -24,6 +24,9 @@ public interface IRandom
 
 	public bool NextBoolean();
 	
+	/// <summary>
+	/// Returns a value in the half-open interval [0, 1).
+	/// </summary>
 	public T NextFloatingPoint<T>() where T : IFloatingPointIeee754<T>;
 }
 
