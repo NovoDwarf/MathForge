@@ -2,9 +2,9 @@ using System.Runtime.Intrinsics;
 
 namespace MathForge.Buffers.Operations;
 
-public interface IByteOperation<T> where T : unmanaged
+public interface IByteOperation<TOperand> where TOperand : unmanaged
 {
-	static abstract T Apply(T value, T a, T b);
+	static abstract TOperand Apply(TOperand value, TOperand a, TOperand b);
 }
 
 public interface IByteOperation :

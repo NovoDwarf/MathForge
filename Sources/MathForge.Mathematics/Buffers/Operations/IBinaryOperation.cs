@@ -2,10 +2,9 @@ using System.Runtime.Intrinsics;
 
 namespace MathForge.Buffers.Operations;
 
-public interface IBinaryOperation<T>
-	where T : unmanaged
+public interface IBinaryOperation<TOperand> where TOperand : unmanaged
 {
-	static abstract T Apply(T left, T right);
+	static abstract TOperand Apply(TOperand left, TOperand right);
 }
 
 public interface IBinaryOperation :
