@@ -3,9 +3,9 @@ using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Utilities;
 
-public static class NumericUtils<T> where T : INumber<T>
+public static class NumericUtils
 {
-    public static bool ApproximatelySmart(T a, T b, T absoluteTolerance, T relativeTolerance)
+    public static bool ApproximatelySmart<TNumber>(TNumber a, TNumber b, TNumber absoluteTolerance, TNumber relativeTolerance) where TNumber : INumber<TNumber>
     {
         ValidateTolerance(absoluteTolerance, nameof(absoluteTolerance));
         ValidateTolerance(relativeTolerance, nameof(relativeTolerance));
@@ -13,16 +13,16 @@ public static class NumericUtils<T> where T : INumber<T>
         if (a == b)
             return true;
 
-        if (!T.IsFinite(a) || !T.IsFinite(b))
+        if (!TNumber.IsFinite(a) || !TNumber.IsFinite(b))
             return false;
 
-        var difference = T.Zero;
+        var difference = TNumber.Zero;
         var hasFiniteDifference = false;
 
         try
         {
             difference = a >= b ? checked(a - b) : checked(b - a);
-            hasFiniteDifference = T.IsFinite(difference);
+            hasFiniteDifference = TNumber.IsFinite(difference);
 
             if (difference <= absoluteTolerance)
                 return true;
@@ -32,58 +32,46 @@ public static class NumericUtils<T> where T : INumber<T>
             // The exact difference exceeds the representable absolute tolerance.
         }
 
-        if (relativeTolerance == T.Zero)
+        if (relativeTolerance == TNumber.Zero)
             return false;
 
-        if (relativeTolerance >= T.One)
+        if (relativeTolerance >= TNumber.One)
         {
-            var sameSign = (a >= T.Zero && b >= T.Zero) || (a <= T.Zero && b <= T.Zero);
+            var sameSign = (a >= TNumber.Zero && b >= TNumber.Zero) || (a <= TNumber.Zero && b <= TNumber.Zero);
 
-            if (sameSign || relativeTolerance >= T.One + T.One)
+            if (sameSign || relativeTolerance >= TNumber.One + TNumber.One)
                 return true;
 
-            if (relativeTolerance == T.One)
+            if (relativeTolerance == TNumber.One)
                 return false;
         }
 
-        var scale = T.Max(T.Abs(a), T.Abs(b));
+        var scale = TNumber.Max(TNumber.Abs(a), TNumber.Abs(b));
 
         return hasFiniteDifference
             ? difference / scale <= relativeTolerance
-            : T.Abs(a / scale - b / scale) <= relativeTolerance;
+            : TNumber.Abs(a / scale - b / scale) <= relativeTolerance;
     }
 
-    public static bool Approximately(T a, T b, T tolerance)
-    {
-        return ApproximatelySmart(a, b, tolerance, T.Zero);
-    }
+    public static bool Approximately<TNumber>(TNumber a, TNumber b, TNumber tolerance) where TNumber : INumber<TNumber> 
+        => ApproximatelySmart(a, b, tolerance, TNumber.Zero);
 
-    public static bool ApproximatelyZero(T value, T tolerance)
-    {
-        return Approximately(value, T.Zero, tolerance);
-    }
+    public static bool ApproximatelyZero<TNumber>(TNumber value, TNumber tolerance) where TNumber : INumber<TNumber> 
+        => Approximately(value, TNumber.Zero, tolerance);
 
-    public static bool GreaterThan(T a, T b, T tolerance)
-    {
-        return !Approximately(a, b, tolerance) && a > b;
-    }
+    public static bool GreaterThan<TNumber>(TNumber a, TNumber b, TNumber tolerance) where TNumber : INumber<TNumber> 
+        => !Approximately(a, b, tolerance) && a > b;
 
-    public static bool LessThan(T a, T b, T tolerance)
-    {
-        return !Approximately(a, b, tolerance) && a < b;
-    }
+    public static bool LessThan<TNumber>(TNumber a, TNumber b, TNumber tolerance) where TNumber : INumber<TNumber> 
+        => !Approximately(a, b, tolerance) && a < b;
 
-    public static bool GreaterThanOrEqual(T a, T b, T tolerance)
-    {
-        return Approximately(a, b, tolerance) || a > b;
-    }
+    public static bool GreaterThanOrEqual<TNumber>(TNumber a, TNumber b, TNumber tolerance) where TNumber : INumber<TNumber>
+        => Approximately(a, b, tolerance) || a > b;
 
-    public static bool LessThanOrEqual(T a, T b, T tolerance)
-    {
-        return Approximately(a, b, tolerance) || a < b;
-    }
+    public static bool LessThanOrEqual<TNumber>(TNumber a, TNumber b, TNumber tolerance) where TNumber : INumber<TNumber> 
+        => Approximately(a, b, tolerance) || a < b;
 
-    private static void ValidateTolerance(T tolerance, string parameterName)
+    private static void ValidateTolerance<TNumber>(TNumber tolerance, string parameterName) where TNumber : INumber<TNumber>
     {
         const string message = "Tolerance must be finite and non-negative.";
         

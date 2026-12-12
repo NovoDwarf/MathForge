@@ -7,24 +7,24 @@ namespace MathForge.Utilities;
 /// </summary>
 public static class VectorUtils
 {
-	public static bool IsInside<T>(
-		T pointX, T pointY,
-		T edgePointX, T edgePointY,
-		T edgeNormalX, T edgeNormalY)
-		where T : INumber<T>
+	public static bool IsInside<TNumber>(
+		TNumber pointX, TNumber pointY,
+		TNumber edgePointX, TNumber edgePointY,
+		TNumber edgeNormalX, TNumber edgeNormalY)
+		where TNumber : INumber<TNumber>
 	{
 		var vx = pointX - edgePointX;
 		var vy = pointY - edgePointY;
 
-		return Dot(vx, vy, edgeNormalX, edgeNormalY) >= T.Zero;
+		return Dot(vx, vy, edgeNormalX, edgeNormalY) >= TNumber.Zero;
 	}
 
-	public static (T X, T Y) ComputeIntersection<T>(
-		T ax, T ay,
-		T bx, T by,
-		T edgePointX, T edgePointY,
-		T edgeNormalX, T edgeNormalY)
-		where T : INumber<T>
+	public static (TNumber X, TNumber Y) ComputeIntersection<TNumber>(
+		TNumber ax, TNumber ay,
+		TNumber bx, TNumber by,
+		TNumber edgePointX, TNumber edgePointY,
+		TNumber edgeNormalX, TNumber edgeNormalY)
+		where TNumber : INumber<TNumber>
 	{
 		var dx = bx - ax;
 		var dy = by - ay;
@@ -39,17 +39,13 @@ public static class VectorUtils
 
 	#region 2D Vector Math
 
-	public static T Dot<T>(T ax, T ay, T bx, T by) where T : INumber<T>
-	{
-		return ax * bx + ay * by;
-	}
+	public static TNumber Dot<TNumber>(TNumber ax, TNumber ay, TNumber bx, TNumber by) where TNumber : INumber<TNumber> 
+		=> ax * bx + ay * by;
 
-	public static T Cross<T>(T ax, T ay, T bx, T by) where T : INumber<T>
-	{
-		return ax * by - ay * bx;
-	}
+	public static TNumber Cross<TNumber>(TNumber ax, TNumber ay, TNumber bx, TNumber by) where TNumber : INumber<TNumber> 
+		=> ax * by - ay * bx;
 
-	public static T DistanceSquared<T>(T ax, T ay, T bx, T by) where T : INumber<T>
+	public static TNumber DistanceSquared<TNumber>(TNumber ax, TNumber ay, TNumber bx, TNumber by) where TNumber : INumber<TNumber>
 	{
 		var dx = ax - bx;
 		var dy = ay - by;
