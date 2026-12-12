@@ -24,13 +24,12 @@ public abstract class DiscreteDistribution<TInteger, TReal> : Distribution<TInte
 
 	public abstract TReal ProbabilityMass(TInteger x);
 
-	public virtual TReal LogProbabilityMass(TInteger x)
-	{
-		return TReal.Log(ProbabilityMass(x));
-	}
+	public virtual TReal LogProbabilityMass(TInteger x) => TReal.Log(ProbabilityMass(x));
 
 	public abstract TReal CumulativeDistribution(TInteger x);
 
+	public virtual TReal LogCumulativeDistribution(TInteger x) => TReal.Log(CumulativeDistribution(x));
+	
 	protected static void ValidateProbability(TReal p)
 	{
 		MathArgumentException.ThrowIfNotFinite(p);

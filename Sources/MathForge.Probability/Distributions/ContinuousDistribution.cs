@@ -1,6 +1,8 @@
 using System.Numerics;
 using MathForge.Abstractions;
+using MathForge.Intervals;
 using MathForge.Numerics.Constants;
+using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 
 namespace MathForge.Distributions;
@@ -22,12 +24,14 @@ public abstract class ContinuousDistribution<T> : Distribution<T>, IContinuousDi
 	public abstract T ProbabilityDensity(T x);
 
 	public abstract T CumulativeDistribution(T x);
+
+	public virtual T LogCumulativeDistribution(T x) => T.Log(CumulativeDistribution(x));
 	
 	public virtual T LogProbabilityDensity(T x) => T.Log(ProbabilityDensity(x));
 
 	protected static void ValidateProbability(T p)
 	{
-		if (!T.IsFinite(p) || p < T.Zero || p > T.One)
-			throw new ArgumentOutOfRangeException(nameof(p));
+		MathArgumentException.ThrowIfNotFinite(p);
+		MathArgumentException.ThrowIfNotInRange(p, Interval.Closed(T.Zero, T.One));
 	}
 }

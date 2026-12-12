@@ -7,6 +7,8 @@ public interface IUnivariateDistribution<TValue, TReal> : IDistribution<TValue>
 	where TReal : IFloatingPointIeee754<TReal>
 {
 	public TReal CumulativeDistribution(TValue x);
-
+	
+	public TReal LogCumulativeDistribution(TValue x);
+	
 	public TValue Quantile(TReal p);
 }
