@@ -3,48 +3,44 @@ using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Intervals;
 
-/// <summary>Creates numeric ranges without specifying the type argument explicitly.</summary>
+/// <summary>
+/// Creates numeric ranges without specifying the type argument explicitly.
+/// </summary>
 public static class Interval
 {
-    public static Interval<T> New<T>(T start, T end, BoundType startType = BoundType.Exclusive, BoundType endType = BoundType.Exclusive)
-        where T : INumber<T>
-    {
-        return new Interval<T>(start, end, startType, endType);
-    }
+    public static Interval<T> Normalized<T>() where T : INumber<T>
+        => new(T.Zero, T.One, BoundType.Inclusive, BoundType.Inclusive);
 
-    public static Interval<T> Closed<T>(T start, T end) where T : INumber<T>
-    {
-        return new Interval<T>(start, end, BoundType.Inclusive, BoundType.Inclusive);
-    }
+    public static Interval<T> Closed<T>(T start, T end) where T : INumber<T> 
+        => new(start, end, BoundType.Inclusive, BoundType.Inclusive);
 
-    public static Interval<T> Open<T>(T start, T end) where T : INumber<T>
-    {
-        return new Interval<T>(start, end, BoundType.Exclusive, BoundType.Exclusive);
-    }
+    public static Interval<T> Open<T>(T start, T end) where T : INumber<T> 
+        => new(start, end, BoundType.Exclusive, BoundType.Exclusive);
 
-    public static Interval<T> ClosedOpen<T>(T start, T end) where T : INumber<T>
-    {
-        return new Interval<T>(start, end, BoundType.Inclusive, BoundType.Exclusive);
-    }
+    public static Interval<T> ClosedOpen<T>(T start, T end) where T : INumber<T> 
+        => new(start, end, BoundType.Inclusive, BoundType.Exclusive);
 
-    public static Interval<T> OpenClosed<T>(T start, T end) where T : INumber<T>
-    {
-        return new Interval<T>(start, end, BoundType.Exclusive, BoundType.Inclusive);
-    }
+    public static Interval<T> OpenClosed<T>(T start, T end) where T : INumber<T> 
+        => new(start, end, BoundType.Exclusive, BoundType.Inclusive);
 
-    public static Interval<T> Singleton<T>(T value) where T : INumber<T>
-    {
-        return Closed(value, value);
-    }
+    public static Interval<T> Singleton<T>(T value) where T : INumber<T> 
+        => Closed(value, value);
 
     public static Interval<T> Empty<T>() where T : INumber<T>
-    {
-        return Interval<T>.Empty;
-    }
+        => new(T.Zero, T.Zero, BoundType.Exclusive, BoundType.Exclusive);
+
+    public static Interval<T> New<T>(T start, T end, BoundType startType = BoundType.Exclusive, BoundType endType = BoundType.Exclusive) where T : INumber<T> 
+        => new(start, end, startType, endType);
 }
 
-/// <summary>A numeric interval with independently included or excluded endpoints.</summary>
-/// <remarks>Both endpoints are excluded by default. An interval with equal endpoints is empty unless both are included.</remarks>
+/// <summary>
+/// A numeric interval with independently included or excluded endpoints.
+/// </summary>
+/// <remarks>
+/// Constructor endpoints are excluded by default. An interval with equal endpoints is empty unless both are included.
+/// The default value represents the closed singleton [0, 0]. Equality compares the stored endpoints and boundary types.
+/// </remarks>
+[UsedImplicitly]
 public readonly struct Interval<TNumber> where TNumber : INumber<TNumber>
 {
     public TNumber Start { get; }
@@ -54,11 +50,7 @@ public readonly struct Interval<TNumber> where TNumber : INumber<TNumber>
     public BoundType EndType { get; }
 
     public bool IsEmpty => Start == End && (StartType == BoundType.Exclusive || EndType == BoundType.Exclusive);
-
-    public static Interval<TNumber> Empty => new(TNumber.Zero, TNumber.Zero);
     
-    public static Interval<TNumber> Normalized => new(TNumber.Zero, TNumber.One, BoundType.Inclusive, BoundType.Inclusive);
-
     /// <summary>Creates a range whose start does not exceed its end.</summary>
     /// <exception cref="ArgumentOutOfRangeException">An endpoint is NaN, or the start exceeds the end.</exception>
     /// <exception cref="ArgumentException">A boundary type is not defined.</exception>
@@ -128,10 +120,8 @@ public readonly struct Interval<TNumber> where TNumber : INumber<TNumber>
     /// <param name="interval"></param>
     /// <typeparam name="T"></typeparam>
     /// <returns></returns>
-    public bool Intersects<T>(Interval<T> interval) where T : INumber<T>
-    {
-        return ConvertTo<T>().Intersects(interval);
-    }
+    public bool Intersects<T>(Interval<T> interval) where T : INumber<T> 
+        => ConvertTo<T>().Intersects(interval);
 
     /// <summary>
     /// Converts this interval's endpoints to T using checked numeric conversions before intersecting.
@@ -139,10 +129,8 @@ public readonly struct Interval<TNumber> where TNumber : INumber<TNumber>
     /// <param name="interval"></param>
     /// <typeparam name="T"></typeparam>
     /// <returns></returns>
-    public Interval<T> Intersection<T>(Interval<T> interval) where T : INumber<T>
-    {
-        return ConvertTo<T>().Intersection(interval);
-    }
+    public Interval<T> Intersection<T>(Interval<T> interval) where T : INumber<T> 
+        => ConvertTo<T>().Intersection(interval);
 
     /// <summary>
     /// Converts this interval's endpoints to T using checked numeric conversions before merging.
@@ -150,21 +138,19 @@ public readonly struct Interval<TNumber> where TNumber : INumber<TNumber>
     /// <param name="interval"></param>
     /// <typeparam name="T"></typeparam>
     /// <returns></returns>
-    public Interval<T>[] Union<T>(Interval<T> interval) where T : INumber<T>
-    {
-        return ConvertTo<T>().Union(interval);
-    }
+    public Interval<T>[] Union<T>(Interval<T> interval) where T : INumber<T> 
+        => ConvertTo<T>().Union(interval);
 
     public Interval<TNumber> Intersection(Interval<TNumber> interval)
     {
         if (IsEmpty || interval.IsEmpty)
-            return Empty;
+            return Interval.Empty<TNumber>();
 
         var start = TNumber.Max(Start, interval.Start);
         var end = TNumber.Min(End, interval.End);
 
         if (start > end)
-            return Empty;
+            return Interval.Empty<TNumber>();
 
         var startType = Contains(start) && interval.Contains(start) ? BoundType.Inclusive : BoundType.Exclusive;
         var endType = Contains(end) && interval.Contains(end) ? BoundType.Inclusive : BoundType.Exclusive;
@@ -199,7 +185,7 @@ public readonly struct Interval<TNumber> where TNumber : INumber<TNumber>
     private Interval<T> ConvertTo<T>() where T : INumber<T>
     {
         if (IsEmpty)
-            return Interval<T>.Empty;
+            return Interval.Empty<T>();
 
         var start = T.CreateChecked(Start);
         var end = T.CreateChecked(End);
