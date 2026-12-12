@@ -1,14 +1,8 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFrameworks>$(ProjectTargetFrameworks)</TargetFrameworks>
         <RootNamespace>MathForge</RootNamespace>
     </PropertyGroup>
-
-    <ItemGroup>
-      <Folder Include="Sampling\" />
-      <Folder Include="Stochastic\" />
-    </ItemGroup>
 
     <ItemGroup>
       <ProjectReference Include="..\MathForge.Core\MathForge.Core.csproj" />

@@ -1,10 +1,5 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-
-    <PropertyGroup>
-        <TargetFrameworks>$(ProjectTargetFrameworks)</TargetFrameworks>
-        <RootNamespace>MathForge.Processing</RootNamespace>
-    </PropertyGroup>
-
+    
     <ItemGroup>
       <Folder Include="Sort\Cycle\" />
       <Folder Include="Sort\Distribution\" />

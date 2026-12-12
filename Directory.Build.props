@@ -1,10 +1,13 @@
 <Project>
 
     <PropertyGroup>
-        <ProjectTargetFrameworks>net10.0;net11.0</ProjectTargetFrameworks>
-        <ProjectAuthors>NovoDwarf</ProjectAuthors>
-        <ProjectCopyright>NovoDwarf</ProjectCopyright>
-        <ProjectRepositoryUrl>https://github.com/NovoDwarf/MathForge</ProjectRepositoryUrl>
+        <IsRoslynProject Condition="'$(MSBuildProjectName)' == 'MathForge.Analyzers' Or'$(MSBuildProjectName)' == 'MathForge.Analyzers.CodeFixes' Or '$(MSBuildProjectName)' == 'MathForge.SourceGenerators'">true</IsRoslynProject>
+
+        <TargetFramework Condition="'$(IsRoslynProject)' == 'true'">netstandard2.0</TargetFramework>
+        <TargetFrameworks Condition="'$(IsRoslynProject)' != 'true'">net10.0;net11.0</TargetFrameworks>
+        <Authors>NovoDwarf</Authors>
+        <Copyright>NovoDwarf</Copyright>
+        <RepositoryUrl>https://github.com/NovoDwarf/MathForge</RepositoryUrl>
     </PropertyGroup>
 
     <PropertyGroup>
@@ -14,7 +17,7 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Meziantou.Analyzer" Version="3.0.342" PrivateAssets="all" />
+        <PackageReference Include="Meziantou.Analyzer" Version="3.0.354" PrivateAssets="all" />
         <PackageReference Include="Roslynator.Analyzers" Version="5.0.1" PrivateAssets="all" />
     </ItemGroup>
 
@@ -28,17 +31,13 @@
 
     <PropertyGroup Condition="Exists('$(MSBuildProjectDirectory)/README.md') and '$(IsPackable)' != 'false'">
         <Version>1.1.0-rc.1</Version>
-        <Authors>$(ProjectAuthors)</Authors>
-        <Copyright>$(ProjectCopyright)</Copyright>
-        <PackageProjectUrl>$(ProjectRepositoryUrl)</PackageProjectUrl>
-        <RepositoryUrl>$(ProjectRepositoryUrl)</RepositoryUrl>
         <RepositoryType>git</RepositoryType>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
         <PackageReadmeFile>README.md</PackageReadmeFile>
         <PackageTags>mathematics;dotnet;mathforge</PackageTags>
         <Description>$(MSBuildProjectName) library for MathForge.</Description>
         <DebugType>portable</DebugType>
-        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <!--GenerateDocumentationFile>true</GenerateDocumentationFile-->
         <AllowedOutputExtensionsInPackageBuildOutputFolder>$(AllowedOutputExtensionsInPackageBuildOutputFolder);.pdb</AllowedOutputExtensionsInPackageBuildOutputFolder>
     </PropertyGroup>
 
@@ -46,9 +45,15 @@
         <None Include="$(MSBuildProjectDirectory)/README.md" Pack="true" PackagePath="/" />
     </ItemGroup>
 
-    <ItemGroup Condition="'$(MSBuildProjectName)' != 'MathForge.Analyzers.CodeFixes' and '$(MSBuildProjectName)' != 'MathForge.Analyzers' and '$(MSBuildProjectName)' != 'MathForge.SourceGenerators' and '$(MSBuildProjectName)' != 'MathForge.Tests.Analyzers'">
-        <ProjectReference Include="$(MSBuildThisFileDirectory)Sources/MathForge.Analyzers/MathForge.Analyzers.csproj"
-                          OutputItemType="Analyzer" ReferenceOutputAssembly="false"/>
-        <ProjectReference Include="$(MSBuildThisFileDirectory)Sources/MathForge.Analyzers.CodeFixes/MathForge.Analyzers.CodeFixes.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ItemGroup Condition="'$(IsRoslynProject)' != 'true' And '$(MSBuildProjectName)' != 'MathForge.Tests.Analyzers'">
+        <ProjectReference
+                Include="$(MSBuildThisFileDirectory)Sources/MathForge.Analyzers/MathForge.Analyzers.csproj"
+                OutputItemType="Analyzer"
+                ReferenceOutputAssembly="false" />
+
+        <ProjectReference
+                Include="$(MSBuildThisFileDirectory)Sources/MathForge.Analyzers.CodeFixes/MathForge.Analyzers.CodeFixes.csproj"
+                OutputItemType="Analyzer"
+                ReferenceOutputAssembly="false" />
     </ItemGroup>
 </Project>

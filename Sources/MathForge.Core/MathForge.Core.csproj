@@ -1,9 +1,5 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-    <PropertyGroup>
-        <TargetFrameworks>$(ProjectTargetFrameworks)</TargetFrameworks>
-    </PropertyGroup>
-
     <ItemGroup>
   
       <EmbeddedResource Update="Resources\Common.Resources.resx">
