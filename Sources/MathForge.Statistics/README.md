@@ -17,7 +17,7 @@ using MathForge;
 
 IList<double> values = new List<double> { 1, 2, 3, 4, 5 };
 var deviation = values.StandardDeviation();
-var summary = StatsUtils.Summary(values);
+var summary = FiveNumberSummary.Calculate(values);
 ```
 
 Part of [MathForge](https://github.com/NovoDwarf/MathForge).
