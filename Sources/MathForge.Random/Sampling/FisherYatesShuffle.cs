@@ -12,8 +12,7 @@ public static class FisherYatesShuffle
 		{
 			var j = generator.Next(i + 1);
 
-			(values[i], values[j]) =
-				(values[j], values[i]);
+			(values[i], values[j]) = (values[j], values[i]);
 		}
 	}
 }

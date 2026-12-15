@@ -3,7 +3,6 @@ using System.Buffers.Binary;
 using System.Runtime.CompilerServices;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
-using MathForge.Utilities;
 
 namespace MathForge.Random.Abstractions;
 
@@ -15,16 +14,12 @@ public abstract class Random64 : IRandom
 	    => RandomFloatingPoint.Next<T>(this);
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public uint NextUInt32()
-	{
-		return (uint)(NextUInt64() >> 32);
-	}
+	public uint NextUInt32() 
+		=> (uint)(NextUInt64() >> 32);
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public int Next()
-	{
-		return Next(int.MaxValue);
-	}
+	public int Next() 
+		=> Next(int.MaxValue);
 
 	public int Next(int max)
 	{
@@ -40,7 +35,7 @@ public abstract class Random64 : IRandom
 		var range = (uint)((long)max - min);
 		var offset = NextBounded(range);
 
-		return (int)((long)min + offset);
+		return (int)(min + offset);
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -81,15 +76,13 @@ public abstract class Random64 : IRandom
 		for (var i = offset; i < buffer.Length; i++)
 		{
 			buffer[i] = unchecked((byte)value);
-			value >>= BitConstants.Bits8;
+			value >>= Bits.Bits8;
 		}
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public double NextDouble()
-	{
-		return RandomConvert.ToDouble(NextUInt64());
-	}
+	public double NextDouble() 
+		=> RandomConvert.ToDouble(NextUInt64());
 
 	public double NextDouble(double min, double max)
 	{
@@ -107,13 +100,9 @@ public abstract class Random64 : IRandom
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public float NextSingle()
-	{
-		return RandomConvert.ToSingle(NextUInt64());
-	}
+		=> RandomConvert.ToSingle(NextUInt64());
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public bool NextBoolean()
-	{
-		return NextUInt64() >> 63 != 0;
-	}
+	public bool NextBoolean() 
+		=> NextUInt64() >> 63 != 0;
 }

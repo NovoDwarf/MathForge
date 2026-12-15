@@ -74,7 +74,7 @@ public sealed class Xoshiro256StarStar : Random64
 
 		foreach (var jump in jumps)
 		{
-			for (var bit = 0; bit < BitConstants.Bits64; bit++)
+			for (var bit = 0; bit < Bits.Bits64; bit++)
 			{
 				if ((jump & (1UL << bit)) != 0)
 				{
