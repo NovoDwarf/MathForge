@@ -1,11 +1,10 @@
 ﻿using System.Numerics;
 using System.Runtime.CompilerServices;
 using MathForge.Hashing.Abstractions;
-using MathForge.Noises.Abstractions;
 using MathForge.Noises.Abstractions.Scalar;
 using MathForge.Noises.Infrastructure;
 using MathForge.Numerics.Exceptions;
-using MathForge.Utilities;
+using MathForge.Random;
 
 namespace MathForge.Noises.Value;
 
@@ -38,11 +37,14 @@ public sealed partial class ValueNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private ulong Hash(ulong seed, long cell) => _hash.Combine(seed, unchecked((ulong)cell));
+	private ulong Hash(ulong seed, long cell) 
+		=> _hash.Combine(seed, unchecked((ulong)cell));
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private T Value(ulong hash) => RandomConvert.ToSigned<T>(hash);
+	private T Value(ulong hash) 
+		=> RandomConvert.ToSigned<T>(hash);
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private T Output(T value) => NoiseTransform<T>.Output(value, _options);
+	private T Output(T value)
+		=> NoiseTransform<T>.Output(value, _options);
 }

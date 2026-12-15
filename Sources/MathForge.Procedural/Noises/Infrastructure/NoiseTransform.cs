@@ -7,13 +7,17 @@ namespace MathForge.Noises.Infrastructure;
 public static class NoiseTransform<T>
 	where T : IFloatingPointIeee754<T>
 {
-	public static T Coordinate(T value, T scale, T offset) => value * scale + offset;
+	public static T Coordinate(T value, T scale, T offset) 
+		=> value * scale + offset;
 
-	public static T Normalize(T value) => (value + T.One) * Numbers<T>.Half;
+	public static T Normalize(T value) 
+		=> (value + T.One) * Fractions<T>.Half;
 
-	public static T Denormalize(T value) => value * Numbers<T>.Two - T.One;
+	public static T Denormalize(T value) 
+		=> value * Numbers<T>.Two - T.One;
 
-	public static T Output(T value, ScalarNoiseOptions<T> options) => Output(value, T.One, options);
+	public static T Output(T value, ScalarNoiseOptions<T> options) 
+		=> Output(value, T.One, options);
 
 	public static T Output(T value, T magnitude, ScalarNoiseOptions<T> options)
 	{

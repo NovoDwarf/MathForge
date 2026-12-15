@@ -5,7 +5,7 @@ namespace MathForge.Signals.Oscillators;
 
 public sealed class SquareOscillator<T> : Oscillator<T> where T : IFloatingPointIeee754<T>
 {
-	private static readonly T Half = Numbers<T>.Half;
+	private static readonly T Half = Fractions<T>.Half;
 	
 	public SquareOscillator(OscillatorOptions<T>? options = null) : base(options) { }
 
@@ -14,8 +14,6 @@ public sealed class SquareOscillator<T> : Oscillator<T> where T : IFloatingPoint
 		var cycle = phase / T.Tau;
 		var fraction = cycle - T.Floor(cycle);
 
-		return fraction < Half
-			? T.One
-			: -T.One;
+		return fraction < Half ? T.One : -T.One;
 	}
 }

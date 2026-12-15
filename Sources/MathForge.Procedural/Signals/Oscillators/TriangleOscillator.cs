@@ -6,8 +6,8 @@ namespace MathForge.Signals.Oscillators;
 public sealed class TriangleOscillator<T> : Oscillator<T> where T : IFloatingPointIeee754<T>
 {
 	private static readonly T Four = Numbers<T>.Four;
-	private static readonly T Half = Numbers<T>.Half;
-	private static readonly T Quarter = Numbers<T>.Quarter;
+	private static readonly T Half = Fractions<T>.Half;
+	private static readonly T Quarter = Fractions<T>.Quarter;
 	
 	public TriangleOscillator(OscillatorOptions<T>? options = null) : base(options) { }
 	

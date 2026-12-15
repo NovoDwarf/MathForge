@@ -1,13 +1,11 @@
 ﻿using System.Numerics;
 using System.Runtime.CompilerServices;
 using MathForge.Hashing.Abstractions;
-using MathForge.Noises.Abstractions;
 using MathForge.Noises.Abstractions.Options;
 using MathForge.Noises.Abstractions.Scalar;
 using MathForge.Noises.Infrastructure;
 using MathForge.Numerics.Exceptions;
-using MathForge.Random.Generators;
-using MathForge.Utilities;
+using MathForge.Random;
 
 namespace MathForge.Noises.Hash;
 
@@ -74,8 +72,6 @@ public sealed class HashNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, INoise
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private T Output(ulong hash)
-    {
-        return NoiseTransform<T>.Output(RandomConvert.ToSigned<T>(hash), _options);
-    }
+    private T Output(ulong hash) 
+        => NoiseTransform<T>.Output(RandomConvert.ToSigned<T>(hash), _options);
 }

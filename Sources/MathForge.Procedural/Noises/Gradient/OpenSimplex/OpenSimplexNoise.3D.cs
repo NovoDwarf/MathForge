@@ -185,7 +185,7 @@ public sealed partial class OpenSimplexNoise<T> where T : IFloatingPointIeee754<
         {
             var hash = unchecked(seed ^ (ulong)xrvp ^ (ulong)yrvp ^ (ulong)zrvp);
             hash *= HashMultiplier;
-            hash ^= hash >> (BitConstants.Bits64 - NGrads3DExponent + 2);
+            hash ^= hash >> (Bits.Bits64 - NGrads3DExponent + 2);
 
             var gi = (int)hash & ((NGrads3D - 1) << 2);
 

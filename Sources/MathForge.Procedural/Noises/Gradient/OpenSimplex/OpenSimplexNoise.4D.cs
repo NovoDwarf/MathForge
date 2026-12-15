@@ -240,7 +240,7 @@ public sealed partial class OpenSimplexNoise<T> where T : IFloatingPointIeee754<
             var hash = unchecked(seed ^ (ulong)xsvp ^ (ulong)ysvp ^ (ulong)zsvp ^ (ulong)wsvp);
 
             hash *= HashMultiplier;
-            hash ^= hash >> (BitConstants.Bits64 - NGrads4DExponent + 2);
+            hash ^= hash >> (Bits.Bits64 - NGrads4DExponent + 2);
 
             var gi = (int)hash & ((NGrads4D - 1) << 2);
 

@@ -1,5 +1,4 @@
 ﻿using System.Numerics;
-using MathForge.Noises.Abstractions;
 using MathForge.Noises.Abstractions.Scalar;
 using MathForge.Noises.Infrastructure;
 using MathForge.Numerics.Constants;

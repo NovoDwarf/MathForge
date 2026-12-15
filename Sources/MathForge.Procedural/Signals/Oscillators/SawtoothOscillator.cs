@@ -5,7 +5,7 @@ namespace MathForge.Signals.Oscillators;
 
 public sealed class SawtoothOscillator<T> : Oscillator<T> where T : IFloatingPointIeee754<T>
 {
-	private static readonly T Half = Numbers<T>.Half;
+	private static readonly T Half = Fractions<T>.Half;
 	
 	public SawtoothOscillator(OscillatorOptions<T>? options = null) : base(options) { }
 

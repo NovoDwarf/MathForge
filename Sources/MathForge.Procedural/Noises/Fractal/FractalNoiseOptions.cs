@@ -8,7 +8,7 @@ public record FractalNoiseOptions<T> : ScalarNoiseOptions<T> where T : IFloating
 {
 	public int Octaves { get; init; } = 6;
 
-	public T Persistence { get; init; } = Numbers<T>.Half;
+	public T Persistence { get; init; } = Fractions<T>.Half;
 
 	public T Lacunarity { get; init; } = Numbers<T>.Two;
 

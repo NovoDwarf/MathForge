@@ -1,10 +1,7 @@
 ﻿using System.Numerics;
-using System.Runtime.CompilerServices;
-using MathForge.Noises.Abstractions;
 using MathForge.Noises.Abstractions.Scalar;
 using MathForge.Noises.Fractal;
 using MathForge.Numerics.Constants;
-using MathForge.Random.Generators;
 
 namespace MathForge.Noises.Spectral;
 

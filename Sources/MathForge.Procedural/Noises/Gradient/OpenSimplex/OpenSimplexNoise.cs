@@ -6,7 +6,7 @@ using MathForge.Numerics.Constants;
 namespace MathForge.Noises.Gradient.OpenSimplex;
 
 /// <summary>
-///     OpenSimplex2 from original repo <see href="https://github.com/KdotJPG/OpenSimplex2/tree/master">OpenSimplex2</see>
+/// OpenSimplex2 from original repo <see href="https://github.com/KdotJPG/OpenSimplex2/tree/master">OpenSimplex2</see>
 /// </summary>
 public sealed partial class OpenSimplexNoise<T> : INoise2D<T>, INoise3D<T>, INoise4D<T>
     where T : IFloatingPointIeee754<T>
@@ -18,7 +18,7 @@ public sealed partial class OpenSimplexNoise<T> : INoise2D<T>, INoise3D<T>, INoi
 
     private const long HashMultiplier = 0x53A3F72DEEC546F5L;
     
-    private static readonly T Half = Numbers<T>.Half;
+    private static readonly T Half = Fractions<T>.Half;
     private static readonly T Four = Numbers<T>.Four;
     
     private static readonly T[] Gradients2D;
@@ -319,7 +319,7 @@ public sealed partial class OpenSimplexNoise<T> : INoise2D<T>, INoise3D<T>, INoi
        value = value * _options.Amplitude + _options.Bias;
 
        if (_options.Normalize01)
-          value = value * Numbers<T>.Half + Numbers<T>.Half;
+          value = value * Fractions<T>.Half + Fractions<T>.Half;
 
        if (_options.Power != T.One)
           value = T.Pow(value, _options.Power);

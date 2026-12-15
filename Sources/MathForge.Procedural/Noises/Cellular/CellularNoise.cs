@@ -1,23 +1,20 @@
 ﻿using System.Numerics;
 using System.Runtime.CompilerServices;
 using MathForge.Hashing.Abstractions;
-using MathForge.Noises.Abstractions;
 using MathForge.Noises.Abstractions.Scalar;
 using MathForge.Noises.Infrastructure;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
-using MathForge.Utilities;
+using MathForge.Random;
 
 namespace MathForge.Noises.Cellular;
 
+[UsedImplicitly]
 public sealed class CellularNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, INoise4D<T>
     where T : IFloatingPointIeee754<T>
 {
     [InlineArray(4)]
-    private struct Coordinates
-    {
-        private T _element;
-    }
+    private struct Coordinates { private T _element; }
 
     private readonly CellularNoiseOptions<T> _options;
     private readonly ulong _seed;
@@ -140,7 +137,7 @@ public sealed class CellularNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, IN
                     pointHash = _hash.Combine(pointHash, (ulong)axis);
 
                     var random = T.CreateChecked(RandomConvert.ToDouble(pointHash));
-                    var position = Numbers<T>.Half + (random - Numbers<T>.Half) * _options.Jitter;
+                    var position = Fractions<T>.Half + (random - Fractions<T>.Half) * _options.Jitter;
 
                     delta[axis] = T.CreateChecked(offsets[axis]) + position - fractions[axis];
                 }
@@ -227,8 +224,6 @@ public sealed class CellularNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, IN
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private T Coordinate(T value, T offset)
-    {
-        return NoiseTransform<T>.Coordinate(value, _options.Scale, offset);
-    }
+    private T Coordinate(T value, T offset) 
+        => NoiseTransform<T>.Coordinate(value, _options.Scale, offset);
 }

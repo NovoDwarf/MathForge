@@ -1,11 +1,8 @@
 ﻿using System.Numerics;
-using MathForge.Noises.Abstractions;
 using MathForge.Noises.Abstractions.Scalar;
 using MathForge.Noises.Fractal;
-using MathForge.Noises.Gradient;
 using MathForge.Noises.Gradient.Perlin;
 using MathForge.Numerics.Constants;
-using MathForge.Random.Generators;
 
 namespace MathForge.Noises.Spectral;
 public sealed class BrownNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, INoise4D<T>
