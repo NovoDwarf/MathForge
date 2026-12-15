@@ -1,0 +1,50 @@
+using MathForge.Numerics.Tables;
+using MathForge.Random.Abstractions;
+using MathForge.Sampling.Tables;
+
+namespace MathForge.Distributions.Univariate.Discrete.Categorical;
+
+/// <summary>Generates random samples from a category index drawn according to the supplied weights.</summary>
+public sealed class CategoricalSampler
+{
+	private readonly Lazy<AliasTable> _aliasTable;
+
+	/// <summary>Initializes the categorical sampler.</summary>
+	internal CategoricalSampler(CategoricalTable table) 
+		=> _aliasTable = new Lazy<AliasTable>(() => new AliasTable(table.Probabilities));
+
+	#region Sampling
+
+	/// <summary>Draws a sample using the supplied random source.</summary>
+	internal int Sample(IRandom random) => _aliasTable.Value.Sample(random);
+
+	/// <summary>Draws a sample using the supplied random source.</summary>
+	public static int Sample(IRandom random, ReadOnlySpan<double> cumulativeProbabilities)
+	{
+		ArgumentNullException.ThrowIfNull(random);
+
+		if (cumulativeProbabilities.IsEmpty)
+			throw new ArgumentException("Cumulative probabilities cannot be empty.", nameof(cumulativeProbabilities));
+
+		var value = random.NextDouble();
+		var low = 0;
+		var high = cumulativeProbabilities.Length;
+
+		while (low < high)
+		{
+			var middle = low + (high - low) / 2;
+
+			if (value < cumulativeProbabilities[middle])
+				high = middle;
+			else
+				low = middle + 1;
+		}
+
+		if (low == cumulativeProbabilities.Length)
+			throw new InvalidOperationException("Invalid cumulative probability table.");
+
+		return low;
+	}
+
+	#endregion
+}
