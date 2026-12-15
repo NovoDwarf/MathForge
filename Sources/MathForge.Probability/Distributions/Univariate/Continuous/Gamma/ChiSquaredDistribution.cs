@@ -1,6 +1,6 @@
 ﻿using MathForge.Core.Attributes;
 
-namespace MathForge.Distributions.Univariate.Continuous;
+namespace MathForge.Distributions.Univariate.Continuous.Gamma;
 
 [Categories("Distributions", "Univariate", "Continious", "Semibounded")]
 [UsedImplicitly]
