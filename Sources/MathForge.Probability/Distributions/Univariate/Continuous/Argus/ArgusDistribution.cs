@@ -9,7 +9,7 @@ using MathForge.Functions.Argus;
 using MathForge.Intervals;
 using MathForge.Numerics.Exceptions;
 
-namespace MathForge.Distributions.Univariate.Continuous;
+namespace MathForge.Distributions.Univariate.Continuous.Argus;
 
 [Categories("Distributions", "Univariate", "Continuous", "Bounded")]
 [UsedImplicitly]

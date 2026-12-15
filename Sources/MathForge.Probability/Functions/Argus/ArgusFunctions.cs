@@ -1,7 +1,9 @@
 using MathForge.Characteristics.Moments;
 using MathForge.Numerical.Integration;
+using MathForge.Numerical.RootFinding;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Integers;
+using MathForge.Numerics.Logarithmic;
 
 namespace MathForge.Functions.Argus;
 
@@ -99,10 +101,8 @@ public sealed class ArgusFunctions
 
     #region Probability Functions
 
-    public double ProbabilityDensity(double x)
-    {
-        return Math.Exp(LogProbabilityDensity(x));
-    }
+    public double ProbabilityDensity(double x) 
+        => Math.Exp(LogProbabilityDensity(x));
 
     public double LogProbabilityDensity(double x)
     {
@@ -125,10 +125,8 @@ public sealed class ArgusFunctions
                - _logScale;
     }
 
-    public double CumulativeDistribution(double x)
-    {
-        return Math.Exp(LogCumulativeDistribution(x));
-    }
+    public double CumulativeDistribution(double x) 
+        => Math.Exp(LogCumulativeDistribution(x));
 
     public double LogCumulativeDistribution(double x)
     {
@@ -157,44 +155,23 @@ public sealed class ArgusFunctions
         }
 
         if (IsLimit)
-            return LimitQuantile(p);
+            return Scale * LimitQuantile(p);
 
         var useSurvival = p > 0.5;
+
         var target = useSurvival
             ? double.LogP1(-p)
             : Math.Log(p);
 
-        var low = 0.0;
-        var high = 1.0;
+        var t = Bisection.Solve(
+            useSurvival ? LogSurvivalFromT : LogCumulativeFromT,
+            target,
+            0.0,
+            1.0,
+            increasing: useSurvival,
+            maxIterations: QuantileIterations);
 
-        for (var i = 0; i < QuantileIterations; i++)
-        {
-            var middle = low + (high - low) * 0.5;
-
-            if (middle == low || middle == high)
-                break;
-
-            if (useSurvival)
-            {
-                var logSurvival = LogSurvivalFromT(middle);
-
-                if (logSurvival < target)
-                    low = middle;
-                else
-                    high = middle;
-            }
-            else
-            {
-                var logCumulative = LogCumulativeFromT(middle);
-
-                if (logCumulative > target)
-                    low = middle;
-                else
-                    high = middle;
-            }
-        }
-
-        return TransformFromT(low + (high - low) * 0.5);
+        return TransformFromT(t);
     }
 
     #endregion
@@ -202,9 +179,7 @@ public sealed class ArgusFunctions
     #region Reliability
 
     public double SurvivalFunction(double x)
-    {
-        return Math.Exp(LogSurvivalFunction(x));
-    }
+        => Math.Exp(LogSurvivalFunction(x));
 
     public double LogSurvivalFunction(double x)
     {
@@ -220,10 +195,8 @@ public sealed class ArgusFunctions
         return LogSurvivalFromT(TransformToT(x));
     }
 
-    public double HazardFunction(double x)
-    {
-        return Math.Exp(LogHazardFunction(x));
-    }
+    public double HazardFunction(double x) 
+        => Math.Exp(LogHazardFunction(x));
 
     public double LogHazardFunction(double x)
     {
@@ -240,39 +213,28 @@ public sealed class ArgusFunctions
     }
 
     public double CumulativeHazardFunction(double x)
-    {
-        return -LogSurvivalFunction(x);
-    }
+        => -LogSurvivalFunction(x);
 
     #endregion
 
     #region Moments
 
     public UnivariateMoments<double> CalculateMoments()
-    {
-        return _moments;
-    }
+        => _moments;
 
     public double RawMoment(int order)
     {
         MathArgumentException.ThrowIfNegative(order);
 
-        if (order == 0)
-            return 1.0;
-
-        if (order == 1)
-            return _moments.Mean;
-
-        var normalized = Expectation(t =>
+        switch (order)
         {
-            var y = NormalizedValue(t);
-            return IntegerPower.Calculate(y, order);
-        });
+            case 0: return 1.0;
+            case 1: return _moments.Mean;
+        }
 
-        if (normalized == 0.0)
-            return 0.0;
+        var normalized = Expectation(t => IntegerPower.Calculate(NormalizedValue(t), order));
 
-        return Math.Exp(Math.Log(normalized) + order * _logScale);
+        return LogMath.Scale(normalized, order * _logScale);
     }
 
     public double CentralMoment(int order)
@@ -291,12 +253,7 @@ public sealed class ArgusFunctions
         if ((order & 1) != 0)
             moment = -moment;
 
-        if (moment == 0.0)
-            return 0.0;
-
-        var logMagnitude = Math.Log(Math.Abs(moment)) + order * (_logScale + 2.0 * _logRatio);
-
-        return Math.CopySign(Math.Exp(logMagnitude), moment);
+        return MomentMath.LogScaleCentralMoment(moment, _logScale + 2.0 * _logRatio, order);
     }
 
     public double StandardizedMoment(int order)
@@ -309,10 +266,10 @@ public sealed class ArgusFunctions
             1 => 0.0,
             2 => 1.0,
             3 => _moments.Skewness,
-            4 => _moments.Kurtosis,
+            4 => MomentMath.FromExcessKurtosis(_moments.Kurtosis),
             _ => Expectation(t =>
             {
-                var z = (_meanDeficit - NormalizedDeficit(t)) / _deficitDeviation;
+                var z = MomentMath.Standardize(_meanDeficit, NormalizedDeficit(t), _deficitDeviation);
                 return IntegerPower.Calculate(z, order);
             })
         };
@@ -323,19 +280,15 @@ public sealed class ArgusFunctions
         var ratioSquared = _ratio * _ratio;
 
         var mean = Scale * Math.FusedMultiplyAdd(-ratioSquared, _meanDeficit, 1.0);
-        var variance = StandardDeviation * StandardDeviation;
+        var variance = MomentMath.Variance(StandardDeviation);
 
         var mu3 = DeficitCentralMoment(3);
         var mu4 = DeficitCentralMoment(4);
 
-        var skewness = -mu3 / (_deficitVariance * _deficitDeviation);
-        var excessKurtosis = mu4 / (_deficitVariance * _deficitVariance) - 3.0;
+        var skewness = MomentMath.Skewness(-mu3, _deficitVariance);
+        var excessKurtosis = MomentMath.ExcessKurtosis(mu4, _deficitVariance);
 
-        return new(
-            mean,
-            variance,
-            skewness,
-            excessKurtosis);
+        return new(mean, variance, skewness, excessKurtosis);
     }
 
     private double DeficitCentralMoment(int order)
@@ -347,10 +300,8 @@ public sealed class ArgusFunctions
         });
     }
 
-    private double Expectation(Func<double, double> function)
-    {
-        return Integrate(t => function(t) * Weight(t), 0.0, 1.0) / _normalization;
-    }
+    private double Expectation(Func<double, double> function) 
+        => Integrate(t => function(t) * Weight(t), 0.0, 1.0) / _normalization;
 
     #endregion
 
@@ -364,14 +315,10 @@ public sealed class ArgusFunctions
     }
 
     private double TransformToT(double x)
-    {
-        return TransformToU(x) / _ratio;
-    }
+        => TransformToU(x) / _ratio;
 
-    private double TransformFromT(double t)
-    {
-        return Scale * NormalizedValue(t);
-    }
+    private double TransformFromT(double t) 
+        => Scale * NormalizedValue(t);
 
     private double NormalizedValue(double t)
     {
@@ -381,9 +328,7 @@ public sealed class ArgusFunctions
     }
 
     private double NormalizedDeficit(double t)
-    {
-        return t * t / (1.0 + NormalizedValue(t));
-    }
+        => t * t / (1.0 + NormalizedValue(t));
 
     private static double LimitQuantile(double p)
     {
@@ -438,9 +383,7 @@ public sealed class ArgusFunctions
     }
 
     private static double Integrate(Func<double, double> function, double minimum, double maximum)
-    {
-        return SimpsonIntegrator.Integrate(function, minimum, maximum, IntegrationSteps);
-    }
+        => SimpsonIntegrator.Integrate(function, minimum, maximum, IntegrationSteps);
 
     #endregion
 }

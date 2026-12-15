@@ -11,7 +11,7 @@ using MathForge.Intervals;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
-namespace MathForge.Distributions.Univariate.Continuous;
+namespace MathForge.Distributions.Univariate.Continuous.Argus;
 
 [Categories("Distributions", "Univariate", "Continuous", "Bounded")]
 [UsedImplicitly]
@@ -28,11 +28,11 @@ public sealed class ArgusLimitDistribution<T> : ContinuousDistribution<T>,
 {
     private static readonly T Two = Numbers<T>.Two;
     private static readonly T Three = Numbers<T>.Three;
-    private static readonly T Half = Numbers<T>.Half;
+    private static readonly T Half = Fractions<T>.Half;
 
-    private static readonly UnivariateMoments<T> NormalizedMoments = ArgusLimitFunctions.Moments.ConvertTo<T>();
+    private static readonly UnivariateMoments<T> NormalizedMoments = ArgusLimitFunctions.Moments<T>();
 
-    private static readonly T NormalizedDeviation = T.CreateChecked(ArgusLimitFunctions.StandardDeviation);
+    private static readonly T NormalizedDeviation = ArgusLimitFunctions.StandardDeviation<T>();
     private static readonly T NormalizedMode = T.One / T.Sqrt(Two);
 
     public ArgusLimitDistribution() : this(T.One) { }
@@ -226,7 +226,7 @@ public sealed class ArgusLimitDistribution<T> : ContinuousDistribution<T>,
         => T.CreateSaturating(ArgusLimitFunctions.CentralMoment(double.CreateChecked(Scale), order));
 
     public T StandardizedMoment(int order) 
-        => T.CreateSaturating(ArgusLimitFunctions.StandardizedMoment(order));
+        => T.CreateSaturating(ArgusLimitFunctions.StandardizedMoment<T>(order));
 
     #endregion
 
