@@ -1,5 +1,5 @@
 using System.Numerics;
-using MathForge.Numerical.Functions.Specials.Gamma;
+using MathForge.Numerical.Functions.Special.Gamma;
 using MathForge.Numerical.Summation;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;

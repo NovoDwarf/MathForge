@@ -1,6 +1,6 @@
 using System.Numerics;
 using MathForge.Intervals;
-using MathForge.Numerical.Functions.Specials.Gamma;
+using MathForge.Numerical.Functions.Special.Gamma;
 using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Numerical.Functions.Combinatorics;

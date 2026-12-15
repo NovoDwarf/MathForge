@@ -1,0 +1,311 @@
+using System.Numerics;
+using MathForge.Numerics.Constants;
+using MathForge.Numerics.Exceptions;
+
+namespace MathForge.Numerical.RootFinding;
+
+/// <summary>
+/// Provides numerical root-finding methods based on interval bisection.
+/// </summary>
+public static class Bisection
+{
+	/// <summary>
+	/// Finds a root of a monotonic function within the specified interval.
+	/// </summary>
+	public static T Solve<T>(Func<T, T> function, T lower, T upper, bool increasing, int maxIterations) where T : IFloatingPointIeee754<T>
+		=> Solve(function, T.Zero, lower, upper, increasing, maxIterations);
+
+	/// <summary>
+	/// Finds an argument at which a monotonic function reaches
+	/// the specified target value.
+	/// </summary>
+	/// <typeparam name="T">The floating-point numeric type.</typeparam>
+	/// <param name="function">The monotonic function to evaluate.</param>
+	/// <param name="target">The target function value.</param>
+	/// <param name="lower">The lower search boundary.</param>
+	/// <param name="upper">The upper search boundary.</param>
+	/// <param name="increasing">
+	/// Whether the function is monotonically increasing.
+	/// </param>
+	/// <param name="maxIterations">The maximum number of iterations.</param>
+	/// <returns>The approximate argument satisfying the target value.</returns>
+	public static T Solve<T>(Func<T, T> function, T target, T lower, T upper, bool increasing, int maxIterations) where T : IFloatingPointIeee754<T>
+	{
+		ArgumentNullException.ThrowIfNull(function);
+
+		MathArgumentException.ThrowIfNotFinite(lower);
+		MathArgumentException.ThrowIfNotFinite(upper);
+		MathArgumentException.ThrowIfNotFinite(target);
+		MathArgumentException.ThrowIfGreaterThan(lower, upper);
+		MathArgumentException.ThrowIfNegativeOrZero(maxIterations);
+
+		var lowerValue = function(lower);
+		var upperValue = function(upper);
+
+		if (T.IsNaN(lowerValue) || T.IsNaN(upperValue))
+			return T.NaN;
+
+		if (lowerValue == target)
+			return lower;
+
+		if (upperValue == target)
+			return upper;
+
+		var isIncreasing = increasing
+			? target < lowerValue || target > upperValue
+			: target > lowerValue || target < upperValue;
+		
+		if (isIncreasing)
+			throw new ArgumentException("The target is not bracketed by the function values.", nameof(target));
+
+		for (var i = 0; i < maxIterations; i++)
+		{
+			var middle = Midpoint(lower, upper);
+
+			if (middle == lower || middle == upper)
+				return middle;
+
+			var value = function(middle);
+
+			if (T.IsNaN(value))
+				return T.NaN;
+
+			if (value == target)
+				return middle;
+
+			if (increasing ? value < target : value > target)
+				lower = middle;
+			else
+				upper = middle;
+		}
+
+		return Midpoint(lower, upper);
+	}
+
+	/// <summary>
+	/// Finds the first integer in the specified interval
+	/// that satisfies a monotonic predicate.
+	/// </summary>
+	[Pure]
+	public static T LowerBound<T>(Func<T, bool> predicate, T lower, T upper) where T : IBinaryInteger<T>
+	{
+		ArgumentNullException.ThrowIfNull(predicate);
+		MathArgumentException.ThrowIfGreaterThan(lower, upper);
+
+		if (!predicate(upper))
+			throw new ArgumentException("The upper bound must satisfy the predicate.", nameof(upper));
+
+		return LowerBoundBits(predicate, lower, upper);
+	}
+	
+	/// <summary>
+	/// Finds an upper approximation of the first point
+	/// satisfying a monotonic predicate.
+	/// </summary>
+	[Pure]
+	public static T LowerBound<T>(Func<T, bool> predicate, T lower, T upper, int maxIterations) where T : IFloatingPointIeee754<T>
+	{
+		ArgumentNullException.ThrowIfNull(predicate);
+
+		MathArgumentException.ThrowIfNotFinite(lower);
+		MathArgumentException.ThrowIfNotFinite(upper);
+
+		MathArgumentException.ThrowIfNegativeOrZero(maxIterations);
+        MathArgumentException.ThrowIfGreaterThan(lower, upper);
+
+        if (!predicate(upper))
+			throw new ArgumentException("The upper bound must satisfy the predicate.", nameof(upper));
+
+		if (predicate(lower))
+			return lower;
+
+		for (var i = 0; i < maxIterations; i++)
+		{
+			var middle = Midpoint(lower, upper);
+
+			if (middle == lower || middle == upper)
+				break;
+
+			if (predicate(middle))
+				upper = middle;
+			else
+				lower = middle;
+		}
+
+		return upper;
+	}
+	
+	/// <summary>
+	/// Finds the lower boundary at which a monotonically
+	/// increasing function reaches or exceeds the target value.
+	/// </summary>
+	public static T LowerBound<T>(Func<T, T> function, T target, T lower, T upper, int maxIterations) where T : IFloatingPointIeee754<T>
+	{
+		ArgumentNullException.ThrowIfNull(function);
+
+		MathArgumentException.ThrowIfNotFinite(lower);
+		MathArgumentException.ThrowIfNotFinite(upper);
+		MathArgumentException.ThrowIfNotFinite(target);
+		MathArgumentException.ThrowIfGreaterThan(lower, upper);
+		MathArgumentException.ThrowIfNegativeOrZero(maxIterations);
+
+		var lowerValue = function(lower);
+		var upperValue = function(upper);
+
+		if (T.IsNaN(lowerValue) || T.IsNaN(upperValue))
+			return T.NaN;
+
+		if (lowerValue >= target)
+			return lower;
+
+		if (upperValue < target)
+			throw new ArgumentException("The target is not bracketed by the function values.", nameof(target));
+
+		for (var i = 0; i < maxIterations; i++)
+		{
+			var middle = Midpoint(lower, upper);
+
+			if (middle == lower || middle == upper)
+				break;
+
+			var value = function(middle);
+
+			if (T.IsNaN(value))
+				return T.NaN;
+
+			if (value < target)
+				lower = middle;
+			else
+				upper = middle;
+		}
+
+		return upper;
+	}
+	
+	/// <summary>
+	/// Finds the smallest representable floating-point value
+	/// satisfying a monotonic predicate.
+	/// </summary>
+	/// <remarks>
+	/// The predicate must transition from false to true.
+	/// Both boundaries must be finite and non-negative.
+	/// </remarks>
+	[Pure]
+	public static T LowerBoundRepresentable<T>(Func<T, bool> predicate, T lower, T upper) where T : IFloatingPointIeee754<T>
+	{
+		ArgumentNullException.ThrowIfNull(predicate);
+
+		MathArgumentException.ThrowIfNotFinite(lower);
+		MathArgumentException.ThrowIfNotFinite(upper);
+		MathArgumentException.ThrowIfNegative(lower);
+		MathArgumentException.ThrowIfNegative(upper);
+		MathArgumentException.ThrowIfGreaterThan(lower, upper);
+
+		lower = T.Abs(lower);
+		upper = T.Abs(upper);
+
+		if (!predicate(upper))
+			throw new ArgumentException("The upper bound must satisfy the predicate.", nameof(upper));
+
+		if (predicate(lower))
+			return lower;
+
+		if (typeof(T) == typeof(double))
+			return LowerBoundDouble(predicate, lower, upper);
+
+		if (typeof(T) == typeof(float))
+			return LowerBoundSingle(predicate, lower, upper);
+
+		if (typeof(T) == typeof(Half))
+			return LowerBoundHalf(predicate, lower, upper);
+
+		return LowerBoundFloatingPoint(predicate, lower, upper);
+	}
+	
+	/// <summary>
+	/// Searches for the first representable floating-point value
+	/// using arithmetic bisection.
+	/// </summary>
+	[Pure]
+	private static T LowerBoundFloatingPoint<T>(Func<T, bool> predicate, T lower, T upper) where T : IFloatingPointIeee754<T>
+	{
+		while (T.BitIncrement(lower) < upper)
+		{
+			var middle = Midpoint(lower, upper);
+
+			if (middle <= lower)
+				middle = T.BitIncrement(lower);
+			else if (middle >= upper)
+				middle = T.BitDecrement(upper);
+
+			if (predicate(middle))
+				upper = middle;
+			else
+				lower = middle;
+		}
+
+		return upper;
+	}
+	
+	[Pure]
+	private static T LowerBoundDouble<T>(Func<T, bool> predicate, T lower, T upper) where T : IFloatingPointIeee754<T>
+	{
+		var lo = BitConverter.DoubleToUInt64Bits(double.CreateChecked(lower));
+		var hi = BitConverter.DoubleToUInt64Bits(double.CreateChecked(upper));
+		var result = LowerBoundBits(bits => predicate(T.CreateChecked(BitConverter.UInt64BitsToDouble(bits))), lo, hi);
+
+		return T.CreateChecked(BitConverter.UInt64BitsToDouble(result));
+	}
+
+	[Pure]
+	private static T LowerBoundSingle<T>(Func<T, bool> predicate, T lower, T upper) where T : IFloatingPointIeee754<T>
+	{
+		var lo = BitConverter.SingleToUInt32Bits(float.CreateChecked(lower));
+		var hi = BitConverter.SingleToUInt32Bits(float.CreateChecked(upper));
+		var result = LowerBoundBits(bits => predicate(T.CreateChecked(BitConverter.UInt32BitsToSingle(bits))), lo, hi);
+	
+		return T.CreateChecked(BitConverter.UInt32BitsToSingle(result));
+	}
+
+	[Pure]
+	private static T LowerBoundHalf<T>(Func<T, bool> predicate, T lower, T upper) where T : IFloatingPointIeee754<T>
+	{
+		var lo = BitConverter.HalfToUInt16Bits(Half.CreateChecked(lower));
+		var hi = BitConverter.HalfToUInt16Bits(Half.CreateChecked(upper));
+		var result = LowerBoundBits(bits => predicate(T.CreateChecked(BitConverter.UInt16BitsToHalf(bits))), lo, hi);
+
+		return T.CreateChecked(BitConverter.UInt16BitsToHalf(result));
+	}
+	
+	/// <summary>
+	/// Performs an integer lower-bound search
+	/// over a previously validated interval.
+	/// </summary>
+	[Pure]
+	private static T LowerBoundBits<T>(Func<T, bool> predicate, T lower, T upper) where T : IBinaryInteger<T>
+	{
+		while (lower < upper)
+		{
+			var middle = (lower & upper) + ((lower ^ upper) >> 1);
+
+			if (predicate(middle))
+				upper = middle;
+			else
+				lower = middle + T.One;
+		}
+
+		return lower;
+	}
+	
+	/// <summary>
+	/// Calculates the midpoint of an interval while avoiding overflow.
+	/// </summary>
+	private static T Midpoint<T>(T lower, T upper) where T : IFloatingPointIeee754<T>
+	{
+		var half = Fractions<T>.Half;
+
+		return T.IsNegative(lower) == T.IsNegative(upper)
+			? lower + (upper - lower) * half
+			: lower * half + upper * half;
+	}
+}

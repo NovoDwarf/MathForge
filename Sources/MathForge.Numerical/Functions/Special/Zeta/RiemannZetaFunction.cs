@@ -1,0 +1,50 @@
+using MathForge.Numerical.Functions.Special.Zeta.Internals;
+using MathForge.Numerics.Exceptions;
+
+namespace MathForge.Numerical.Functions.Special.Zeta;
+
+public static class RiemannZetaFunction
+{
+	[Pure]
+	public static double Calculate(double s, RiemannZetaAlgorithm algorithm = RiemannZetaAlgorithm.Auto)
+	{
+		MathArgumentException.ThrowIfIsNaN(s);
+
+		if (double.IsPositiveInfinity(s))
+			return 1.0;
+
+		if (double.IsNegativeInfinity(s))
+			return double.NaN;
+
+		return s switch
+		{
+			1.0 => double.PositiveInfinity,
+			0.0 => -0.5,
+			_ => algorithm switch
+			{
+				RiemannZetaAlgorithm.Auto => CalculateAuto(s),
+				RiemannZetaAlgorithm.EulerMaclaurin => RiemannZetaEulerMaclaurin.Calculate(s),
+				RiemannZetaAlgorithm.DirichletEta => RiemannZetaDirichletEta.Calculate(s),
+				RiemannZetaAlgorithm.Reflection => RiemannZetaReflection.Calculate(s),
+				_ => throw new ArgumentOutOfRangeException(nameof(algorithm))
+			}
+		};
+	}
+
+	private static double CalculateAuto(double s)
+	{
+		return s > 1.0 
+			? RiemannZetaEulerMaclaurin.Calculate(s) 
+			: CalculateAnalyticContinuation(s);
+	}
+
+	private static double CalculateAnalyticContinuation(double s)
+	{
+		return s switch
+		{
+			0.0 => -0.5,
+			> 0.0 => RiemannZetaDirichletEta.Calculate(s),
+			_ => RiemannZetaReflection.Calculate(s)
+		};
+	}
+}
