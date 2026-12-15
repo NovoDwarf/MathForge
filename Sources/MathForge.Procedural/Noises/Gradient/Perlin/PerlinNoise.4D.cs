@@ -1,6 +1,7 @@
 ﻿using System.Numerics;
 using System.Runtime.CompilerServices;
 using MathForge.Numerical.Interpolation;
+using MathForge.Numerical.Interpolation.Easing;
 using MathForge.Numerical.Interpolation.Linear;
 using MathForge.Numerics.Constants;
 

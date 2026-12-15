@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Numerical.Interpolation;
+using MathForge.Numerical.Interpolation.Easing;
 using MathForge.Numerical.Interpolation.Linear;
 
 namespace MathForge.Noises.Value;
