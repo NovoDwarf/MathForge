@@ -1,3 +1,14 @@
+using System.Numerics;
+
 namespace MathForge.Optimization;
 
-public sealed record OptimizationResult(double Point, double Value, int Iterations, bool Converged);
+/// <summary>
+/// Represents the result of a numerical optimization.
+/// </summary>
+/// <typeparam name="T">The numeric type.</typeparam>
+public readonly record struct OptimizationResult<T>(
+	T Point,
+	T Value,
+	int Iterations,
+	bool Converged)
+	where T : IFloatingPointIeee754<T>;
