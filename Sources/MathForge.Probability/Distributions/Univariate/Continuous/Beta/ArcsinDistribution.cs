@@ -12,268 +12,311 @@ using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Distributions.Univariate.Continuous.Beta;
 
+/// <summary>Represents the arcsine law on a bounded interval.</summary>
+/// <typeparam name="T">The floating-point type used in calculations.</typeparam>
 [Categories("Distributions", "Univariate", "Continuous", "Bounded")]
 [UsedImplicitly]
 public sealed class ArcsinDistribution<T> : ContinuousDistribution<T>,
-    IUnivariateMoments<T>,
-    IRawMoments<T>,
-    ICentralMoments<T>,
-    IStandardizedMoments<T>,
-    IIntervalSupport<T>,
-    IMultipleModes<T>,
-    IHazardFunction<T>,
-    IDifferentialEntropy<T>
-    where T : IFloatingPointIeee754<T>
+	IUnivariateMoments<T>,
+	IRawMoments<T>,
+	ICentralMoments<T>,
+	IStandardizedMoments<T>,
+	IIntervalSupport<T>,
+	IMultipleModes<T>,
+	IHazardFunction<T>,
+	IDifferentialEntropy<T>
+	where T : IFloatingPointIeee754<T>
 {
-    private static readonly T Half = Fractions<T>.Half;
-    private static readonly T Two = Numbers<T>.Two;
+	private static readonly T Half = Fractions<T>.Half;
+	private static readonly T Two = Numbers<T>.Two;
+	
+	private static readonly IReadOnlyList<T> ModeValues = Array.AsReadOnly<T>([T.Zero, T.One]);
+	private static readonly IModalSet<T> ModeSet = new FiniteModalSet<T>(ModeValues);
+	
+	private static readonly Interval<T> SupportInterval = Interval.Closed(T.Zero, T.One);
+	
+	#region Support
 
-    private static readonly IReadOnlyList<T> ModeValues = Array.AsReadOnly<T>([T.Zero, T.One]);
-    private static readonly IModalSet<T> ModeSet = new FiniteModalSet<T>(ModeValues);
-    private static readonly Interval<T> SupportInterval = Interval.Closed(T.Zero, T.One);
+	/// <summary>The lower support bound.</summary>
+	public T Minimum => T.Zero;
 
-    #region Characteristics
+	/// <summary>The upper support bound.</summary>
+	public T Maximum => T.One;
 
-    public T Mean => Half;
+	/// <summary>The interval of possible values.</summary>
+	public Interval<T> Support => SupportInterval;
 
-    public override T Median => Half;
+	/// <summary>Checks whether the value belongs to the support.</summary>
+	[Pure]
+	public bool Contains(T value) => Support.Contains(value);
 
-    public T Variance => T.CreateChecked(0.125);
+	#endregion
 
-    public T StandardDeviation => T.Sqrt(Variance);
+	#region Characteristics
 
-    public T Skewness => T.Zero;
+	/// <summary>The expected value.</summary>
+	public T Mean => Half;
 
-    public T ExcessKurtosis => T.CreateChecked(-1.5);
+	/// <inheritdoc />
+	public override T Median => Half;
 
-    public T Kurtosis => T.CreateChecked(1.5);
+	/// <summary>The second central moment.</summary>
+	public T Variance => T.CreateChecked(0.125);
 
-    public T Minimum => T.Zero;
+	/// <summary>The square root of the variance.</summary>
+	public T StandardDeviation => T.Sqrt(Variance);
 
-    public T Maximum => T.One;
+	/// <summary>The third standardized moment.</summary>
+	public T Skewness => T.Zero;
 
-    public Interval<T> Support => SupportInterval;
+	/// <summary>The fourth standardized moment minus three.</summary>
+	public T ExcessKurtosis => T.CreateChecked(-1.5);
 
-    public IReadOnlyList<T> Modes => ModeValues;
+	/// <summary>The fourth standardized moment.</summary>
+	public T Kurtosis => T.CreateChecked(1.5);
 
-    public IModalSet<T> ModalSet => ModeSet;
+	/// <summary>The locations of maximal probability mass.</summary>
+	public IReadOnlyList<T> Modes => ModeValues;
 
-    public T DifferentialEntropy => T.Log(T.Pi / Numbers<T>.Four);
+	/// <summary>The set of modes.</summary>
+	public IModalSet<T> ModalSet => ModeSet;
 
-    public UnivariateMoments<T> Moments => new(Mean, Variance, Skewness, ExcessKurtosis);
+	/// <summary>The differential entropy.</summary>
+	public T DifferentialEntropy => T.Log(T.Pi / Numbers<T>.Four);
 
-    public bool Contains(T value) => Support.Contains(value);
+	/// <summary>The mean, variance, skewness and excess kurtosis.</summary>
+	public UnivariateMoments<T> Moments => new(Mean, Variance, Skewness, ExcessKurtosis);
 
-    #endregion
+	#endregion
 
-    #region Probability Functions
+	#region Probability Functions
 
-    public override T Quantile(T p)
-    {
-        ValidateProbability(p);
+	/// <inheritdoc />
+	[Pure]
+	public override T ProbabilityDensity(T x)
+	{
+		if (T.IsNaN(x))
+			return T.NaN;
 
-        if (p == T.Zero || p == T.One)
-            return p;
+		if (x < T.Zero || x > T.One)
+			return T.Zero;
 
-        if (p == Half)
-            return Half;
+		if (x == T.Zero || x == T.One)
+			return T.PositiveInfinity;
 
-        if (p > Half)
-        {
-            var cos = T.SinPi((T.One - p) * Half);
+		return T.One / (T.Pi * T.Sqrt(x) * T.Sqrt(T.One - x));
+	}
 
-            return T.One - cos * cos;
-        }
+	/// <inheritdoc />
+	[Pure]
+	public override T LogProbabilityDensity(T x)
+	{
+		if (T.IsNaN(x))
+			return T.NaN;
 
-        var sin = T.SinPi(p * Half);
+		if (x < T.Zero || x > T.One)
+			return T.NegativeInfinity;
 
-        return sin * sin;
-    }
+		if (x == T.Zero || x == T.One)
+			return T.PositiveInfinity;
 
-    public override T ProbabilityDensity(T x)
-    {
-        if (T.IsNaN(x))
-            return T.NaN;
+		return -T.Log(T.Pi) - Half * (T.Log(x) + T.LogP1(-x));
+	}
 
-        if (x < T.Zero || x > T.One)
-            return T.Zero;
+	/// <inheritdoc />
+	[Pure]
+	public override T CumulativeDistribution(T x)
+	{
+		if (T.IsNaN(x))
+			return T.NaN;
 
-        if (x == T.Zero || x == T.One)
-            return T.PositiveInfinity;
+		if (x <= T.Zero)
+			return T.Zero;
 
-        return T.One / (T.Pi * T.Sqrt(x) * T.Sqrt(T.One - x));
-    }
+		if (x >= T.One)
+			return T.One;
 
-    public override T LogProbabilityDensity(T x)
-    {
-        if (T.IsNaN(x))
-            return T.NaN;
+		if (x > Half)
+			return T.One - LowerTail(T.One - x);
 
-        if (x < T.Zero || x > T.One)
-            return T.NegativeInfinity;
+		return LowerTail(x);
+	}
+
+	/// <inheritdoc />
+	[Pure]
+	public override T LogCumulativeDistribution(T x)
+	{
+		if (T.IsNaN(x))
+			return T.NaN;
+
+		if (x <= T.Zero)
+			return T.NegativeInfinity;
 
-        if (x == T.Zero || x == T.One)
-            return T.PositiveInfinity;
+		if (x >= T.One)
+			return T.Zero;
 
-        return -T.Log(T.Pi) - Half * (T.Log(x) + T.LogP1(-x));
-    }
+		return x <= Half
+			? T.Log(LowerTail(x))
+			: T.LogP1(-LowerTail(T.One - x));
+	}
 
-    public override T CumulativeDistribution(T x)
-    {
-        if (T.IsNaN(x))
-            return T.NaN;
+	private static T LowerTail(T x)
+	{
+		return Two * T.AsinPi(T.Sqrt(x));
+	}
+
+	#endregion
 
-        if (x <= T.Zero)
-            return T.Zero;
+	/// <inheritdoc />
+	[Pure]
+	public override T Quantile(T p)
+	{
+		ValidateProbability(p);
 
-        if (x >= T.One)
-            return T.One;
+		if (p == T.Zero || p == T.One)
+			return p;
 
-        if (x > Half)
-            return T.One - LowerTail(T.One - x);
+		if (p == Half)
+			return Half;
 
-        return LowerTail(x);
-    }
+		if (p > Half)
+		{
+			var cos = T.SinPi((T.One - p) * Half);
 
-    public override T LogCumulativeDistribution(T x)
-    {
-        if (T.IsNaN(x))
-            return T.NaN;
+			return T.One - cos * cos;
+		}
 
-        if (x <= T.Zero)
-            return T.NegativeInfinity;
+		var sin = T.SinPi(p * Half);
 
-        if (x >= T.One)
-            return T.Zero;
+		return sin * sin;
+	}
 
-        return x <= Half
-            ? T.Log(LowerTail(x))
-            : T.LogP1(-LowerTail(T.One - x));
-    }
+	#region Reliability
 
-    #endregion
+	/// <summary>Calculates P(X &gt; x).</summary>
+	[Pure]
+	public T SurvivalFunction(T x)
+	{
+		if (T.IsNaN(x))
+			return T.NaN;
 
-    #region Reliability
+		if (x <= T.Zero)
+			return T.One;
 
-    public T SurvivalFunction(T x)
-    {
-        if (T.IsNaN(x))
-            return T.NaN;
+		if (x >= T.One)
+			return T.Zero;
 
-        if (x <= T.Zero)
-            return T.One;
+		return x >= Half
+			? LowerTail(T.One - x)
+			: T.One - LowerTail(x);
+	}
 
-        if (x >= T.One)
-            return T.Zero;
+	/// <summary>Calculates the natural logarithm of the survival function.</summary>
+	[Pure]
+	public T LogSurvivalFunction(T x)
+	{
+		if (T.IsNaN(x))
+			return T.NaN;
 
-        return x >= Half
-            ? LowerTail(T.One - x)
-            : T.One - LowerTail(x);
-    }
+		if (x <= T.Zero)
+			return T.Zero;
 
-    public T LogSurvivalFunction(T x)
-    {
-        if (T.IsNaN(x))
-            return T.NaN;
+		if (x >= T.One)
+			return T.NegativeInfinity;
 
-        if (x <= T.Zero)
-            return T.Zero;
+		return x >= Half
+			? T.Log(LowerTail(T.One - x))
+			: T.LogP1(-LowerTail(x));
+	}
 
-        if (x >= T.One)
-            return T.NegativeInfinity;
+	/// <summary>Evaluates the hazard at the specified value.</summary>
+	[Pure]
+	public T HazardFunction(T x)
+	{
+		return T.Exp(LogHazardFunction(x));
+	}
 
-        return x >= Half
-            ? T.Log(LowerTail(T.One - x))
-            : T.LogP1(-LowerTail(x));
-    }
+	/// <summary>Calculates the natural logarithm of the hazard function.</summary>
+	[Pure]
+	public T LogHazardFunction(T x)
+	{
+		if (T.IsNaN(x) || x > T.One)
+			return T.NaN;
 
-    public T HazardFunction(T x)
-    {
-        return T.Exp(LogHazardFunction(x));
-    }
+		if (x < T.Zero)
+			return T.NegativeInfinity;
 
-    public T LogHazardFunction(T x)
-    {
-        if (T.IsNaN(x) || x > T.One)
-            return T.NaN;
+		if (x == T.Zero || x == T.One)
+			return T.PositiveInfinity;
 
-        if (x < T.Zero)
-            return T.NegativeInfinity;
+		return LogProbabilityDensity(x) - LogSurvivalFunction(x);
+	}
 
-        if (x == T.Zero || x == T.One)
-            return T.PositiveInfinity;
+	/// <summary>Calculates the negative logarithm of the survival probability.</summary>
+	[Pure]
+	public T CumulativeHazardFunction(T x)
+		=> -LogSurvivalFunction(x);
 
-        return LogProbabilityDensity(x) - LogSurvivalFunction(x);
-    }
+	#endregion
 
-    public T CumulativeHazardFunction(T x)
-    {
-        return -LogSurvivalFunction(x);
-    }
+	/// <summary>Calculates the moment about zero of the specified order.</summary>
+	[Pure]
+	public T RawMoment(int order)
+	{
+		MathArgumentException.ThrowIfNegative(order);
 
-    #endregion
+		var result = T.One;
 
-    #region Moments
+		for (var i = 0; i < order; i++)
+		{
+			var k = T.CreateChecked(i + 1);
 
-    public T RawMoment(int order)
-    {
-        MathArgumentException.ThrowIfNegative(order);
+			result *= T.One - Half / k;
+		}
 
-        var result = T.One;
+		return result;
+	}
 
-        for (var i = 0; i < order; i++)
-        {
-            var k = T.CreateChecked(i + 1);
+	/// <summary>Calculates the moment about the mean of the specified order.</summary>
+	[Pure]
+	public T CentralMoment(int order)
+	{
+		MathArgumentException.ThrowIfNegative(order);
 
-            result *= T.One - Half / k;
-        }
+		if ((order & 1) != 0)
+			return T.Zero;
 
-        return result;
-    }
+		return T.ScaleB(RawMoment(order / 2), -order);
+	}
 
-    public T CentralMoment(int order)
-    {
-        MathArgumentException.ThrowIfNegative(order);
+	/// <summary>Calculates the moment of the centered and standardized variable.</summary>
+	[Pure]
+	public T StandardizedMoment(int order)
+	{
+		MathArgumentException.ThrowIfNegative(order);
 
-        if ((order & 1) != 0)
-            return T.Zero;
+		if ((order & 1) != 0)
+			return T.Zero;
 
-        return T.ScaleB(RawMoment(order / 2), -order);
-    }
+		return T.ScaleB(RawMoment(order / 2), order / 2);
+	}
 
-    public T StandardizedMoment(int order)
-    {
-        MathArgumentException.ThrowIfNegative(order);
+	#region Object Methods
 
-        if ((order & 1) != 0)
-            return T.Zero;
+	/// <inheritdoc />
+	[Pure]
+	public override string ToString()
+		=> "Arcsin Distribution [Support = [0, 1]]";
 
-        return T.ScaleB(RawMoment(order / 2), order / 2);
-    }
+	/// <inheritdoc />
+	[Pure]
+	public override bool Equals(object? obj) 
+		=> obj is ArcsinDistribution<T>;
 
-    #endregion
+	/// <inheritdoc />
+	[Pure]
+	public override int GetHashCode()
+		=> typeof(ArcsinDistribution<T>).GetHashCode();
 
-    #region Equality
-
-    public override string ToString()
-    {
-        return "Arcsin Distribution [Support = [0, 1]]";
-    }
-
-    public override bool Equals(object? obj)
-    {
-        return obj is ArcsinDistribution<T>;
-    }
-
-    public override int GetHashCode()
-    {
-        return typeof(ArcsinDistribution<T>).GetHashCode();
-    }
-
-    #endregion
-
-    private static T LowerTail(T x)
-    {
-        return Two * T.AsinPi(T.Sqrt(x));
-    }
+	#endregion
 }

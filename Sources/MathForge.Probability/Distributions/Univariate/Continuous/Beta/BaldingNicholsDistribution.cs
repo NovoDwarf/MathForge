@@ -12,158 +12,220 @@ using MathForge.Random.Abstractions;
 
 namespace MathForge.Distributions.Univariate.Continuous.Beta;
 
+/// <summary>Represents the Balding–Nichols law parameterized by frequency and population differentiation.</summary>
+/// <typeparam name="T">The floating-point type used in calculations.</typeparam>
 [Categories("Distributions", "Univariate", "Continuous", "Bounded")]
 [UsedImplicitly]
 public sealed class BaldingNicholsDistribution<T> : ContinuousDistribution<T>,
-    IUnivariateMoments<T>,
-    IRawMoments<T>,
-    ICentralMoments<T>,
-    IStandardizedMoments<T>,
-    IIntervalSupport<T>,
-    IModalDistribution<T>,
-    IHazardFunction<T>,
-    IDifferentialEntropy<T>
-    where T : IFloatingPointIeee754<T>
+	IUnivariateMoments<T>,
+	IRawMoments<T>,
+	ICentralMoments<T>,
+	IStandardizedMoments<T>,
+	IIntervalSupport<T>,
+	IModalDistribution<T>,
+	IHazardFunction<T>,
+	IDifferentialEntropy<T>
+	where T : IFloatingPointIeee754<T>
 {
-    private static readonly Interval<T> SupportInterval = Interval.Closed(T.Zero, T.One);
+	private static readonly Interval<T> SupportInterval = Interval.Closed(T.Zero, T.One);
+	private readonly BetaDistribution<T> _distribution;
+	
+	/// <summary>Initializes the default parameters.</summary>
+	public BaldingNicholsDistribution() : this(Fractions<T>.Half, T.CreateChecked(0.1)) { }
 
-    private readonly BetaDistribution<T> _distribution;
+	/// <summary>Initializes the Balding–Nichols law parameterized by frequency and population differentiation.</summary>
+	public BaldingNicholsDistribution(T p, T fst)
+	{
+		MathArgumentException.ThrowIfNotFinite(p);
+		MathArgumentException.ThrowIfNotFinite(fst);
 
-    public BaldingNicholsDistribution() : this(Fractions<T>.Half, T.CreateChecked(0.1)) { }
+		MathArgumentException.ThrowIfNotInRange(p, Interval.Open(T.Zero, T.One));
+		MathArgumentException.ThrowIfNotInRange(fst, Interval.Open(T.Zero, T.One));
 
-    public BaldingNicholsDistribution(T p, T fst)
-    {
-        MathArgumentException.ThrowIfNotFinite(p);
-        MathArgumentException.ThrowIfNotFinite(fst);
+		P = p;
+		Fst = fst;
 
-        MathArgumentException.ThrowIfNotInRange(p, Interval.Open(T.Zero, T.One));
-        MathArgumentException.ThrowIfNotInRange(fst, Interval.Open(T.Zero, T.One));
+		var concentration = (T.One - fst) / fst;
 
-        P = p;
-        Fst = fst;
+		Alpha = p * concentration;
+		Beta = (T.One - p) * concentration;
 
-        var concentration = (T.One - fst) / fst;
+		_distribution = new BetaDistribution<T>(Alpha, Beta);
+	}
+	
+	#region Parameters
 
-        Alpha = p * concentration;
-        Beta = (T.One - p) * concentration;
+	/// <summary>The mean allele frequency.</summary>
+	public T P { get; }
 
-        _distribution = new BetaDistribution<T>(Alpha, Beta);
-    }
+	/// <summary>The population differentiation coefficient.</summary>
+	public T Fst { get; }
 
-    public T P { get; }
+	/// <summary>The first shape parameter.</summary>
+	public T Alpha { get; }
 
-    public T Fst { get; }
+	/// <summary>The second shape parameter.</summary>
+	public T Beta { get; }
 
-    public T Alpha { get; }
+	/// <summary>The concentration.</summary>
+	public T Concentration => (T.One - Fst) / Fst;
 
-    public T Beta { get; }
+	#endregion
 
-    public T Concentration => (T.One - Fst) / Fst;
+	#region Classification
 
-    public bool IsUniform => _distribution.IsUniform;
+	/// <summary>Whether all supported values have the same density or mass.</summary>
+	public bool IsUniform => _distribution.IsUniform;
 
-    public bool IsSymmetric => P == Fractions<T>.Half;
+	/// <summary>Whether the distribution is symmetric.</summary>
+	public bool IsSymmetric => P == Fractions<T>.Half;
 
-    #region Characteristics
+	#endregion
 
-    public T Minimum => T.Zero;
+	#region Support
 
-    public T Maximum => T.One;
+	/// <summary>The lower support bound.</summary>
+	public T Minimum => T.Zero;
 
-    public T Mean => P;
+	/// <summary>The upper support bound.</summary>
+	public T Maximum => T.One;
 
-    public override T Median => _distribution.Median;
+	/// <summary>The interval of possible values.</summary>
+	public Interval<T> Support => SupportInterval;
 
-    public T Variance => P * (T.One - P) * Fst;
+	/// <summary>Checks whether the value belongs to the support.</summary>
+	[Pure]
+	public bool Contains(T value) => Support.Contains(value);
 
-    public T StandardDeviation => T.Sqrt(P) * T.Sqrt(T.One - P) * T.Sqrt(Fst);
+	#endregion
 
-    public T Skewness => _distribution.Skewness;
+	#region Characteristics
 
-    public T ExcessKurtosis => _distribution.ExcessKurtosis;
+	/// <summary>The expected value.</summary>
+	public T Mean => P;
 
-    public T Kurtosis => _distribution.Kurtosis;
+	/// <inheritdoc />
+	public override T Median => _distribution.Median;
 
-    public T DifferentialEntropy => _distribution.DifferentialEntropy;
+	/// <summary>The second central moment.</summary>
+	public T Variance => P * (T.One - P) * Fst;
 
-    public Interval<T> Support => SupportInterval;
+	/// <summary>The square root of the variance.</summary>
+	public T StandardDeviation => T.Sqrt(P) * T.Sqrt(T.One - P) * T.Sqrt(Fst);
 
-    public IModalSet<T> ModalSet => _distribution.ModalSet;
+	/// <summary>The third standardized moment.</summary>
+	public T Skewness => _distribution.Skewness;
 
-    public UnivariateMoments<T> Moments => new(Mean, Variance, Skewness, ExcessKurtosis);
+	/// <summary>The fourth standardized moment minus three.</summary>
+	public T ExcessKurtosis => _distribution.ExcessKurtosis;
 
-    public bool Contains(T value) => Support.Contains(value);
+	/// <summary>The fourth standardized moment.</summary>
+	public T Kurtosis => _distribution.Kurtosis;
 
-    #endregion
+	/// <summary>The differential entropy.</summary>
+	public T DifferentialEntropy => _distribution.DifferentialEntropy;
 
-    #region Sampling
+	/// <summary>The set of modes.</summary>
+	public IModalSet<T> ModalSet => _distribution.ModalSet;
 
-    public override T Sample(IRandom random) 
-        => _distribution.Sample(random);
+	/// <summary>The mean, variance, skewness and excess kurtosis.</summary>
+	public UnivariateMoments<T> Moments => new(Mean, Variance, Skewness, ExcessKurtosis);
 
-    #endregion
+	#endregion
 
-    #region Probability Functions
+	/// <inheritdoc />
+	public override T Sample(IRandom random)
+		=> _distribution.Sample(random);
 
-    public override T Quantile(T p) 
-        => _distribution.Quantile(p);
+	#region Probability Functions
 
-    public override T ProbabilityDensity(T x)
-        => _distribution.ProbabilityDensity(x);
+	/// <inheritdoc />
+	[Pure]
+	public override T ProbabilityDensity(T x)
+		=> _distribution.ProbabilityDensity(x);
 
-    public override T LogProbabilityDensity(T x)
-        => _distribution.LogProbabilityDensity(x);
+	/// <inheritdoc />
+	[Pure]
+	public override T LogProbabilityDensity(T x)
+		=> _distribution.LogProbabilityDensity(x);
 
-    public override T CumulativeDistribution(T x)
-        => _distribution.CumulativeDistribution(x);
+	/// <inheritdoc />
+	[Pure]
+	public override T CumulativeDistribution(T x)
+		=> _distribution.CumulativeDistribution(x);
 
-    public override T LogCumulativeDistribution(T x) 
-        => _distribution.LogCumulativeDistribution(x);
+	/// <inheritdoc />
+	[Pure]
+	public override T LogCumulativeDistribution(T x)
+		=> _distribution.LogCumulativeDistribution(x);
 
-    #endregion
+	#endregion
 
-    #region Reliability
+	/// <inheritdoc />
+	[Pure]
+	public override T Quantile(T p)
+		=> _distribution.Quantile(p);
 
-    public T SurvivalFunction(T x) 
-        => _distribution.SurvivalFunction(x);
+	#region Reliability
 
-    public T LogSurvivalFunction(T x) 
-        => _distribution.LogSurvivalFunction(x);
+	/// <summary>Calculates P(X &gt; x).</summary>
+	[Pure]
+	public T SurvivalFunction(T x)
+		=> _distribution.SurvivalFunction(x);
 
-    public T HazardFunction(T x) 
-        => _distribution.HazardFunction(x);
+	/// <summary>Calculates the natural logarithm of the survival function.</summary>
+	[Pure]
+	public T LogSurvivalFunction(T x)
+		=> _distribution.LogSurvivalFunction(x);
 
-    public T LogHazardFunction(T x) 
-        => _distribution.LogHazardFunction(x);
+	/// <summary>Evaluates the hazard at the specified value.</summary>
+	[Pure]
+	public T HazardFunction(T x)
+		=> _distribution.HazardFunction(x);
 
-    public T CumulativeHazardFunction(T x)
-        => _distribution.CumulativeHazardFunction(x);
+	/// <summary>Calculates the natural logarithm of the hazard function.</summary>
+	[Pure]
+	public T LogHazardFunction(T x)
+		=> _distribution.LogHazardFunction(x);
 
-    #endregion
+	/// <summary>Calculates the negative logarithm of the survival probability.</summary>
+	[Pure]
+	public T CumulativeHazardFunction(T x)
+		=> _distribution.CumulativeHazardFunction(x);
 
-    #region Moments
+	#endregion
 
-    public T RawMoment(int order) 
-        => _distribution.RawMoment(order);
+	/// <summary>Calculates the moment about zero of the specified order.</summary>
+	[Pure]
+	public T RawMoment(int order)
+		=> _distribution.RawMoment(order);
 
-    public T CentralMoment(int order)
-        => _distribution.CentralMoment(order);
+	/// <summary>Calculates the moment about the mean of the specified order.</summary>
+	[Pure]
+	public T CentralMoment(int order)
+		=> _distribution.CentralMoment(order);
 
-    public T StandardizedMoment(int order) 
-        => _distribution.StandardizedMoment(order);
+	/// <summary>Calculates the moment of the centered and standardized variable.</summary>
+	[Pure]
+	public T StandardizedMoment(int order)
+		=> _distribution.StandardizedMoment(order);
 
-    #endregion
+	#region Object Methods
 
-    #region Equality
+	/// <inheritdoc />
+	[Pure]
+	public override string ToString()
+		=> $"Balding-Nichols Distribution [P = {P}, Fst = {Fst}]";
 
-    public override string ToString() 
-        => $"Balding-Nichols Distribution [P = {P}, Fst = {Fst}]";
+	/// <inheritdoc />
+	[Pure]
+	public override bool Equals(object? obj)
+		=> obj is BaldingNicholsDistribution<T> other && P.Equals(other.P) && Fst.Equals(other.Fst);
 
-    public override bool Equals(object? obj) 
-        => obj is BaldingNicholsDistribution<T> other && P.Equals(other.P) && Fst.Equals(other.Fst);
+	/// <inheritdoc />
+	[Pure]
+	public override int GetHashCode()
+		=> HashCode.Combine(typeof(BaldingNicholsDistribution<T>), P, Fst);
 
-    public override int GetHashCode() 
-        => HashCode.Combine(typeof(BaldingNicholsDistribution<T>), P, Fst);
-
-    #endregion
+	#endregion
 }
