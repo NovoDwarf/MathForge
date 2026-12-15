@@ -11,7 +11,7 @@ public abstract class DiscreteDistribution<TInteger, TReal> : Distribution<TInte
 	where TInteger : IBinaryInteger<TInteger>
 	where TReal : IFloatingPointIeee754<TReal>
 {
-	public virtual TInteger Median => Quantile(Numbers<TReal>.Half);
+	public virtual TInteger Median => Quantile(Fractions<TReal>.Half);
 
 	public override TInteger Sample(IRandom random)
 	{

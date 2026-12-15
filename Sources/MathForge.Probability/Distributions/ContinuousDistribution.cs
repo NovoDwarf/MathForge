@@ -10,7 +10,7 @@ namespace MathForge.Distributions;
 public abstract class ContinuousDistribution<T> : Distribution<T>, IContinuousDistribution<T>
 	where T : IFloatingPointIeee754<T>
 {
-	public virtual T Median => Quantile(Numbers<T>.Half);
+	public virtual T Median => Quantile(Fractions<T>.Half);
 
 	public override T Sample(IRandom random)
 	{
