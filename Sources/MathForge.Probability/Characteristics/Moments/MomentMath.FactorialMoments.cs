@@ -1,5 +1,5 @@
 using System.Numerics;
-using MathForge.Numerical.Summation;
+using MathForge.Numerics.Summation;
 
 namespace MathForge.Characteristics.Moments;
 

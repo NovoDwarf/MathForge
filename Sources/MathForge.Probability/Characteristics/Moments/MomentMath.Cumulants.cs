@@ -1,7 +1,7 @@
 using System.Numerics;
-using MathForge.Numerical.Summation;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Logarithmic;
+using MathForge.Numerics.Summation;
 
 namespace MathForge.Characteristics.Moments;
 

@@ -1,6 +1,6 @@
 using System.Numerics;
-using MathForge.Numerical.Summation;
 using MathForge.Numerics.Integers;
+using MathForge.Numerics.Summation;
 
 namespace MathForge.Characteristics.Moments;
 
