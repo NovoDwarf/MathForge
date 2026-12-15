@@ -14,21 +14,15 @@ public sealed class SplitMix32Hash : IHash32
 	private SplitMix32Hash() { }
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public uint Hash(uint value)
-	{
-		return Mix(value);
-	}
+	public uint Hash(uint value) 
+		=> Mix(value);
 
-	public uint Hash(ReadOnlySpan<byte> data)
-	{
-		throw new NotImplementedException(); // TODO: implement this
-	}
+	public uint Hash(ReadOnlySpan<byte> data) 
+		=> throw new NotImplementedException(); // TODO: implement this
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public uint Combine(uint seed, uint value)
-	{
-		return Mix(seed ^ Mix(unchecked(value + Gamma)));
-	}
+	public uint Combine(uint seed, uint value) 
+		=> Mix(seed ^ Mix(unchecked(value + Gamma)));
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static uint Mix(uint value)

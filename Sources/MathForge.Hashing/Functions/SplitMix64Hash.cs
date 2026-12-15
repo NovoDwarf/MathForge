@@ -13,10 +13,8 @@ public sealed class SplitMix64Hash : IHash64
 	public static SplitMix64Hash Instance { get; } = new();
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public ulong Hash(ulong value)
-	{
-		return Mix(value);
-	}
+	public ulong Hash(ulong value) 
+		=> Mix(value);
 
 	public ulong Hash(ReadOnlySpan<byte> data)
 	{
@@ -42,11 +40,9 @@ public sealed class SplitMix64Hash : IHash64
     }
 	
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public ulong Combine(ulong seed, ulong value)
-	{
-		return Mix(seed ^ Mix(unchecked(value + Gamma)));
-	}
-	
+	public ulong Combine(ulong seed, ulong value) 
+		=> Mix(seed ^ Mix(unchecked(value + Gamma)));
+
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static ulong Mix(ulong value)
 	{
