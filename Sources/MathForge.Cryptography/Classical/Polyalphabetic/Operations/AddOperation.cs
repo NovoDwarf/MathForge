@@ -8,7 +8,7 @@ namespace MathForge.Cryptography.Classical.Polyalphabetic.Operations;
 public readonly struct AddOperation : IBinaryOperation
 {
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static byte Apply(byte left, byte right) => (byte)((left + right) & BitConstants.Mask8);
+	public static byte Apply(byte left, byte right) => (byte)((left + right) & Bits.Mask8);
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Vector64<byte> Apply(Vector64<byte> left, Vector64<byte> right)

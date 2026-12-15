@@ -19,13 +19,9 @@ public sealed class VigenereCipher : Cipher
 		_decryptionKey = RepeatingKey.Invert(_encryptionKey);
 	}
 
-	public override void Encrypt(ReadOnlySpan<byte> source, Span<byte> destination)
-	{
-		SimdRepeatingKeyTransformer<AddOperation>.Transform(source, _encryptionKey, destination);
-	}
+	public override void Encrypt(ReadOnlySpan<byte> source, Span<byte> destination) 
+		=> SimdRepeatingKeyTransformer<AddOperation>.Transform(source, _encryptionKey, destination);
 
-	public override void Decrypt(ReadOnlySpan<byte> source, Span<byte> destination)
-	{
-		SimdRepeatingKeyTransformer<AddOperation>.Transform(source, _decryptionKey, destination);
-	}
+	public override void Decrypt(ReadOnlySpan<byte> source, Span<byte> destination) 
+		=> SimdRepeatingKeyTransformer<AddOperation>.Transform(source, _decryptionKey, destination);
 }

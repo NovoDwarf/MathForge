@@ -5,7 +5,6 @@ using MathForge.Buffers.Transformers;
 
 namespace MathForge.Cryptography.Classical.Polyalphabetic;
 
-
 public sealed class BeaufortCipher : Cipher
 {
     private readonly byte[] _key;
@@ -17,13 +16,9 @@ public sealed class BeaufortCipher : Cipher
         _key = RepeatingKey.Expand(key);
     }
 
-    public override void Encrypt(ReadOnlySpan<byte> source, Span<byte> destination)
-    {
-        SimdRepeatingKeyTransformer<ReverseSubtractOperation>.Transform(source, _key, destination);
-    }
+    public override void Encrypt(ReadOnlySpan<byte> source, Span<byte> destination) 
+        => SimdRepeatingKeyTransformer<ReverseSubtractOperation>.Transform(source, _key, destination);
 
-    public override void Decrypt(ReadOnlySpan<byte> source, Span<byte> destination)
-    {
-        Encrypt(source, destination);
-    }
+    public override void Decrypt(ReadOnlySpan<byte> source, Span<byte> destination) 
+        => Encrypt(source, destination);
 }

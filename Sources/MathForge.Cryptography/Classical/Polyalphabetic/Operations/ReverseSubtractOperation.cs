@@ -7,7 +7,7 @@ namespace MathForge.Cryptography.Classical.Polyalphabetic.Operations;
 internal readonly struct ReverseSubtractOperation : IBinaryOperation
 {
 	public static byte Apply(byte left, byte right)
-		=> (byte)((right - left) & BitConstants.Mask8);
+		=> (byte)((right - left) & Bits.Mask8);
 
 	public static Vector64<byte> Apply(Vector64<byte> left, Vector64<byte> right)
 		=> right - left;

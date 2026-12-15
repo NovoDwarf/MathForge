@@ -69,7 +69,7 @@ public sealed class ColumnarTranspositionCipher : Cipher
 
     private static int[] CreateColumnOrder(ReadOnlySpan<byte> key)
     {
-        Span<int> counts = stackalloc int[BitConstants.Range8];
+        Span<int> counts = stackalloc int[Bits.Cardinality8];
 
         counts.Clear();
 

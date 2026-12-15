@@ -12,8 +12,8 @@ internal static class RepeatingKey
 	{
 		MathArgumentException.ThrowIfTrue(key.IsEmpty, nameof(key), "Keyword must not be empty.");
 
-		var gcd = GreatestCommonDivisor.Calculate(key.Length, BitConstants.Bytes512);
-		var length = (long)key.Length / gcd * BitConstants.Bytes512;
+		var gcd = GreatestCommonDivisor.Calculate(key.Length, Bits.Bytes512);
+		var length = (long)key.Length / gcd * Bits.Bytes512;
 
 		if (length > MaxExpandedLength)
 			return key.ToArray();
@@ -31,10 +31,8 @@ internal static class RepeatingKey
 		var result = new byte[key.Length];
 
 		for (var i = 0; i < key.Length; i++)
-			result[i] = (byte)(-key[i] & BitConstants.Mask8);
+			result[i] = (byte)(-key[i] & Bits.Mask8);
 
 		return result;
 	}
-
-
 }

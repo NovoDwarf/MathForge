@@ -33,7 +33,7 @@ public sealed class AutokeyCipher : Cipher
                 : source[i - keyLength];
 
             destination[i] = (byte)(
-                (source[i] + key) & BitConstants.Mask8);
+                (source[i] + key) & Bits.Mask8);
         }
     }
 
@@ -52,7 +52,7 @@ public sealed class AutokeyCipher : Cipher
                 ? _key[i]
                 : destination[i - keyLength];
 
-            destination[i] = (byte)((source[i] - key) & BitConstants.Mask8);
+            destination[i] = (byte)((source[i] - key) & Bits.Mask8);
         }
     }
     
