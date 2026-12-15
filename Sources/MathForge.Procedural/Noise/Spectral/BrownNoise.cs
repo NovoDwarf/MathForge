@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using MathForge.Noises.Abstractions.Scalar;
 using MathForge.Noises.Fractal;
 using MathForge.Noises.Gradient.Perlin;
@@ -20,7 +20,7 @@ public sealed class BrownNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, INois
             new FractalNoiseOptions<T>
             {
                 Octaves = options.Octaves,
-                Persistence = Numbers<T>.InverseRoot2,
+                Persistence = Roots<T>.InverseSquareTwo,
                 Lacunarity = Numbers<T>.Two,
                 Type = FractalType.FBM,
 
