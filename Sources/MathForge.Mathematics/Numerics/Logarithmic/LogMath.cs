@@ -36,7 +36,7 @@ public static class LogMath
 		if (T.IsNegativeInfinity(x))
 			return T.Zero;
 
-		var threshold = -Logs<T>.NegativeNaturalTwo;
+		var threshold = Logs<T>.NegativeNaturalTwo;
 
 		return x < threshold
 			? T.LogP1(-T.Exp(x))
