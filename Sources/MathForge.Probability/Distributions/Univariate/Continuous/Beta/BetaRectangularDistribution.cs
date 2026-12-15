@@ -1,4 +1,4 @@
-﻿namespace MathForge.Distributions.Univariate.Continuous;
+﻿namespace MathForge.Distributions.Univariate.Continuous.Beta;
 
 [UsedImplicitly]
 public sealed class BetaRectangularDistribution

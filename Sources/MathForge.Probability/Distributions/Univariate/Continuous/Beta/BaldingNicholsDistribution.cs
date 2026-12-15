@@ -10,7 +10,7 @@ using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 
-namespace MathForge.Distributions.Univariate.Continuous;
+namespace MathForge.Distributions.Univariate.Continuous.Beta;
 
 [Categories("Distributions", "Univariate", "Continuous", "Bounded")]
 [UsedImplicitly]
@@ -29,7 +29,7 @@ public sealed class BaldingNicholsDistribution<T> : ContinuousDistribution<T>,
 
     private readonly BetaDistribution<T> _distribution;
 
-    public BaldingNicholsDistribution() : this(Numbers<T>.Half, T.CreateChecked(0.1)) { }
+    public BaldingNicholsDistribution() : this(Fractions<T>.Half, T.CreateChecked(0.1)) { }
 
     public BaldingNicholsDistribution(T p, T fst)
     {
@@ -62,7 +62,7 @@ public sealed class BaldingNicholsDistribution<T> : ContinuousDistribution<T>,
 
     public bool IsUniform => _distribution.IsUniform;
 
-    public bool IsSymmetric => P == Numbers<T>.Half;
+    public bool IsSymmetric => P == Fractions<T>.Half;
 
     #region Characteristics
 

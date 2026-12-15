@@ -1,374 +1,347 @@
+using System.Numerics;
 using MathForge.Characteristics.Moments;
 using MathForge.Intervals;
-using MathForge.Numerical.Functions;
-using MathForge.Numerical.Functions.Specials.Beta;
+using MathForge.Numerical.Functions.Special.Beta;
+using MathForge.Numerical.Functions.Special.Gamma;
+using MathForge.Numerical.RootFinding;
+using MathForge.Numerical.Stability;
+using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
-using MathForge.Numerics.Integers;
 
 namespace MathForge.Functions.Beta;
 
-public sealed class BetaFunctions
+/// <summary>
+/// Provides numerical functions for the beta distribution.
+/// </summary>
+public sealed class BetaFunctions<T>
+	where T : IFloatingPointIeee754<T>
 {
-    private const int QuantileIterations = 1100;
+	private readonly T _logBeta;
 
-    private readonly double _logBeta;
-    private readonly double _mean;
-    private readonly double _complementaryMean;
-    private readonly double _inverseConcentration;
+	public BetaFunctions(T alpha, T beta)
+	{
+		MathArgumentException.ThrowIfNotFinite(alpha);
+		MathArgumentException.ThrowIfNegativeOrZero(alpha);
 
-    public BetaFunctions(double alpha, double beta)
-    {
-        MathArgumentException.ThrowIfNotFinite(alpha);
-        MathArgumentException.ThrowIfNegativeOrZero(alpha);
+		MathArgumentException.ThrowIfNotFinite(beta);
+		MathArgumentException.ThrowIfNegativeOrZero(beta);
 
-        MathArgumentException.ThrowIfNotFinite(beta);
-        MathArgumentException.ThrowIfNegativeOrZero(beta);
+		Alpha = alpha;
+		Beta = beta;
 
-        Alpha = alpha;
-        Beta = beta;
+		_logBeta = LogBetaFunction.Calculate(alpha, beta);
 
-        _logBeta = LogBetaFunction.Calculate(alpha, beta);
+		if (!T.IsFinite(_logBeta))
+			throw new ArithmeticException("Failed to evaluate the logarithmic beta function.");
 
-        if (!double.IsFinite(_logBeta))
-        {
-            throw new ArithmeticException("Failed to evaluate the logarithmic Beta function.");
-        }
+		Mean = RatioMath.FractionOfSum(alpha, beta);
+		ComplementaryMean = RatioMath.FractionOfSum(beta, alpha);
+		InverseConcentration = RatioMath.ReciprocalSum(alpha, beta, T.One);
+		StandardDeviation = T.Sqrt(Mean) * T.Sqrt(ComplementaryMean) * T.Sqrt(InverseConcentration);
+		Moments = CalculateMoments();
+	}
 
-        _mean = ShapeRatio(alpha, beta);
-        _complementaryMean = ShapeRatio(beta, alpha);
-        _inverseConcentration = CalculateInverseConcentration(alpha, beta);
+	public T Alpha { get; }
 
-        StandardDeviation = Math.Sqrt(_mean) * Math.Sqrt(_complementaryMean) * Math.Sqrt(_inverseConcentration);
-        Moments = CalculateMoments();
-    }
+	public T Beta { get; }
 
-    public double Alpha { get; }
+	public T Mean { get; }
 
-    public double Beta { get; }
+	public T ComplementaryMean { get; }
 
-    public double Mean => _mean;
+	public T InverseConcentration { get; }
 
-    public double ComplementaryMean => _complementaryMean;
+	public T StandardDeviation { get; }
 
-    public double InverseConcentration => _inverseConcentration;
+	public UnivariateMoments<T> Moments { get; }
 
-    public double StandardDeviation { get; }
+	public bool IsUniform => Alpha == T.One && Beta == T.One;
 
-    public UnivariateMoments<double> Moments { get; }
+	public bool IsSymmetric => Alpha == Beta;
 
-    public bool IsUniform =>
-        Alpha == 1.0 && Beta == 1.0;
+	public T InteriorMode => Alpha > T.One && Beta > T.One
+		? RatioMath.FractionOfSum(Alpha - T.One, Beta - T.One)
+		: T.NaN;
 
-    public bool IsSymmetric => Alpha == Beta;
+	public T DifferentialEntropy
+	{
+		get
+		{
+			if (IsUniform)
+				return T.Zero;
 
-    public double InteriorMode =>
-        Alpha > 1.0 && Beta > 1.0
-            ? ShapeRatio(Alpha - 1.0, Beta - 1.0)
-            : double.NaN;
+			var sum = Alpha + Beta;
 
-    public double DifferentialEntropy
-    {
-        get
-        {
-            if (IsUniform)
-                return 0.0;
+			return _logBeta
+				- (Alpha - T.One) * DigammaFunction.Calculate(Alpha)
+				- (Beta - T.One) * DigammaFunction.Calculate(Beta)
+				+ (sum - Numbers<T>.Two)
+				* DigammaFunction.Calculate(sum);
+		}
+	}
 
-            var sum = Alpha + Beta;
+	#region Probability Functions
 
-            return _logBeta
-                   - (Alpha - 1.0) * DigammaFunction.Calculate(Alpha)
-                   - (Beta - 1.0) * DigammaFunction.Calculate(Beta)
-                   + (sum - 2.0) * DigammaFunction.Calculate(sum);
-        }
-    }
+	[Pure]
+	public T ProbabilityDensity(T x)
+		=> T.Exp(LogProbabilityDensity(x));
 
-    #region Probability Functions
+	[Pure]
+	public T LogProbabilityDensity(T x)
+	{
+		if (T.IsNaN(x))
+			return T.NaN;
 
-    public double ProbabilityDensity(double x)
-    {
-        return Math.Exp(LogProbabilityDensity(x));
-    }
+		if (x < T.Zero || x > T.One)
+			return T.NegativeInfinity;
 
-    public double LogProbabilityDensity(double x)
-    {
-        if (double.IsNaN(x))
-            return double.NaN;
+		if (x == T.Zero)
+			return LogBoundaryDensity(Alpha, Beta);
 
-        if (x < 0.0 || x > 1.0)
-            return double.NegativeInfinity;
+		if (x == T.One)
+			return LogBoundaryDensity(Beta, Alpha);
 
-        if (x == 0.0)
-            return LogBoundaryDensity(Alpha, Beta);
+		if (IsUniform)
+			return T.Zero;
 
-        if (x == 1.0)
-            return LogBoundaryDensity(Beta, Alpha);
+		return (Alpha - T.One) * T.Log(x) + (Beta - T.One) * T.LogP1(-x) - _logBeta;
+	}
 
-        if (IsUniform)
-            return 0.0;
+	[Pure]
+	public T CumulativeDistribution(T x)
+	{
+		if (T.IsNaN(x))
+			return T.NaN;
 
-        return (Alpha - 1.0) * Math.Log(x)
-               + (Beta - 1.0) * double.LogP1(-x)
-               - _logBeta;
-    }
+		if (x <= T.Zero)
+			return T.Zero;
 
-    public double CumulativeDistribution(double x)
-    {
-        if (double.IsNaN(x))
-            return double.NaN;
+		if (x >= T.One)
+			return T.One;
 
-        if (x <= 0.0)
-            return 0.0;
+		return IsUniform ? x : RegularizedIncompleteBetaFunction.Calculate(x, Alpha, Beta);
+	}
 
-        if (x >= 1.0)
-            return 1.0;
+	[Pure]
+	public T LogCumulativeDistribution(T x)
+	{
+		if (T.IsNaN(x))
+			return T.NaN;
 
-        if (IsUniform)
-            return x;
+		if (x <= T.Zero)
+			return T.NegativeInfinity;
 
-        return EvaluateCdf(x, Alpha, Beta);
-    }
+		if (x >= T.One)
+			return T.Zero;
 
-    public double LogCumulativeDistribution(double x)
-    {
-        if (double.IsNaN(x))
-            return double.NaN;
+		return IsUniform ? T.Log(x) : RegularizedIncompleteBetaFunction.LogCalculate(x, Alpha, Beta);
+	}
 
-        if (x <= 0.0)
-            return double.NegativeInfinity;
+	[Pure]
+	public T Quantile(T p)
+	{
+		MathArgumentException.ThrowIfNotProbability(p);
 
-        if (x >= 1.0)
-            return 0.0;
+		if (p == T.Zero || p == T.One || IsUniform)
+			return p;
 
-        var cumulative = CumulativeDistribution(x);
+		if (IsSymmetric && p == Fractions<T>.Half)
+			return Fractions<T>.Half;
 
-        return cumulative <= 0.5
-            ? Math.Log(cumulative)
-            : double.LogP1(-SurvivalFunction(x));
-    }
+		if (p <= Fractions<T>.Half)
+		{
+			var target = T.Log(p);
+			return Bisection.LowerBoundRepresentable(x => LogCumulativeDistribution(x) >= target, T.Zero, T.One);
+		}
 
-    public double Quantile(double p)
-    {
-        MathArgumentException.ThrowIfNotFinite(p);
-        MathArgumentException.ThrowIfNotInRange(p, Interval.Closed(0.0, 1.0));
+		var logSurvival = T.LogP1(-p);
 
-        if (p == 0.0 || p == 1.0 || IsUniform)
-            return p;
+		return Bisection.LowerBoundRepresentable(x => LogSurvivalFunction(x) <= logSurvival, T.Zero, T.One);
+	}
 
-        if (IsSymmetric && p == 0.5)
-            return 0.5;
+	#endregion
 
-        return p <= 0.5
-            ? InverseCdf(p, Alpha, Beta)
-            : 1.0 - InverseCdf(1.0 - p, Beta, Alpha);
-    }
+	#region Reliability
 
-    #endregion
+	[Pure]
+	public T SurvivalFunction(T x)
+	{
+		if (T.IsNaN(x))
+			return T.NaN;
 
-    #region Reliability
+		if (x <= T.Zero)
+			return T.One;
 
-    public double SurvivalFunction(double x)
-    {
-        switch (x)
-        {
-            case Double.NaN: return double.NaN;
-            case <= 0.0: return 1.0;
-            case >= 1.0: return 0.0;
-        }
+		if (x >= T.One)
+			return T.Zero;
 
-        if (IsUniform)
-            return 1.0 - x;
+		return IsUniform ? T.One - x : RegularizedIncompleteBetaFunction.Complement(x, Alpha, Beta);
+	}
 
-        return EvaluateCdf(1.0 - x, Beta, Alpha);
-    }
+	[Pure]
+	public T LogSurvivalFunction(T x)
+	{
+		if (T.IsNaN(x))
+			return T.NaN;
 
-    public double LogSurvivalFunction(double x)
-    {
-        if (double.IsNaN(x))
-            return double.NaN;
+		if (x <= T.Zero)
+			return T.Zero;
 
-        if (x <= 0.0)
-            return 0.0;
+		if (x >= T.One)
+			return T.NegativeInfinity;
 
-        if (x >= 1.0)
-            return double.NegativeInfinity;
+		return IsUniform ? T.LogP1(-x) : RegularizedIncompleteBetaFunction.LogComplement(x, Alpha, Beta);
+	}
 
-        var survival = SurvivalFunction(x);
+	[Pure]
+	public T HazardFunction(T x)
+		=> T.Exp(LogHazardFunction(x));
 
-        return survival <= 0.5
-            ? Math.Log(survival)
-            : double.LogP1(-CumulativeDistribution(x));
-    }
+	[Pure]
+	public T LogHazardFunction(T x)
+	{
+		if (T.IsNaN(x) || x > T.One)
+			return T.NaN;
+
+		if (x < T.Zero)
+			return T.NegativeInfinity;
+
+		if (x == T.One)
+			return T.PositiveInfinity;
 
-    public double HazardFunction(double x)
-    {
-        return Math.Exp(LogHazardFunction(x));
-    }
+		return LogProbabilityDensity(x) - LogSurvivalFunction(x);
+	}
+
+	[Pure]
+	public T CumulativeHazardFunction(T x)
+		=> -LogSurvivalFunction(x);
+
+	#endregion
+
+	#region Moments
+
+	[Pure]
+	public T RawMoment(int order)
+	{
+		ArgumentOutOfRangeException.ThrowIfNegative(order);
 
-    public double LogHazardFunction(double x)
-    {
-        if (double.IsNaN(x) || x > 1.0)
-            return double.NaN;
+		switch (order)
+		{
+			case 0: return T.One;
+			case 1: return Mean;
+		}
 
-        if (x < 0.0)
-            return double.NegativeInfinity;
+		var result = Mean;
 
-        if (x == 1.0)
-            return double.PositiveInfinity;
+		for (var i = 1; i < order; i++)
+		{
+			result *= RatioMath.FractionOfSum(Alpha + T.CreateChecked(i), Beta);
 
-        return LogProbabilityDensity(x)
-               - LogSurvivalFunction(x);
-    }
+			if (result == T.Zero)
+				break;
+		}
 
-    public double CumulativeHazardFunction(double x)
-    {
-        return -LogSurvivalFunction(x);
-    }
+		return result;
+	}
 
-    #endregion
+	[Pure]
+	public T LogRawMoment(int order)
+	{
+		ArgumentOutOfRangeException.ThrowIfNegative(order);
 
-    #region Moments
+		if (order == 0)
+			return T.Zero;
 
-    private UnivariateMoments<double> CalculateMoments()
-    {
-        var p = _mean;
-        var q = _complementaryMean;
-        var f = _inverseConcentration;
+		return T.Min(T.Zero, LogBetaRatioFunction.Calculate(Alpha, Beta, T.CreateChecked(order)));
+	}
 
-        var pq = p * q;
-        var difference = p - q;
-        var variance = pq * f;
-        var skewness = 2.0 * (q - p) * Math.Sqrt(f) / ((1.0 + f) * Math.Sqrt(p) * Math.Sqrt(q));
-        var excessKurtosis = 6.0 * f * (difference * difference - pq * (1.0 + f)) / (pq * (1.0 + f) * (1.0 + 2.0 * f));
+	[Pure]
+	public T CentralMoment(int order)
+	{
+		ArgumentOutOfRangeException.ThrowIfNegative(order);
 
-        return new(p, variance, skewness, excessKurtosis);
-    }
+		return order switch
+		{
+			0 => T.One,
+			1 => T.Zero,
+			2 => Moments.Variance,
+			_ => MomentMath.CentralMoment(StandardizedMoment(order), StandardDeviation, order)
+		};
+	}
 
-    public double RawMoment(int order)
-    {
-        MathArgumentException.ThrowIfNegative(order);
+	[Pure]
+	public T StandardizedMoment(int order)
+	{
+		ArgumentOutOfRangeException.ThrowIfNegative(order);
 
-        var result = 1.0;
+		switch (order)
+		{
+			case 0: return T.One;
+			case 1: return T.Zero;
+			case 2: return T.One;
+			case 3: return Moments.Skewness;
+			case 4: return Moments.Kurtosis;
+		}
 
-        for (var i = 0; i < order; i++) 
-            result *= ShapeRatio(Alpha + i, Beta);
+		if (IsSymmetric && (order & 1) != 0)
+			return T.Zero;
 
-        return result;
-    }
+		var previous = Moments.Skewness;
+		var current = Moments.Kurtosis;
+		
+		var f = InverseConcentration;
+		var asymmetry = (ComplementaryMean - Mean) / StandardDeviation;
+		var coefficient = IsSymmetric ? T.Zero : f * asymmetry;
 
-    public double CentralMoment(int order)
-    {
-        MathArgumentException.ThrowIfNegative(order);
+		for (long n = 5; n <= order; n++)
+		{
+			var value = T.CreateChecked(n);
+			var k = value - T.One;
 
-        return order switch
-        {
-            0 => 1.0,
-            1 => 0.0,
-            2 => Moments.Variance,
-            _ => StandardizedMoment(order) * IntegerPower.Calculate(StandardDeviation, order)
-        };
-    }
+			var denominator = T.FusedMultiplyAdd(value - Numbers<T>.Two, f, T.One);
+			var next = k / denominator * T.FusedMultiplyAdd(coefficient, current, previous);
+			
+			previous = current;
+			current = next;
+		}
 
-    public double StandardizedMoment(int order)
-    {
-        MathArgumentException.ThrowIfNegative(order);
+		return current;
+	}
 
-        switch (order)
-        {
-            case 0: return 1.0;
-            case 1: return 0.0;
-            case 2: return 1.0;
-            case 3: return Moments.Skewness;
-            case 4: return Moments.Kurtosis;
-        }
+	private UnivariateMoments<T> CalculateMoments()
+	{
+		var p = Mean;
+		var q = ComplementaryMean;
+		var f = InverseConcentration;
 
-        if (IsSymmetric && (order & 1) != 0)
-            return 0.0;
+		var pq = p * q;
+		var difference = q - p;
 
-        var previous = Moments.Skewness;
-        var current = Moments.Kurtosis;
+		var variance = pq * f;
+		var correction = T.One + f;
 
-        var f = _inverseConcentration;
-        var asymmetry = (_complementaryMean - _mean) / StandardDeviation;
+		var skewness = Numbers<T>.Two * difference * T.Sqrt(f) / (correction * T.Sqrt(p) * T.Sqrt(q));
+		var excessKurtosis = Numbers<T>.Six * f * T.FusedMultiplyAdd(difference, difference, -pq * correction)
+		                     / (pq * correction * T.FusedMultiplyAdd(Numbers<T>.Two, f, T.One));
 
-        for (long n = 5; n <= order; n++)
-        {
-            var k = n - 1.0;
-            var denominator = 1.0 + (n - 2.0) * f;
+		return new UnivariateMoments<T>(p, variance, skewness, excessKurtosis);
+	}
 
-            var next = (k * previous + k * f * asymmetry * current) / denominator;
+	#endregion
 
-            previous = current;
-            current = next;
-        }
+	#region Numerical Functions
 
-        return current;
-    }
+	[Pure]
+	private static T LogBoundaryDensity(T shape, T oppositeShape)
+	{
+		if (shape < T.One)
+			return T.PositiveInfinity;
 
-    #endregion
+		if (shape > T.One)
+			return T.NegativeInfinity;
 
-    #region Numerical Functions
+		return T.Log(oppositeShape);
+	}
 
-    private static double EvaluateCdf(double x, double alpha, double beta)
-    {
-        var result = RegularizedIncompleteBetaFunction.Calculate(x, alpha, beta);
-
-        if (!double.IsFinite(result))
-            throw new ArithmeticException("Failed to evaluate the Beta CDF.");
-
-        return Math.Clamp(result, 0.0, 1.0);
-    }
-
-    private static double InverseCdf(double probability, double alpha, double beta)
-    {
-        var low = 0.0;
-        var high = 1.0;
-
-        for (var i = 0; i < QuantileIterations; i++)
-        {
-            var middle = low + (high - low) * 0.5;
-
-            if (middle == low || middle == high)
-                break;
-
-            var cumulative =
-                EvaluateCdf(middle, alpha, beta);
-
-            if (cumulative < probability)
-                low = middle;
-            else
-                high = middle;
-        }
-
-        return high;
-    }
-
-    private static double LogBoundaryDensity(double shape, double oppositeShape)
-    {
-        return shape switch
-        {
-            < 1.0 => double.PositiveInfinity,
-            > 1.0 => double.NegativeInfinity,
-            _ => Math.Log(oppositeShape)
-        };
-    }
-
-    private static double ShapeRatio(double alpha, double beta)
-    {
-        if (alpha >= beta)
-            return 1.0 / (1.0 + beta / alpha);
-
-        var ratio = alpha / beta;
-
-        return ratio / (1.0 + ratio);
-    }
-
-    private static double CalculateInverseConcentration(double alpha, double beta)
-    {
-        var maximum = Math.Max(1.0, Math.Max(alpha, beta));
-        var inverse = 1.0 / maximum;
-
-        return inverse / (alpha / maximum + beta / maximum + inverse);
-    }
-
-    #endregion
+	#endregion
 }

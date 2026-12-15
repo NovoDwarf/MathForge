@@ -13,7 +13,7 @@ using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 using MathForge.Sampling.Continuous;
 
-namespace MathForge.Distributions.Univariate.Continuous;
+namespace MathForge.Distributions.Univariate.Continuous.Beta;
 
 
 [Categories("Distributions", "Univariate", "Continuous", "Bounded")]
@@ -29,10 +29,10 @@ public sealed class BetaDistribution<T> : ContinuousDistribution<T>,
     IDifferentialEntropy<T>
     where T : IFloatingPointIeee754<T>
 {
-    private static readonly T Half = Numbers<T>.Half;
+    private static readonly T Half = Fractions<T>.Half;
     private static readonly Interval<T> SupportInterval = Interval.Closed(T.Zero, T.One);
 
-    private readonly BetaFunctions _functions;
+    private readonly BetaFunctions<T> _functions;
 
     public BetaDistribution() : this(T.One, T.One) { }
 
@@ -47,7 +47,7 @@ public sealed class BetaDistribution<T> : ContinuousDistribution<T>,
         Alpha = alpha;
         Beta = beta;
 
-        _functions = new BetaFunctions(double.CreateChecked(alpha), double.CreateChecked(beta));
+        _functions = new BetaFunctions<T>(alpha, beta);
         Moments = _functions.Moments.ConvertTo<T>();
 
         ModalSet = CalculateModalSet();
@@ -100,11 +100,7 @@ public sealed class BetaDistribution<T> : ContinuousDistribution<T>,
     public override T Sample(IRandom random)
     {
         ArgumentNullException.ThrowIfNull(random);
-
-        if (IsUniform)
-            return random.NextFloatingPoint<T>();
-
-        return BetaSampler.Sample(random, Alpha, Beta);
+        return IsUniform ? random.NextFloatingPoint<T>() : BetaSampler.Sample(random, Alpha, Beta);
     }
 
     #endregion
@@ -121,36 +117,36 @@ public sealed class BetaDistribution<T> : ContinuousDistribution<T>,
         if (IsSymmetric && p == Half)
             return Half;
 
-        return T.CreateSaturating(_functions.Quantile(double.CreateChecked(p)));
+        return T.CreateSaturating(_functions.Quantile(p));
     }
 
     public override T ProbabilityDensity(T x) 
-        => T.CreateSaturating(_functions.ProbabilityDensity(double.CreateChecked(x)));
+        => T.CreateSaturating(_functions.ProbabilityDensity(x));
 
     public override T LogProbabilityDensity(T x)
-        => T.CreateSaturating(_functions.LogProbabilityDensity(double.CreateChecked(x)));
+        => T.CreateSaturating(_functions.LogProbabilityDensity(x));
 
     public override T CumulativeDistribution(T x)
-        => T.CreateSaturating(_functions.CumulativeDistribution(double.CreateChecked(x)));
+        => T.CreateSaturating(_functions.CumulativeDistribution(x));
 
     public override T LogCumulativeDistribution(T x) 
-        => T.CreateSaturating(_functions.LogCumulativeDistribution(double.CreateChecked(x)));
+        => T.CreateSaturating(_functions.LogCumulativeDistribution(x));
 
     #endregion
 
     #region Reliability
 
     public T SurvivalFunction(T x)
-        => T.CreateSaturating(_functions.SurvivalFunction(double.CreateChecked(x)));
+        => T.CreateSaturating(_functions.SurvivalFunction(x));
 
     public T LogSurvivalFunction(T x)
-        => T.CreateSaturating(_functions.LogSurvivalFunction(double.CreateChecked(x)));
+        => T.CreateSaturating(_functions.LogSurvivalFunction(x));
 
     public T HazardFunction(T x) 
-        => T.CreateSaturating(_functions.HazardFunction(double.CreateChecked(x)));
+        => T.CreateSaturating(_functions.HazardFunction(x));
 
     public T LogHazardFunction(T x) 
-        => T.CreateSaturating(_functions.LogHazardFunction(double.CreateChecked(x)));
+        => T.CreateSaturating(_functions.LogHazardFunction(x));
 
     public T CumulativeHazardFunction(T x)
         => -LogSurvivalFunction(x);

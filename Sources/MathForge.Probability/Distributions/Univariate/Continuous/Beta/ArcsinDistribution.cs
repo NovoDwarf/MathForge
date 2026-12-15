@@ -10,7 +10,7 @@ using MathForge.Intervals;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
-namespace MathForge.Distributions.Univariate.Continuous;
+namespace MathForge.Distributions.Univariate.Continuous.Beta;
 
 [Categories("Distributions", "Univariate", "Continuous", "Bounded")]
 [UsedImplicitly]
@@ -25,7 +25,7 @@ public sealed class ArcsinDistribution<T> : ContinuousDistribution<T>,
     IDifferentialEntropy<T>
     where T : IFloatingPointIeee754<T>
 {
-    private static readonly T Half = Numbers<T>.Half;
+    private static readonly T Half = Fractions<T>.Half;
     private static readonly T Two = Numbers<T>.Two;
 
     private static readonly IReadOnlyList<T> ModeValues = Array.AsReadOnly<T>([T.Zero, T.One]);

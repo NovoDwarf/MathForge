@@ -6,14 +6,14 @@ using MathForge.Characteristics.Moments;
 using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
-using MathForge.Functions;
+using MathForge.Functions.Beta;
 using MathForge.Intervals;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 using MathForge.Sampling.Continuous;
 
-namespace MathForge.Distributions.Univariate.Continuous;
+namespace MathForge.Distributions.Univariate.Continuous.Beta;
 
 [Categories("Distributions", "Univariate", "Continuous", "Bounded")]
 [UsedImplicitly]
@@ -30,7 +30,7 @@ public sealed class GeneralizedBetaFirstKindDistribution<T> : ContinuousDistribu
 {
     private static readonly T Two = Numbers<T>.Two;
 
-    private readonly GeneralizedBetaFirstKindFunctions _functions;
+    private readonly GeneralizedBetaFirstKindFunctions<T> _functions;
 
     public GeneralizedBetaFirstKindDistribution() : this(Two, Two, T.One, T.One) { }
 
@@ -53,7 +53,7 @@ public sealed class GeneralizedBetaFirstKindDistribution<T> : ContinuousDistribu
         P = p;
         Scale = scale;
 
-        _functions = new GeneralizedBetaFirstKindFunctions(double.CreateChecked(alpha), double.CreateChecked(beta), double.CreateChecked(p), double.CreateChecked(scale));
+        _functions = new GeneralizedBetaFirstKindFunctions<T>(alpha, beta, p, scale);
         Moments = _functions.Moments.ConvertTo<T>();
 
         Support = Interval.Closed(T.Zero, Scale);
@@ -113,11 +113,7 @@ public sealed class GeneralizedBetaFirstKindDistribution<T> : ContinuousDistribu
     public override T Sample(IRandom random)
     {
         ArgumentNullException.ThrowIfNull(random);
-
-        if (IsUniform)
-            return Scale * random.NextFloatingPoint<T>();
-
-        return GeneralizedBetaFirstKindSampler.Sample(random, Alpha, Beta, P, Scale);
+        return IsUniform ? Scale * random.NextFloatingPoint<T>() : GeneralizedBetaFirstKindSampler.Sample(random, Alpha, Beta, P, Scale);
     }
 
     #endregion
@@ -137,36 +133,36 @@ public sealed class GeneralizedBetaFirstKindDistribution<T> : ContinuousDistribu
         if (IsUniform)
             return Scale * p;
 
-        return T.CreateSaturating(_functions.Quantile(double.CreateChecked(p)));
+        return T.CreateSaturating(_functions.Quantile(p));
     }
 
     public override T ProbabilityDensity(T x) 
-        => T.CreateSaturating(_functions.ProbabilityDensity(double.CreateChecked(x)));
+        => T.CreateSaturating(_functions.ProbabilityDensity(x));
 
     public override T LogProbabilityDensity(T x)
-        => T.CreateSaturating(_functions.LogProbabilityDensity(double.CreateChecked(x)));
+        => T.CreateSaturating(_functions.LogProbabilityDensity(x));
 
     public override T CumulativeDistribution(T x) 
-        => T.CreateSaturating(_functions.CumulativeDistribution(double.CreateChecked(x)));
+        => T.CreateSaturating(_functions.CumulativeDistribution(x));
 
     public override T LogCumulativeDistribution(T x) 
-        => T.CreateSaturating(_functions.LogCumulativeDistribution(double.CreateChecked(x)));
+        => T.CreateSaturating(_functions.LogCumulativeDistribution(x));
 
     #endregion
 
     #region Reliability
 
     public T SurvivalFunction(T x) 
-        => T.CreateSaturating(_functions.SurvivalFunction(double.CreateChecked(x)));
+        => T.CreateSaturating(_functions.SurvivalFunction(x));
 
     public T LogSurvivalFunction(T x) 
-        => T.CreateSaturating(_functions.LogSurvivalFunction(double.CreateChecked(x)));
+        => T.CreateSaturating(_functions.LogSurvivalFunction(x));
 
     public T HazardFunction(T x) 
-        => T.CreateSaturating(_functions.HazardFunction(double.CreateChecked(x)));
+        => T.CreateSaturating(_functions.HazardFunction(x));
 
     public T LogHazardFunction(T x) 
-        => T.CreateSaturating(_functions.LogHazardFunction(double.CreateChecked(x)));
+        => T.CreateSaturating(_functions.LogHazardFunction(x));
 
     public T CumulativeHazardFunction(T x) 
         => -LogSurvivalFunction(x);
