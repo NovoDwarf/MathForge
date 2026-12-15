@@ -25,11 +25,11 @@ public static class LookupTableTransformer
 
 	public static byte[] CreateInverseMap(ReadOnlySpan<byte> map)
 	{
-		MathArgumentException.ThrowIfNotEquals(map.Length, BitConstants.Range8, nameof(map), "Invalid substitution map length.");
+		MathArgumentException.ThrowIfNotEquals(map.Length, Bits.Cardinality8, nameof(map), "Invalid substitution map length.");
 		
-		var inverse = new byte[BitConstants.Range8];
+		var inverse = new byte[Bits.Cardinality8];
 
-		Span<ulong> bitmap = stackalloc ulong[BitConstants.Range8 / BitConstants.Bits64];
+		Span<ulong> bitmap = stackalloc ulong[Bits.Cardinality8 / Bits.Bits64];
 
 		bitmap.Clear();
 
@@ -47,8 +47,8 @@ public static class LookupTableTransformer
 
 	public static bool TrySetBit(Span<ulong> bitmap, byte value)
 	{
-		var index = value >> BitConstants.Shift64;
-		var mask = 1UL << (value & (BitConstants.Bits64 - 1));
+		var index = value >> Bits.Log2Bits64;
+		var mask = 1UL << (value & (Bits.Bits64 - 1));
 
 		ref var word = ref bitmap[index];
 

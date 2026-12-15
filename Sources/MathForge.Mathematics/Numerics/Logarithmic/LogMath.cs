@@ -141,6 +141,25 @@ public static class LogMath
 		return x + T.LogP1(-T.Exp(-x));
 	}
 	
+	/// <summary>
+	/// Calculates log(log(1 + exp(x))) without unnecessary
+	/// overflow or underflow.
+	/// </summary>
+	[Pure]
+	public static T LogLogP1Exp<T>(T x) where T : IFloatingPointIeee754<T>
+	{
+		if (T.IsNaN(x))
+			return T.NaN;
+
+		if (T.IsInfinity(x))
+			return x;
+
+		if (x <= T.Log(Floats<T>.MachineEpsilon))
+			return x;
+
+		return T.Log(Softplus(x));
+	}
+	
 	public static T LogRatio<T>(T numerator, T denominator) where T : IFloatingPointIeee754<T>
 	{
 		if (T.IsNaN(numerator) || T.IsNaN(denominator) || numerator < T.Zero || denominator <= T.Zero)

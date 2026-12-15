@@ -1,6 +1,7 @@
 using System.Numerics;
 using JetBrains.Annotations;
 using MathForge.Geometry.Primitives;
+using MathForge.LinearAlgebra.Vectors;
 using MathForge.Graphics.Drawings.Abstractions.Clippers;
 
 namespace MathForge.Graphics.Drawings.Clippers;

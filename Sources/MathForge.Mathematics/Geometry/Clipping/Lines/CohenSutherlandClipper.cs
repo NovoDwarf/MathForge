@@ -51,8 +51,9 @@ public sealed class CohenSutherlandClipper<T> : ILineClipper<T>
 			var replaceStart = code0 != OutCode.Inside;
 			var code = replaceStart ? code0 : code1;
 
-			var a = replaceStart ? start : end;
-			var b = replaceStart ? end : start;
+			// Use the original segment to avoid accumulating rounding errors at the second boundary.
+			var a = replaceStart ? line.Start : line.End;
+			var b = replaceStart ? line.End : line.Start;
 
 			T x;
 			T y;
