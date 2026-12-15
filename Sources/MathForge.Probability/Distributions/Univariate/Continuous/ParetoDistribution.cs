@@ -7,6 +7,7 @@ using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
 using MathForge.Functions;
+using MathForge.Functions.PowerLaw;
 using MathForge.Intervals;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;

@@ -23,7 +23,7 @@ public sealed class CauchyDistribution<T> : ContinuousDistribution<T>,
     IDifferentialEntropy<T>
     where T : IFloatingPointIeee754<T>
 {
-    private static readonly T Half = Numbers<T>.Half;
+    private static readonly T Half = Fractions<T>.Half;
     private static readonly T Two = Numbers<T>.Two;
     private static readonly T Four = Numbers<T>.Four;
 

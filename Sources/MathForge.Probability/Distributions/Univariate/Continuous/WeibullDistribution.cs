@@ -7,6 +7,7 @@ using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
 using MathForge.Functions;
+using MathForge.Functions.Weibull;
 using MathForge.Intervals;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
@@ -29,10 +30,10 @@ public sealed partial class WeibullDistribution<T>
       ICumulants<T>
     where T : IFloatingPointIeee754<T>
 {
-    private static readonly T Half = Numbers<T>.Half;
+    private static readonly T Half = Fractions<T>.Half;
     private static readonly Interval<T> SupportInterval = Interval.ClosedOpen(T.Zero, T.PositiveInfinity);
 
-    private readonly WeibullDistributionFunctions _functions;
+    private readonly WeibullFunctions<T> _functions;
 
     public WeibullDistribution() : this(T.One, T.One) { }
 
@@ -47,7 +48,7 @@ public sealed partial class WeibullDistribution<T>
         Shape = shape;
         Scale = scale;
 
-        _functions = new WeibullDistributionFunctions(double.CreateChecked(shape), double.CreateChecked(scale));
+        _functions = new WeibullFunctions<T>(shape, scale);
 
         Moments = _functions.Moments.ConvertTo<T>();
         ModalSet = new SingletonModalSet<T>(T.CreateSaturating(_functions.Mode));
@@ -102,7 +103,6 @@ public sealed partial class WeibullDistribution<T>
     public override T Sample(IRandom random)
     {
         ArgumentNullException.ThrowIfNull(random);
-
         return WeibullSampler.Sample(random, Shape, Scale);
     }
 
@@ -123,100 +123,68 @@ public sealed partial class WeibullDistribution<T>
         if (p == Half)
             return Median;
 
-        return T.CreateSaturating(_functions.Quantile(double.CreateChecked(p)));
+        return T.CreateSaturating(_functions.Quantile(p));
     }
 
-    public override T ProbabilityDensity(T x)
-    {
-        return T.CreateSaturating(_functions.ProbabilityDensity(double.CreateChecked(x)));
-    }
+    public override T ProbabilityDensity(T x) 
+        => T.CreateSaturating(_functions.ProbabilityDensity(x));
 
     public override T LogProbabilityDensity(T x)
-    {
-        return T.CreateSaturating(_functions.LogProbabilityDensity(double.CreateChecked(x)));
-    }
+        => T.CreateSaturating(_functions.LogProbabilityDensity(x));
 
     public override T CumulativeDistribution(T x)
-    {
-        return T.CreateSaturating(_functions.CumulativeDistribution(double.CreateChecked(x)));
-    }
+        => T.CreateSaturating(_functions.CumulativeDistribution(x));
 
-    public T LogCumulativeDistribution(T x)
-    {
-        return T.CreateSaturating(_functions.LogCumulativeDistribution(double.CreateChecked(x)));
-    }
+    public override T LogCumulativeDistribution(T x)
+        => T.CreateSaturating(_functions.LogCumulativeDistribution(x));
 
     #endregion
 
     #region Reliability
 
-    public T SurvivalFunction(T x)
-    {
-        return T.CreateSaturating(_functions.SurvivalFunction(double.CreateChecked(x)));
-    }
+    public T SurvivalFunction(T x) 
+        => T.CreateSaturating(_functions.SurvivalFunction(x));
 
-    public T LogSurvivalFunction(T x)
-    {
-        return T.CreateSaturating(_functions.LogSurvivalFunction(double.CreateChecked(x)));
-    }
+    public T LogSurvivalFunction(T x) 
+        => T.CreateSaturating(_functions.LogSurvivalFunction(x));
 
-    public T HazardFunction(T x)
-    {
-        return T.CreateSaturating(_functions.HazardFunction(double.CreateChecked(x)));
-    }
+    public T HazardFunction(T x) 
+        => T.CreateSaturating(_functions.HazardFunction(x));
 
-    public T LogHazardFunction(T x)
-    {
-        return T.CreateSaturating(_functions.LogHazardFunction(double.CreateChecked(x)));
-    }
+    public T LogHazardFunction(T x) 
+        => T.CreateSaturating(_functions.LogHazardFunction(x));
 
-    public T CumulativeHazardFunction(T x)
-    {
-        return T.CreateSaturating(_functions.CumulativeHazardFunction(double.CreateChecked(x)));
-    }
+    public T CumulativeHazardFunction(T x) 
+        => T.CreateSaturating(_functions.CumulativeHazardFunction(x));
 
     #endregion
 
     #region Moments
 
-    public T RawMoment(int order)
-    {
-        return T.CreateSaturating(_functions.RawMoment(order));
-    }
+    public T RawMoment(int order) 
+        => T.CreateSaturating(_functions.RawMoment(order));
 
     public T CentralMoment(int order)
-    {
-        return T.CreateSaturating(_functions.CentralMoment(order));
-    }
+        => T.CreateSaturating(_functions.CentralMoment(order));
 
-    public T StandardizedMoment(int order)
-    {
-        return T.CreateSaturating(_functions.StandardizedMoment(order));
-    }
+    public T StandardizedMoment(int order) 
+        => T.CreateSaturating(_functions.StandardizedMoment(order));
 
     public T Cumulant(int order)
-    {
-        return T.CreateSaturating(_functions.Cumulant(order));
-    }
+        => T.CreateSaturating(_functions.Cumulant(order));
 
     #endregion
 
     #region Equality
 
     public override string ToString()
-    {
-        return $"Weibull Distribution [Shape = {Shape}, Scale = {Scale}]";
-    }
+        => $"Weibull Distribution [Shape = {Shape}, Scale = {Scale}]";
 
     public override bool Equals(object? obj)
-    {
-        return obj is WeibullDistribution<T> other && Shape.Equals(other.Shape) && Scale.Equals(other.Scale);
-    }
+        => obj is WeibullDistribution<T> other && Shape.Equals(other.Shape) && Scale.Equals(other.Scale);
 
-    public override int GetHashCode()
-    {
-        return HashCode.Combine(typeof(WeibullDistribution<T>), Shape, Scale);
-    }
+    public override int GetHashCode() 
+        => HashCode.Combine(typeof(WeibullDistribution<T>), Shape, Scale);
 
     #endregion
 }

@@ -25,7 +25,7 @@ public sealed partial class LevyDistribution<T>
       IDifferentialEntropy<T>
     where T : IFloatingPointIeee754<T>
 {
-    private static readonly T Half = Numbers<T>.Half;
+    private static readonly T Half = Fractions<T>.Half;
 
     private readonly LevyFunctions _functions;
 

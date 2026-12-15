@@ -30,7 +30,7 @@ public sealed partial class TriangularDistribution<T>
       ICumulants<T>
     where T : IFloatingPointIeee754<T>
 {
-    private static readonly T Half = Numbers<T>.Half;
+    private static readonly T Half = Fractions<T>.Half;
 
     private readonly TriangularFunctions _functions;
 

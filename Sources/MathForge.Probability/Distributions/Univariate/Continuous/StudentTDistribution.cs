@@ -29,7 +29,7 @@ public sealed partial class StudentTDistribution<T>
       ICumulants<T>
     where T : IFloatingPointIeee754<T>
 {
-    private static readonly T Half = Numbers<T>.Half;
+    private static readonly T Half = Fractions<T>.Half;
     private static readonly T Two = Numbers<T>.Two;
     private static readonly T Three = Numbers<T>.Three;
     private static readonly T Four = Numbers<T>.Four;

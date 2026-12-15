@@ -7,6 +7,7 @@ using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
 using MathForge.Functions;
+using MathForge.Functions.Wigner;
 using MathForge.Intervals;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
@@ -29,7 +30,7 @@ public sealed partial class WignerSemicircleDistribution<T>
       ICumulants<T>
     where T : IFloatingPointIeee754<T>
 {
-    private static readonly T Half = Numbers<T>.Half;
+    private static readonly T Half = Fractions<T>.Half;
     private static readonly IModalSet<T> ZeroModalSet = new SingletonModalSet<T>(T.Zero);
 
     private readonly WignerSemicircleDistributionFunctions _functions;
