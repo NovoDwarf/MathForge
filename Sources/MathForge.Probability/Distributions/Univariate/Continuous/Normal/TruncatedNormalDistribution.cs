@@ -1,5 +1,6 @@
 ﻿using System.Numerics;
 using MathForge.Characteristics.Entropy;
+using MathForge.Characteristics.GeneratingFunctions;
 using MathForge.Characteristics.Modality;
 using MathForge.Characteristics.Modality.Sets;
 using MathForge.Characteristics.Moments;
@@ -13,10 +14,11 @@ using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 using MathForge.Sampling.Continuous;
 
-namespace MathForge.Distributions.Univariate.Continuous;
+namespace MathForge.Distributions.Univariate.Continuous.Normal;
 
-[Categories("Distributions", "Univariate", "Continuous", "Semibounded")]
-public sealed partial class LogNormalDistribution<T> : ContinuousDistribution<T>,
+[Categories("Distributions", "Univariate", "Continuous", "Truncated")]
+public sealed partial class TruncatedNormalDistribution<T>
+    : ContinuousDistribution<T>,
       IUnivariateMoments<T>,
       IRawMoments<T>,
       ICentralMoments<T>,
@@ -25,49 +27,80 @@ public sealed partial class LogNormalDistribution<T> : ContinuousDistribution<T>
       IModalDistribution<T>,
       IHazardFunction<T>,
       IDifferentialEntropy<T>,
+      ILogMomentGeneratingFunction<T>,
       ICumulants<T>
     where T : IFloatingPointIeee754<T>
 {
-    private static readonly T Half = Numbers<T>.Half;
-    private static readonly Interval<T> SupportInterval = Interval.ClosedOpen(T.Zero, T.PositiveInfinity);
+    private static readonly T Half = Fractions<T>.Half;
 
-    private readonly LogNormalFunctions _functions;
+    private readonly TruncatedNormalFunctions _functions;
 
-    public LogNormalDistribution() : this(T.Zero, T.One) { }
+    public TruncatedNormalDistribution() : this(T.Zero, T.One, T.Zero, T.One) { }
 
-    public LogNormalDistribution(T location, T scale)
+    public TruncatedNormalDistribution(T location, T scale, T minimum, T maximum)
     {
         MathArgumentException.ThrowIfNotFinite(location);
 
         MathArgumentException.ThrowIfNotFinite(scale);
         MathArgumentException.ThrowIfNegativeOrZero(scale);
 
+        MathArgumentException.ThrowIfIsNaN(minimum);
+        MathArgumentException.ThrowIfIsNaN(maximum);
+        MathArgumentException.ThrowIfLessThanOrEqual(maximum, minimum);
+
         Location = location;
         Scale = scale;
 
-        _functions = new LogNormalFunctions(double.CreateChecked(location), double.CreateChecked(scale));
+        Minimum = minimum;
+        Maximum = maximum;
+
+        _functions = new TruncatedNormalFunctions(
+            double.CreateChecked(location),
+            double.CreateChecked(scale),
+            double.CreateChecked(minimum),
+            double.CreateChecked(maximum));
 
         Moments = _functions.Moments.ConvertTo<T>();
-        ModalSet = new SingletonModalSet<T>(T.CreateSaturating(_functions.Mode));
+
+        Support = CreateSupport();
+        ModalSet = new SingletonModalSet<T>(Mode);
     }
 
     public T Location { get; }
 
     public T Scale { get; }
 
+    public T Minimum { get; }
+
+    public T Maximum { get; }
+
+    public T Alpha => T.CreateSaturating(_functions.Alpha);
+
+    public T Beta => T.CreateSaturating(_functions.Beta);
+
+    public T Normalization => T.CreateSaturating(_functions.Normalization);
+
+    public T LogNormalization => T.CreateSaturating(_functions.LogNormalization);
+
+    public bool IsLowerBounded => T.IsFinite(Minimum);
+
+    public bool IsUpperBounded => T.IsFinite(Maximum);
+
+    public bool IsBounded => IsLowerBounded && IsUpperBounded;
+
+    public bool IsUntruncated => !IsLowerBounded && !IsUpperBounded;
+
     public bool IsStandard => Location == T.Zero && Scale == T.One;
+
+    public bool IsSymmetric => _functions.IsSymmetric;
 
     #region Characteristics
 
-    public T Minimum => T.Zero;
-
-    public T Maximum => T.PositiveInfinity;
-
     public T Mean => Moments.Mean;
 
-    public override T Median => T.CreateSaturating(_functions.Median);
+    public override T Median => IsSymmetric ? Location : Quantile(Half);
 
-    public T Mode => T.CreateSaturating(_functions.Mode);
+    public T Mode => T.Clamp(Location, Minimum, Maximum);
 
     public T Variance => Moments.Variance;
 
@@ -79,17 +112,11 @@ public sealed partial class LogNormalDistribution<T> : ContinuousDistribution<T>
 
     public T Kurtosis => Moments.Kurtosis;
 
-    public T GeometricMean => Median;
-
-    public T GeometricStandardDeviation => T.CreateSaturating(_functions.GeometricStandardDeviation);
-
-    public T HarmonicMean => T.CreateSaturating(_functions.HarmonicMean);
-
     public T DifferentialEntropy => T.CreateSaturating(_functions.DifferentialEntropy);
 
     public UnivariateMoments<T> Moments { get; }
 
-    public Interval<T> Support => SupportInterval;
+    public Interval<T> Support { get; }
 
     public IModalSet<T> ModalSet { get; }
 
@@ -103,7 +130,9 @@ public sealed partial class LogNormalDistribution<T> : ContinuousDistribution<T>
     {
         ArgumentNullException.ThrowIfNull(random);
 
-        return LogNormalSampler.Sample(random, Location, Scale);
+        var p = UniformSampler.NextOpenUnit(random);
+
+        return T.CreateSaturating(_functions.Quantile(p));
     }
 
     #endregion
@@ -120,16 +149,15 @@ public sealed partial class LogNormalDistribution<T> : ContinuousDistribution<T>
         if (p == T.One)
             return Maximum;
 
-        if (p == Half)
-            return Median;
+        if (IsSymmetric && p == Half)
+            return Location;
 
         return T.CreateSaturating(_functions.Quantile(double.CreateChecked(p)));
     }
 
     public override T ProbabilityDensity(T x)
     {
-        return T.CreateSaturating(
-            _functions.ProbabilityDensity(double.CreateChecked(x)));
+        return T.CreateSaturating(_functions.ProbabilityDensity(double.CreateChecked(x)));
     }
 
     public override T LogProbabilityDensity(T x)
@@ -202,23 +230,71 @@ public sealed partial class LogNormalDistribution<T> : ContinuousDistribution<T>
 
     #endregion
 
+    #region Generating Functions
+
+    public T MomentGeneratingFunction(T t)
+    {
+        return T.CreateSaturating(_functions.MomentGeneratingFunction(double.CreateChecked(t)));
+    }
+
+    public T LogMomentGeneratingFunction(T t)
+    {
+        return T.CreateSaturating(_functions.LogMomentGeneratingFunction(double.CreateChecked(t)));
+    }
+
+    #endregion
+
+    #region Transformations
+
+    public T Standardize(T x)
+    {
+        return T.CreateSaturating(_functions.Standardize(double.CreateChecked(x)));
+    }
+
+    public T Destandardize(T z)
+    {
+        return T.CreateSaturating(_functions.Destandardize(double.CreateChecked(z)));
+    }
+
+    #endregion
+
+    #region Support
+
+    private Interval<T> CreateSupport()
+    {
+        if (IsBounded)
+            return Interval.Closed(Minimum, Maximum);
+
+        if (IsLowerBounded)
+            return Interval.ClosedOpen(Minimum, Maximum);
+
+        if (IsUpperBounded)
+            return Interval.OpenClosed(Minimum, Maximum);
+
+        return Interval.Open(Minimum, Maximum);
+    }
+
+    #endregion
+
     #region Equality
 
     public override string ToString()
     {
-        return $"LogNormal Distribution [Location = {Location}, Scale = {Scale}]";
+        return $"Truncated Normal Distribution [Location = {Location}, Scale = {Scale}, Min = {Minimum}, Max = {Maximum}]";
     }
 
     public override bool Equals(object? obj)
     {
-        return obj is LogNormalDistribution<T> other
+        return obj is TruncatedNormalDistribution<T> other
                && Location.Equals(other.Location)
-               && Scale.Equals(other.Scale);
+               && Scale.Equals(other.Scale)
+               && Minimum.Equals(other.Minimum)
+               && Maximum.Equals(other.Maximum);
     }
 
     public override int GetHashCode()
     {
-        return HashCode.Combine(typeof(LogNormalDistribution<T>), Location, Scale);
+        return HashCode.Combine(typeof(TruncatedNormalDistribution<T>), Location, Scale, Minimum, Maximum);
     }
 
     #endregion

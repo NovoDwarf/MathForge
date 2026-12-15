@@ -1,4 +1,4 @@
-﻿namespace MathForge.Distributions.Univariate.Continuous;
+﻿namespace MathForge.Distributions.Univariate.Continuous.Normal;
 
 public class NormalLogitDistribution
 {
