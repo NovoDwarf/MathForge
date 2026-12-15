@@ -2,12 +2,12 @@
 
 ## Overview
 
-Drawing, clipping, and image primitives built on MathForge types.
+Drawing and image primitives built on MathForge geometry.
 
 ## Features
 
 - `ColorF` and `RgbaBitmap` represent colors and channel-based images.
-- Line and circle rasterizers, clippers, and fill algorithms are available.
+- Line and circle rasterizers and fill algorithms are available. Geometry and clipping live in [MathForge.Mathematics](../MathForge.Mathematics/Geometry).
 - Some graphics types are still under development.
 
 ## Usage
