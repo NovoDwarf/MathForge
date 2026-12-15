@@ -5,17 +5,17 @@ using MathForge.Characteristics.GeneratingFunctions;
 using MathForge.Characteristics.Modality;
 using MathForge.Characteristics.Modality.Sets;
 using MathForge.Characteristics.Moments;
-using MathForge.Characteristics.Quantilies;
+using MathForge.Characteristics.Quantiles;
 using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
-using MathForge.Functions;
+using MathForge.Functions.Uniform;
 using MathForge.Intervals;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 
-namespace MathForge.Distributions.Univariate.Continuous;
+namespace MathForge.Distributions.Univariate.Continuous.Uniform;
 
 [Categories("Distributions", "Univariate", "Continuous", "Bounded")]
 public sealed partial class UniformDistribution<T>
@@ -34,7 +34,7 @@ public sealed partial class UniformDistribution<T>
       ICumulants<T>
     where T : IFloatingPointIeee754<T>
 {
-    private static readonly T Half = Numbers<T>.Half;
+    private static readonly T Half = Fractions<T>.Half;
 
     private readonly UniformFunctions _functions;
 

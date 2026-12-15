@@ -6,14 +6,14 @@ using MathForge.Characteristics.Moments;
 using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
-using MathForge.Functions;
+using MathForge.Functions.Uniform;
 using MathForge.Intervals;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
-using MathForge.Sampling;
+using MathForge.Sampling.Continuous;
 
-namespace MathForge.Distributions.Univariate.Continuous;
+namespace MathForge.Distributions.Univariate.Continuous.Uniform;
 
 [Categories("Distributions", "Univariate", "Continuous", "Bounded")]
 [UsedImplicitly]
@@ -29,7 +29,7 @@ public sealed class IrwinHallDistribution<T> : ContinuousDistribution<T>,
     ICumulants<T>
     where T : IFloatingPointIeee754<T>
 {
-    private static readonly T Half = Numbers<T>.Half;
+    private static readonly T Half = Fractions<T>.Half;
 
     private readonly IrwinHallFunctions _functions;
 
