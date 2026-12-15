@@ -1,7 +1,7 @@
-﻿using MathForge.Numerics.Exceptions;
-using MathForge.Core;
+﻿using MathForge.Core;
 using MathForge.Core.Attributes;
-using MathForge.Numerical.Functions.Specials.Gamma;
+using MathForge.Numerical.Functions.Special.Gamma;
+using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 
 namespace MathForge.Distributions.Multivariate.Continuous;
