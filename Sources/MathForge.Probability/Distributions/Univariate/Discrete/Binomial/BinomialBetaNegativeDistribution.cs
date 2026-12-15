@@ -1,6 +1,6 @@
 ﻿using MathForge.Core.Attributes;
 
-namespace MathForge.Distributions.Univariate.Discrete;
+namespace MathForge.Distributions.Univariate.Discrete.Binomial;
 
 [Categories("Distributions", "Univariate", "Discrete", "Infinite")]
 public partial class BinomialBetaNegativeDistribution

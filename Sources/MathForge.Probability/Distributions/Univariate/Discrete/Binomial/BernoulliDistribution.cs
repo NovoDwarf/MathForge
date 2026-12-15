@@ -7,16 +7,15 @@ using MathForge.Characteristics.Moments;
 using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
-using MathForge.Functions;
 using MathForge.Functions.Binomial;
 using MathForge.Intervals;
-using MathForge.LinearAlgebra.Vectors;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 using MathForge.Sampling.Discrete;
+using MathForge.Sampling.Discrete.Binomial;
 
-namespace MathForge.Distributions.Univariate.Discrete;
+namespace MathForge.Distributions.Univariate.Discrete.Binomial;
 
 [Categories("Distributions", "Univariate", "Discrete", "Finite")]
 public sealed partial class BernoulliDistribution<TInteger, TReal>
@@ -36,7 +35,7 @@ public sealed partial class BernoulliDistribution<TInteger, TReal>
     where TInteger : IBinaryInteger<TInteger>
     where TReal : IFloatingPointIeee754<TReal>
 {
-    private static readonly TReal Half = Numbers<TReal>.Half;
+    private static readonly TReal Half = Fractions<TReal>.Half;
 
     private static readonly IModalSet<TInteger> ZeroModalSet = new SingletonModalSet<TInteger>(TInteger.Zero);
     private static readonly IModalSet<TInteger> OneModalSet = new SingletonModalSet<TInteger>(TInteger.One);
@@ -49,7 +48,7 @@ public sealed partial class BernoulliDistribution<TInteger, TReal>
     public BernoulliDistribution(TReal probability)
     {
         MathArgumentException.ThrowIfNotFinite(probability);
-        MathArgumentException.ThrowIfNotInRange(probability, Interval<TReal>.Normalized);
+        MathArgumentException.ThrowIfNotInRange(probability, Interval.Normalized<TReal>());
 
         Probability = probability;
 

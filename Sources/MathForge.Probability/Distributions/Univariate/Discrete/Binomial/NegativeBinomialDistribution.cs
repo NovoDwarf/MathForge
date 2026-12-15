@@ -1,6 +1,6 @@
 ﻿using System.Numerics;
 
-namespace MathForge.Distributions.Univariate.Discrete;
+namespace MathForge.Distributions.Univariate.Discrete.Binomial;
 
 public class NegativeBinomialDistribution<TInteger, TReal> : DiscreteDistribution<TInteger, TReal>
 	where TInteger : IBinaryInteger<TInteger> 
