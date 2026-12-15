@@ -7,295 +7,324 @@ using MathForge.Characteristics.Moments;
 using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
-using MathForge.Functions.Normal;
 using MathForge.Intervals;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
-using MathForge.Sampling.Continuous;
+using MathForge.Sampling;
 
 namespace MathForge.Distributions.Univariate.Continuous.Normal;
 
+/// <summary>Represents a normal variable conditioned to lie between two bounds.</summary>
+/// <typeparam name="T">The floating-point type used in calculations.</typeparam>
 [Categories("Distributions", "Univariate", "Continuous", "Truncated")]
-public sealed partial class TruncatedNormalDistribution<T>
-    : ContinuousDistribution<T>,
-      IUnivariateMoments<T>,
-      IRawMoments<T>,
-      ICentralMoments<T>,
-      IStandardizedMoments<T>,
-      IIntervalSupport<T>,
-      IModalDistribution<T>,
-      IHazardFunction<T>,
-      IDifferentialEntropy<T>,
-      ILogMomentGeneratingFunction<T>,
-      ICumulants<T>
-    where T : IFloatingPointIeee754<T>
+public sealed class TruncatedNormalDistribution<T> :
+	ContinuousDistribution<T>,
+	IUnivariateMoments<T>,
+	IRawMoments<T>,
+	ICentralMoments<T>,
+	IStandardizedMoments<T>,
+	IIntervalSupport<T>,
+	IModalDistribution<T>,
+	IHazardFunction<T>,
+	IDifferentialEntropy<T>,
+	ILogMomentGeneratingFunction<T>,
+	ICumulants<T>
+	where T : IFloatingPointIeee754<T>
 {
-    private static readonly T Half = Fractions<T>.Half;
+	private static readonly T Half = Fractions<T>.Half;
+	
+	private readonly TruncatedNormalFunctions _functions;
+	
+	/// <summary>Initializes the default parameters.</summary>
+	public TruncatedNormalDistribution() : this(T.Zero, T.One, T.Zero, T.One) { }
 
-    private readonly TruncatedNormalFunctions _functions;
+	/// <summary>Initializes a normal variable conditioned to lie between two bounds.</summary>
+	public TruncatedNormalDistribution(T location, T scale, T minimum, T maximum)
+	{
+		MathArgumentException.ThrowIfNotFinite(location);
 
-    public TruncatedNormalDistribution() : this(T.Zero, T.One, T.Zero, T.One) { }
+		MathArgumentException.ThrowIfNotFinite(scale);
+		MathArgumentException.ThrowIfNegativeOrZero(scale);
 
-    public TruncatedNormalDistribution(T location, T scale, T minimum, T maximum)
-    {
-        MathArgumentException.ThrowIfNotFinite(location);
+		MathArgumentException.ThrowIfIsNaN(minimum);
+		MathArgumentException.ThrowIfIsNaN(maximum);
+		MathArgumentException.ThrowIfLessThanOrEqual(maximum, minimum);
 
-        MathArgumentException.ThrowIfNotFinite(scale);
-        MathArgumentException.ThrowIfNegativeOrZero(scale);
+		Location = location;
+		Scale = scale;
 
-        MathArgumentException.ThrowIfIsNaN(minimum);
-        MathArgumentException.ThrowIfIsNaN(maximum);
-        MathArgumentException.ThrowIfLessThanOrEqual(maximum, minimum);
+		Minimum = minimum;
+		Maximum = maximum;
 
-        Location = location;
-        Scale = scale;
+		_functions = new TruncatedNormalFunctions(
+			double.CreateChecked(location),
+			double.CreateChecked(scale),
+			double.CreateChecked(minimum),
+			double.CreateChecked(maximum));
 
-        Minimum = minimum;
-        Maximum = maximum;
+		Moments = _functions.Moments.ConvertTo<T>();
 
-        _functions = new TruncatedNormalFunctions(
-            double.CreateChecked(location),
-            double.CreateChecked(scale),
-            double.CreateChecked(minimum),
-            double.CreateChecked(maximum));
+		Support = CreateSupport();
+		ModalSet = new SingletonModalSet<T>(Mode);
+	}
 
-        Moments = _functions.Moments.ConvertTo<T>();
+	/// <summary>The location parameter.</summary>
+	public T Location { get; }
 
-        Support = CreateSupport();
-        ModalSet = new SingletonModalSet<T>(Mode);
-    }
+	/// <summary>The scale parameter.</summary>
+	public T Scale { get; }
 
-    public T Location { get; }
+	/// <summary>The first shape parameter.</summary>
+	public T Alpha => T.CreateSaturating(_functions.Alpha);
 
-    public T Scale { get; }
+	/// <summary>The second shape parameter.</summary>
+	public T Beta => T.CreateSaturating(_functions.Beta);
 
-    public T Minimum { get; }
+	/// <summary>The natural logarithm of the normalizing factor.</summary>
+	public T LogNormalization => T.CreateSaturating(_functions.LogNormalization);
+	
+	#region Classification
 
-    public T Maximum { get; }
+	/// <summary>Whether the lower bound is finite.</summary>
+	public bool IsLowerBounded => T.IsFinite(Minimum);
 
-    public T Alpha => T.CreateSaturating(_functions.Alpha);
+	/// <summary>Whether the upper bound is finite.</summary>
+	public bool IsUpperBounded => T.IsFinite(Maximum);
 
-    public T Beta => T.CreateSaturating(_functions.Beta);
+	/// <summary>Whether the support has finite bounds.</summary>
+	public bool IsBounded => IsLowerBounded && IsUpperBounded;
 
-    public T Normalization => T.CreateSaturating(_functions.Normalization);
+	/// <summary>Whether neither tail is truncated.</summary>
+	public bool IsUntruncated => !IsLowerBounded && !IsUpperBounded;
 
-    public T LogNormalization => T.CreateSaturating(_functions.LogNormalization);
+	/// <summary>Whether the parameters give the standard form of the law.</summary>
+	public bool IsStandard => Location == T.Zero && Scale == T.One;
 
-    public bool IsLowerBounded => T.IsFinite(Minimum);
+	/// <summary>Whether the distribution is symmetric.</summary>
+	public bool IsSymmetric => _functions.IsSymmetric;
 
-    public bool IsUpperBounded => T.IsFinite(Maximum);
+	#endregion
 
-    public bool IsBounded => IsLowerBounded && IsUpperBounded;
+	#region Support
 
-    public bool IsUntruncated => !IsLowerBounded && !IsUpperBounded;
+	/// <summary>The lower support bound.</summary>
+	public T Minimum { get; }
 
-    public bool IsStandard => Location == T.Zero && Scale == T.One;
+	/// <summary>The upper support bound.</summary>
+	public T Maximum { get; }
 
-    public bool IsSymmetric => _functions.IsSymmetric;
+	/// <summary>The interval of possible values.</summary>
+	public Interval<T> Support { get; }
 
-    #region Characteristics
+	/// <summary>Checks whether the value belongs to the support.</summary>
+	[Pure]
+	public bool Contains(T value) => Support.Contains(value);
 
-    public T Mean => Moments.Mean;
+	#endregion
 
-    public override T Median => IsSymmetric ? Location : Quantile(Half);
+	#region Characteristics
 
-    public T Mode => T.Clamp(Location, Minimum, Maximum);
+	/// <summary>The normalizing factor.</summary>
+	public T Normalization => T.CreateSaturating(_functions.Normalization);
 
-    public T Variance => Moments.Variance;
+	/// <summary>The expected value.</summary>
+	public T Mean => Moments.Mean;
 
-    public T StandardDeviation => T.CreateSaturating(_functions.StandardDeviation);
+	/// <inheritdoc />
+	public override T Median => IsSymmetric ? Location : Quantile(Half);
 
-    public T Skewness => Moments.Skewness;
+	/// <summary>A point at which the density or mass is maximal.</summary>
+	public T Mode => T.Clamp(Location, Minimum, Maximum);
 
-    public T ExcessKurtosis => Moments.ExcessKurtosis;
+	/// <summary>The second central moment.</summary>
+	public T Variance => Moments.Variance;
 
-    public T Kurtosis => Moments.Kurtosis;
+	/// <summary>The square root of the variance.</summary>
+	public T StandardDeviation => T.CreateSaturating(_functions.StandardDeviation);
 
-    public T DifferentialEntropy => T.CreateSaturating(_functions.DifferentialEntropy);
+	/// <summary>The third standardized moment.</summary>
+	public T Skewness => Moments.Skewness;
 
-    public UnivariateMoments<T> Moments { get; }
+	/// <summary>The fourth standardized moment minus three.</summary>
+	public T ExcessKurtosis => Moments.ExcessKurtosis;
 
-    public Interval<T> Support { get; }
+	/// <summary>The fourth standardized moment.</summary>
+	public T Kurtosis => Moments.Kurtosis;
 
-    public IModalSet<T> ModalSet { get; }
+	/// <summary>The differential entropy.</summary>
+	public T DifferentialEntropy => T.CreateSaturating(_functions.DifferentialEntropy);
 
-    public bool Contains(T value) => Support.Contains(value);
+	/// <summary>The mean, variance, skewness and excess kurtosis.</summary>
+	public UnivariateMoments<T> Moments { get; }
 
-    #endregion
+	/// <summary>The set of modes.</summary>
+	public IModalSet<T> ModalSet { get; }
 
-    #region Sampling
+	#endregion
 
-    public override T Sample(IRandom random)
-    {
-        ArgumentNullException.ThrowIfNull(random);
+	/// <inheritdoc />
+	public override T Sample(IRandom random)
+	{
+		ArgumentNullException.ThrowIfNull(random);
 
-        var p = UniformSampler.NextOpenUnit(random);
+		var p = UniformSampler.NextOpenUnit(random);
 
-        return T.CreateSaturating(_functions.Quantile(p));
-    }
+		return T.CreateSaturating(_functions.Quantile(p));
+	}
 
-    #endregion
+	#region Probability Functions
 
-    #region Probability Functions
+	/// <inheritdoc />
+	[Pure]
+	public override T ProbabilityDensity(T x) 
+		=> T.CreateSaturating(_functions.ProbabilityDensity(double.CreateChecked(x)));
 
-    public override T Quantile(T p)
-    {
-        ValidateProbability(p);
+	/// <inheritdoc />
+	[Pure]
+	public override T LogProbabilityDensity(T x) 
+		=> T.CreateSaturating(_functions.LogProbabilityDensity(double.CreateChecked(x)));
 
-        if (p == T.Zero)
-            return Minimum;
+	/// <inheritdoc />
+	[Pure]
+	public override T CumulativeDistribution(T x) 
+		=> T.CreateSaturating(_functions.CumulativeDistribution(double.CreateChecked(x)));
 
-        if (p == T.One)
-            return Maximum;
+	/// <inheritdoc />
+	[Pure]
+	public override T LogCumulativeDistribution(T x) 
+		=> T.CreateSaturating(_functions.LogCumulativeDistribution(double.CreateChecked(x)));
 
-        if (IsSymmetric && p == Half)
-            return Location;
+	#endregion
 
-        return T.CreateSaturating(_functions.Quantile(double.CreateChecked(p)));
-    }
+	/// <inheritdoc />
+	[Pure]
+	public override T Quantile(T p)
+	{
+		ValidateProbability(p);
 
-    public override T ProbabilityDensity(T x)
-    {
-        return T.CreateSaturating(_functions.ProbabilityDensity(double.CreateChecked(x)));
-    }
+		if (p == T.Zero)
+			return Minimum;
 
-    public override T LogProbabilityDensity(T x)
-    {
-        return T.CreateSaturating(_functions.LogProbabilityDensity(double.CreateChecked(x)));
-    }
+		if (p == T.One)
+			return Maximum;
 
-    public override T CumulativeDistribution(T x)
-    {
-        return T.CreateSaturating(_functions.CumulativeDistribution(double.CreateChecked(x)));
-    }
+		if (IsSymmetric && p == Half)
+			return Location;
 
-    public T LogCumulativeDistribution(T x)
-    {
-        return T.CreateSaturating(_functions.LogCumulativeDistribution(double.CreateChecked(x)));
-    }
+		return T.CreateSaturating(_functions.Quantile(double.CreateChecked(p)));
+	}
 
-    #endregion
+	#region Reliability
 
-    #region Reliability
+	/// <summary>Calculates P(X &gt; x).</summary>
+	[Pure]
+	public T SurvivalFunction(T x)
+		=> T.CreateSaturating(_functions.SurvivalFunction(double.CreateChecked(x)));
 
-    public T SurvivalFunction(T x)
-    {
-        return T.CreateSaturating(_functions.SurvivalFunction(double.CreateChecked(x)));
-    }
+	/// <summary>Calculates the natural logarithm of the survival function.</summary>
+	[Pure]
+	public T LogSurvivalFunction(T x) 
+		=> T.CreateSaturating(_functions.LogSurvivalFunction(double.CreateChecked(x)));
 
-    public T LogSurvivalFunction(T x)
-    {
-        return T.CreateSaturating(_functions.LogSurvivalFunction(double.CreateChecked(x)));
-    }
+	/// <summary>Evaluates the hazard at the specified value.</summary>
+	[Pure]
+	public T HazardFunction(T x) 
+		=> T.CreateSaturating(_functions.HazardFunction(double.CreateChecked(x)));
 
-    public T HazardFunction(T x)
-    {
-        return T.CreateSaturating(_functions.HazardFunction(double.CreateChecked(x)));
-    }
+	/// <summary>Calculates the natural logarithm of the hazard function.</summary>
+	[Pure]
+	public T LogHazardFunction(T x)
+		=> T.CreateSaturating(_functions.LogHazardFunction(double.CreateChecked(x)));
 
-    public T LogHazardFunction(T x)
-    {
-        return T.CreateSaturating(_functions.LogHazardFunction(double.CreateChecked(x)));
-    }
+	/// <summary>Calculates the negative logarithm of the survival probability.</summary>
+	[Pure]
+	public T CumulativeHazardFunction(T x) 
+		=> -LogSurvivalFunction(x);
 
-    public T CumulativeHazardFunction(T x)
-    {
-        return -LogSurvivalFunction(x);
-    }
+	#endregion
 
-    #endregion
+	/// <summary>Calculates the moment about zero of the specified order.</summary>
+	[Pure]
+	public T RawMoment(int order)
+		=> T.CreateSaturating(_functions.RawMoment(order));
 
-    #region Moments
+	/// <summary>Calculates the moment about the mean of the specified order.</summary>
+	[Pure]
+	public T CentralMoment(int order)
+		=> T.CreateSaturating(_functions.CentralMoment(order));
 
-    public T RawMoment(int order)
-    {
-        return T.CreateSaturating(_functions.RawMoment(order));
-    }
+	/// <summary>Calculates the moment of the centered and standardized variable.</summary>
+	[Pure]
+	public T StandardizedMoment(int order)
+		=> T.CreateSaturating(_functions.StandardizedMoment(order));
 
-    public T CentralMoment(int order)
-    {
-        return T.CreateSaturating(_functions.CentralMoment(order));
-    }
+	/// <summary>Calculates the cumulant of the specified order.</summary>
+	[Pure]
+	public T Cumulant(int order)
+		=> T.CreateSaturating(_functions.Cumulant(order));
 
-    public T StandardizedMoment(int order)
-    {
-        return T.CreateSaturating(_functions.StandardizedMoment(order));
-    }
+	#region Generating Functions
 
-    public T Cumulant(int order)
-    {
-        return T.CreateSaturating(_functions.Cumulant(order));
-    }
+	/// <summary>Evaluates the expectation of exp(tX).</summary>
+	[Pure]
+	public T MomentGeneratingFunction(T t)
+		=> T.CreateSaturating(_functions.MomentGeneratingFunction(double.CreateChecked(t)));
 
-    #endregion
+	/// <summary>Calculates the natural logarithm of the moment generating function.</summary>
+	[Pure]
+	public T LogMomentGeneratingFunction(T t) 
+		=> T.CreateSaturating(_functions.LogMomentGeneratingFunction(double.CreateChecked(t)));
 
-    #region Generating Functions
+	#endregion
 
-    public T MomentGeneratingFunction(T t)
-    {
-        return T.CreateSaturating(_functions.MomentGeneratingFunction(double.CreateChecked(t)));
-    }
+	#region Transformations
 
-    public T LogMomentGeneratingFunction(T t)
-    {
-        return T.CreateSaturating(_functions.LogMomentGeneratingFunction(double.CreateChecked(t)));
-    }
+	/// <summary>Maps a value to standard coordinates.</summary>
+	[Pure]
+	public T Standardize(T x) 
+		=> T.CreateSaturating(_functions.Standardize(double.CreateChecked(x)));
 
-    #endregion
+	/// <summary>Maps a standardized value back to the original coordinates.</summary>
+	[Pure]
+	public T Destandardize(T z) 
+		=> T.CreateSaturating(_functions.Destandardize(double.CreateChecked(z)));
 
-    #region Transformations
+	#endregion
 
-    public T Standardize(T x)
-    {
-        return T.CreateSaturating(_functions.Standardize(double.CreateChecked(x)));
-    }
+	private Interval<T> CreateSupport()
+	{
+		if (IsBounded)
+			return Interval.Closed(Minimum, Maximum);
 
-    public T Destandardize(T z)
-    {
-        return T.CreateSaturating(_functions.Destandardize(double.CreateChecked(z)));
-    }
+		if (IsLowerBounded)
+			return Interval.ClosedOpen(Minimum, Maximum);
 
-    #endregion
+		if (IsUpperBounded)
+			return Interval.OpenClosed(Minimum, Maximum);
 
-    #region Support
+		return Interval.Open(Minimum, Maximum);
+	}
 
-    private Interval<T> CreateSupport()
-    {
-        if (IsBounded)
-            return Interval.Closed(Minimum, Maximum);
+	#region Object Methods
 
-        if (IsLowerBounded)
-            return Interval.ClosedOpen(Minimum, Maximum);
+	/// <inheritdoc />
+	[Pure]
+	public override string ToString()
+		=> $"Truncated Normal Distribution [Location = {Location}, Scale = {Scale}, Min = {Minimum}, Max = {Maximum}]";
 
-        if (IsUpperBounded)
-            return Interval.OpenClosed(Minimum, Maximum);
+	/// <inheritdoc />
+	[Pure]
+	public override bool Equals(object? obj) => obj is TruncatedNormalDistribution<T> other
+	                                            && Location.Equals(other.Location)
+	                                            && Scale.Equals(other.Scale)
+	                                            && Minimum.Equals(other.Minimum)
+	                                            && Maximum.Equals(other.Maximum);
 
-        return Interval.Open(Minimum, Maximum);
-    }
+	/// <inheritdoc />
+	[Pure]
+	public override int GetHashCode() 
+		=> HashCode.Combine(typeof(TruncatedNormalDistribution<T>), Location, Scale, Minimum, Maximum);
 
-    #endregion
-
-    #region Equality
-
-    public override string ToString()
-    {
-        return $"Truncated Normal Distribution [Location = {Location}, Scale = {Scale}, Min = {Minimum}, Max = {Maximum}]";
-    }
-
-    public override bool Equals(object? obj)
-    {
-        return obj is TruncatedNormalDistribution<T> other
-               && Location.Equals(other.Location)
-               && Scale.Equals(other.Scale)
-               && Minimum.Equals(other.Minimum)
-               && Maximum.Equals(other.Maximum);
-    }
-
-    public override int GetHashCode()
-    {
-        return HashCode.Combine(typeof(TruncatedNormalDistribution<T>), Location, Scale, Minimum, Maximum);
-    }
-
-    #endregion
+	#endregion
 }

@@ -1,6 +1,6 @@
 ﻿namespace MathForge.Distributions.Univariate.Continuous.Normal;
 
-public class NormalLogitDistribution
+public class LogitNormalDistribution
 {
 	// TODO: impelement this
 }
