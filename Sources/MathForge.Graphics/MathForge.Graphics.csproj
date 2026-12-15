@@ -1,12 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <ItemGroup>
-        <Folder Include="Compositing\" />
-        <Folder Include="Drawings\Abstractions\"/>
-        <Folder Include="Transforms\" />
-    </ItemGroup>
-
-    <ItemGroup>
         <ProjectReference Include="..\MathForge.Mathematics\MathForge.Mathematics.csproj"/>
         <ProjectReference Include="..\MathForge.Probability\MathForge.Probability.csproj"/>
     </ItemGroup>
