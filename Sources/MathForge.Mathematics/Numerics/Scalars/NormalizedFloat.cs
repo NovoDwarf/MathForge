@@ -1,6 +1,5 @@
 using MathForge.Intervals;
 using MathForge.Numerics.Exceptions;
-using MathForge.LinearAlgebra.Vectors;
 
 namespace MathForge.Numerics.Scalars;
 
