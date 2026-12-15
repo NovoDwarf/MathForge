@@ -2,7 +2,7 @@ using System.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
-namespace MathForge.Numerical.Integration;
+namespace MathForge.Numerical.Integration.Adaptive;
 
 public static class AdaptiveSimpsonIntegrator
 {

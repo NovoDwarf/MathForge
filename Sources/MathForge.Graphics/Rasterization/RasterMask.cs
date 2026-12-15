@@ -4,7 +4,7 @@ using JetBrains.Annotations;
 using MathForge.Geometry.Primitives;
 using MathForge.Numerics.Exceptions;
 
-namespace MathForge.Graphics.Drawings.Entities;
+namespace MathForge.Graphics.Rasterization;
 
 /// <summary>
 /// Represents a mutable bit mask over a rectangular raster.

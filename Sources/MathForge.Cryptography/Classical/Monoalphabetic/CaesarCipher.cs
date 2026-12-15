@@ -11,17 +11,13 @@ public sealed class CaesarCipher : Cipher
 
     public CaesarCipher(int shift)
     {
-        _shift = (byte)(shift & BitConstants.Mask8);
-        _inverseShift = (byte)(-_shift & BitConstants.Mask8);
+        _shift = (byte)(shift & Bits.Mask8);
+        _inverseShift = (byte)(-_shift & Bits.Mask8);
     }
 
     public override void Encrypt(ReadOnlySpan<byte> source, Span<byte> destination)
-    {
-        SimdByteTransformer<CaesarOperation>.Transform(source, destination, _shift);
-    }
+        => SimdByteTransformer<CaesarOperation>.Transform(source, destination, _shift);
 
-    public override void Decrypt(ReadOnlySpan<byte> source, Span<byte> destination)
-    {
-        SimdByteTransformer<CaesarOperation>.Transform(source, destination, _inverseShift);
-    }
+    public override void Decrypt(ReadOnlySpan<byte> source, Span<byte> destination) 
+        => SimdByteTransformer<CaesarOperation>.Transform(source, destination, _inverseShift);
 }

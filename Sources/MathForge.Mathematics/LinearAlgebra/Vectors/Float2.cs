@@ -1,5 +1,4 @@
 using MathForge.Attributes;
-using MathForge.Utilities;
 
 namespace MathForge.LinearAlgebra.Vectors;
 

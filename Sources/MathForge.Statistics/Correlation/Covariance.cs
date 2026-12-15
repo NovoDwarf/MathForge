@@ -1,4 +1,4 @@
-namespace MathForge;
+namespace MathForge.Statistics.Correlation;
 
 public static class Covariance
 {

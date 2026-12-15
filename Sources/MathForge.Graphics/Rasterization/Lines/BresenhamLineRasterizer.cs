@@ -1,9 +1,7 @@
 using System.Numerics;
 using MathForge.Geometry.Primitives;
-using MathForge.Graphics.Colors;
-using MathForge.Graphics.Drawings.Abstractions.Rasterizers;
 
-namespace MathForge.Graphics.Drawings.Lines;
+namespace MathForge.Graphics.Rasterization.Lines;
 
 public sealed class BresenhamLineRasterizer<TInput, TCoordinate, TCoverage> : ILineRasterizer<TInput, TCoordinate, TCoverage>
 	where TInput : IFloatingPoint<TInput>

@@ -1,4 +1,4 @@
-﻿namespace MathForge.Graphics.Drawings.Entities;
+﻿namespace MathForge.Geometry.Clipping.Lines;
 
 /// <summary>
 /// Specifies the position of a point relative to

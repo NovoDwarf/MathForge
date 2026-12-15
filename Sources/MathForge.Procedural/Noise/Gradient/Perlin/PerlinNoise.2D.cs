@@ -1,10 +1,9 @@
 ﻿using System.Numerics;
 using System.Runtime.CompilerServices;
-using MathForge.Numerical.Interpolation;
 using MathForge.Numerical.Interpolation.Easing;
 using MathForge.Numerical.Interpolation.Linear;
 
-namespace MathForge.Noises.Gradient.Perlin;
+namespace MathForge.Noise.Gradient.Perlin;
 
 public sealed partial class PerlinNoise<T> where T : IFloatingPointIeee754<T>
 {

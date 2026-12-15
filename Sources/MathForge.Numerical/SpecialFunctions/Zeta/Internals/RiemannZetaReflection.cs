@@ -1,7 +1,7 @@
-using MathForge.Numerical.Functions.Special.Gamma.Internals;
+using MathForge.Numerical.SpecialFunctions.Gamma.Internals;
 using MathForge.Numerics.Exceptions;
 
-namespace MathForge.Numerical.Functions.Special.Zeta.Internals;
+namespace MathForge.Numerical.SpecialFunctions.Zeta.Internals;
 
 internal static class RiemannZetaReflection
 {

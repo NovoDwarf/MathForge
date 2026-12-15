@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 using System.Numerics;
-using MathForge.Noises.Abstractions.Options;
+using MathForge.Noise.Abstractions.Options;
 
-namespace MathForge.Noises.Gradient.Perlin;
+namespace MathForge.Noise.Gradient.Perlin;
 
 public sealed record PerlinNoiseOptions<T> : SeedNoiseOptions<T> where T : IFloatingPointIeee754<T>
 {

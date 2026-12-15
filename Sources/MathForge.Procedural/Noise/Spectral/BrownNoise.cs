@@ -1,10 +1,10 @@
 using System.Numerics;
-using MathForge.Noises.Abstractions.Scalar;
-using MathForge.Noises.Fractal;
-using MathForge.Noises.Gradient.Perlin;
+using MathForge.Noise.Abstractions.Scalar;
+using MathForge.Noise.Fractal;
+using MathForge.Noise.Gradient.Perlin;
 using MathForge.Numerics.Constants;
 
-namespace MathForge.Noises.Spectral;
+namespace MathForge.Noise.Spectral;
 public sealed class BrownNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, INoise4D<T>
     where T : IFloatingPointIeee754<T>
 {

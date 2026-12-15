@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace MathForge.Sampling;
+namespace MathForge.Sampling.Spatial;
 
 public sealed record PoissonDiskOptions<T> where T : IFloatingPointIeee754<T>
 {

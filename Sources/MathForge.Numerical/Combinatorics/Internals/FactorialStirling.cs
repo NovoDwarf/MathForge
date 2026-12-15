@@ -1,4 +1,4 @@
-﻿namespace MathForge.Numerical.Functions.Combinatorics.Internals;
+﻿namespace MathForge.Numerical.Combinatorics.Internals;
 
 internal static class FactorialStirling
 {

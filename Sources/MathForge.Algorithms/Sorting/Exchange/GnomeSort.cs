@@ -1,7 +1,6 @@
 using MathForge.Core.Attributes;
-using MathForge.Processing.Entities;
 
-namespace MathForge.Processing.Sort.Exchange;
+namespace MathForge.Algorithms.Sorting.Exchange;
 
 [Categories("Sort", "Exchange")]
 public sealed class GnomeSort<T> : SortingAlgorithm<T> where T : IComparable<T>

@@ -1,8 +1,8 @@
 using System.Numerics;
-using MathForge.Numerical.Functions.Special.Gamma;
+using MathForge.Numerical.SpecialFunctions.Gamma;
 using MathForge.Numerics.Exceptions;
 
-namespace MathForge.Numerical.Functions.Special.Beta;
+namespace MathForge.Numerical.SpecialFunctions.Beta;
 
 /// <summary>
 /// Evaluates the natural logarithm of the beta function.

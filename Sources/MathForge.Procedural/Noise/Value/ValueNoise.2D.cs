@@ -1,9 +1,8 @@
 using System.Numerics;
-using MathForge.Numerical.Interpolation;
 using MathForge.Numerical.Interpolation.Easing;
 using MathForge.Numerical.Interpolation.Linear;
 
-namespace MathForge.Noises.Value;
+namespace MathForge.Noise.Value;
 
 public sealed partial class ValueNoise<T> where T : IFloatingPointIeee754<T>
 {

@@ -1,4 +1,4 @@
-namespace MathForge.Graphs.Interfaces;
+namespace MathForge.Graphs.Abstractions;
 
 public interface IGraph<TVertex, TEdge>
 {

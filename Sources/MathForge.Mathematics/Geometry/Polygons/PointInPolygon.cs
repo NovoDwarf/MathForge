@@ -1,8 +1,8 @@
 using System.Numerics;
+using MathForge.Geometry.Clipping;
 using MathForge.Geometry.Primitives;
-using MathForge.Graphics.Drawings.Clippers;
 
-namespace MathForge.Graphics.Drawings.Entities;
+namespace MathForge.Geometry.Polygons;
 
 /// <summary>
 /// Provides point-in-polygon classification algorithms.

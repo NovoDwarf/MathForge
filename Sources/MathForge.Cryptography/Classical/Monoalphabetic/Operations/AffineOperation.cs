@@ -7,7 +7,7 @@ namespace MathForge.Cryptography.Classical.Monoalphabetic.Operations;
 internal readonly struct AffineOperation : IByteOperation
 {
 	public static byte Apply(byte value, byte a, byte b)
-		=> (byte)((value * a + b) & BitConstants.Mask8);
+		=> (byte)((value * a + b) & Bits.Mask8);
 	
 	public static Vector64<byte> Apply(Vector64<byte> value, Vector64<byte> a, Vector64<byte> b)
 		=> value * a + b;

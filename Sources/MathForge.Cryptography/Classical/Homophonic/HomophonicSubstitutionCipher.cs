@@ -1,12 +1,12 @@
 using System.Buffers.Binary;
-using System.Security.Cryptography;
-using MathForge.Cryptography;
 using MathForge.Numerics.Constants;
-
-using System.Buffers.Binary;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 using MathForge.Random.Generators;
+using MathForge.Random.Generators.SplitMix;
+using MathForge.Random.Generators.Xoroshiro;
+
+namespace MathForge.Cryptography.Classical.Homophonic;
 
 public sealed class HomophonicSubstitutionCipher : Cipher
 {
@@ -15,7 +15,7 @@ public sealed class HomophonicSubstitutionCipher : Cipher
 
     private readonly IRandom _random;
 
-    public HomophonicSubstitutionCipher(ulong seed) : this(new SplitMix64(), new Xoroshiro128PlusPlus()) { }
+    public HomophonicSubstitutionCipher(ulong seed) : this(new SplitMix64(seed), new Xoroshiro128PlusPlus(seed)) { }
 
     public HomophonicSubstitutionCipher(IRandom permutationRandom, IRandom homophoneRandom)
     {
@@ -32,7 +32,7 @@ public sealed class HomophonicSubstitutionCipher : Cipher
     {
         MathArgumentException.ThrowIfNegative(length);
 
-        return checked(length * BitConstants.Bytes16);
+        return checked(length * Bits.Bytes16);
     }
 
     public override int GetDecryptedLength(int length)
@@ -53,7 +53,7 @@ public sealed class HomophonicSubstitutionCipher : Cipher
 
         MathArgumentException.ThrowIfTrue(source.Overlaps(destination), nameof(destination), "Overlapping buffers are not supported.");
 
-        Span<byte> random = stackalloc byte[BitConstants.Range8];
+        Span<byte> random = stackalloc byte[Bits.Cardinality8];
 
         var index = 0;
 
@@ -66,7 +66,7 @@ public sealed class HomophonicSubstitutionCipher : Cipher
             for (var i = 0; i < count; i++)
             {
                 var value = source[index + i];
-                var mapIndex = (random[i] << BitConstants.Bits8) | value;
+                var mapIndex = (random[i] << Bits.Bits8) | value;
                 var encrypted = _encryptionMap[mapIndex];
 
                 BinaryPrimitives.WriteUInt16LittleEndian(destination[((index + i) << 1)..], encrypted);
@@ -97,7 +97,7 @@ public sealed class HomophonicSubstitutionCipher : Cipher
 
     private static ushort[] CreateMap(IRandom random)
     {
-        var map = new ushort[BitConstants.Range16];
+        var map = new ushort[Bits.Cardinality16];
 
         for (var i = 0; i < map.Length; i++)
             map[i] = (ushort)i;
@@ -114,10 +114,10 @@ public sealed class HomophonicSubstitutionCipher : Cipher
 
     private static byte[] CreateInverseMap(ReadOnlySpan<ushort> map)
     {
-        var inverse = new byte[BitConstants.Range16];
+        var inverse = new byte[Bits.Cardinality16];
 
         for (var i = 0; i < map.Length; i++)
-            inverse[map[i]] = (byte)(i & BitConstants.Mask8);
+            inverse[map[i]] = (byte)(i & Bits.Mask8);
 
         return inverse;
     }

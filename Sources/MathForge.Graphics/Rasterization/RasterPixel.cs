@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace MathForge.Graphics.Colors;
+namespace MathForge.Graphics.Rasterization;
 
 public readonly record struct RasterPixel<TCoordinate, TCoverage>(TCoordinate X, TCoordinate Y, TCoverage Coverage)
 	where TCoordinate : IBinaryInteger<TCoordinate>

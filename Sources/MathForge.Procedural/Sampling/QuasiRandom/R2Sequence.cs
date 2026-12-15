@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace MathForge.Sampling;
+namespace MathForge.Sampling.QuasiRandom;
 
 public sealed class R2Sequence<T> : ISequence<(T X, T Y)> where T : IFloatingPointIeee754<T>
 {

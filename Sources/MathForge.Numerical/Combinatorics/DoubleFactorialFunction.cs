@@ -2,7 +2,7 @@ using System.Numerics;
 using MathForge.Intervals;
 using MathForge.Numerics.Exceptions;
 
-namespace MathForge.Numerical.Functions.Combinatorics;
+namespace MathForge.Numerical.Combinatorics;
 
 public static class DoubleFactorialFunction
 {

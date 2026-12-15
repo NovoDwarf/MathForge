@@ -1,4 +1,6 @@
-namespace MathForge.Graphs.Entities;
+using MathForge.Graphs.Edges;
+
+namespace MathForge.Graphs.Representations;
 
 public sealed class UndirectedGraph<TVertex>
 	: Graph<TVertex, Edge<TVertex>>

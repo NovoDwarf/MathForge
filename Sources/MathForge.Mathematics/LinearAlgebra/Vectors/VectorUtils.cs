@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace MathForge.Utilities;
+namespace MathForge.LinearAlgebra.Vectors;
 
 /// <summary>
 /// Vector math class

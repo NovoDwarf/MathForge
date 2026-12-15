@@ -1,8 +1,8 @@
 using System.Numerics;
 using MathForge.Geometry.Primitives;
-using MathForge.Graphics.Colors;
+using MathForge.Graphics.Rasterization;
 
-namespace MathForge.Graphics.Drawings.Abstractions.Fillers;
+namespace MathForge.Graphics.Filling.Seeds;
 
 /// <summary>
 /// Represents a seed-based raster filling algorithm.

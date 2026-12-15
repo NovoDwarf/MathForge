@@ -1,7 +1,7 @@
 using System.Numerics;
 using MathForge.Numerics.Logarithmic;
 
-namespace MathForge.Numerical.Functions.Special.Zeta;
+namespace MathForge.Numerical.SpecialFunctions.Zeta;
 
 public static class HurwitzZetaFunction<T> where T : IFloatingPointIeee754<T>
 {

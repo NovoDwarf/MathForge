@@ -1,6 +1,4 @@
-using MathForge.Processing.Entities;
-
-namespace MathForge.Processing.Sort.Insertion;
+namespace MathForge.Algorithms.Sorting.Insertion;
 
 public sealed class BinaryInsertionSort<T> : SortingAlgorithm<T> where T : IComparable<T>
 {

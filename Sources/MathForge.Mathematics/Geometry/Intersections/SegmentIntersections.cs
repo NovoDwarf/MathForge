@@ -1,8 +1,8 @@
 using System.Numerics;
+using MathForge.Geometry.Clipping;
 using MathForge.Geometry.Primitives;
-using MathForge.Graphics.Drawings.Clippers;
 
-namespace MathForge.Graphics;
+namespace MathForge.Geometry.Intersections;
 
 /// <summary>
 /// Provides segment intersection algorithms.

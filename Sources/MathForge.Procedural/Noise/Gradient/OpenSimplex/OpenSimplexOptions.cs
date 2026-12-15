@@ -1,7 +1,7 @@
 using System.Numerics;
-using MathForge.Noises.Abstractions.Options;
+using MathForge.Noise.Abstractions.Options;
 
-namespace MathForge.Noises.Gradient.OpenSimplex;
+namespace MathForge.Noise.Gradient.OpenSimplex;
 
 public sealed record OpenSimplexOptions<T> : SeedNoiseOptions<T> where T : IFloatingPointIeee754<T>
 {

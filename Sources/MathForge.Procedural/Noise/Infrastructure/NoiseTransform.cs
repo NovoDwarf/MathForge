@@ -1,8 +1,8 @@
 using System.Numerics;
-using MathForge.Noises.Abstractions.Options;
+using MathForge.Noise.Abstractions.Options;
 using MathForge.Numerics.Constants;
 
-namespace MathForge.Noises.Infrastructure;
+namespace MathForge.Noise.Infrastructure;
 
 public static class NoiseTransform<T>
 	where T : IFloatingPointIeee754<T>

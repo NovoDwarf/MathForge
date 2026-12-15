@@ -1,7 +1,7 @@
 using System.Numerics;
 using MathForge.Geometry.Primitives;
 
-namespace MathForge.Graphics.Drawings.Abstractions.Clippers;
+namespace MathForge.Geometry.Clipping.Lines;
 
 /// <summary>
 /// Represents an algorithm for clipping line segments.

@@ -1,8 +1,8 @@
 using System.Numerics;
-using MathForge.Numerical.Summation;
 using MathForge.Numerics.Exceptions;
+using MathForge.Numerics.Summation;
 
-namespace MathForge.Numerical.Functions.Special.Harmonic;
+namespace MathForge.Numerical.SpecialFunctions.Harmonic;
 
 public static class HarmonicNumber
 {

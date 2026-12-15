@@ -1,7 +1,7 @@
 using System.Buffers.Binary;
 using System.Security.Cryptography;
 
-namespace MathForge.Random;
+namespace MathForge.Random.Seeding;
 
 public static class RandomSeed
 {

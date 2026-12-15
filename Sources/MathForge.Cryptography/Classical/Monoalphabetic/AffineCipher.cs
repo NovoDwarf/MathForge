@@ -17,11 +17,11 @@ public sealed class AffineCipher : Cipher
 	{
 		MathArgumentException.ThrowIfZero(a & 1, nameof(a), "Multiplier must be odd.");
 
-		_a = (byte)(a & BitConstants.Mask8);
-		_b = (byte)(b & BitConstants.Mask8);
+		_a = (byte)(a & Bits.Mask8);
+		_b = (byte)(b & Bits.Mask8);
 
 		_inverseA = FindModularInverse(_a);
-		_inverseB = (byte)((-_inverseA * _b) & BitConstants.Mask8);
+		_inverseB = (byte)((-_inverseA * _b) & Bits.Mask8);
 	}
 
 	public override void Encrypt(ReadOnlySpan<byte> source, Span<byte> destination)
@@ -37,9 +37,9 @@ public sealed class AffineCipher : Cipher
 
 	private static byte FindModularInverse(byte value)
 	{
-		for (var i = 1; i < BitConstants.Range8; i += 2)
+		for (var i = 1; i < Bits.Cardinality8; i += 2)
 		{
-			if (((value * i) & BitConstants.Mask8) == 1)
+			if (((value * i) & Bits.Mask8) == 1)
 				return (byte)i;
 		}
 

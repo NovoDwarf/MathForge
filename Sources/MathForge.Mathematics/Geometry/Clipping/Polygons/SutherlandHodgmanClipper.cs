@@ -1,9 +1,7 @@
 using System.Numerics;
 using MathForge.Geometry.Primitives;
-using MathForge.LinearAlgebra.Vectors;
-using MathForge.Graphics.Drawings.Abstractions.Clippers;
 
-namespace MathForge.Graphics.Drawings.Clippers;
+namespace MathForge.Geometry.Clipping.Polygons;
 
 /// <summary>
 /// Clips polygon contours against a rectangular region

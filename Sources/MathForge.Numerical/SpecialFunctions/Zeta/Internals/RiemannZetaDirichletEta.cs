@@ -1,7 +1,7 @@
 using MathForge.Numerical.Series.Transformations;
 using MathForge.Numerics.Exceptions;
 
-namespace MathForge.Numerical.Functions.Special.Zeta.Internals;
+namespace MathForge.Numerical.SpecialFunctions.Zeta.Internals;
 
 internal static class RiemannZetaDirichletEta
 {

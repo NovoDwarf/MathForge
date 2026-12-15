@@ -2,8 +2,10 @@ using System.Numerics;
 using System.Runtime.CompilerServices;
 using MathForge.Numerics.Constants;
 using MathForge.Random.Abstractions;
+using MathForge.Random.Generators.SplitMix;
+using MathForge.Random.Seeding;
 
-namespace MathForge.Random.Generators;
+namespace MathForge.Random.Generators.Xoshiro;
 
 public sealed class Xoshiro256StarStar : Random64
 {

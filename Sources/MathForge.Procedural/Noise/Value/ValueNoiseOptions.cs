@@ -1,7 +1,7 @@
 using System.Numerics;
-using MathForge.Noises.Abstractions.Options;
+using MathForge.Noise.Abstractions.Options;
 
-namespace MathForge.Noises.Value;
+namespace MathForge.Noise.Value;
 
 public sealed record ValueNoiseOptions<T> : HashNoiseOptions<T>
 	where T : IFloatingPointIeee754<T>;

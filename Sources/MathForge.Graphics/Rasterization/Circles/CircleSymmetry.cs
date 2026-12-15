@@ -1,7 +1,7 @@
 using System.Numerics;
 using MathForge.Geometry.Primitives;
 
-namespace MathForge.Graphics;
+namespace MathForge.Graphics.Rasterization.Circles;
 
 /// <summary>
 /// Provides eightfold symmetry transformations

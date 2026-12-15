@@ -1,6 +1,4 @@
-using System;
-
-namespace MathForge.LinearAlgebra.Internal;
+namespace MathForge.LinearAlgebra.Vectors.Internal;
 
 internal static class VectorDot
 {

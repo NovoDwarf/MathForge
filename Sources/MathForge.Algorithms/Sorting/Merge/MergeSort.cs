@@ -1,6 +1,4 @@
-﻿using MathForge.Processing.Entities;
-
-namespace MathForge.Processing.Sort.Merge;
+﻿namespace MathForge.Algorithms.Sorting.Merge;
 
 public sealed class MergeSort<T> : SortingAlgorithm<T> where T : IComparable<T>
 {

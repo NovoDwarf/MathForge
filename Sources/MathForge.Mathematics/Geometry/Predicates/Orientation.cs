@@ -1,4 +1,4 @@
-namespace MathForge.Graphics.Drawings.Entities;
+namespace MathForge.Geometry.Predicates;
 
 /// <summary>
 /// Specifies the orientation of an ordered sequence of points.

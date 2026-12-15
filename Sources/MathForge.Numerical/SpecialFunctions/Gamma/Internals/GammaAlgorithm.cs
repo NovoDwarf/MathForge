@@ -1,4 +1,4 @@
-namespace MathForge.Numerical.Functions.Special.Gamma.Internals;
+namespace MathForge.Numerical.SpecialFunctions.Gamma.Internals;
 
 /// <summary>
 /// Specifies the algorithm used to evaluate the gamma function.

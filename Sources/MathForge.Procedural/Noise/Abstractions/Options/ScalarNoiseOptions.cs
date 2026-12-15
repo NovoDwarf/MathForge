@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace MathForge.Noises.Abstractions.Options;
+namespace MathForge.Noise.Abstractions.Options;
 
 public abstract record ScalarNoiseOptions<T> where T : IFloatingPointIeee754<T>
 {

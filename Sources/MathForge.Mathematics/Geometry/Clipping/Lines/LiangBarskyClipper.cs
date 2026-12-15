@@ -1,9 +1,8 @@
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using MathForge.Geometry.Primitives;
-using MathForge.Graphics.Drawings.Abstractions.Clippers;
 
-namespace MathForge.Graphics.Drawings.Clippers;
+namespace MathForge.Geometry.Clipping.Lines;
 
 /// <summary>
 /// Clips line segments against a rectangular region

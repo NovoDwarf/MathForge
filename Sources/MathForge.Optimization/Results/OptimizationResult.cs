@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace MathForge.Optimization;
+namespace MathForge.Optimization.Results;
 
 /// <summary>
 /// Represents the result of a numerical optimization.

@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace MathForge.Numerical.Summation;
+namespace MathForge.Numerics.Summation;
 
 public struct CompensatedSum<T> where T : IFloatingPointIeee754<T>
 {

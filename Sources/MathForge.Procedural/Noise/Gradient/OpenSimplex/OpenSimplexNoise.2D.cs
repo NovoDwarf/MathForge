@@ -1,7 +1,7 @@
 ﻿using System.Numerics;
 using System.Runtime.CompilerServices;
 
-namespace MathForge.Noises.Gradient.OpenSimplex;
+namespace MathForge.Noise.Gradient.OpenSimplex;
 
 public sealed partial class OpenSimplexNoise<T> where T : IFloatingPointIeee754<T>
 {

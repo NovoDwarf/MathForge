@@ -1,12 +1,8 @@
 using System.Numerics;
-using MathForge.LinearAlgebra.Vectors;
 using MathForge.Geometry.Primitives;
-using MathForge.Graphics.Colors;
-using MathForge.Graphics.Drawings.Abstractions.Fillers;
-using MathForge.Graphics.Drawings.Entities;
-using Float3 = MathForge.LinearAlgebra.Vectors.Float3;
+using MathForge.Graphics.Rasterization;
 
-namespace MathForge.Graphics.Drawings.Fillers;
+namespace MathForge.Graphics.Filling.Seeds;
 
 /// <summary>
 /// Specifies the connectivity of a two-dimensional raster.

@@ -1,4 +1,5 @@
 using MathForge.LinearAlgebra.Vectors;
+using MathForge.Physics.Abstractions;
 using MathForge.Physics.Mechanics.Forces;
 using MathForge.Physics.Quantities;
 

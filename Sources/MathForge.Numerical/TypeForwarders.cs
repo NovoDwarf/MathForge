@@ -1,4 +1,4 @@
 using System.Runtime.CompilerServices;
-using MathForge.Numerical.Summation;
+using MathForge.Numerics.Summation;
 
 [assembly: TypeForwardedTo(typeof(CompensatedSum<>))]

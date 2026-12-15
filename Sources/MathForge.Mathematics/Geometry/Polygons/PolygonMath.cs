@@ -1,10 +1,10 @@
 using System.Numerics;
-using JetBrains.Annotations;
+using MathForge.Geometry.Predicates;
 using MathForge.Geometry.Primitives;
-using MathForge.Numerical.Summation;
 using MathForge.Numerics.Constants;
+using MathForge.Numerics.Summation;
 
-namespace MathForge.Graphics.Drawings.Entities;
+namespace MathForge.Geometry.Polygons;
 
 /// <summary>
 /// Provides mathematical operations on polygon contours.

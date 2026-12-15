@@ -1,5 +1,5 @@
 using System.Numerics;
 
-namespace MathForge.Noises.Abstractions.Scalar;
+namespace MathForge.Noise.Abstractions.Scalar;
 
 public interface INoise<T> where T : IFloatingPointIeee754<T>;

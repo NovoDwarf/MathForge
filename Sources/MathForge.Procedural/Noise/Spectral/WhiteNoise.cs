@@ -1,11 +1,10 @@
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using MathForge.Hashing.Abstractions;
-using MathForge.Noises.Abstractions.Scalar;
-using MathForge.Noises.Infrastructure;
-using MathForge.Random;
+using MathForge.Noise.Abstractions.Scalar;
+using MathForge.Noise.Infrastructure;
 
-namespace MathForge.Noises.Spectral;
+namespace MathForge.Noise.Spectral;
 
 public sealed class WhiteNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, INoise4D<T>
     where T : IFloatingPointIeee754<T>

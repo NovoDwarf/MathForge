@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace MathForge.Numerical.Functions.Special.Error.Internals;
+namespace MathForge.Numerical.SpecialFunctions.Error.Internals;
 
 /// <summary>
 /// Evaluates the error function using the Abramowitz–Stegun approximation.

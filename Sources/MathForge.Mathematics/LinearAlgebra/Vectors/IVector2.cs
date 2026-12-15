@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace MathForge.LinearAlgebra.Interfaces;
+namespace MathForge.LinearAlgebra.Vectors;
 
 public interface IVector2<TSelf, T>
 	where TSelf : struct, IVector2<TSelf, T>

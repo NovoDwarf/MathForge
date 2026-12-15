@@ -1,7 +1,7 @@
 using System.Numerics;
 using MathForge.Numerics.Constants;
 
-namespace MathForge.Numerical.Functions.Special.Gamma.Internals;
+namespace MathForge.Numerical.SpecialFunctions.Gamma.Internals;
 
 /// <summary>
 /// Evaluates the gamma function using the Lanczos approximation

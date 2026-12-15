@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace MathForge.Numerical.Functions.Special.Zeta;
+namespace MathForge.Numerical.SpecialFunctions.Zeta;
 
 /// <summary>
 /// Provides special values of the Riemann zeta function.

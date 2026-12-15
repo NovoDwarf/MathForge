@@ -3,8 +3,10 @@ using System.Runtime.CompilerServices;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
+using MathForge.Random.Generators.SplitMix;
+using MathForge.Random.Seeding;
 
-namespace MathForge.Random.Generators;
+namespace MathForge.Random.Generators.Xoroshiro;
 
 public sealed class Xoroshiro128PlusPlus : Random64
 {

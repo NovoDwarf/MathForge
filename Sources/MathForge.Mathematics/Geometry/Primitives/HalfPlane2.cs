@@ -1,9 +1,7 @@
 using System.Numerics;
-using JetBrains.Annotations;
-using MathForge.Geometry.Primitives;
 using MathForge.LinearAlgebra.Vectors;
 
-namespace MathForge.Graphics.Drawings.Clippers;
+namespace MathForge.Geometry.Primitives;
 
 /// <summary>
 /// Represents a closed two-dimensional half-plane.

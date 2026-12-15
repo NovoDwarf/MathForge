@@ -1,8 +1,8 @@
 using System.Numerics;
-using MathForge.Noises.Abstractions.Options;
+using MathForge.Noise.Abstractions.Options;
 using MathForge.Numerics.Constants;
 
-namespace MathForge.Noises.Fractal;
+namespace MathForge.Noise.Fractal;
 
 public record FractalNoiseOptions<T> : ScalarNoiseOptions<T> where T : IFloatingPointIeee754<T>
 {

@@ -1,4 +1,4 @@
-namespace MathForge.Noises.Gradient.OpenSimplex;
+namespace MathForge.Noise.Gradient.OpenSimplex;
 
 public enum OpenSimplexNoise2DType
 {

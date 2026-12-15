@@ -1,8 +1,7 @@
 using MathForge.Fields;
-using MathForge.Graphics.Colors;
 using MathForge.Graphics.Imaging.Bitmaps;
 
-namespace MathForge.Graphics.Imaging.ColorMaps;
+namespace MathForge.Graphics.Colors.Palettes;
 
 public static class ColorRamp
 {

@@ -1,7 +1,7 @@
 using System.Numerics;
-using MathForge.Numerical.Functions.Special.Error.Internals;
+using MathForge.Numerical.SpecialFunctions.Error.Internals;
 
-namespace MathForge.Numerical.Functions.Special.Error;
+namespace MathForge.Numerical.SpecialFunctions.Error;
 
 /// <summary>
 /// Evaluates the inverse error function (erf⁻¹).

@@ -1,4 +1,4 @@
-namespace MathForge.Noises.Cellular;
+namespace MathForge.Noise.Cellular;
 
 public enum CellularDistance
 {

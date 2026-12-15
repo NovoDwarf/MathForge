@@ -1,7 +1,7 @@
 using System.Numerics;
 using MathForge.Numerics.Exceptions;
 
-namespace MathForge.Utilities;
+namespace MathForge.Numerics;
 
 public static class NumericUtils
 {

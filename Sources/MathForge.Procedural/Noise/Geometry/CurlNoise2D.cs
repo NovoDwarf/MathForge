@@ -1,10 +1,10 @@
 ﻿using System.Numerics;
-using MathForge.Noises.Abstractions.Scalar;
-using MathForge.Noises.Abstractions.Vector;
-using MathForge.Noises.Infrastructure;
+using MathForge.Noise.Abstractions.Scalar;
+using MathForge.Noise.Abstractions.Vector;
+using MathForge.Noise.Infrastructure;
 using MathForge.Numerics.Constants;
 
-namespace MathForge.Noises.Geometry;
+namespace MathForge.Noise.Geometry;
 
 public sealed class CurlNoise2D<T> : IVectorNoise2D<T>
 	where T : IFloatingPointIeee754<T>

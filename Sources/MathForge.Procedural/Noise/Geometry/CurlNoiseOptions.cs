@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace MathForge.Noises.Geometry;
+namespace MathForge.Noise.Geometry;
 
 public sealed record CurlNoiseOptions<T> where T : IFloatingPointIeee754<T>
 {

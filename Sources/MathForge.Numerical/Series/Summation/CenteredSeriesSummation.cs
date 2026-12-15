@@ -1,6 +1,6 @@
 using System.Numerics;
-using MathForge.Numerical.Summation;
 using MathForge.Numerics.Exceptions;
+using MathForge.Numerics.Summation;
 
 namespace MathForge.Numerical.Series.Summation;
 

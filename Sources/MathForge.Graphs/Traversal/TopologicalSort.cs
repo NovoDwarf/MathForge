@@ -1,7 +1,7 @@
-using MathForge.Graphs.Interfaces;
+using MathForge.Graphs.Abstractions;
 using MathForge.Graphs.Results;
 
-namespace MathForge.Graphs;
+namespace MathForge.Graphs.Traversal;
 
 public static class TopologicalSort
 {

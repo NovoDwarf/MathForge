@@ -1,8 +1,9 @@
 using System.Runtime.CompilerServices;
 using MathForge.Hashing.Functions;
 using MathForge.Random.Abstractions;
+using MathForge.Random.Seeding;
 
-namespace MathForge.Random.Generators;
+namespace MathForge.Random.Generators.SplitMix;
 
 public sealed class SplitMix32 : Random32
 {

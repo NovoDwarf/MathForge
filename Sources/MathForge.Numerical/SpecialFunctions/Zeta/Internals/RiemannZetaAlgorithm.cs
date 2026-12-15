@@ -1,4 +1,4 @@
-namespace MathForge.Numerical.Functions.Special.Zeta.Internals;
+namespace MathForge.Numerical.SpecialFunctions.Zeta.Internals;
 
 public enum RiemannZetaAlgorithm
 {

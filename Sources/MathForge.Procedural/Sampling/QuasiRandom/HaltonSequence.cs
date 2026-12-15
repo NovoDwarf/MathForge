@@ -1,7 +1,7 @@
 using System.Numerics;
 using MathForge.Numerics.Exceptions;
 
-namespace MathForge.Sampling;
+namespace MathForge.Sampling.QuasiRandom;
 
 public sealed class HaltonSequence<T> : ISequence<T> where T : IFloatingPointIeee754<T>
 {

@@ -1,11 +1,9 @@
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using MathForge.Geometry.Primitives;
-using MathForge.Graphics.Colors;
-using MathForge.Graphics.Drawings.Abstractions.Rasterizers;
 using MathForge.Numerics.Exceptions;
 
-namespace MathForge.Graphics.Drawings.Circles;
+namespace MathForge.Graphics.Rasterization.Circles;
 
 public sealed class BresenhamCircleRasterizer<TInput, TCoordinate, TCoverage> : ICircleRasterizer<TInput, TCoordinate, TCoverage>
     where TInput : IFloatingPoint<TInput>

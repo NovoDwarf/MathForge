@@ -1,7 +1,7 @@
 using System.Numerics;
 using MathForge.Numerics.Constants;
 
-namespace MathForge.Numerical.Functions.Special.Gamma;
+namespace MathForge.Numerical.SpecialFunctions.Gamma;
 
 /// <summary>
 /// Calculates the logarithm of the gamma function

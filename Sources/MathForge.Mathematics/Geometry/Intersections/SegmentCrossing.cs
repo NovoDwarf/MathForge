@@ -1,7 +1,7 @@
 using System.Numerics;
 using MathForge.Geometry.Primitives;
 
-namespace MathForge.Graphics;
+namespace MathForge.Geometry.Intersections;
 
 /// <summary>
 /// Represents a parametric intersection between two segments.

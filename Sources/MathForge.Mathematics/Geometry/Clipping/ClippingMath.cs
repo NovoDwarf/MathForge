@@ -1,10 +1,9 @@
 using System.Numerics;
-using JetBrains.Annotations;
 using MathForge.Geometry.Primitives;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
-namespace MathForge.Graphics.Drawings.Clippers;
+namespace MathForge.Geometry.Clipping;
 
 /// <summary>
 /// Provides shared numerical operations for geometric clipping.

@@ -1,6 +1,6 @@
-using MathForge.Utilities.Comparers;
+using MathForge.Numerics.Comparers;
 
-namespace MathForge.Utilities;
+namespace MathForge.Numerics.Scalars;
 
 public static class DoubleUtils
 {

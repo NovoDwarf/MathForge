@@ -1,4 +1,4 @@
-namespace MathForge.Graphics.Drawings.Entities;
+namespace MathForge.Geometry.Polygons;
 
 /// <summary>
 /// Specifies the location of a point relative to a polygon.

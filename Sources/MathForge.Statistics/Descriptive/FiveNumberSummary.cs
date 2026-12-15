@@ -1,6 +1,6 @@
 using NovoDwarf.Utilities.Extensions;
 
-namespace MathForge;
+namespace MathForge.Statistics.Descriptive;
 
 public static class FiveNumberSummary
 {

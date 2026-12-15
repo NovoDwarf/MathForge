@@ -1,6 +1,6 @@
-using MathForge.Graphs.Interfaces;
+using MathForge.Graphs.Abstractions;
 
-namespace MathForge.Graphs.Entities;
+namespace MathForge.Graphs.Representations;
 
 public abstract class Graph<TVertex, TEdge> : IMutableGraph<TVertex, TEdge>
 	where TVertex : notnull

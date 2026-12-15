@@ -3,6 +3,7 @@ using JetBrains.Annotations;
 using MathForge.Intervals;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
+using MathForge.Optimization.Results;
 
 namespace MathForge.Optimization;
 

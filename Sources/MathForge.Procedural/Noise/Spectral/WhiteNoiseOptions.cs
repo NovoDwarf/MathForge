@@ -1,7 +1,7 @@
 using System.Numerics;
-using MathForge.Noises.Abstractions.Options;
+using MathForge.Noise.Abstractions.Options;
 
-namespace MathForge.Noises.Spectral;
+namespace MathForge.Noise.Spectral;
 
 public sealed record WhiteNoiseOptions<T> : HashNoiseOptions<T>
 	where T : IFloatingPointIeee754<T>;

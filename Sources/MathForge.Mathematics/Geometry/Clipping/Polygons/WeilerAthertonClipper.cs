@@ -1,9 +1,10 @@
 using System.Numerics;
+using MathForge.Geometry.Intersections;
+using MathForge.Geometry.Polygons;
+using MathForge.Geometry.Predicates;
 using MathForge.Geometry.Primitives;
-using MathForge.Graphics.Drawings.Abstractions.Clippers;
-using MathForge.Graphics.Drawings.Entities;
 
-namespace MathForge.Graphics.Drawings.Clippers;
+namespace MathForge.Geometry.Clipping.Polygons;
 
 /// <summary>
 /// Clips simple polygon contours using the Weiler–Atherton algorithm.

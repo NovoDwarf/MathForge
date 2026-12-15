@@ -1,11 +1,9 @@
 using System.Numerics;
 using MathForge.Geometry.Primitives;
-using MathForge.Graphics.Colors;
-using MathForge.Graphics.Drawings.Abstractions.Rasterizers;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
-namespace MathForge.Graphics.Drawings.Circles;
+namespace MathForge.Graphics.Rasterization.Circles;
 
 /// <summary>
 /// Rasterizes antialiased circle outlines using

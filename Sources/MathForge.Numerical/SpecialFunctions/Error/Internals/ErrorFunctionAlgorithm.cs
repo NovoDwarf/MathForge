@@ -1,4 +1,4 @@
-namespace MathForge.Numerical.Functions.Special.Error.Internals;
+namespace MathForge.Numerical.SpecialFunctions.Error.Internals;
 
 /// <summary>
 /// Specifies the algorithm used to evaluate the error function.

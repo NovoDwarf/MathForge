@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace MathForge.Noises.Abstractions.Vector;
+namespace MathForge.Noise.Abstractions.Vector;
 
 public interface IVectorNoise<T> where T : IFloatingPointIeee754<T>;
 

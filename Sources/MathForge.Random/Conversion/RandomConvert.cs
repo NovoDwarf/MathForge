@@ -1,7 +1,7 @@
 using System.Numerics;
 using System.Runtime.CompilerServices;
 
-namespace MathForge.Random;
+namespace MathForge.Random.Conversion;
 
 public static class  RandomConvert
 {

@@ -1,8 +1,6 @@
-using MathForge.Processing.Entities;
 using MathForge.Random.Abstractions;
-using MathForge.Random.Generators;
 
-namespace MathForge.Processing.Sort.Randomized;
+namespace MathForge.Algorithms.Sorting.Randomized;
 
 public sealed class BogoSort<T> : SortingAlgorithm<T> where T : IComparable<T>
 {

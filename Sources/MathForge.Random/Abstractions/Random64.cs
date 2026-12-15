@@ -3,6 +3,7 @@ using System.Buffers.Binary;
 using System.Runtime.CompilerServices;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
+using MathForge.Random.Conversion;
 
 namespace MathForge.Random.Abstractions;
 

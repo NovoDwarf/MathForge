@@ -1,8 +1,7 @@
 using System.Numerics;
 using MathForge.Geometry.Primitives;
-using MathForge.Graphics.Colors;
 
-namespace MathForge.Graphics.Drawings.Abstractions.Rasterizers;
+namespace MathForge.Graphics.Rasterization.Circles;
 
 /// <summary>
 /// Represents an algorithm for rasterizing circle outlines.

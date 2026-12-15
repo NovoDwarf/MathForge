@@ -3,7 +3,7 @@ using MathForge.Numerical.Stability;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Logarithmic;
 
-namespace MathForge.Numerical.Functions.Special.Beta;
+namespace MathForge.Numerical.SpecialFunctions.Beta;
 
 /// <summary>
 /// Evaluates the regularized incomplete beta function

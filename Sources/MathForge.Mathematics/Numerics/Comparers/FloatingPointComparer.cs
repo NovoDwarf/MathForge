@@ -1,4 +1,4 @@
-namespace MathForge.Utilities.Comparers;
+namespace MathForge.Numerics.Comparers;
 
 /// <summary>
 /// Compares floating-point values using absolute and relative tolerances.

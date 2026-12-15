@@ -1,5 +1,5 @@
-using MathForge.Graphs.Interfaces;
+using MathForge.Graphs.Abstractions;
 
-namespace MathForge.Graphs.Entities;
+namespace MathForge.Graphs.Edges;
 
 public readonly record struct Edge<TVertex>(TVertex Source, TVertex Target) : IEdge<TVertex>;

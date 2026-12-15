@@ -1,9 +1,9 @@
 ﻿using System.Numerics;
 using System.Runtime.CompilerServices;
-using MathForge.Noises.Abstractions.Scalar;
+using MathForge.Noise.Abstractions.Scalar;
 using MathForge.Numerics.Constants;
 
-namespace MathForge.Noises.Gradient.OpenSimplex;
+namespace MathForge.Noise.Gradient.OpenSimplex;
 
 /// <summary>
 /// OpenSimplex2 from original repo <see href="https://github.com/KdotJPG/OpenSimplex2/tree/master">OpenSimplex2</see>

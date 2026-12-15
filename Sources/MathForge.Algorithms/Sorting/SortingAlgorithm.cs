@@ -1,7 +1,6 @@
 ﻿using MathForge.Core;
-using MathForge.Processing.Entities;
 
-namespace MathForge.Processing;
+namespace MathForge.Algorithms.Sorting;
 
 public abstract class SortingAlgorithm<T> : MathEntity
 	where T : IComparable<T>

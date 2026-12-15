@@ -1,8 +1,9 @@
 using System.Text;
 using MathForge.Buffers.Transformers;
-using MathForge.Cryptography;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
+
+namespace MathForge.Cryptography.Classical.Monoalphabetic;
 
 public sealed class KeywordCipher : Cipher
 {
@@ -19,21 +20,17 @@ public sealed class KeywordCipher : Cipher
         _decryptionMap = LookupTableTransformer.CreateInverseMap(_encryptionMap);
     }
 
-    public override void Encrypt(ReadOnlySpan<byte> source, Span<byte> destination)
-    {
-        LookupTableTransformer.Transform(source, destination, _encryptionMap);
-    }
+    public override void Encrypt(ReadOnlySpan<byte> source, Span<byte> destination) 
+        => LookupTableTransformer.Transform(source, destination, _encryptionMap);
 
     public override void Decrypt(ReadOnlySpan<byte> source, Span<byte> destination)
-    {
-        LookupTableTransformer.Transform(source, destination, _decryptionMap);
-    }
+        => LookupTableTransformer.Transform(source, destination, _decryptionMap);
 
     private static byte[] CreateMap(ReadOnlySpan<byte> keyword)
     {
-        var map = new byte[BitConstants.Range8];
+        var map = new byte[Bits.Cardinality8];
 
-        Span<ulong> bitmap = stackalloc ulong[BitConstants.Range8 / BitConstants.Bits64];
+        Span<ulong> bitmap = stackalloc ulong[Bits.Cardinality8 / Bits.Bits64];
 
         bitmap.Clear();
 

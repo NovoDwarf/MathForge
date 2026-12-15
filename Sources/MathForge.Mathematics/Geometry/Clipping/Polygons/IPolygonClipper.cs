@@ -1,7 +1,7 @@
 using System.Numerics;
 using MathForge.Geometry.Primitives;
 
-namespace MathForge.Graphics.Drawings.Abstractions.Clippers;
+namespace MathForge.Geometry.Clipping.Polygons;
 
 /// <summary>
 /// Represents an algorithm for clipping polygons.

@@ -1,13 +1,12 @@
 ﻿using System.Numerics;
 using System.Runtime.CompilerServices;
 using MathForge.Hashing.Abstractions;
-using MathForge.Noises.Abstractions.Options;
-using MathForge.Noises.Abstractions.Scalar;
-using MathForge.Noises.Infrastructure;
+using MathForge.Noise.Abstractions.Options;
+using MathForge.Noise.Abstractions.Scalar;
+using MathForge.Noise.Infrastructure;
 using MathForge.Numerics.Exceptions;
-using MathForge.Random;
 
-namespace MathForge.Noises.Hash;
+namespace MathForge.Noise.Hash;
 
 public sealed class HashNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, INoise4D<T>
     where T : IFloatingPointIeee754<T>

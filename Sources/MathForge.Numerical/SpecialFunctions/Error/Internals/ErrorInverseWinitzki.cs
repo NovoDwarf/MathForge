@@ -3,7 +3,7 @@ using MathForge.Intervals;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
-namespace MathForge.Numerical.Functions.Special.Error.Internals;
+namespace MathForge.Numerical.SpecialFunctions.Error.Internals;
 
 /// <summary>
 /// Evaluates the inverse error function using the Winitzki approximation.

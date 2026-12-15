@@ -3,7 +3,7 @@ using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
 
-namespace MathForge.Numerical.Functions.Special.Gamma;
+namespace MathForge.Numerical.SpecialFunctions.Gamma;
 
 /// <summary>
 /// Evaluates the natural logarithm of the ratio of two gamma functions.

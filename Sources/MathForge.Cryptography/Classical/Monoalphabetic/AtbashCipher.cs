@@ -5,18 +5,12 @@ namespace MathForge.Cryptography.Classical.Monoalphabetic;
 
 public sealed class AtbashCipher : Cipher
 {
-    public override void Encrypt(ReadOnlySpan<byte> source, Span<byte> destination)
-    {
-        Transform(source, destination);
-    }
+    public override void Encrypt(ReadOnlySpan<byte> source, Span<byte> destination) 
+        => Transform(source, destination);
 
     public override void Decrypt(ReadOnlySpan<byte> source, Span<byte> destination)
-    {
-        Transform(source, destination);
-    }
+        => Transform(source, destination);
 
-    public void Transform(ReadOnlySpan<byte> source, Span<byte> destination)
-    {
-        SimdByteTransformer<AtbashOperation>.Transform(source, destination);
-    }
+    public static void Transform(ReadOnlySpan<byte> source, Span<byte> destination) 
+        => SimdByteTransformer<AtbashOperation>.Transform(source, destination);
 }

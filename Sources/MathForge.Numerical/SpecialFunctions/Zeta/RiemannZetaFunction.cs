@@ -1,7 +1,7 @@
-using MathForge.Numerical.Functions.Special.Zeta.Internals;
+using MathForge.Numerical.SpecialFunctions.Zeta.Internals;
 using MathForge.Numerics.Exceptions;
 
-namespace MathForge.Numerical.Functions.Special.Zeta;
+namespace MathForge.Numerical.SpecialFunctions.Zeta;
 
 public static class RiemannZetaFunction
 {

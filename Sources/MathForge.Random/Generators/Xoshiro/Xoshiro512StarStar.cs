@@ -1,4 +1,4 @@
-namespace MathForge.Random.Generators;
+namespace MathForge.Random.Generators.Xoshiro;
 
 public class Xoshiro512StarStar
 {

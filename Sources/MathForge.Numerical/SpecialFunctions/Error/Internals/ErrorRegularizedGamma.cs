@@ -1,8 +1,8 @@
 using System.Numerics;
-using MathForge.Numerical.Functions.Special.Gamma;
+using MathForge.Numerical.SpecialFunctions.Gamma;
 using MathForge.Numerics.Constants;
 
-namespace MathForge.Numerical.Functions.Special.Error.Internals;
+namespace MathForge.Numerical.SpecialFunctions.Error.Internals;
 
 /// <summary>
 /// Evaluates the error function using the regularized

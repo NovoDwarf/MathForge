@@ -1,7 +1,7 @@
 using System.Numerics;
-using MathForge.Noises.Abstractions.Options;
+using MathForge.Noise.Abstractions.Options;
 
-namespace MathForge.Noises.Cellular;
+namespace MathForge.Noise.Cellular;
 
 public sealed record CellularNoiseOptions<T> : HashNoiseOptions<T>
 	where T : IFloatingPointIeee754<T>

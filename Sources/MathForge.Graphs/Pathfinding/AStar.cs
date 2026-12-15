@@ -1,8 +1,8 @@
-using MathForge.Graphs.Entities;
-using MathForge.Graphs.Interfaces;
+using MathForge.Graphs.Abstractions;
+using MathForge.Graphs.Edges;
 using MathForge.Graphs.Results;
 
-namespace MathForge.Graphs;
+namespace MathForge.Graphs.Pathfinding;
 
 public sealed class AStar<TVertex> where TVertex : notnull
 {

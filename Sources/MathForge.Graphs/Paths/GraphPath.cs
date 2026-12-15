@@ -1,4 +1,4 @@
-namespace MathForge.Graphs.Entities;
+namespace MathForge.Graphs.Paths;
 
 public sealed class GraphPath<T>
 {

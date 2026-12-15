@@ -1,10 +1,10 @@
 using System.Numerics;
-using MathForge.Numerical.Functions.Special.Gamma;
-using MathForge.Numerical.Summation;
+using MathForge.Numerical.SpecialFunctions.Gamma;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
+using MathForge.Numerics.Summation;
 
-namespace MathForge.Numerical.Functions.Combinatorics;
+namespace MathForge.Numerical.Combinatorics;
 
 public static class LogBinomialCoefficient
 {

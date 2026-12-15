@@ -1,11 +1,9 @@
 using System.Numerics;
 using MathForge.Geometry.Primitives;
-using MathForge.Graphics.Colors;
-using MathForge.Graphics.Drawings.Abstractions.Fillers;
-using MathForge.Graphics.Drawings.Entities;
+using MathForge.Graphics.Rasterization;
 using MathForge.Topology;
 
-namespace MathForge.Graphics.Drawings.Fillers;
+namespace MathForge.Graphics.Filling.Seeds;
 
 /// <summary>
 /// Fills connected raster regions using breadth-first traversal.

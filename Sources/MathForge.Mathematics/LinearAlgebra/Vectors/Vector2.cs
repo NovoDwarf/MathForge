@@ -1,5 +1,4 @@
 using System.Numerics;
-using MathForge.LinearAlgebra.Interfaces;
 
 namespace MathForge.LinearAlgebra.Vectors;
 

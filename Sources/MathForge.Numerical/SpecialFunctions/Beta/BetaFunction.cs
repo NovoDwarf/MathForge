@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace MathForge.Numerical.Functions.Special.Beta;
+namespace MathForge.Numerical.SpecialFunctions.Beta;
 
 /// <summary>
 /// Evaluates the beta function.

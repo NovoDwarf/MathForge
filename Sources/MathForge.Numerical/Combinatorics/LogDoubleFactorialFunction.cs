@@ -1,9 +1,9 @@
 using System.Numerics;
 using MathForge.Intervals;
-using MathForge.Numerical.Functions.Special.Gamma;
+using MathForge.Numerical.SpecialFunctions.Gamma;
 using MathForge.Numerics.Exceptions;
 
-namespace MathForge.Numerical.Functions.Combinatorics;
+namespace MathForge.Numerical.Combinatorics;
 
 public static class LogDoubleFactorialFunction
 {

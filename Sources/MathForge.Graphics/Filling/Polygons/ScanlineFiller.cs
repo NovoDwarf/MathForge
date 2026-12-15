@@ -1,14 +1,11 @@
 using System.Numerics;
-using MathForge.LinearAlgebra.Vectors;
-using MathForge.Geometry.Primitives;
-using MathForge.Graphics.Drawings.Abstractions.Fillers;
-using Float3 = MathForge.LinearAlgebra.Vectors.Float3;
 using System.Runtime.InteropServices;
-using MathForge.Graphics.Colors;
+using MathForge.Geometry.Primitives;
+using MathForge.Graphics.Rasterization;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
-namespace MathForge.Graphics.Drawings.Fillers;
+namespace MathForge.Graphics.Filling.Polygons;
 
 /// <summary>
 /// Rasterizes polygon interiors using an active edge table

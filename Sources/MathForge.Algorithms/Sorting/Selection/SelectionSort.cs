@@ -1,6 +1,4 @@
-using MathForge.Processing.Entities;
-
-namespace MathForge.Processing.Sort.Selection;
+namespace MathForge.Algorithms.Sorting.Selection;
 
 public sealed class SelectionSort<T> : SortingAlgorithm<T> where T : IComparable<T>
 {

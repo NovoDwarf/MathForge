@@ -1,7 +1,7 @@
-﻿using MathForge.Numerical.Functions.Combinatorics.Internals;
+﻿using MathForge.Numerical.Combinatorics.Internals;
 using MathForge.Numerics.Exceptions;
 
-namespace MathForge.Numerical.Functions.Combinatorics;
+namespace MathForge.Numerical.Combinatorics;
 
 public class FactorialFunction
 {

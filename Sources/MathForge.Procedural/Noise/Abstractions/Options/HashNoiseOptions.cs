@@ -2,7 +2,7 @@ using System.Numerics;
 using MathForge.Hashing.Abstractions;
 using MathForge.Hashing.Functions;
 
-namespace MathForge.Noises.Abstractions.Options;
+namespace MathForge.Noise.Abstractions.Options;
 
 public record HashNoiseOptions<T> : SeedNoiseOptions<T> 
 	where T : IFloatingPointIeee754<T>

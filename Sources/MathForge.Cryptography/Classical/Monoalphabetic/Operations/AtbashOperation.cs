@@ -7,7 +7,7 @@ namespace MathForge.Cryptography.Classical.Monoalphabetic.Operations;
 internal readonly struct AtbashOperation : IByteOperation
 {
 	public static byte Apply(byte value, byte a, byte b)
-		=> (byte)(value ^ BitConstants.Mask8);
+		=> (byte)(value ^ Bits.Mask8);
 
 	public static Vector64<byte> Apply(Vector64<byte> value, Vector64<byte> a, Vector64<byte> b)
 		=> ~value;

@@ -1,4 +1,4 @@
-namespace MathForge.Processing.Entities;
+namespace MathForge.Algorithms.Sorting;
 
 public sealed class SortingStep<T>
 {

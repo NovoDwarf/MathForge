@@ -1,8 +1,10 @@
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using MathForge.Random.Abstractions;
+using MathForge.Random.Generators.SplitMix;
+using MathForge.Random.Seeding;
 
-namespace MathForge.Random.Generators;
+namespace MathForge.Random.Generators.Sfc;
 
 /// <summary>
 /// Chris Doty-Humphrey’s Small Fast Chaotic pseudo random number generator

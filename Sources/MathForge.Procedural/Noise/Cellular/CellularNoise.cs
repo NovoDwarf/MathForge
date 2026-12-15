@@ -1,13 +1,12 @@
 ﻿using System.Numerics;
 using System.Runtime.CompilerServices;
 using MathForge.Hashing.Abstractions;
-using MathForge.Noises.Abstractions.Scalar;
-using MathForge.Noises.Infrastructure;
+using MathForge.Noise.Abstractions.Scalar;
+using MathForge.Noise.Infrastructure;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
-using MathForge.Random;
 
-namespace MathForge.Noises.Cellular;
+namespace MathForge.Noise.Cellular;
 
 [UsedImplicitly]
 public sealed class CellularNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, INoise4D<T>
@@ -136,7 +135,7 @@ public sealed class CellularNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, IN
                 {
                     pointHash = _hash.Combine(pointHash, (ulong)axis);
 
-                    var random = T.CreateChecked(RandomConvert.ToDouble(pointHash));
+                    var random = T.CreateChecked<double>(RandomConvert.ToDouble(pointHash));
                     var position = Fractions<T>.Half + (random - Fractions<T>.Half) * _options.Jitter;
 
                     delta[axis] = T.CreateChecked(offsets[axis]) + position - fractions[axis];

@@ -1,10 +1,7 @@
 using System.Numerics;
-using JetBrains.Annotations;
 using MathForge.Geometry.Primitives;
-using MathForge.Graphics.Drawings.Abstractions.Clippers;
-using MathForge.Graphics.Drawings.Entities;
 
-namespace MathForge.Graphics.Drawings.Clippers;
+namespace MathForge.Geometry.Clipping.Lines;
 
 /// <summary>
 /// Clips line segments against a rectangular region
