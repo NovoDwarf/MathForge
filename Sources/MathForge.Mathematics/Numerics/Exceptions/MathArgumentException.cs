@@ -13,10 +13,8 @@ public static class MathArgumentException
     /// <summary>Throws when the value is NaN or infinite.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The value satisfies the guard condition.</exception>
     public static void ThrowIfNotFinite<TNumber>(TNumber number, [CallerArgumentExpression(nameof(number))] string? paramName = null)
-        where TNumber : INumber<TNumber>
-    {
-        ThrowIfNotFinite(number, paramName, "Value should be a finite.");
-    }
+        where TNumber : INumber<TNumber> 
+        => ThrowIfNotFinite(number, paramName, "Value should be a finite.");
 
     /// <summary>Throws when the value is NaN or infinite.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The value satisfies the guard condition.</exception>
@@ -30,10 +28,8 @@ public static class MathArgumentException
     /// <summary>Throws when the value is outside the specified interval, including its endpoint rules.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The value satisfies the guard condition.</exception>
     public static void ThrowIfNotInRange<TNumber>(TNumber number, Interval<TNumber> interval, [CallerArgumentExpression(nameof(number))] string? paramName = null)
-        where TNumber : INumber<TNumber>
-    {
-        ThrowIfNotInRange(number, interval, paramName, "Value must belong to the specified interval.");
-    }
+        where TNumber : INumber<TNumber> 
+        => ThrowIfNotInRange(number, interval, paramName, "Value must belong to the specified interval.");
 
     /// <summary>Throws when the value is outside the specified interval, including its endpoint rules.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The value satisfies the guard condition.</exception>
@@ -47,10 +43,8 @@ public static class MathArgumentException
     /// <summary>Throws when the value is NaN.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The value satisfies the guard condition.</exception>
     public static void ThrowIfIsNaN<TNumber>(TNumber number, [CallerArgumentExpression(nameof(number))] string? paramName = null)
-        where TNumber : INumber<TNumber>
-    {
-        ThrowIfIsNaN(number, paramName, "Value should be a number.");
-    }
+        where TNumber : INumber<TNumber> 
+        => ThrowIfIsNaN(number, paramName, "Value should be a number.");
 
     /// <summary>Throws when the value is NaN.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The value satisfies the guard condition.</exception>
@@ -158,6 +152,16 @@ public static class MathArgumentException
     {
         if (number >= other)
             throw new ArgumentOutOfRangeException(paramName, number, message ?? $"Value must be less than {other}.");
+    }
+    
+    /// <summary>
+    /// Throws an exception if the specified value is not
+    /// a finite probability in the interval [0, 1].
+    /// </summary>
+    public static void ThrowIfNotProbability<T>(T value, [CallerArgumentExpression(nameof(value))] string? parameterName = null) where T : IFloatingPoint<T>
+    {
+        if (!T.IsFinite(value) || value < T.Zero || value > T.One)
+            throw new ArgumentOutOfRangeException(parameterName);
     }
     
     public static void ThrowIfTrue(bool value, [CallerArgumentExpression(nameof(value))] string? paramName = null, string? message = null)
