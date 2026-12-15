@@ -1,29 +1,57 @@
+using System.Numerics;
+
 namespace MathForge.Numerical.Functions.Specials.Error.Internals;
 
-public class ErrorAbramowitzStegun
+/// <summary>
+/// Evaluates the error function using the Abramowitz–Stegun approximation.
+/// </summary>
+/// <remarks>
+/// Abramowitz and Stegun, Handbook of Mathematical Functions,
+/// page 299, formula 7.1.26.
+/// The original approximation has a maximum absolute error of 1.5e-7.
+/// </remarks>
+public static class ErrorAbramowitzStegun
 {
-	// Abramowitz and Stegun. Handbook of Mathematical Functions
-	// Page 299. Formula 7.1.26. Error Function
-
-	private const double A1 = 0.254829592;
-	private const double A2 = -0.284496736;
-	private const double A3 = 1.421413741;
-	private const double A4 = -1.453152027;
-	private const double A5 = 1.061405429;
-	private const double P = 0.3275911;
-
-	public static double Calculate(double x)
+	/// <summary>
+	/// Calculates the error function of the specified argument.
+	/// </summary>
+	[Pure]
+	public static T Calculate<T>(T x) where T : IFloatingPointIeee754<T>
 	{
-		var sign = 1;
+		if (T.IsNaN(x))
+			return T.NaN;
 
-		if (x < 0)
-			sign = -1;
+		if (T.IsZero(x))
+			return x;
 
-		x = Math.Abs(x);
+		if (T.IsInfinity(x))
+			return T.CopySign(T.One, x);
 
-		var t = 1.0 / (1.0 + P * x);
-		var y = 1.0 - ((((A5 * t + A4) * t + A3) * t + A2) * t + A1) * t * Math.Exp(-x * x);
+		var absolute = T.Abs(x);
+		var t = T.One / T.FusedMultiplyAdd(Constants<T>.P, absolute, T.One);
+		var polynomial = Constants<T>.A5;
 
-		return sign * y;
+		polynomial = T.FusedMultiplyAdd(polynomial, t, Constants<T>.A4);
+		polynomial = T.FusedMultiplyAdd(polynomial, t, Constants<T>.A3);
+		polynomial = T.FusedMultiplyAdd(polynomial, t, Constants<T>.A2);
+		polynomial = T.FusedMultiplyAdd(polynomial, t, Constants<T>.A1);
+
+		var result = T.One - polynomial * t * T.Exp(-absolute * absolute);
+
+		return T.CopySign(T.Clamp(result, T.Zero, T.One), x);
+	}
+
+	/// <summary>
+	/// Contains type-specific approximation coefficients.
+	/// </summary>
+	private static class Constants<T> where T : IFloatingPointIeee754<T>
+	{
+		public static readonly T A1 = T.CreateChecked(0.254829592);
+		public static readonly T A2 = T.CreateChecked(-0.284496736);
+		public static readonly T A3 = T.CreateChecked(1.421413741);
+		public static readonly T A4 = T.CreateChecked(-1.453152027);
+		public static readonly T A5 = T.CreateChecked(1.061405429);
+
+		public static readonly T P = T.CreateChecked(0.3275911);
 	}
 }

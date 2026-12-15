@@ -1,5 +1,4 @@
-﻿using JetBrains.Annotations;
-using MathForge.Numerical.Functions.Combinatorics.Internals;
+﻿using MathForge.Numerical.Functions.Combinatorics.Internals;
 using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Numerical.Functions.Combinatorics;

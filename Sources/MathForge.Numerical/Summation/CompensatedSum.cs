@@ -29,8 +29,7 @@ public struct CompensatedSum<T> where T : IFloatingPointIeee754<T>
 			return;
 		}
 
-		_compensation =
-			(next - Value) - corrected;
+		_compensation = (next - Value) - corrected;
 
 		Value = next;
 	}

@@ -1,4 +1,3 @@
-using JetBrains.Annotations;
 using MathForge.Numerical.Series.Transformations;
 using MathForge.Numerics.Exceptions;
 

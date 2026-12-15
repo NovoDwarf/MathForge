@@ -13,9 +13,7 @@ public static class EulerMaclaurinSummation
 		ArgumentNullException.ThrowIfNull(derivative);
 
 		if (!T.IsFinite(lower) || !T.IsFinite(upper) || lower > upper)
-		{
 			throw new ArgumentOutOfRangeException(nameof(lower));
-		}
 
 		var coefficients = EulerMaclaurinCoefficients.Values;
 

@@ -24,7 +24,7 @@ public static class AdaptiveSimpsonIntegrator
 		if (lower > upper)
 			return -Integrate(function, upper, lower, tolerance, maxDepth);
        
-		var middle = T.Lerp(lower, upper, Numbers<T>.Half);
+		var middle = T.Lerp(lower, upper, Fractions<T>.Half);
 
 		var fa = function(lower);
 		var fm = function(middle);
@@ -38,8 +38,8 @@ public static class AdaptiveSimpsonIntegrator
 	private static T IntegrateCore<T>(Func<T, T> function, T a, T b, T fa, T fm, T fb, T whole, T tolerance, int depth)
 		where T : IFloatingPointIeee754<T>
 	{
-		var half = Numbers<T>.Half;
-		var fifteen = T.CreateChecked(15);
+		var half = Fractions<T>.Half;
+		var fifteen = Numbers<T>.Fifteen;
 
 		var m = T.Lerp(a, b, half);
 		var lm = T.Lerp(a, m, half);
@@ -65,8 +65,6 @@ public static class AdaptiveSimpsonIntegrator
 		       IntegrateCore(function, m, b, fm, frm, fb, right, tolerance * half, depth - 1);
 	}
 
-	private static T Simpson<T>(T a, T b, T fa, T fm, T fb) where T : IFloatingPointIeee754<T>
-	{
-		return (b - a) / Numbers<T>.Six * (fa + Numbers<T>.Four * fm + fb);
-	}
+	private static T Simpson<T>(T a, T b, T fa, T fm, T fb) where T : IFloatingPointIeee754<T> 
+		=> (b - a) / Numbers<T>.Six * (fa + Numbers<T>.Four * fm + fb);
 }

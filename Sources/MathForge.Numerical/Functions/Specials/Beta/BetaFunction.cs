@@ -1,17 +1,20 @@
-using JetBrains.Annotations;
-using MathForge.Numerical.Functions.Specials.Gamma;
-using MathForge.Numerics.Exceptions;
+using System.Numerics;
 
 namespace MathForge.Numerical.Functions.Specials.Beta;
 
-public class BetaFunction
+/// <summary>
+/// Evaluates the beta function.
+/// </summary>
+public static class BetaFunction
 {
+	/// <summary>
+	/// Calculates the beta function for two positive shape parameters.
+	/// </summary>
+	/// <typeparam name="T">The floating-point numeric type.</typeparam>
+	/// <param name="a">The first shape parameter.</param>
+	/// <param name="b">The second shape parameter.</param>
+	/// <returns>The value of the beta function.</returns>
 	[Pure]
-	public static double Calculate(double a, double b)
-	{
-		MathArgumentException.ThrowIfNegativeOrZero(a);
-		MathArgumentException.ThrowIfNegativeOrZero(b);
-
-		return Math.Exp(LogGammaFunction.Calculate(a) + LogGammaFunction.Calculate(b) - LogGammaFunction.Calculate(a + b));
-	}
+	public static T Calculate<T>(T a, T b) where T : IFloatingPointIeee754<T>
+		=> T.Exp(LogBetaFunction.Calculate(a, b));
 }

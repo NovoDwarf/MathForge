@@ -19,7 +19,7 @@ public static class EulerSeriesTransformation
 	public static T CalculateInPlace<T>(Span<T> differences) where T : IFloatingPointIeee754<T>
 	{
 		var sum = new CompensatedSum<T>();
-		var half = Numbers<T>.Half;
+		var half = Fractions<T>.Half;
 		var weight = half;
 
 		for (var n = 0; n < differences.Length; n++)

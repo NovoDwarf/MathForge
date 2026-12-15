@@ -1,6 +1,5 @@
 ﻿using System.Numerics;
 using System.Runtime.CompilerServices;
-using JetBrains.Annotations;
 
 namespace MathForge.Numerical.Interpolation.Linear;
 

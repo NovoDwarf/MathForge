@@ -1,85 +1,75 @@
 using System.Numerics;
+using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
+using MathForge.Numerics.Logarithmic;
 
 namespace MathForge.Numerical.Functions.Specials.Gamma;
 
+/// <summary>
+/// Evaluates the natural logarithm of the ratio of two gamma functions.
+/// </summary>
+/// <remarks>
+/// Calculates log(Gamma(x + a) / Gamma(x)) without directly
+/// evaluating either gamma function.
+/// </remarks>
 public static class LogGammaRatioFunction
 {
+	/// <summary>
+	/// Calculates the logarithmic gamma ratio for a positive
+	/// argument and a non-negative increment.
+	/// </summary>
+	[Pure]
 	public static T Calculate<T>(T x, T a) where T : IFloatingPointIeee754<T>
 	{
-		return T.CreateSaturating(Calculate(double.CreateChecked(x), double.CreateChecked(a)));
-	}
-	
-	public static double Calculate(double x, double a)
-	{
-		MathArgumentException.ThrowIfNotFinite(a);
 		MathArgumentException.ThrowIfNotFinite(x);
+		MathArgumentException.ThrowIfNotFinite(a);
+
 		MathArgumentException.ThrowIfNegativeOrZero(x);
 		MathArgumentException.ThrowIfNegative(a);
 
-		switch (a)
-		{
-			case 0.0: return 0.0;
-			case 1.0: return Math.Log(x);
-		}
+		if (T.IsZero(a))
+			return T.Zero;
 
-		if (!(x < 16.0))
-			return CalculateCore(x, a);
-		
-		var correction = 0.0;
+		if (a == T.One)
+			return T.Log(x);
 
-		while (x < 16.0)
+		var correction = T.Zero;
+
+		while (x < Constants<T>.AsymptoticThreshold)
 		{
-			correction -= double.LogP1(a / x);
-            x++;
+			correction -= T.LogP1(a / x);
+			x += T.One;
 		}
 
 		return CalculateCore(x, a) + correction;
-
 	}
-	
-	private static double CalculateCore(double x, double a)
+
+	/// <summary>
+	/// Evaluates the logarithmic gamma ratio using
+	/// Stirling's asymptotic expansion.
+	/// </summary>
+	private static T CalculateCore<T>(T x, T a) where T : IFloatingPointIeee754<T>
 	{
 		var ratio = a / x;
-		var logRatio = double.LogP1(ratio);
-		
+		var logRatio = T.LogP1(ratio);
+
 		var y = x + a;
-		var leading = a * Math.Log(x) + a * logRatio + x * Log1pMinusX(ratio) - 0.5 * logRatio;
 
-		return leading + StirlingCorrection(y) - StirlingCorrection(x);
+		var leading =
+			a * T.Log(x)
+			+ a * logRatio
+			+ x * LogMath.LogP1MinusX(ratio)
+			- Fractions<T>.Half * logRatio;
+
+		return leading + StirlingFunctions.LogCorrection(y) - StirlingFunctions.LogCorrection(x);
 	}
 
-	private static double Log1pMinusX(double x)
+	/// <summary>
+	/// Contains type-specific numerical constants.
+	/// </summary>
+	private static class Constants<T> where T : IFloatingPointIeee754<T>
 	{
-		if (Math.Abs(x) >= 0.01)
-			return double.LogP1(x) - x;
-
-		var term = -x * x / 2.0;
-		var sum = term;
-
-		for (var n = 3; n <= 20; n++)
-		{
-			term *= -x * (n - 1.0) / n;
-			sum += term;
-
-			if (Math.Abs(term) <= Math.Abs(sum) * 1e-16)
-				break;
-		}
-
-		return sum;
-	}
-
-	private static double StirlingCorrection(double x)
-	{
-		var inverse = 1.0 / x;
-		var square = inverse * inverse;
-
-		var result = -1.0 / 1680.0;
-
-		result = Math.FusedMultiplyAdd(result, square, 1.0 / 1260.0);
-		result = Math.FusedMultiplyAdd(result, square, -1.0 / 360.0);
-		result = Math.FusedMultiplyAdd(result, square, 1.0 / 12.0);
-
-		return inverse * result;
+		/// <summary>The minimum argument for the asymptotic expansion.</summary>
+		public static readonly T AsymptoticThreshold = T.CreateChecked(16);
 	}
 }

@@ -1,35 +1,43 @@
 using System.Numerics;
 using MathForge.Numerical.Functions.Specials.Gamma;
+using MathForge.Numerics.Constants;
 
 namespace MathForge.Numerical.Functions.Specials.Error;
 
+/// <summary>
+/// Evaluates the complementary error function (erfc).
+/// </summary>
 public static class ComplementaryErrorFunction
 {
+	/// <summary>
+	/// Calculates the complementary error function of the specified value.
+	/// </summary>
+	/// <typeparam name="T">The floating-point numeric type.</typeparam>
+	/// <param name="x">The function argument.</param>
+	/// <returns>The complementary error function value.</returns>
+	[Pure]
 	public static T Calculate<T>(T x) where T : IFloatingPointIeee754<T>
 	{
-		return T.CreateChecked(Calculate(double.CreateChecked(x)));
-	}
-	
-	public static double Calculate(double x)
-	{
-		if (double.IsNaN(x))
-			return double.NaN;
+		if (T.IsNaN(x))
+			return T.NaN;
 
-		if (double.IsPositiveInfinity(x))
-			return 0.0;
+		if (T.IsPositiveInfinity(x))
+			return T.Zero;
 
-		if (double.IsNegativeInfinity(x))
-			return 2.0;
+		if (T.IsNegativeInfinity(x))
+			return Numbers<T>.Two;
 
-		if (x == 0.0)
-			return 1.0;
+		if (T.IsZero(x))
+			return T.One;
 
 		var squared = x * x;
 
-		var result = RegularizedGamma.Q(0.5, squared);
+		var result = T.IsPositiveInfinity(squared)
+			? T.Zero
+			: RegularizedGamma.Q(Fractions<T>.Half, squared);
 
-		return x < 0.0
-			? 2.0 - result
+		return x < T.Zero
+			? Numbers<T>.Two - result
 			: result;
 	}
 }

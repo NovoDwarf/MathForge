@@ -1,28 +1,36 @@
-﻿namespace MathForge.Numerical.Functions.Specials.Gamma;
+﻿using System.Numerics;
+using MathForge.Numerical.Functions.Specials.Gamma.Internals;
+using MathForge.Numerics.Constants;
+using MathForge.Numerics.Exceptions;
 
+namespace MathForge.Numerical.Functions.Specials.Gamma;
+
+/// <summary>
+/// Evaluates the natural logarithm of the gamma function.
+/// </summary>
 public static class LogGammaFunction
 {
-	private static readonly double[] Coef =
-	[
-		76.18009172947146,
-		-86.50532032941677,
-		24.01409824083091,
-		-1.231739572450155,
-		0.1208650973866179e-2,
-		-0.5395239384953e-5
-	];
-
-	public static double Calculate(double x)
+	/// <summary>
+	/// Calculates the natural logarithm of the gamma function
+	/// using the specified algorithm.
+	/// </summary>
+	[Pure]
+	public static T Calculate<T>(T x, GammaAlgorithm algorithm = GammaAlgorithm.Auto) where T : IFloatingPointIeee754<T>
 	{
-		var tmp = x + 5.5;
-		
-		tmp -= (x + 0.5) * Math.Log(tmp);
-		
-		var ser = 1.000000000190015;
+		if (T.IsNaN(x))
+			return T.NaN;
 
-		for (var j = 0; j < 6; j++)
-			ser += Coef[j] / (x + j + 1);
+		MathArgumentException.ThrowIfNegativeOrZero(x);
 
-		return -tmp + Math.Log(2.5066282746310005 * ser / x);
+		if (T.IsPositiveInfinity(x))
+			return T.PositiveInfinity;
+
+		return algorithm switch
+		{
+			GammaAlgorithm.Auto => GammaLanczos.LogCalculate(x),
+			GammaAlgorithm.Lanczos => GammaLanczos.LogCalculate(x),
+			GammaAlgorithm.NumericalRecipes => GammaNumericalRecipes.LogCalculate(x),
+			_ => throw new ArgumentOutOfRangeException(nameof(algorithm))
+		};
 	}
 }

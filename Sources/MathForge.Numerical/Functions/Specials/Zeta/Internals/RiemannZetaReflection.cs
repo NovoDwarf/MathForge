@@ -1,4 +1,3 @@
-using JetBrains.Annotations;
 using MathForge.Numerical.Functions.Specials.Gamma.Internals;
 using MathForge.Numerics.Exceptions;
 

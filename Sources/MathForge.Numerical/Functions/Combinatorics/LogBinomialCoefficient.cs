@@ -10,10 +10,8 @@ public static class LogBinomialCoefficient
 {
 	private const int DirectThreshold = 128;
 
-	public static T Calculate<T>(long n, long k) where T : IFloatingPointIeee754<T>
-	{
-		return T.CreateSaturating(Calculate(n, k));
-	}
+	public static T Calculate<T>(long n, long k) where T : IFloatingPointIeee754<T> 
+		=> T.CreateSaturating(Calculate(n, k));
 
 	public static double Calculate(long n, long k)
 	{
@@ -38,7 +36,7 @@ public static class LogBinomialCoefficient
 		var entropy = -y * Math.Log(ratio) -z * double.LogP1(-ratio);
 		var correction = StirlingFunctions.Error(x) - StirlingFunctions.Error(y) - StirlingFunctions.Error(z);
 
-		return entropy + 0.5 * (Math.Log(x) - Math.Log(y) - Math.Log(z) - MathC.LogTwoPi) + correction;
+		return entropy + 0.5 * (Math.Log(x) - Math.Log(y) - Math.Log(z) - Maths<double>.LnTau) + correction;
 	}
 
 	private static double CalculateProduct(long n, long k)
