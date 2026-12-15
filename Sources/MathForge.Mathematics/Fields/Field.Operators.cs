@@ -1,6 +1,6 @@
 namespace MathForge.Fields;
 
-public sealed partial class Field<T>
+public sealed partial class Field<TValue>
 {
 
 }
