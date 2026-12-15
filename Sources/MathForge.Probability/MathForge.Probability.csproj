@@ -8,6 +8,7 @@
       <ProjectReference Include="..\MathForge.Core\MathForge.Core.csproj" />
       <ProjectReference Include="..\MathForge.Mathematics\MathForge.Mathematics.csproj" />
       <ProjectReference Include="..\MathForge.Numerical\MathForge.Numerical.csproj" />
+      <ProjectReference Include="..\MathForge.Optimization\MathForge.Optimization.csproj" />
       <ProjectReference Include="..\MathForge.Random\MathForge.Random.csproj" />
       <ProjectReference Include="..\MathForge.SourceGenerators\MathForge.SourceGenerators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
     </ItemGroup>
@@ -25,5 +26,9 @@
         <AutoGen>True</AutoGen>
         <DependentUpon>Probability.Resources.resx</DependentUpon>
       </Compile>
+    </ItemGroup>
+
+    <ItemGroup>
+      <Folder Include="Distributions\Univariate\Continuous\Argus\" />
     </ItemGroup>
 </Project>

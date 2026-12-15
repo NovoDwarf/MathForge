@@ -1,3 +1,4 @@
+using MathForge.Numerics.Exceptions;
 using System.Numerics;
 using MathForge.Characteristics.GeneratingFunctions;
 using MathForge.Characteristics.Modality;
@@ -5,340 +6,246 @@ using MathForge.Characteristics.Moments;
 using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
-using MathForge.Functions.Binomial;
 using MathForge.Intervals;
-using MathForge.Numerical.Summation;
 using MathForge.Numerics.Tables;
 using MathForge.Random.Abstractions;
-using MathForge.Sampling.Discrete;
-using MathForge.Sampling.Discrete.Binomial;
 
 namespace MathForge.Distributions.Univariate.Discrete.Binomial;
 
+/// <summary>Represents the success count in independent trials with individual success probabilities.</summary>
+/// <typeparam name="TInteger">The integer type representing outcomes.</typeparam>
+/// <typeparam name="TReal">The floating-point type for probabilities and characteristics.</typeparam>
 [Categories("Distributions", "Univariate", "Discrete", "Finite")]
-public sealed partial class PoissonBinomialDistribution<TInteger, TReal>
-    : DiscreteDistribution<TInteger, TReal>,
-      IUnivariateMoments<TReal>,
-      IMultipleModes<TInteger>,
-      IDiscreteIntervalSupport<TInteger>,
-      IDiscreteHazardFunction<TInteger, TReal>,
-      IProbabilityGeneratingFunction<TReal>,
-      ICumulants<TReal>,
-      IFactorialMoments<TReal>
-    where TInteger : IBinaryInteger<TInteger>
-    where TReal : IFloatingPointIeee754<TReal>
+public sealed partial class PoissonBinomialDistribution<TInteger, TReal> :
+	DiscreteDistribution<TInteger, TReal>,
+	IUnivariateMoments<TReal>,
+	ILogMomentGeneratingFunction<TReal>,
+	IMultipleModes<TInteger>,
+	IDiscreteIntervalSupport<TInteger>,
+	IDiscreteHazardFunction<TInteger, TReal>,
+	IProbabilityGeneratingFunction<TReal>,
+	ICumulants<TReal>,
+	IFactorialMoments<TReal>
+	where TInteger : IBinaryInteger<TInteger>
+	where TReal : IFloatingPointIeee754<TReal>
 {
-    private readonly double[] _probabilities;
-    private readonly double[] _activeProbabilities;
+	private readonly double[] _probabilities;
+	private readonly double[] _activeProbabilities;
+	
+	private readonly int _offset;
+	
+	private readonly double _mean;
+	private readonly double _variance;
+	private readonly double _thirdCumulant;
+	private readonly double _fourthCumulant;
+	
+	private readonly Lazy<PoissonBinomialTable> _table;
+	private readonly Lazy<IReadOnlyList<TInteger>> _modes;
+	
+	/// <summary>Initializes the default parameters.</summary>
+	public PoissonBinomialDistribution() : this([TReal.CreateChecked(0.3), TReal.CreateChecked(0.7)]) { }
 
-    private readonly int _offset;
+	/// <summary>Initializes the success count in independent trials with individual success probabilities.</summary>
+	public PoissonBinomialDistribution(
+		IEnumerable<TReal> probabilities)
+	{
+		ArgumentNullException.ThrowIfNull(probabilities);
 
-    private readonly double _mean;
-    private readonly double _variance;
-    private readonly double _thirdCumulant;
-    private readonly double _fourthCumulant;
+		var values = probabilities.ToArray();
 
-    private readonly Lazy<PoissonBinomialTable> _table;
-    private readonly Lazy<IReadOnlyList<TInteger>> _modes;
+		foreach (var probability in values) 
+			MathArgumentException.ThrowIfNotProbability(probability, nameof(probabilities));
 
-    public PoissonBinomialDistribution()
-        : this([
-            TReal.CreateChecked(0.3),
-            TReal.CreateChecked(0.7)
-        ])
-    { }
+		// Canonical representation:
+		// the order of independent trials is irrelevant.
+		Array.Sort(values);
 
-    public PoissonBinomialDistribution(
-        IEnumerable<TReal> probabilities)
-    {
-        ArgumentNullException.ThrowIfNull(probabilities);
+		Probabilities = Array.AsReadOnly(values);
 
-        var values = probabilities.ToArray();
+		_probabilities = Array.ConvertAll(
+			values,
+			static p => double.CreateChecked(p));
 
-        foreach (var probability in values)
-        {
-            if (!TReal.IsFinite(probability) ||
-                probability < TReal.Zero ||
-                probability > TReal.One)
-            {
-                throw new ArgumentOutOfRangeException(
-                    nameof(probabilities),
-                    "All probabilities must be finite and in [0, 1].");
-            }
-        }
+		_offset = _probabilities.Count(p => p == 1.0);
+		_activeProbabilities = [.. _probabilities.Where(p => p > 0.0 && p < 1.0)];
 
-        // Canonical representation:
-        // the order of independent trials is irrelevant.
-        Array.Sort(values);
+		Minimum = TInteger.CreateChecked(_offset);
+		Maximum = TInteger.CreateChecked(_offset + _activeProbabilities.Length);
 
-        Probabilities = Array.AsReadOnly(values);
+		(_mean, _variance, _thirdCumulant, _fourthCumulant) = PoissonBinomialFunctions.CalculateCumulants<double>(_probabilities);
 
-        _probabilities = Array.ConvertAll(
-            values,
-            static p => double.CreateChecked(p));
+		_table = new Lazy<PoissonBinomialTable>(() => new PoissonBinomialTable(_activeProbabilities));
+		_modes = new Lazy<IReadOnlyList<TInteger>>(CalculateModes);
+	}
 
-        _offset = _probabilities.Count(p => p == 1.0);
+	/// <summary>The probabilities associated with the components or trials.</summary>
+	public IReadOnlyList<TReal> Probabilities { get; }
 
-        _activeProbabilities =
-        [
-            .. _probabilities
-                .Where(p => p > 0.0 && p < 1.0)
-        ];
+	/// <summary>The total number of trials.</summary>
+	public int TrialCount => _probabilities.Length;
 
-        Minimum = TInteger.CreateChecked(_offset);
+	/// <summary>The number of trials with a probability strictly between zero and one.</summary>
+	public int ActiveTrialCount => _activeProbabilities.Length;
 
-        Maximum = TInteger.CreateChecked(
-            _offset + _activeProbabilities.Length);
+	/// <summary>The number of trials that always succeed.</summary>
+	public int DeterministicSuccessCount => _offset;
 
-        var mean = new CompensatedSum<double>();
-        var variance = new CompensatedSum<double>();
-        var third = new CompensatedSum<double>();
-        var fourth = new CompensatedSum<double>();
+	/// <summary>The number of trials that always fail.</summary>
+	public int DeterministicFailureCount => TrialCount - ActiveTrialCount - _offset;
+	
+	/// <summary>Whether all probability is concentrated at one value.</summary>
+	public bool IsDegenerate => ActiveTrialCount == 0;
 
-        foreach (var p in _probabilities)
-        {
-            var q = 1.0 - p;
-            var pq = p * q;
+	#region Support
 
-            mean.Add(p);
-            variance.Add(pq);
-            third.Add(pq * (q - p));
-            fourth.Add(pq * (1.0 - 6.0 * pq));
-        }
+	/// <summary>The lower support bound.</summary>
+	public TInteger Minimum { get; }
 
-        _mean = mean.Value;
-        _variance = variance.Value;
-        _thirdCumulant = third.Value;
-        _fourthCumulant = fourth.Value;
+	/// <summary>The upper support bound.</summary>
+	public TInteger Maximum { get; }
 
-        _table = new Lazy<PoissonBinomialTable>(() => new PoissonBinomialTable(_activeProbabilities));
-        _modes = new Lazy<IReadOnlyList<TInteger>>(CalculateModes);
-    }
+	/// <summary>The interval of possible values.</summary>
+	public DiscreteInterval<TInteger> Support => DiscreteInterval.Closed(Minimum, Maximum);
 
-    public IReadOnlyList<TReal> Probabilities { get; }
+	/// <summary>Checks whether the value belongs to the support.</summary>
+	[Pure]
+	public bool Contains(TInteger value) => value >= Minimum && value <= Maximum;
 
-    public int TrialCount => _probabilities.Length;
+	#endregion
 
-    public int ActiveTrialCount => _activeProbabilities.Length;
+	#region Characteristics
 
-    public int DeterministicSuccessCount => _offset;
+	/// <summary>The expected value.</summary>
+	public TReal Mean => TReal.CreateSaturating(_mean);
 
-    public int DeterministicFailureCount => TrialCount - ActiveTrialCount - _offset;
+	/// <summary>The second central moment.</summary>
+	public TReal Variance => TReal.CreateSaturating(_variance);
 
-    public TInteger Minimum { get; }
+	/// <summary>The square root of the variance.</summary>
+	public TReal StandardDeviation => TReal.CreateSaturating(Math.Sqrt(_variance));
 
-    public TInteger Maximum { get; }
+	/// <summary>The third standardized moment.</summary>
+	public TReal Skewness => IsDegenerate ? TReal.NaN : TReal.CreateSaturating(_thirdCumulant / (_variance * Math.Sqrt(_variance)));
 
-    public DiscreteInterval<TInteger> Support => DiscreteInterval.Closed(Minimum, Maximum);
+	/// <summary>The fourth standardized moment minus three.</summary>
+	public TReal ExcessKurtosis => IsDegenerate ? TReal.NaN : TReal.CreateSaturating(_fourthCumulant / (_variance * _variance));
 
-    public bool Contains(TInteger value) => value >= Minimum && value <= Maximum;
+	/// <summary>The locations of maximal probability mass.</summary>
+	public IReadOnlyList<TInteger> Modes => _modes.Value;
+
+	#endregion
+
+	/// <inheritdoc />
+	public override TInteger Sample(IRandom random)
+	{
+		ArgumentNullException.ThrowIfNull(random);
+
+		var successes = _offset + PoissonBinomialSampler.Sample(random, _activeProbabilities);
 
-    public bool IsDegenerate => ActiveTrialCount == 0;
+		return TInteger.CreateChecked(successes);
+	}
 
-    public TReal Mean => TReal.CreateSaturating(_mean);
+	#region Factorial Moments
+
+	/// <summary>Calculates the falling factorial moment of the specified order.</summary>
+	[Pure]
+	public TReal FactorialMoment(int order)
+	{
+		return TReal.CreateSaturating(PoissonBinomialFunctions.FactorialMoment(_probabilities, order));
+	}
 
-    public TReal Variance => TReal.CreateSaturating(_variance);
+	/// <summary>Calculates the natural logarithm of the factorial moment.</summary>
+	[Pure]
+	public TReal LogFactorialMoment(int order)
+		=> TReal.CreateSaturating(PoissonBinomialFunctions.LogFactorialMoment<double>(_probabilities, order));
 
-    public TReal StandardDeviation => TReal.CreateSaturating(Math.Sqrt(_variance));
+	#endregion
 
-    public TReal Skewness => IsDegenerate ? TReal.NaN : TReal.CreateSaturating(_thirdCumulant / (_variance * Math.Sqrt(_variance)));
+	/// <summary>Calculates the cumulant of the specified order.</summary>
+	[Pure]
+	public TReal Cumulant(int order)
+	{
+		MathArgumentException.ThrowIfNegativeOrZero(order);
 
-    public TReal ExcessKurtosis => IsDegenerate ? TReal.NaN : TReal.CreateSaturating(_fourthCumulant / (_variance * _variance));
+		return order switch
+		{
+			1 => Mean,
+			2 => Variance,
+			3 => TReal.CreateSaturating(_thirdCumulant),
+			4 => TReal.CreateSaturating(_fourthCumulant),
+			_ => TReal.CreateSaturating(PoissonBinomialFunctions.Cumulant<double>(_activeProbabilities, order))
+		};
+	}
 
-    public IReadOnlyList<TInteger> Modes => _modes.Value;
+	#region Generating Functions
 
-    public override TInteger Sample(IRandom random)
-    {
-        ArgumentNullException.ThrowIfNull(random);
+	/// <summary>Evaluates the expectation of z raised to the random count.</summary>
+	[Pure]
+	public TReal ProbabilityGeneratingFunction(TReal z)
+		=> TReal.CreateSaturating(PoissonBinomialFunctions.ProbabilityGeneratingFunction(_probabilities, double.CreateChecked(z)));
 
-        var successes = _offset + PoissonBinomialSampler.Sample(random, _activeProbabilities);
+	/// <summary>Calculates the natural logarithm of the probability generating function.</summary>
+	[Pure]
+	public TReal LogProbabilityGeneratingFunction(TReal z)
+		=> TReal.CreateSaturating(PoissonBinomialFunctions.LogProbabilityGeneratingFunction<double>(_probabilities, double.CreateChecked(z)));
 
-        return TInteger.CreateChecked(successes);
-    }
+	/// <summary>Evaluates the expectation of exp(tX).</summary>
+	[Pure]
+	public TReal MomentGeneratingFunction(TReal t)
+		=> TReal.CreateSaturating(PoissonBinomialFunctions.MomentGeneratingFunction<double>(_probabilities, double.CreateChecked(t)));
 
-    public override TInteger Quantile(TReal p)
-    {
-        ValidateProbability(p);
+	/// <summary>Calculates the natural logarithm of the moment generating function.</summary>
+	[Pure]
+	public TReal LogMomentGeneratingFunction(TReal t)
+		=> TReal.CreateSaturating(PoissonBinomialFunctions.LogMomentGeneratingFunction<double>(_probabilities, double.CreateChecked(t)));
 
-        if (IsDegenerate || p == TReal.Zero)
-            return Minimum;
+	/// <summary>Evaluates the logarithm of the moment generating function.</summary>
+	[Pure]
+	public TReal CumulantGeneratingFunction(TReal t)
+		=> TReal.CreateSaturating(PoissonBinomialFunctions.CumulantGeneratingFunction<double>(_probabilities, double.CreateChecked(t)));
 
-        if (p == TReal.One)
-            return Maximum;
+	#endregion
 
-        var index = _table.Value.Quantile(
-            double.CreateChecked(p));
+	private IReadOnlyList<TInteger> CalculateModes()
+	{
+		if (IsDegenerate)
+			return Array.AsReadOnly([Minimum]);
 
-        return TInteger.CreateChecked(_offset + index);
-    }
+		var modes = _table.Value.GetModes();
 
-    public override TReal ProbabilityMass(TInteger x)
-    {
-        if (x < Minimum || x > Maximum)
-            return TReal.Zero;
+		return Array.AsReadOnly(Array.ConvertAll(modes, k => TInteger.CreateChecked(_offset + k)));
+	}
 
-        if (IsDegenerate)
-            return TReal.One;
+	private int GetIndex(TInteger x)
+	{
+		return int.CreateChecked(x) - _offset;
+	}
 
-        return TReal.CreateSaturating(
-            _table.Value.ProbabilityMass(GetIndex(x)));
-    }
+	#region Object Methods
 
-    public override TReal LogProbabilityMass(TInteger x)
-    {
-        if (x < Minimum || x > Maximum)
-            return TReal.NegativeInfinity;
+	/// <inheritdoc />
+	[Pure]
+	public override string ToString()
+		=> $"Poisson-Binomial Distribution [Trials = {TrialCount}, Mean = {Mean}]";
 
-        if (IsDegenerate)
-            return TReal.Zero;
+	/// <inheritdoc />
+	[Pure]
+	public override bool Equals(object? obj) => obj is PoissonBinomialDistribution<TInteger, TReal> other
+	                                            && Probabilities.SequenceEqual(other.Probabilities);
 
-        return TReal.CreateSaturating(
-            _table.Value.LogProbabilityMass(GetIndex(x)));
-    }
+	/// <inheritdoc />
+	[Pure]
+	public override int GetHashCode()
+	{
+		var hash = new HashCode();
 
-    public override TReal CumulativeDistribution(TInteger x)
-    {
-        if (x < Minimum)
-            return TReal.Zero;
+		hash.Add(typeof(PoissonBinomialDistribution<TInteger, TReal>));
 
-        if (x >= Maximum)
-            return TReal.One;
+		foreach (var probability in Probabilities)
+			hash.Add(probability);
 
-        return TReal.CreateSaturating(
-            _table.Value.CumulativeDistribution(GetIndex(x)));
-    }
+		return hash.ToHashCode();
+	}
 
-    public TReal LogCumulativeDistribution(TInteger x)
-    {
-        if (x < Minimum)
-            return TReal.NegativeInfinity;
-
-        if (x >= Maximum)
-            return TReal.Zero;
-
-        return TReal.CreateSaturating(
-            _table.Value.LogCumulativeDistribution(GetIndex(x)));
-    }
-
-    public TReal SurvivalFunction(TInteger x)
-    {
-        if (x < Minimum)
-            return TReal.One;
-
-        if (x >= Maximum)
-            return TReal.Zero;
-
-        return TReal.CreateSaturating(
-            _table.Value.SurvivalFunction(GetIndex(x)));
-    }
-
-    public TReal LogSurvivalFunction(TInteger x)
-    {
-        if (x < Minimum)
-            return TReal.Zero;
-
-        if (x >= Maximum)
-            return TReal.NegativeInfinity;
-
-        return TReal.CreateSaturating(
-            _table.Value.LogSurvivalFunction(GetIndex(x)));
-    }
-
-    public TReal HazardFunction(TInteger x)
-    {
-        if (x < Minimum || x > Maximum)
-            return TReal.NaN;
-
-        if (x == Maximum)
-            return TReal.One;
-
-        return TReal.CreateSaturating(
-            _table.Value.HazardFunction(GetIndex(x)));
-    }
-
-    public TReal Cumulant(int order)
-    {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(order);
-
-        if (order == 1)
-            return Mean;
-
-        if (order == 2)
-            return Variance;
-
-        if (order == 3)
-            return TReal.CreateSaturating(_thirdCumulant);
-
-        if (order == 4)
-            return TReal.CreateSaturating(_fourthCumulant);
-
-        var sum = new CompensatedSum<double>();
-
-        foreach (var p in _activeProbabilities)
-        {
-            sum.Add(
-                BernoulliCumulants.Calculate(p, order));
-        }
-
-        return TReal.CreateSaturating(sum.Value);
-    }
-
-    public TReal FactorialMoment(int order)
-    {
-        return TReal.CreateSaturating(PoissonBinomialFunctions.FactorialMoment(_probabilities, order));
-    }
-
-    public TReal ProbabilityGeneratingFunction(TReal z)
-    {
-        if (!TReal.IsFinite(z) || z < TReal.Zero || z > TReal.One)
-        {
-            throw new ArgumentOutOfRangeException(nameof(z));
-        }
-
-        if (z == TReal.One)
-            return TReal.One;
-
-        return TReal.CreateSaturating(PoissonBinomialFunctions.ProbabilityGeneratingFunction(_probabilities, double.CreateChecked(z)));
-    }
-
-    private int GetIndex(TInteger x)
-    {
-        return int.CreateChecked(x) - _offset;
-    }
-
-    private IReadOnlyList<TInteger> CalculateModes()
-    {
-        if (IsDegenerate)
-            return Array.AsReadOnly([Minimum]);
-
-        var modes = _table.Value.GetModes();
-
-        return Array.AsReadOnly(
-            Array.ConvertAll(
-                modes,
-                k => TInteger.CreateChecked(_offset + k)));
-    }
-
-    public override string ToString()
-        => $"Poisson-Binomial Distribution " +
-           $"[Trials = {TrialCount}, Mean = {Mean}]";
-
-    public override bool Equals(object? obj)
-    {
-        return obj is PoissonBinomialDistribution<TInteger, TReal> other
-            && Probabilities.SequenceEqual(other.Probabilities);
-    }
-
-    public override int GetHashCode()
-    {
-        var hash = new HashCode();
-
-        hash.Add(typeof(
-            PoissonBinomialDistribution<TInteger, TReal>));
-
-        foreach (var probability in Probabilities)
-            hash.Add(probability);
-
-        return hash.ToHashCode();
-    }
+	#endregion
 }

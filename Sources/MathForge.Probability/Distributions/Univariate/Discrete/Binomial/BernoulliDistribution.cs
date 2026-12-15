@@ -7,312 +7,254 @@ using MathForge.Characteristics.Moments;
 using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
-using MathForge.Functions.Binomial;
 using MathForge.Intervals;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
-using MathForge.Sampling.Discrete;
-using MathForge.Sampling.Discrete.Binomial;
 
 namespace MathForge.Distributions.Univariate.Discrete.Binomial;
 
+/// <summary>Represents the outcome of one trial encoded as zero or one.</summary>
+/// <typeparam name="TInteger">The integer type representing outcomes.</typeparam>
+/// <typeparam name="TReal">The floating-point type for probabilities and characteristics.</typeparam>
 [Categories("Distributions", "Univariate", "Discrete", "Finite")]
-public sealed partial class BernoulliDistribution<TInteger, TReal>
-    : DiscreteDistribution<TInteger, TReal>,
-      IUnivariateMoments<TReal>,
-      IRawMoments<TReal>,
-      ICentralMoments<TReal>,
-      IStandardizedMoments<TReal>,
-      IFactorialMoments<TReal>,
-      IDiscreteIntervalSupport<TInteger>,
-      IModalDistribution<TInteger>,
-      IDiscreteHazardFunction<TInteger, TReal>,
-      IShannonEntropy<TReal>,
-      ILogMomentGeneratingFunction<TReal>,
-      IProbabilityGeneratingFunction<TReal>,
-      ICumulants<TReal>
-    where TInteger : IBinaryInteger<TInteger>
-    where TReal : IFloatingPointIeee754<TReal>
+public sealed partial class BernoulliDistribution<TInteger, TReal> :
+	DiscreteDistribution<TInteger, TReal>,
+	IUnivariateMoments<TReal>,
+	IRawMoments<TReal>,
+	ICentralMoments<TReal>,
+	IStandardizedMoments<TReal>,
+	IFactorialMoments<TReal>,
+	IDiscreteIntervalSupport<TInteger>,
+	IModalDistribution<TInteger>,
+	IDiscreteHazardFunction<TInteger, TReal>,
+	IShannonEntropy<TReal>,
+	ILogMomentGeneratingFunction<TReal>,
+	IProbabilityGeneratingFunction<TReal>,
+	ICumulants<TReal>
+	where TInteger : IBinaryInteger<TInteger>
+	where TReal : IFloatingPointIeee754<TReal>
 {
-    private static readonly TReal Half = Fractions<TReal>.Half;
+	private static readonly TReal Half = Fractions<TReal>.Half;
 
-    private static readonly IModalSet<TInteger> ZeroModalSet = new SingletonModalSet<TInteger>(TInteger.Zero);
-    private static readonly IModalSet<TInteger> OneModalSet = new SingletonModalSet<TInteger>(TInteger.One);
-    private static readonly IModalSet<TInteger> BothModalSet = new FiniteModalSet<TInteger>([TInteger.Zero, TInteger.One]);
+	private static readonly IModalSet<TInteger> ZeroModalSet = new SingletonModalSet<TInteger>(TInteger.Zero);
+	private static readonly IModalSet<TInteger> OneModalSet = new SingletonModalSet<TInteger>(TInteger.One);
+	private static readonly IModalSet<TInteger> BothModalSet = new FiniteModalSet<TInteger>([TInteger.Zero, TInteger.One]);
+	
+	private readonly BernoulliFunctions<TReal> _functions;
+	
+	/// <summary>Initializes the default parameters.</summary>
+	public BernoulliDistribution() : this(Half) { }
 
-    private readonly BernoulliFunctions<TReal> _functions;
+	/// <summary>Initializes the outcome of one trial encoded as zero or one.</summary>
+	public BernoulliDistribution(TReal probability)
+	{
+		MathArgumentException.ThrowIfNotFinite(probability);
+		MathArgumentException.ThrowIfNotInRange(probability, Interval.Normalized<TReal>());
 
-    public BernoulliDistribution() : this(Half) { }
+		Probability = probability;
 
-    public BernoulliDistribution(TReal probability)
-    {
-        MathArgumentException.ThrowIfNotFinite(probability);
-        MathArgumentException.ThrowIfNotInRange(probability, Interval.Normalized<TReal>());
+		_functions = new BernoulliFunctions<TReal>(probability);
 
-        Probability = probability;
+		Support = DiscreteInterval.Closed(Minimum, Maximum);
+		ModalSet = CalculateModalSet();
+	}
+	
+	/// <summary>The probability parameter.</summary>
+	public TReal Probability { get; }
 
-        _functions = new BernoulliFunctions<TReal>(probability);
+	/// <summary>The success probability.</summary>
+	public TReal P => Probability;
 
-        Support = DiscreteInterval.Closed(Minimum, Maximum);
-        ModalSet = CalculateModalSet();
-    }
+	/// <summary>The complementary probability.</summary>
+	public TReal Q => _functions.Q;
+	
+	#region Classification
 
-    public TReal Probability { get; }
+	/// <summary>Whether all probability is concentrated at one value.</summary>
+	public bool IsDegenerate => _functions.IsDegenerate;
 
-    public TReal P => Probability;
+	/// <summary>Whether the distribution is symmetric.</summary>
+	public bool IsSymmetric => _functions.IsSymmetric;
 
-    public TReal Q => _functions.Q;
+	#endregion
 
-    public bool IsDegenerate => _functions.IsDegenerate;
+	#region Support
 
-    public bool IsSymmetric => _functions.IsSymmetric;
+	/// <summary>The lower support bound.</summary>
+	public TInteger Minimum => P == TReal.One ? TInteger.One : TInteger.Zero;
 
-    #region Characteristics
+	/// <summary>The upper support bound.</summary>
+	public TInteger Maximum => P == TReal.Zero ? TInteger.Zero : TInteger.One;
 
-    public TInteger Minimum => P == TReal.One ? TInteger.One : TInteger.Zero;
+	/// <summary>The interval of possible values.</summary>
+	public DiscreteInterval<TInteger> Support { get; }
 
-    public TInteger Maximum => P == TReal.Zero ? TInteger.Zero : TInteger.One;
+	/// <summary>Checks whether the value belongs to the support.</summary>
+	[Pure]
+	public bool Contains(TInteger value) => Support.Contains(value);
 
-    public TReal Mean => P;
+	#endregion
 
-    public override TInteger Median => P > Half ? TInteger.One : TInteger.Zero;
+	#region Characteristics
 
-    public TReal Variance => _functions.Moments.Variance;
+	/// <summary>The expected value.</summary>
+	public TReal Mean => P;
 
-    public TReal StandardDeviation => _functions.StandardDeviation;
+	/// <inheritdoc />
+	public override TInteger Median => P > Half ? TInteger.One : TInteger.Zero;
 
-    public TReal Skewness => _functions.Moments.Skewness;
+	/// <summary>The second central moment.</summary>
+	public TReal Variance => _functions.Moments.Variance;
 
-    public TReal ExcessKurtosis => _functions.Moments.ExcessKurtosis;
+	/// <summary>The square root of the variance.</summary>
+	public TReal StandardDeviation => _functions.StandardDeviation;
 
-    public TReal Kurtosis => _functions.Moments.Kurtosis;
+	/// <summary>The third standardized moment.</summary>
+	public TReal Skewness => _functions.Moments.Skewness;
 
-    public TReal Entropy => _functions.ShannonEntropy;
+	/// <summary>The fourth standardized moment minus three.</summary>
+	public TReal ExcessKurtosis => _functions.Moments.ExcessKurtosis;
 
-    public UnivariateMoments<TReal> Moments => _functions.Moments;
+	/// <summary>The fourth standardized moment.</summary>
+	public TReal Kurtosis => _functions.Moments.Kurtosis;
 
-    public DiscreteInterval<TInteger> Support { get; }
+	/// <summary>The Shannon entropy.</summary>
+	public TReal Entropy => _functions.ShannonEntropy;
 
-    public IModalSet<TInteger> ModalSet { get; }
+	/// <summary>The mean, variance, skewness and excess kurtosis.</summary>
+	public UnivariateMoments<TReal> Moments => _functions.Moments;
 
-    public bool Contains(TInteger value) => Support.Contains(value);
+	/// <summary>The set of modes.</summary>
+	public IModalSet<TInteger> ModalSet { get; }
 
-    #endregion
+	#endregion
 
-    #region Sampling
+	#region Sampling
 
-    public override TInteger Sample(IRandom random)
-    {
-        ArgumentNullException.ThrowIfNull(random);
+	/// <inheritdoc />
+	public override TInteger Sample(IRandom random)
+	{
+		ArgumentNullException.ThrowIfNull(random);
 
-        if (IsDegenerate)
-            return Minimum;
+		if (IsDegenerate)
+			return Minimum;
 
-        return BernoulliSampler.Sample<TInteger, TReal>(random, P);
-    }
+		return BernoulliSampler.Sample<TInteger, TReal>(random, P);
+	}
 
-    public bool SampleBoolean(IRandom random)
-    {
-        ArgumentNullException.ThrowIfNull(random);
+	/// <summary>Draws a Boolean outcome for one trial.</summary>
+	public bool SampleBoolean(IRandom random)
+	{
+		ArgumentNullException.ThrowIfNull(random);
 
-        if (IsDegenerate)
-            return P == TReal.One;
+		if (IsDegenerate)
+			return P == TReal.One;
 
-        return BernoulliSampler.Sample(random, P);
-    }
+		return BernoulliSampler.Sample(random, P);
+	}
 
-    #endregion
+	#endregion
 
-    #region Probability Functions
+	#region Raw Moments
 
-    public override TInteger Quantile(TReal p)
-    {
-        ValidateProbability(p);
+	/// <summary>Calculates the moment about zero of the specified order.</summary>
+	[Pure]
+	public TReal RawMoment(int order) 
+		=> _functions.RawMoment(order);
 
-        if (IsDegenerate || p == TReal.Zero)
-            return Minimum;
+	/// <summary>Calculates the natural logarithm of the raw moment.</summary>
+	[Pure]
+	public TReal LogRawMoment(int order)
+		=> _functions.LogRawMoment(order);
 
-        if (p == TReal.One)
-            return Maximum;
+	#endregion
 
-        return p <= Q
-            ? TInteger.Zero
-            : TInteger.One;
-    }
+	/// <summary>Calculates the moment about the mean of the specified order.</summary>
+	[Pure]
+	public TReal CentralMoment(int order) 
+		=> _functions.CentralMoment(order);
 
-    public override TReal ProbabilityMass(TInteger x)
-    {
-        if (!Contains(x))
-            return TReal.Zero;
+	/// <summary>Calculates the moment of the centered and standardized variable.</summary>
+	[Pure]
+	public TReal StandardizedMoment(int order) 
+		=> _functions.StandardizedMoment(order);
 
-        return _functions.ProbabilityMass(int.CreateChecked(x));
-    }
+	#region Factorial Moments
 
-    public override TReal LogProbabilityMass(TInteger x)
-    {
-        if (!Contains(x))
-            return TReal.NegativeInfinity;
+	/// <summary>Calculates the falling factorial moment of the specified order.</summary>
+	[Pure]
+	public TReal FactorialMoment(int order) 
+		=> _functions.FactorialMoment(order);
 
-        return _functions.LogProbabilityMass(int.CreateChecked(x));
-    }
+	/// <summary>Calculates the natural logarithm of the factorial moment.</summary>
+	[Pure]
+	public TReal LogFactorialMoment(int order)
+		=> _functions.LogFactorialMoment(order);
 
-    public override TReal CumulativeDistribution(TInteger x)
-    {
-        if (x < Minimum)
-            return TReal.Zero;
+	#endregion
 
-        if (x >= Maximum)
-            return TReal.One;
+	/// <summary>Calculates the cumulant of the specified order.</summary>
+	[Pure]
+	public TReal Cumulant(int order) 
+		=> _functions.Cumulant(order);
 
-        return _functions.CumulativeDistribution(int.CreateChecked(x));
-    }
+	#region Generating Functions
 
-    public TReal LogCumulativeDistribution(TInteger x)
-    {
-        if (x < Minimum)
-            return TReal.NegativeInfinity;
+	/// <summary>Evaluates the expectation of exp(tX).</summary>
+	[Pure]
+	public TReal MomentGeneratingFunction(TReal t) 
+		=> _functions.MomentGeneratingFunction(t);
 
-        if (x >= Maximum)
-            return TReal.Zero;
+	/// <summary>Calculates the natural logarithm of the moment generating function.</summary>
+	[Pure]
+	public TReal LogMomentGeneratingFunction(TReal t) 
+		=> _functions.LogMomentGeneratingFunction(t);
 
-        return _functions.LogCumulativeDistribution(int.CreateChecked(x));
-    }
+	/// <summary>Evaluates the expectation of z raised to the random count.</summary>
+	[Pure]
+	public TReal ProbabilityGeneratingFunction(TReal z)
+		=> _functions.ProbabilityGeneratingFunction(z);
 
-    #endregion
+	/// <summary>Evaluates the logarithm of the moment generating function.</summary>
+	[Pure]
+	public TReal CumulantGeneratingFunction(TReal t)
+		=> _functions.CumulantGeneratingFunction(t);
 
-    #region Reliability
+	/// <summary>Calculates the natural logarithm of the probability generating function.</summary>
+	[Pure]
+	public TReal LogProbabilityGeneratingFunction(TReal z)
+		=> _functions.LogProbabilityGeneratingFunction(z);
 
-    public TReal SurvivalFunction(TInteger x)
-    {
-        if (x < Minimum)
-            return TReal.One;
+	#endregion
 
-        if (x >= Maximum)
-            return TReal.Zero;
+	private IModalSet<TInteger> CalculateModalSet()
+	{
+		if (P < Half)
+			return ZeroModalSet;
 
-        return _functions.SurvivalFunction(int.CreateChecked(x));
-    }
+		if (P > Half)
+			return OneModalSet;
 
-    public TReal LogSurvivalFunction(TInteger x)
-    {
-        if (x < Minimum)
-            return TReal.Zero;
+		return BothModalSet;
+	}
 
-        if (x >= Maximum)
-            return TReal.NegativeInfinity;
+	#region Object Methods
 
-        return _functions.LogSurvivalFunction(int.CreateChecked(x));
-    }
+	/// <inheritdoc />
+	[Pure]
+	public override string ToString() 
+		=> $"Bernoulli Distribution [Probability = {Probability}]";
 
-    public TReal HazardFunction(TInteger x)
-    {
-        if (x < Minimum)
-            return TReal.Zero;
+	/// <inheritdoc />
+	[Pure]
+	public override bool Equals(object? obj) 
+		=> obj is BernoulliDistribution<TInteger, TReal> other && Probability.Equals(other.Probability);
 
-        if (x > Maximum)
-            return TReal.NaN;
+	/// <inheritdoc />
+	[Pure]
+	public override int GetHashCode() 
+		=> HashCode.Combine(typeof(BernoulliDistribution<TInteger, TReal>), Probability);
 
-        return _functions.HazardFunction(int.CreateChecked(x));
-    }
-
-    public TReal LogHazardFunction(TInteger x)
-    {
-        if (x < Minimum)
-            return TReal.NegativeInfinity;
-
-        if (x > Maximum)
-            return TReal.NaN;
-
-        return _functions.LogHazardFunction(int.CreateChecked(x));
-    }
-
-    public TReal CumulativeHazardFunction(TInteger x)
-    {
-        return -LogSurvivalFunction(x);
-    }
-
-    #endregion
-
-    #region Moments
-
-    public TReal RawMoment(int order)
-    {
-        return _functions.RawMoment(order);
-    }
-
-    public TReal CentralMoment(int order)
-    {
-        return _functions.CentralMoment(order);
-    }
-
-    public TReal StandardizedMoment(int order)
-    {
-        return _functions.StandardizedMoment(order);
-    }
-
-    public TReal FactorialMoment(int order)
-    {
-        return _functions.FactorialMoment(order);
-    }
-
-    public TReal Cumulant(int order)
-    {
-        return _functions.Cumulant(order);
-    }
-
-    #endregion
-
-    #region Generating Functions
-
-    public TReal MomentGeneratingFunction(TReal t)
-    {
-        return _functions.MomentGeneratingFunction(t);
-    }
-
-    public TReal LogMomentGeneratingFunction(TReal t)
-    {
-        return _functions.LogMomentGeneratingFunction(t);
-    }
-
-    public TReal ProbabilityGeneratingFunction(TReal z)
-    {
-        return _functions.ProbabilityGeneratingFunction(z);
-    }
-
-    #endregion
-
-    #region Modality
-
-    private IModalSet<TInteger> CalculateModalSet()
-    {
-        if (P < Half)
-            return ZeroModalSet;
-
-        if (P > Half)
-            return OneModalSet;
-
-        return BothModalSet;
-    }
-
-    #endregion
-
-    #region Equality
-
-    public override string ToString()
-    {
-        return $"Bernoulli Distribution [Probability = {Probability}]";
-    }
-
-    public override bool Equals(object? obj)
-    {
-        return obj is BernoulliDistribution<TInteger, TReal> other && Probability.Equals(other.Probability);
-    }
-
-    public override int GetHashCode()
-    {
-        return HashCode.Combine(typeof(BernoulliDistribution<TInteger, TReal>), Probability);
-    }
-
-    #endregion
+	#endregion
 }
