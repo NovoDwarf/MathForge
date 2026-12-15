@@ -3,7 +3,7 @@ using MathForge.Processing.Entities;
 
 namespace MathForge.Processing;
 
-public abstract class Sorting<T> : MathEntity
+public abstract class SortingAlgorithm<T> : MathEntity
 	where T : IComparable<T>
 {
 	public Action<SortingStep<T>>? OnStep { get; set; }

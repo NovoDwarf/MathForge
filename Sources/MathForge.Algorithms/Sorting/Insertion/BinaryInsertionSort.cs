@@ -2,7 +2,7 @@ using MathForge.Processing.Entities;
 
 namespace MathForge.Processing.Sort.Insertion;
 
-public sealed class BinaryInsertionSort<T> : Sorting<T> where T : IComparable<T>
+public sealed class BinaryInsertionSort<T> : SortingAlgorithm<T> where T : IComparable<T>
 {
 	public override void Sort(T[] array)
 	{

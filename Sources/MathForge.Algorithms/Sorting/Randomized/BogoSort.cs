@@ -4,7 +4,7 @@ using MathForge.Random.Generators;
 
 namespace MathForge.Processing.Sort.Randomized;
 
-public sealed class BogoSort<T> : Sorting<T> where T : IComparable<T>
+public sealed class BogoSort<T> : SortingAlgorithm<T> where T : IComparable<T>
 {
 	private readonly IRandom _random;
 

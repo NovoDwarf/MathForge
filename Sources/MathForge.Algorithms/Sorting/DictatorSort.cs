@@ -2,7 +2,7 @@ using MathForge.Processing.Entities;
 
 namespace MathForge.Processing.Sort;
 
-public sealed class DictatorSort<T> : Sorting<T> where T : IComparable<T>
+public sealed class DictatorSort<T> : SortingAlgorithm<T> where T : IComparable<T>
 {
 	public override void Sort(T[] array)
 	{

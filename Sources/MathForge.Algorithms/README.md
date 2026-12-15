@@ -1,4 +1,4 @@
-# MathForge.Processing
+# MathForge.Algorithms
 
 ## Overview
 
@@ -7,7 +7,7 @@ Array sorting and search utilities.
 ## Features
 
 - Sorting algorithms include bubble sort and heap sort.
-- `Sorting<T>.OnStep` provides intermediate steps; `BinarySearch<T>` searches ordered data.
+- `SortingAlgorithm<T>.OnStep` provides intermediate steps; `BinarySearch<T>` searches ordered data.
 - Some declared algorithms are not implemented.
 
 ## Usage

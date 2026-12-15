@@ -2,7 +2,7 @@
 
 namespace MathForge.Processing.Sort.Merge;
 
-public sealed class MergeSort<T> : Sorting<T> where T : IComparable<T>
+public sealed class MergeSort<T> : SortingAlgorithm<T> where T : IComparable<T>
 {
 	public override void Sort(T[] array)
 	{

@@ -2,7 +2,7 @@ using MathForge.Processing.Entities;
 
 namespace MathForge.Processing.Sort.Merge;
 
-public sealed class TimSort<T> : Sorting<T> where T : IComparable<T>
+public sealed class TimSort<T> : SortingAlgorithm<T> where T : IComparable<T>
 {
 	private const int MinRun = 32;
 

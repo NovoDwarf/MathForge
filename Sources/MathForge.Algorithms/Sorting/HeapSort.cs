@@ -2,7 +2,7 @@ using MathForge.Processing.Entities;
 
 namespace MathForge.Processing.Sort;
 
-public sealed class HeapSort<T> : Sorting<T> where T : IComparable<T>
+public sealed class HeapSort<T> : SortingAlgorithm<T> where T : IComparable<T>
 {
 	public override void Sort(T[] array)
 	{

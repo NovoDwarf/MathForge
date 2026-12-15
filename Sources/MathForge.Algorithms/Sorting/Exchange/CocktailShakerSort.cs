@@ -4,7 +4,7 @@ using MathForge.Processing.Entities;
 namespace MathForge.Processing.Sort.Exchange;
 
 [Categories("Sort", "Exchange")]
-public sealed class CocktailShakerSort<T> : Sorting<T> where T : IComparable<T>
+public sealed class CocktailShakerSort<T> : SortingAlgorithm<T> where T : IComparable<T>
 {
 	public override void Sort(T[] array)
 	{

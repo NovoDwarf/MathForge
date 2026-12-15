@@ -2,7 +2,7 @@ using MathForge.Processing.Entities;
 
 namespace MathForge.Processing.Sort.Selection;
 
-public sealed class SelectionSort<T> : Sorting<T> where T : IComparable<T>
+public sealed class SelectionSort<T> : SortingAlgorithm<T> where T : IComparable<T>
 {
 	public override void Sort(T[] array)
 	{
