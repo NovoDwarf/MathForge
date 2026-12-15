@@ -4,7 +4,9 @@
         <IsRoslynProject Condition="'$(MSBuildProjectName)' == 'MathForge.Analyzers' Or'$(MSBuildProjectName)' == 'MathForge.Analyzers.CodeFixes' Or '$(MSBuildProjectName)' == 'MathForge.SourceGenerators'">true</IsRoslynProject>
 
         <TargetFramework Condition="'$(IsRoslynProject)' == 'true'">netstandard2.0</TargetFramework>
-        <TargetFrameworks Condition="'$(IsRoslynProject)' != 'true'">net10.0;net11.0</TargetFrameworks>
+        <TargetFrameworks Condition="'$(IsRoslynProject)' != 'true' And '$(MSBuildProjectName)' != 'MathForge.Maui'">net10.0;net11.0</TargetFrameworks>
+        <TargetFramework Condition="'$(MSBuildProjectName)' == 'MathForge.Maui'">net11.0-windows10.0.19041.0</TargetFramework>
+        <Version>1.1.0-rc.3</Version>
         <Authors>NovoDwarf</Authors>
         <Copyright>NovoDwarf</Copyright>
         <RepositoryUrl>https://github.com/NovoDwarf/MathForge</RepositoryUrl>
@@ -30,7 +32,6 @@
     </PropertyGroup>
 
     <PropertyGroup Condition="Exists('$(MSBuildProjectDirectory)/README.md') and '$(IsPackable)' != 'false'">
-        <Version>1.1.0-rc.1</Version>
         <RepositoryType>git</RepositoryType>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
         <PackageReadmeFile>README.md</PackageReadmeFile>

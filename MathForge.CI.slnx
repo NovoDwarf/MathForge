@@ -24,5 +24,6 @@
     <Project Path="Tests/MathForge.Tests.Numerical/MathForge.Tests.Numerical.csproj" />
     <Project Path="Tests/MathForge.Tests.Physics/MathForge.Tests.Physics.csproj" />
     <Project Path="Tests/MathForge.Tests.Probability/MathForge.Tests.Probability.csproj" />
+    <Project Path="Tests/MathForge.Tests.Procedural/MathForge.Tests.Procedural.csproj" />
   </Folder>
 </Solution>

@@ -9,15 +9,15 @@ MathForge is a collection of .NET libraries for mathematics, numerical methods, 
 
 - [MathForge.Core](Sources/MathForge.Core/README.md) - Shared MathForge abstractions and resources.
 - [MathForge.Cryptography](Sources/MathForge.Cryptography/README.md) - Cryptography-related implementations.
-- [MathForge.Graphics](Sources/MathForge.Graphics/README.md) - Graphics algorithms, clipping, color, and fractals.
+- [MathForge.Graphics](Sources/MathForge.Graphics/README.md) - Rasterization, filling, colors, and imaging.
 - [MathForge.Graphs](Sources/MathForge.Graphs/README.md) - Graph structures and algorithms.
 - [MathForge.Mathematics](Sources/MathForge.Mathematics/README.md) - Mathematical types, vectors, geometry, and numeric utilities.
 - [MathForge.Numerical](Sources/MathForge.Numerical/README.md) - Numerical methods and functions.
 - [MathForge.Optimization](Sources/MathForge.Optimization/README.md) - Optimization algorithms, including golden-section search.
 - [MathForge.Physics](Sources/MathForge.Physics/README.md) - Physics models and calculations.
 - [MathForge.Probability](Sources/MathForge.Probability/README.md) - Probability distributions and sampling.
-- [MathForge.Procedural](Sources/MathForge.Procedural/README.md) - Procedural generation and noise.
-- [MathForge.Processing](Sources/MathForge.Processing/README.md) - Data processing and sorting algorithms.
+- [MathForge.Procedural](Sources/MathForge.Procedural/README.md) - Noise, fractals, procedural generation, and terrain.
+- [MathForge.Algorithms](Sources/MathForge.Algorithms/README.md) - Data processing and sorting algorithms.
 - [MathForge.Random](Sources/MathForge.Random/README.md) - Random number generation abstractions and implementations.
 - [MathForge.Statistics](Sources/MathForge.Statistics/README.md) - Descriptive statistics and list extensions.
 
