@@ -41,13 +41,9 @@ public static class UnivariateMoments
 
 	public static UnivariateMoments<double> Undefined => UnivariateMoments<double>.Undefined;
 
-	public static UnivariateMoments<T> Create<T>(T mean, T variance, T skewness, T excessKurtosis) where T : IFloatingPointIeee754<T>
-	{
-		return new UnivariateMoments<T>(mean, variance, skewness, excessKurtosis);
-	}
+	public static UnivariateMoments<T> Create<T>(T mean, T variance, T skewness, T excessKurtosis) where T : IFloatingPointIeee754<T> 
+		=> new(mean, variance, skewness, excessKurtosis);
 
-	public static UnivariateMoments<T> Degenerate<T>(T value) where T : IFloatingPointIeee754<T>
-	{
-		return UnivariateMoments<T>.Degenerate(value);
-	}
+	public static UnivariateMoments<T> Degenerate<T>(T value) where T : IFloatingPointIeee754<T> 
+		=> UnivariateMoments<T>.Degenerate(value);
 }

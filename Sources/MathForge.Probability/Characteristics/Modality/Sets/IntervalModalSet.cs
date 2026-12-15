@@ -1,6 +1,5 @@
 using System.Numerics;
 using MathForge.Intervals;
-using MathForge.LinearAlgebra.Vectors;
 
 namespace MathForge.Characteristics.Modality.Sets;
 

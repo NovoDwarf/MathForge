@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace MathForge.Characteristics.Quantilies;
+namespace MathForge.Characteristics.Quantiles;
 
 public interface IQuartiles<T> where T : IFloatingPointIeee754<T>
 {
