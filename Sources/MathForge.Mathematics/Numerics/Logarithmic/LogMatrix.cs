@@ -1,0 +1,138 @@
+using System.Numerics;
+
+namespace MathForge.Numerics.Logarithmic;
+
+/// <summary>
+/// Provides matrix operations in the logarithmic semiring.
+/// </summary>
+/// <remarks>
+/// Matrices are represented by contiguous row-major buffers.
+/// Upper-triangular operations access only the diagonal
+/// and elements above it.
+/// </remarks>
+public static class LogMatrix
+{
+	#region Initialization
+
+	/// <summary>
+	/// Initializes a logarithmic zero matrix.
+	/// </summary>
+	public static void SetZero<T>(Span<T> matrix) where T : IFloatingPointIeee754<T> 
+		=> matrix.Fill(T.NegativeInfinity);
+
+	/// <summary>
+	/// Initializes a logarithmic identity matrix.
+	/// </summary>
+	public static void SetIdentity<T>(Span<T> matrix, int size) where T : IFloatingPointIeee754<T>
+	{
+		ValidateSize(matrix.Length, size);
+
+		SetZero(matrix);
+
+		for (var i = 0; i < size; i++)
+			matrix[i * size + i] = T.Zero;
+	}
+
+	#endregion
+
+	#region Addition
+
+	/// <summary>
+	/// Adds a logarithmically scaled upper-triangular matrix
+	/// to the destination matrix.
+	/// </summary>
+	public static void AddScaledUpperTriangular<T>(Span<T> destination, ReadOnlySpan<T> source, T logScale, int size) where T : IFloatingPointIeee754<T>
+	{
+		ValidateSize(destination.Length, size);
+		ValidateSize(source.Length, size);
+
+		for (var i = 0; i < size; i++)
+		{
+			var row = i * size;
+
+			for (var j = i; j < size; j++)
+			{
+				var index = row + j;
+
+				destination[index] = LogMath.LogAddExp(destination[index], source[index] + logScale);
+			}
+		}
+	}
+
+	#endregion
+
+	#region Multiplication
+
+	/// <summary>
+	/// Multiplies two upper-triangular logarithmic matrices.
+	/// </summary>
+	/// <remarks>
+	/// The destination must not overlap either input matrix.
+	/// </remarks>
+	public static void MultiplyUpperTriangular<T>(ReadOnlySpan<T> left, ReadOnlySpan<T> right, Span<T> destination, int size) where T : IFloatingPointIeee754<T>
+	{
+		ValidateSize(left.Length, size);
+		ValidateSize(right.Length, size);
+		ValidateSize(destination.Length, size);
+
+		if (left.Overlaps(destination) || right.Overlaps(destination))
+			throw new ArgumentException("The destination must not overlap input matrices.", nameof(destination));
+
+		for (var i = 0; i < size; i++)
+		{
+			var row = i * size;
+
+			for (var j = i; j < size; j++)
+			{
+				var sum = T.NegativeInfinity;
+
+				for (var k = i; k <= j; k++)
+				{
+					sum = LogMath.LogAddExp(sum, left[row + k] + right[k * size + j]);
+				}
+
+				destination[row + j] = sum;
+			}
+		}
+	}
+
+	#endregion
+
+	#region Normalization
+
+	/// <summary>
+	/// Normalizes the rows of an upper-triangular logarithmic
+	/// matrix so that their exponentiated values sum to one.
+	/// </summary>
+	public static void NormalizeUpperTriangularRows<T>(Span<T> matrix, int size) where T : IFloatingPointIeee754<T>
+	{
+		ValidateSize(matrix.Length, size);
+
+		for (var i = 0; i < size; i++)
+		{
+			var row = matrix.Slice(i * size + i, size - i);
+
+			var logSum = LogMath.LogSumExp<T>(row);
+
+			if (!T.IsFinite(logSum))
+				throw new ArithmeticException("Unable to normalize the matrix row.");
+
+			for (var j = 0; j < row.Length; j++)
+				row[j] -= logSum;
+		}
+	}
+
+	#endregion
+
+	#region Internals
+
+	private static void ValidateSize(int length, int size)
+	{
+		ArgumentOutOfRangeException.ThrowIfNegativeOrZero(size);
+
+		if (length != checked(size * size))
+			throw new ArgumentException("Invalid matrix dimensions.", nameof(length));
+	}
+
+	#endregion
+}
