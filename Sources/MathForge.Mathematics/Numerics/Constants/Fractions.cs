@@ -23,4 +23,13 @@ public static class Fractions<T> where T : IFloatingPoint<T>
 	
 	/// <summary>Three quarters (3 / 4).</summary>
 	public static readonly T ThreeQuarters = Numbers<T>.Three / Numbers<T>.Four;
+
+	/// <summary>One eighth (1 / 8).</summary>
+	public static readonly T Eighth = T.One / Numbers<T>.Eight;
+
+	/// <summary>One tenth (1 / 10).</summary>
+	public static readonly T Tenth = T.One / Numbers<T>.Ten;
+
+	/// <summary>Three halves (3 / 2).</summary>
+	public static readonly T ThreeHalves = Numbers<T>.Three / Numbers<T>.Two;
 }

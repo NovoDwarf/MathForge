@@ -9,6 +9,9 @@ namespace MathForge.Numerics.Constants;
 /// <typeparam name="T">The numeric type of the constants.</typeparam>
 public static class Maths<T> where T : IFloatingPointConstants<T>, INumberBase<T>, IRootFunctions<T>, ILogarithmicFunctions<T>
 {
+	/// <summary>Euler–Mascheroni constant.</summary>
+	public static readonly T EulerMascheroni = T.CreateChecked(0.57721566490153286060651209);
+
 	/// <summary>The golden ratio (φ = (1 + √5) / 2).</summary>
 	public static readonly T GoldenRatio = (T.One + T.Sqrt(Numbers<T>.Five)) / Numbers<T>.Two;
 	
