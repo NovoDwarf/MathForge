@@ -1,47 +1,59 @@
+using System.Numerics;
+using MathForge.Numerics.Exceptions;
+
 namespace MathForge.Numerical.Series.Summation;
 
-public static class PowerSeriesSummation
+/// <summary>Evaluates scaled inverse powers and their Euler-Maclaurin sums.</summary>
+public static class PowerSeriesSummation<T> where T : IFloatingPointIeee754<T>
 {
-	public static double ScaledPower(double x, double anchor, double s)
+	/// <summary>Evaluates (x / anchor) raised to the power -s.</summary>
+	[Pure]
+	public static T ScaledPower(T x, T anchor, T s)
 	{
 		var relative = (x - anchor) / anchor;
 
-		var logRatio = relative > -1.0
-			? double.LogP1(relative)
-			: Math.Log(x) - Math.Log(anchor);
+		var logRatio = relative > -T.One
+			? T.LogP1(relative)
+			: T.Log(x) - T.Log(anchor);
 
-		return Math.Exp(-s * logRatio);
+		return T.Exp(-s * logRatio);
 	}
 
-	public static double ScaledDerivative(double x, double anchor, double s, int order)
+	/// <summary>Evaluates the specified derivative of the scaled power.</summary>
+	[Pure]
+	public static T ScaledDerivative(T x, T anchor, T s, int order)
 	{
-		ArgumentOutOfRangeException.ThrowIfNegative(order);
+		MathArgumentException.ThrowIfNegative(order);
 
 		var result = ScaledPower(x, anchor, s);
 
-		for (var i = 0; i < order; i++) 
-			result *= -(s + i) / x;
+		for (var i = 0; i < order; i++)
+			result *= -(s + T.CreateChecked(i)) / x;
 
 		return result;
 	}
 
-	public static double ScaledIntegral(double a, double b, double anchor, double s)
+	/// <summary>Integrates the scaled power from a to b.</summary>
+	[Pure]
+	public static T ScaledIntegral(T a, T b, T anchor, T s)
 	{
 		var fa = ScaledPower(a, anchor, s);
 		var fb = ScaledPower(b, anchor, s);
 
-		var exponent = 1.0 - s;
-		var logRatio = double.LogP1((b - a) / a);
+		var exponent = T.One - s;
+		var logRatio = T.LogP1((b - a) / a);
 
 		return exponent switch
 		{
-			0.0 => a * fa * logRatio,
-			> 0.0 => b * fb * (-double.ExpM1(-exponent * logRatio)) / exponent,
-			_ => a * fa * double.ExpM1(exponent * logRatio) / exponent
+			var value when value == T.Zero => a * fa * logRatio,
+			var value when value > T.Zero => b * fb * (-T.ExpM1(-exponent * logRatio)) / exponent,
+			_ => a * fa * T.ExpM1(exponent * logRatio) / exponent
 		};
 	}
 
-	public static double FiniteSum(double a, double b, double anchor, double s, int correctionTerms = 6)
+	/// <summary>Approximates the sum of scaled powers from a through b.</summary>
+	[Pure]
+	public static T FiniteSum(T a, T b, T anchor, T s, int correctionTerms = 6)
 	{
 		return EulerMaclaurinSummation.Calculate(
 			a,

@@ -1,54 +1,52 @@
+using MathForge.Numerics.Constants;
 using System.Numerics;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Summation;
 
 namespace MathForge.Numerical.SpecialFunctions.Harmonic;
 
-public static class HarmonicNumber
+/// <summary>Evaluates harmonic numbers using a small table and an asymptotic expansion.</summary>
+public static class HarmonicNumber<T> where T : IFloatingPointIeee754<T>
 {
-	private const double EulerMascheroni = 0.57721566490153286060651209;
 	private const int TableSize = 64;
 
-	private static readonly double[] Table = BuildTable();
+	private static readonly T[] Table = BuildTable();
 
-	public static T Calculate<T>(long n) where T : IFloatingPointIeee754<T>
+	/// <summary>Returns the sum through index n.</summary>
+	[Pure]
+	public static T Calculate(long n)
 	{
-		return T.CreateSaturating(Calculate(n));
-	}
+		MathArgumentException.ThrowIfNegative(n);
 
-	public static double Calculate(long n)
-	{
-        MathArgumentException.ThrowIfNegative(n);
-
-        if (n <= TableSize)
+		if (n <= TableSize)
 			return Table[(int)n];
 
-		var x = (double)n;
+		var x = T.CreateChecked(n);
 
-		var inverse = 1.0 / x;
+		var inverse = T.One / x;
 		var squared = inverse * inverse;
 
 		var correction = squared * (
-			-1.0 / 12.0
+			-T.One / Numbers<T>.Twelve
 			+ squared * (
-				1.0 / 120.0
+				T.One / T.CreateChecked(120.0)
 				+ squared * (
-					-1.0 / 252.0
+					-T.One / T.CreateChecked(252.0)
 					+ squared * (
-						1.0 / 240.0
-						- squared / 132.0))));
+						T.One / T.CreateChecked(240.0)
+						- squared / T.CreateChecked(132.0)))));
 
-		return Math.Log(x) + EulerMascheroni + 0.5 * inverse + correction;
+		return T.Log(x) + Maths<T>.EulerMascheroni + Fractions<T>.Half * inverse + correction;
 	}
 
-	private static double[] BuildTable()
+	private static T[] BuildTable()
 	{
-		var table = new double[TableSize + 1];
-		var sum = new CompensatedSum<double>();
+		var table = new T[TableSize + 1];
+		var sum = new CompensatedSum<T>();
 
 		for (var i = 1; i <= TableSize; i++)
 		{
-			sum.Add(1.0 / i);
+			sum.Add(T.One / T.CreateChecked(i));
 			table[i] = sum.Value;
 		}
 

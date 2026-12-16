@@ -5,8 +5,7 @@ namespace MathForge.Numerical.Series.Summation;
 
 public static class EulerMaclaurinSummation
 {
-	public static T Calculate<T>(T lower, T upper, Func<T, T> function, Func<T, T, T> integral, Func<T, int, T> derivative, int correctionTerms = 6)
-		where T : IFloatingPointIeee754<T>
+	public static T Calculate<T>(T lower, T upper, Func<T, T> function, Func<T, T, T> integral, Func<T, int, T> derivative, int correctionTerms = 6) where T : IFloatingPointIeee754<T>
 	{
 		ArgumentNullException.ThrowIfNull(function);
 		ArgumentNullException.ThrowIfNull(integral);
@@ -15,7 +14,7 @@ public static class EulerMaclaurinSummation
 		if (!T.IsFinite(lower) || !T.IsFinite(upper) || lower > upper)
 			throw new ArgumentOutOfRangeException(nameof(lower));
 
-		var coefficients = EulerMaclaurinCoefficients.Values;
+		var coefficients = EulerMaclaurinCoefficients<T>.Values;
 
 		if (correctionTerms < 0 || correctionTerms > coefficients.Length)
 			throw new ArgumentOutOfRangeException(nameof(correctionTerms));
@@ -31,7 +30,7 @@ public static class EulerMaclaurinSummation
 		for (var i = 0; i < correctionTerms; i++)
 		{
 			var order = 2 * i + 1;
-			var coefficient = T.CreateChecked(coefficients[i]);
+			var coefficient = coefficients[i];
 
 			var correction = coefficient * (derivative(upper, order) - derivative(lower, order));
 			var magnitude = T.Abs(correction);

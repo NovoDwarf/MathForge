@@ -1,67 +1,47 @@
+using MathForge.Numerical.Series.Summation;
+using MathForge.Numerics.Exceptions;
+using MathForge.Numerics.Constants;
 using System.Numerics;
 using MathForge.Numerics.Logarithmic;
 
 namespace MathForge.Numerical.SpecialFunctions.Zeta;
 
+/// <summary>Evaluates the Hurwitz zeta function for real s greater than one and positive q.</summary>
 public static class HurwitzZetaFunction<T> where T : IFloatingPointIeee754<T>
 {
-	public static T Calculate(T s, T q)
-	{
-		return T.CreateSaturating(HurwitzZetaFunction.Calculate(double.CreateChecked(s), double.CreateChecked(q)));
-	}
+	/// <summary>Returns the value of the convergent series.</summary>
+	[Pure]
+	public static T Calculate(T s, T q) 
+		=> T.Exp(LogCalculate(s, q));
 
+	/// <summary>Returns the logarithm using a scaled Euler-Maclaurin tail.</summary>
+	[Pure]
 	public static T LogCalculate(T s, T q)
 	{
-		return T.CreateSaturating(HurwitzZetaFunction.LogCalculate(double.CreateChecked(s), double.CreateChecked(q)));
-	}
-}
+		MathArgumentException.ThrowIfNotFinite(s);
+		MathArgumentException.ThrowIfLessThanOrEqual(s, T.One);
 
-public static class HurwitzZetaFunction
-{
-	// B(2k) / (2k)!
-	private static readonly double[] Coefficients =
-	[
-		1.0 / 12.0,
-		-1.0 / 720.0,
-		1.0 / 30240.0,
-		-1.0 / 1209600.0,
-		1.0 / 47900160.0,
-		-691.0 / 1307674368000.0,
-		1.0 / 74724249600.0,
-		-3617.0 / 10670622842880000.0
-	];
+		if (T.IsPositiveInfinity(q))
+			return T.NegativeInfinity;
 
-	public static double Calculate(double s, double q)
-	{
-		return Math.Exp(LogCalculate(s, q));
-	}
+		MathArgumentException.ThrowIfNotFinite(q);
+		MathArgumentException.ThrowIfNegativeOrZero(q);
 
-	public static double LogCalculate(double s, double q)
-	{
-		if (!double.IsFinite(s) || s <= 1.0)
-			throw new ArgumentOutOfRangeException(nameof(s));
-
-		if (double.IsNaN(q) || q <= 0.0)
-			throw new ArgumentOutOfRangeException(nameof(q));
-
-		if (double.IsPositiveInfinity(q))
-			return double.NegativeInfinity;
-
-		var logQ = Math.Log(q);
+		var logQ = T.Log(q);
 		var a = q;
-		var sum = 0.0;
-		
-		while (a < 16.0 || s / a > 0.5)
+		var sum = T.Zero;
+
+		while (a < T.CreateChecked(16) || s / a > Fractions<T>.Half)
 		{
-			var logRatio = Math.Log(a) - logQ;
-			var term = Math.Exp(-s * logRatio);
+			var logRatio = T.Log(a) - logQ;
+			var term = T.Exp(-s * logRatio);
 
 			sum += term;
 
-			if (term <= sum * 1e-16 && sum > 0.0)
-				return -s * logQ + Math.Log(sum);
+			if (term <= sum * Floats<T>.MachineEpsilon && sum > T.Zero)
+				return -s * logQ + T.Log(sum);
 
-			var next = a + 1.0;
+			var next = a + T.One;
 
 			if (next == a)
 				throw new ArithmeticException("Hurwitz zeta argument cannot be shifted.");
@@ -69,39 +49,46 @@ public static class HurwitzZetaFunction
 			a = next;
 		}
 
-		var inverse = 1.0 / a;
-		var logFactor = -s * (Math.Log(a) - logQ);
-		var tail = a / (s - 1.0) + 0.5;
+		var logFactor = -s * (T.Log(a) - logQ);
+		var tail = EvaluateScaledTail(s, a);
+		var logTail = logFactor + T.Log(tail);
+		var logSum = sum > T.Zero
+			? T.Log(sum)
+			: T.NegativeInfinity;
+
+		return -s * logQ + LogMath.LogAddExp(logSum, logTail);
+	}
+
+	private static T EvaluateScaledTail(T s, T a)
+	{
+		var inverse = T.One / a;
+		var tail = a / (s - T.One) + Fractions<T>.Half;
 
 		var risingScaled = s * inverse;
-		var previousMagnitude = double.PositiveInfinity;
+		var previousMagnitude = T.PositiveInfinity;
 
-		for (var i = 0; i < Coefficients.Length; i++)
+		var coefficients = EulerMaclaurinCoefficients<T>.Values;
+		for (var i = 0; i < coefficients.Length; i++)
 		{
-			var term = Coefficients[i] * risingScaled;
+			var term = coefficients[i] * risingScaled;
 
-			var magnitude = Math.Abs(term);
+			var magnitude = T.Abs(term);
 
 			if (magnitude > previousMagnitude)
 				break;
 
 			tail += term;
 
-			if (magnitude <= Math.Abs(tail) * 1e-16)
+			if (magnitude <= T.Abs(tail) * Floats<T>.MachineEpsilon)
 				break;
 
 			previousMagnitude = magnitude;
 
-			var order = 2.0 * i + 1.0;
+			var order = Numbers<T>.Two * T.CreateChecked(i) + T.One;
 
-			risingScaled *= ((s + order) * inverse) * ((s + order + 1.0) * inverse);
+			risingScaled *= ((s + order) * inverse) * ((s + order + T.One) * inverse);
 		}
 
-		var logTail = logFactor + Math.Log(tail);
-		var logSum = sum > 0.0
-			? Math.Log(sum)
-			: double.NegativeInfinity;
-
-		return -s * logQ + LogMath.LogAddExp(logSum, logTail);
+		return tail;
 	}
 }
