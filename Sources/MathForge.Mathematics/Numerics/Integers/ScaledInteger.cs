@@ -3,34 +3,23 @@ using MathForge.Numerics.Constants;
 
 namespace MathForge.Numerics.Integers;
 
-internal readonly record struct ScaledInteger(double Mantissa, long Exponent)
+/// <summary>Represents an integer as a signed significand and a binary exponent.</summary>
+internal readonly record struct ScaledInteger<T>(T Mantissa, long Exponent) where T : IFloatingPointIeee754<T>
 {
-	private const int SignificantBits = 64;
-
-	public static ScaledInteger Create(BigInteger value)
+	public static ScaledInteger<T> Create(BigInteger value)
 	{
 		if (value.IsZero)
-			return new ScaledInteger(0.0, 0);
+			return new ScaledInteger<T>(T.Zero, 0);
 
 		var absolute = BigInteger.Abs(value);
-		var bits = absolute.GetBitLength();
-		var shift = Math.Max(0L, bits - SignificantBits);
-		var mantissa = (double)(absolute >> checked((int)shift));
+		var shift = Math.Max(0L, absolute.GetBitLength() - Floats<T>.SignificandBits - 1);
+		var leading = absolute >> checked((int)shift);
+		
+		if (shift > 0 && (leading << (int)shift) != absolute)
+			leading |= BigInteger.One;
 
-		return new ScaledInteger(value.Sign < 0 ? -mantissa : mantissa, shift);
-	}
-
-	public double LogAbs() 
-		=> Math.Log(Math.Abs(Mantissa)) + Exponent * Logs<double>.NaturalTwo;
-
-	public double ToDouble()
-	{
-		if (Mantissa == 0.0)
-			return 0.0;
-
-		if (Exponent > int.MaxValue)
-			return Math.CopySign(double.PositiveInfinity, Mantissa);
-
-		return Math.ScaleB(Mantissa, (int)Exponent);
+		var mantissa = T.CreateChecked(leading);
+		
+		return new ScaledInteger<T>(value.Sign < 0 ? -mantissa : mantissa, shift);
 	}
 }
