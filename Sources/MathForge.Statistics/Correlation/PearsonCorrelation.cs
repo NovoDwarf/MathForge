@@ -1,3 +1,5 @@
+using MathForge.Statistics.Descriptive;
+
 namespace MathForge.Statistics.Correlation;
 
 public static class PearsonCorrelation
