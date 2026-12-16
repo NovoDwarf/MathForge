@@ -1,4 +1,3 @@
-using MathForge.Numerics.Exceptions;
 using System.Numerics;
 using MathForge.Characteristics.Modality;
 using MathForge.Characteristics.Moments;
@@ -6,6 +5,7 @@ using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
 using MathForge.Intervals;
+using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 
 namespace MathForge.Distributions.Univariate.Discrete.IdealSoliton;
@@ -25,14 +25,14 @@ public sealed class IdealSolitonDistribution<TInteger, TReal> :
 	where TReal : IFloatingPointIeee754<TReal>
 {
 	private static readonly TInteger Two = TInteger.CreateChecked(2);
-	
+
 	private static readonly IReadOnlyList<TInteger> FirstMode = Array.AsReadOnly([TInteger.One]);
 	private static readonly IReadOnlyList<TInteger> SecondMode = Array.AsReadOnly([Two]);
 	private static readonly IReadOnlyList<TInteger> DoubleModes = Array.AsReadOnly([TInteger.One, Two]);
-	
+
 	private readonly long _k;
-	private readonly UnivariateMoments<double> _moments;
-	
+	private readonly UnivariateMoments<TReal> _moments;
+
 	/// <summary>Initializes the default parameters.</summary>
 	public IdealSolitonDistribution() : this(TInteger.One) { }
 
@@ -43,13 +43,13 @@ public sealed class IdealSolitonDistribution<TInteger, TReal> :
 
 		_k = long.CreateChecked(k);
 
-		IdealSolitonFunctions.ValidateK(_k);
+		IdealSolitonFunctions<TReal>.ValidateK(_k);
 
 		K = k;
 
-		_moments = IdealSolitonFunctions.CalculateMoments(_k);
+		_moments = IdealSolitonFunctions<TReal>.CalculateMoments(_k);
 	}
-	
+
 	/// <summary>The maximum degree.</summary>
 	public TInteger K { get; }
 
@@ -83,19 +83,19 @@ public sealed class IdealSolitonDistribution<TInteger, TReal> :
 	#region Characteristics
 
 	/// <summary>The expected value.</summary>
-	public TReal Mean => TReal.CreateSaturating(_moments.Mean);
+	public TReal Mean => _moments.Mean;
 
 	/// <summary>The second central moment.</summary>
-	public TReal Variance => TReal.CreateSaturating(_moments.Variance);
+	public TReal Variance => _moments.Variance;
 
 	/// <summary>The square root of the variance.</summary>
-	public TReal StandardDeviation => TReal.CreateSaturating(Math.Sqrt(_moments.Variance));
+	public TReal StandardDeviation => TReal.Sqrt(_moments.Variance);
 
 	/// <summary>The third standardized moment.</summary>
-	public TReal Skewness => TReal.CreateSaturating(_moments.Skewness);
+	public TReal Skewness => _moments.Skewness;
 
 	/// <summary>The fourth standardized moment minus three.</summary>
-	public TReal ExcessKurtosis => TReal.CreateSaturating(_moments.ExcessKurtosis);
+	public TReal ExcessKurtosis => _moments.ExcessKurtosis;
 
 	/// <summary>The locations of maximal probability mass.</summary>
 	public IReadOnlyList<TInteger> Modes => K == TInteger.One ? FirstMode : K == Two ? DoubleModes : SecondMode;
@@ -103,8 +103,8 @@ public sealed class IdealSolitonDistribution<TInteger, TReal> :
 	#endregion
 
 	/// <inheritdoc />
-	public override TInteger Sample(IRandom random) 
-		=> IdealSolitonSampler.Sample(random, K);
+	public override TInteger Sample(IRandom random)
+		=> IdealSolitonSampler<TReal>.Sample(random, K);
 
 	#region Probability Functions
 
@@ -115,7 +115,7 @@ public sealed class IdealSolitonDistribution<TInteger, TReal> :
 		if (x < Minimum || x > Maximum)
 			return TReal.Zero;
 
-		return TReal.CreateSaturating(IdealSolitonFunctions.ProbabilityMass(long.CreateChecked(x), _k));
+		return IdealSolitonFunctions<TReal>.ProbabilityMass(long.CreateChecked(x), _k);
 	}
 
 	/// <inheritdoc />
@@ -125,7 +125,7 @@ public sealed class IdealSolitonDistribution<TInteger, TReal> :
 		if (x < Minimum || x > Maximum)
 			return TReal.NegativeInfinity;
 
-		return TReal.CreateSaturating(IdealSolitonFunctions.LogProbabilityMass(long.CreateChecked(x), _k));
+		return IdealSolitonFunctions<TReal>.LogProbabilityMass(long.CreateChecked(x), _k);
 	}
 
 	/// <inheritdoc />
@@ -138,7 +138,7 @@ public sealed class IdealSolitonDistribution<TInteger, TReal> :
 		if (x >= Maximum)
 			return TReal.One;
 
-		return TReal.CreateSaturating(IdealSolitonFunctions.CumulativeDistribution(long.CreateChecked(x), _k));
+		return IdealSolitonFunctions<TReal>.CumulativeDistribution(long.CreateChecked(x), _k);
 	}
 
 	/// <inheritdoc />
@@ -151,7 +151,7 @@ public sealed class IdealSolitonDistribution<TInteger, TReal> :
 		if (x >= Maximum)
 			return TReal.Zero;
 
-		return TReal.CreateSaturating(IdealSolitonFunctions.LogCumulativeDistribution(long.CreateChecked(x), _k));
+		return IdealSolitonFunctions<TReal>.LogCumulativeDistribution(long.CreateChecked(x), _k);
 	}
 
 	#endregion
@@ -162,7 +162,7 @@ public sealed class IdealSolitonDistribution<TInteger, TReal> :
 	{
 		ValidateProbability(p);
 
-		return TInteger.CreateChecked(IdealSolitonFunctions.Quantile(double.CreateChecked(p), _k));
+		return TInteger.CreateChecked(IdealSolitonFunctions<TReal>.Quantile(p, _k));
 	}
 
 	#region Reliability
@@ -177,7 +177,7 @@ public sealed class IdealSolitonDistribution<TInteger, TReal> :
 		if (x >= Maximum)
 			return TReal.Zero;
 
-		return TReal.CreateSaturating(IdealSolitonFunctions.SurvivalFunction(long.CreateChecked(x), _k));
+		return IdealSolitonFunctions<TReal>.SurvivalFunction(long.CreateChecked(x), _k);
 	}
 
 	/// <summary>Calculates the natural logarithm of the survival function.</summary>
@@ -190,7 +190,7 @@ public sealed class IdealSolitonDistribution<TInteger, TReal> :
 		if (x >= Maximum)
 			return TReal.NegativeInfinity;
 
-		return TReal.CreateSaturating(IdealSolitonFunctions.LogSurvivalFunction(long.CreateChecked(x), _k));
+		return IdealSolitonFunctions<TReal>.LogSurvivalFunction(long.CreateChecked(x), _k);
 	}
 
 	/// <summary>Evaluates the hazard at the specified value.</summary>
@@ -200,21 +200,21 @@ public sealed class IdealSolitonDistribution<TInteger, TReal> :
 		if (x < Minimum || x > Maximum)
 			return TReal.NaN;
 
-		return TReal.CreateSaturating(IdealSolitonFunctions.HazardFunction(long.CreateChecked(x), _k));
+		return IdealSolitonFunctions<TReal>.HazardFunction(long.CreateChecked(x), _k);
 	}
 
 	#endregion
 
 	/// <summary>Calculates the moment about zero of the specified order.</summary>
 	[Pure]
-	public TReal RawMoment(int order) 
-		=> TReal.CreateSaturating(IdealSolitonFunctions.RawMoment(order, _k));
+	public TReal RawMoment(int order)
+		=> IdealSolitonFunctions<TReal>.RawMoment(order, _k);
 
 	#region Object Methods
 
 	/// <inheritdoc />
 	[Pure]
-	public override string ToString() 
+	public override string ToString()
 		=> $"Ideal Soliton Distribution [K = {K}]";
 
 	/// <inheritdoc />

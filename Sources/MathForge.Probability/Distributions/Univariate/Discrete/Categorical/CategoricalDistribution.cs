@@ -1,4 +1,3 @@
-using MathForge.Numerics.Exceptions;
 using System.Numerics;
 using MathForge.Characteristics.GeneratingFunctions;
 using MathForge.Characteristics.Modality;
@@ -7,6 +6,7 @@ using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
 using MathForge.Numerics.Constants;
+using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Tables;
 using MathForge.Random.Abstractions;
 
@@ -29,11 +29,11 @@ public sealed class CategoricalDistribution<TInteger, TReal> : DiscreteDistribut
 	where TInteger : IBinaryInteger<TInteger>
 	where TReal : IFloatingPointIeee754<TReal>
 {
-	private readonly CategoricalTable _table;
-	private readonly UnivariateMoments<double> _moments;
-	private readonly CategoricalSampler _sampler;
+	private readonly CategoricalTable<TReal> _table;
+	private readonly UnivariateMoments<TReal> _moments;
+	private readonly CategoricalSampler<TReal> _sampler;
 	private readonly IReadOnlyList<TInteger> _modes;
-	
+
 	/// <summary>Initializes the default parameters.</summary>
 	public CategoricalDistribution() : this([Fractions<TReal>.Half, Fractions<TReal>.Half]) { }
 
@@ -43,22 +43,22 @@ public sealed class CategoricalDistribution<TInteger, TReal> : DiscreteDistribut
 		ArgumentNullException.ThrowIfNull(weights);
 
 		var values = weights
-			.Select(static w => double.CreateChecked(w))
+			.Select(static w => w)
 			.ToArray();
 
-		_table = new CategoricalTable(values);
-		_sampler = new CategoricalSampler(_table);
+		_table = new CategoricalTable<TReal>(values);
+		_sampler = new CategoricalSampler<TReal>(_table);
 
 		_ = TInteger.CreateChecked(_table.Count - 1);
 
-		Probabilities = Array.AsReadOnly([.. _table.Probabilities.ToArray().Select(static p => TReal.CreateSaturating(p))]);
+		Probabilities = Array.AsReadOnly([.. _table.Probabilities.ToArray().Select(static p => p)]);
 		Minimum = TInteger.CreateChecked(_table.Minimum);
 		Maximum = TInteger.CreateChecked(_table.Maximum);
 
 		_moments = CategoricalFunctions.CalculateMoments(_table.Probabilities);
 		_modes = Array.AsReadOnly(Array.ConvertAll(_table.GetModes(), static k => TInteger.CreateChecked(k)));
 	}
-	
+
 	/// <summary>The probabilities associated with the components or trials.</summary>
 	public IReadOnlyList<TReal> Probabilities { get; }
 
@@ -67,7 +67,7 @@ public sealed class CategoricalDistribution<TInteger, TReal> : DiscreteDistribut
 
 	/// <summary>The number of categories with positive weight.</summary>
 	public int ActiveCategoryCount => _table.ActiveCategoryCount;
-	
+
 	/// <summary>Whether all probability is concentrated at one value.</summary>
 	public bool IsDegenerate => ActiveCategoryCount == 1;
 
@@ -81,26 +81,26 @@ public sealed class CategoricalDistribution<TInteger, TReal> : DiscreteDistribut
 
 	/// <summary>Checks whether the value belongs to the support.</summary>
 	[Pure]
-	public bool Contains(TInteger value) => value >= Minimum && value <= Maximum && _table.ProbabilityMass(int.CreateChecked(value)) > 0.0;
+	public bool Contains(TInteger value) => value >= Minimum && value <= Maximum && _table.ProbabilityMass(int.CreateChecked(value)) > TReal.Zero;
 
 	#endregion
 
 	#region Characteristics
 
 	/// <summary>The expected value.</summary>
-	public TReal Mean => TReal.CreateSaturating(_moments.Mean);
+	public TReal Mean => _moments.Mean;
 
 	/// <summary>The second central moment.</summary>
-	public TReal Variance => TReal.CreateSaturating(_moments.Variance);
+	public TReal Variance => _moments.Variance;
 
 	/// <summary>The square root of the variance.</summary>
-	public TReal StandardDeviation => TReal.CreateSaturating(Math.Sqrt(_moments.Variance));
+	public TReal StandardDeviation => TReal.Sqrt(_moments.Variance);
 
 	/// <summary>The third standardized moment.</summary>
-	public TReal Skewness => TReal.CreateSaturating(_moments.Skewness);
+	public TReal Skewness => _moments.Skewness;
 
 	/// <summary>The fourth standardized moment minus three.</summary>
-	public TReal ExcessKurtosis => TReal.CreateSaturating(_moments.ExcessKurtosis);
+	public TReal ExcessKurtosis => _moments.ExcessKurtosis;
 
 	/// <summary>The locations of maximal probability mass.</summary>
 	public IReadOnlyList<TInteger> Modes => _modes;
@@ -124,7 +124,7 @@ public sealed class CategoricalDistribution<TInteger, TReal> : DiscreteDistribut
 		if (x < Minimum || x > Maximum)
 			return TReal.Zero;
 
-		return TReal.CreateSaturating(_table.ProbabilityMass(int.CreateChecked(x)));
+		return _table.ProbabilityMass(int.CreateChecked(x));
 	}
 
 	/// <inheritdoc />
@@ -134,7 +134,7 @@ public sealed class CategoricalDistribution<TInteger, TReal> : DiscreteDistribut
 		if (x < Minimum || x > Maximum)
 			return TReal.NegativeInfinity;
 
-		return TReal.CreateSaturating(_table.LogProbabilityMass(int.CreateChecked(x)));
+		return _table.LogProbabilityMass(int.CreateChecked(x));
 	}
 
 	/// <inheritdoc />
@@ -147,7 +147,7 @@ public sealed class CategoricalDistribution<TInteger, TReal> : DiscreteDistribut
 		if (x >= Maximum)
 			return TReal.One;
 
-		return TReal.CreateSaturating(_table.CumulativeDistribution(int.CreateChecked(x)));
+		return _table.CumulativeDistribution(int.CreateChecked(x));
 	}
 
 	/// <inheritdoc />
@@ -160,7 +160,7 @@ public sealed class CategoricalDistribution<TInteger, TReal> : DiscreteDistribut
 		if (x >= Maximum)
 			return TReal.Zero;
 
-		return TReal.CreateSaturating(_table.LogCumulativeDistribution(int.CreateChecked(x)));
+		return _table.LogCumulativeDistribution(int.CreateChecked(x));
 	}
 
 	#endregion
@@ -170,8 +170,7 @@ public sealed class CategoricalDistribution<TInteger, TReal> : DiscreteDistribut
 	public override TInteger Quantile(TReal p)
 	{
 		ValidateProbability(p);
-
-		return TInteger.CreateChecked(_table.Quantile(double.CreateChecked(p)));
+		return TInteger.CreateChecked(_table.Quantile(p));
 	}
 
 	#region Reliability
@@ -186,7 +185,7 @@ public sealed class CategoricalDistribution<TInteger, TReal> : DiscreteDistribut
 		if (x >= Maximum)
 			return TReal.Zero;
 
-		return TReal.CreateSaturating(_table.SurvivalFunction(int.CreateChecked(x)));
+		return _table.SurvivalFunction(int.CreateChecked(x));
 	}
 
 	/// <summary>Calculates the natural logarithm of the survival function.</summary>
@@ -199,7 +198,7 @@ public sealed class CategoricalDistribution<TInteger, TReal> : DiscreteDistribut
 		if (x >= Maximum)
 			return TReal.NegativeInfinity;
 
-		return TReal.CreateSaturating(_table.LogSurvivalFunction(int.CreateChecked(x)));
+		return _table.LogSurvivalFunction(int.CreateChecked(x));
 	}
 
 	/// <summary>Evaluates the hazard at the specified value.</summary>
@@ -209,7 +208,7 @@ public sealed class CategoricalDistribution<TInteger, TReal> : DiscreteDistribut
 		if (x < Minimum || x > Maximum)
 			return TReal.NaN;
 
-		return TReal.CreateSaturating(_table.HazardFunction(int.CreateChecked(x)));
+		return _table.HazardFunction(int.CreateChecked(x));
 	}
 
 	#endregion
@@ -217,25 +216,24 @@ public sealed class CategoricalDistribution<TInteger, TReal> : DiscreteDistribut
 	/// <summary>Calculates the moment about zero of the specified order.</summary>
 	[Pure]
 	public TReal RawMoment(int order)
-		=> TReal.CreateSaturating(CategoricalFunctions.RawMoment(_table.Probabilities, order));
+		=> CategoricalFunctions.RawMoment(_table.Probabilities, order);
 
 	/// <summary>Calculates the moment about the mean of the specified order.</summary>
 	[Pure]
 	public TReal CentralMoment(int order)
-		=> TReal.CreateSaturating(CategoricalFunctions.CentralMoment(_table.Probabilities, _moments.Mean, order));
+		=> CategoricalFunctions.CentralMoment(_table.Probabilities, _moments.Mean, order);
 
 	/// <summary>Calculates the falling factorial moment of the specified order.</summary>
 	[Pure]
 	public TReal FactorialMoment(int order)
-		=> TReal.CreateSaturating(CategoricalFunctions.FactorialMoment(_table.Probabilities, order));
+		=> CategoricalFunctions.FactorialMoment(_table.Probabilities, order);
 
 	/// <summary>Evaluates the expectation of z raised to the random count.</summary>
 	[Pure]
 	public TReal ProbabilityGeneratingFunction(TReal z)
 	{
 		MathArgumentException.ThrowIfNotProbability(z);
-
-		return TReal.CreateSaturating(CategoricalFunctions.ProbabilityGeneratingFunction(_table.Probabilities, double.CreateChecked(z)));
+		return CategoricalFunctions.ProbabilityGeneratingFunction(_table.Probabilities, z);
 	}
 
 	#region Object Methods

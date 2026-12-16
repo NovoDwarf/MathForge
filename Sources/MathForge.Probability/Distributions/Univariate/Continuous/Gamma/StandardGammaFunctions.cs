@@ -27,7 +27,7 @@ public static partial class StandardGammaFunctions
 		public static readonly T EntropyC1 = -T.One / Numbers<T>.Three;
 
 		/// <summary>The second entropy coefficient (-1/12).</summary>
-		public static readonly T EntropyC2 = -T.One / T.CreateChecked(12);
+		public static readonly T EntropyC2 = -T.One / Numbers<T>.Twelve;
 
 		/// <summary>The third entropy coefficient (-1/90).</summary>
 		public static readonly T EntropyC3 = -T.One / T.CreateChecked(90);

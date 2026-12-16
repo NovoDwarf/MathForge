@@ -35,7 +35,7 @@ public sealed partial class BetaBinomialDistribution<TInteger, TReal> : Discrete
 {
 	private readonly int _trialCount;
 	private readonly Lazy<IReadOnlyList<TInteger>> _modes;
-    
+
 	/// <summary>
 	/// Initializes a beta-binomial distribution with default parameters.
 	/// </summary>
@@ -69,7 +69,7 @@ public sealed partial class BetaBinomialDistribution<TInteger, TReal> : Discrete
 
 		_modes = new Lazy<IReadOnlyList<TInteger>>(CalculateModes);
 	}
-    
+
 	/// <summary>Gets the number of trials.</summary>
 	public TInteger Trials { get; }
 
@@ -84,7 +84,7 @@ public sealed partial class BetaBinomialDistribution<TInteger, TReal> : Discrete
 
 	/// <summary>Gets the variance of the underlying success probability.</summary>
 	public TReal ProbabilityVariance { get; }
-        
+
 	#region Classification
 
 	/// <summary>Indicates whether the distribution is degenerate.</summary>
@@ -154,12 +154,11 @@ public sealed partial class BetaBinomialDistribution<TInteger, TReal> : Discrete
 
 	/// <inheritdoc />
 	public override TInteger Sample(IRandom random)
-		=> TInteger.CreateChecked(BetaBinomialSampler.Sample(random, _trialCount, double.CreateChecked(Alpha), double.CreateChecked(Beta)));
+		=> TInteger.CreateChecked(BetaBinomialSampler<TReal>.Sample(random, _trialCount, Alpha, Beta));
 
 	private IReadOnlyList<TInteger> CalculateModes()
 	{
 		var modes = BetaBinomialFunctions.GetModes(_trialCount, Alpha, Beta);
-
 		return Array.AsReadOnly(Array.ConvertAll(modes, static x => TInteger.CreateChecked(x)));
 	}
 

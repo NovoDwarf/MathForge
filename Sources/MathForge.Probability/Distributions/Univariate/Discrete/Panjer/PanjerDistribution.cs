@@ -1,4 +1,3 @@
-using MathForge.Numerics.Exceptions;
 using System.Numerics;
 using MathForge.Characteristics.Modality;
 using MathForge.Characteristics.Moments;
@@ -7,6 +6,8 @@ using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
 using MathForge.Distributions.Univariate.Discrete.Binomial;
 using MathForge.Distributions.Univariate.Discrete.Poisson;
+using MathForge.Numerics.Constants;
+using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 
 namespace MathForge.Distributions.Univariate.Discrete.Panjer;
@@ -15,8 +16,7 @@ namespace MathForge.Distributions.Univariate.Discrete.Panjer;
 /// <typeparam name="TInteger">The integer type representing outcomes.</typeparam>
 /// <typeparam name="TReal">The floating-point type for probabilities and characteristics.</typeparam>
 [Categories("Distributions", "Univariate", "Discrete")]
-public sealed class PanjerDistribution<TInteger, TReal> :
-	DiscreteDistribution<TInteger, TReal>,
+public sealed class PanjerDistribution<TInteger, TReal> : DiscreteDistribution<TInteger, TReal>,
 	IUnivariateMoments<TReal>,
 	IMode<TInteger>,
 	IMultipleModes<TInteger>,
@@ -27,8 +27,8 @@ public sealed class PanjerDistribution<TInteger, TReal> :
 	where TInteger : struct, IBinaryInteger<TInteger>
 	where TReal : IFloatingPointIeee754<TReal>
 {
-	private static readonly TReal Four = TReal.CreateChecked(4);
-	
+	private static readonly TReal Four = Numbers<TReal>.Four;
+
 	private readonly PanjerFunctions<TInteger, TReal> _functions;
 
 	/// <summary>Initializes the default parameters.</summary>
@@ -49,13 +49,11 @@ public sealed class PanjerDistribution<TInteger, TReal> :
 
 		if (!TReal.IsFinite(sum) || sum < TReal.Zero)
 			throw new ArgumentException("A + B must be finite and non-negative.", nameof(b));
-		
+
 		_functions = new PanjerFunctions<TInteger, TReal>(a, b, sum);
-		
+
 		(UnderlyingDistribution, Family, Maximum) = CreateDistribution(a, b);
 	}
-	
-	#region Parameters
 
 	/// <summary>The constant term in the ratio of successive masses.</summary>
 	public TReal A { get; }
@@ -77,8 +75,6 @@ public sealed class PanjerDistribution<TInteger, TReal> :
 
 	private IDiscreteHazardFunction<TInteger, TReal> Reliability
 		=> (IDiscreteHazardFunction<TInteger, TReal>)UnderlyingDistribution;
-
-	#endregion
 
 	#region Classification
 
@@ -154,7 +150,6 @@ public sealed class PanjerDistribution<TInteger, TReal> :
 	public override TInteger Sample(IRandom random)
 	{
 		ArgumentNullException.ThrowIfNull(random);
-
 		return UnderlyingDistribution.Sample(random);
 	}
 
@@ -191,7 +186,6 @@ public sealed class PanjerDistribution<TInteger, TReal> :
 	public override TInteger Quantile(TReal p)
 	{
 		ValidateProbability(p);
-
 		return UnderlyingDistribution.Quantile(p);
 	}
 
@@ -229,10 +223,10 @@ public sealed class PanjerDistribution<TInteger, TReal> :
 
 		if (sum == TReal.Zero)
 			return (new PoissonDistribution<TInteger, TReal>(TReal.Zero), PanjerFamily.Degenerate, TInteger.Zero);
-		
+
 		if (a == TReal.Zero)
 			return (new PoissonDistribution<TInteger, TReal>(b), PanjerFamily.Poisson, null);
-		
+
 		if (a > TReal.Zero)
 		{
 			var shape = sum / a;
@@ -240,7 +234,7 @@ public sealed class PanjerDistribution<TInteger, TReal> :
 
 			if (!TReal.IsFinite(shape) || shape <= TReal.Zero || probability >= TReal.One)
 				throw new ArgumentException("Negative binomial parameters cannot be represented.", nameof(b));
-			
+
 			return (new NegativeBinomialDistribution<TInteger, TReal>(shape, probability), PanjerFamily.NegativeBinomial, null);
 		}
 
@@ -251,13 +245,13 @@ public sealed class PanjerDistribution<TInteger, TReal> :
 
 		if (!TReal.IsFinite(trials) || roundedTrials < TReal.One || TReal.Abs(trials - roundedTrials) > tolerance)
 			throw new ArgumentException("Negative A requires a non-negative integer trial count.", nameof(b));
-		
+
 		var n = TInteger.CreateChecked(roundedTrials);
 		var p = -a / (TReal.One - a);
 
 		if (p <= TReal.Zero || p >= TReal.One)
 			throw new ArgumentException("Binomial probability cannot be represented.", nameof(a));
-		
+
 		return (new BinomialDistribution<TInteger, TReal>(n, p), PanjerFamily.Binomial, n);
 	}
 
@@ -265,7 +259,7 @@ public sealed class PanjerDistribution<TInteger, TReal> :
 
 	/// <inheritdoc />
 	[Pure]
-	public override string ToString() 
+	public override string ToString()
 		=> $"Panjer Distribution [A = {A}, B = {B}, Family = {Family}]";
 
 	/// <inheritdoc />
@@ -275,7 +269,7 @@ public sealed class PanjerDistribution<TInteger, TReal> :
 
 	/// <inheritdoc />
 	[Pure]
-	public override int GetHashCode() 
+	public override int GetHashCode()
 		=> HashCode.Combine(typeof(PanjerDistribution<TInteger, TReal>), A, B);
 
 	#endregion

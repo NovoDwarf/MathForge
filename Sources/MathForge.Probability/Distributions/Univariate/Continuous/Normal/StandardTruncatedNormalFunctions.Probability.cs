@@ -119,7 +119,7 @@ public sealed partial class StandardTruncatedNormalFunctions<T> where T : IFloat
 			: T.Max(T.One, Minimum + T.One);
 
 		lower = T.Max(lower, T.MinValue);
-		upper = T.Min(upper, T.MaxValue);
+		upper = T.Min(upper, T.BitDecrement(T.PositiveInfinity));
 
 		while (!IsLowerBounded && Reached(lower))
 		{
@@ -134,7 +134,7 @@ public sealed partial class StandardTruncatedNormalFunctions<T> where T : IFloat
 		while (!IsUpperBounded && !Reached(upper))
 		{
 			var next = T.Min(
-				T.MaxValue,
+				T.BitDecrement(T.PositiveInfinity),
 				upper * Numbers<T>.Two);
 
 			if (next == upper)

@@ -1,31 +1,33 @@
+using System.Numerics;
 using MathForge.Characteristics.Moments;
 using MathForge.Numerical.Integration.Quadrature;
+using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Distributions.Univariate.Continuous.Argus;
 
 /// <summary>Evaluates probability functions for the ARGUS law on a bounded interval.</summary>
-public sealed partial class ArgusFunctions
+public sealed partial class ArgusFunctions<T> where T : IFloatingPointIeee754<T>
 {
 	private const int IntegrationSteps = 2048;
 	private const int QuantileIterations = 1100;
-	
-	private const double MaximumExtent = 16.0;
-	
-	private readonly double _extent;
-	private readonly double _ratio;
-	private readonly double _normalization;
-	private readonly double _logNormalization;
-	private readonly double _logScale;
-	private readonly double _logRatio;
-	private readonly double _meanDeficit;
-	private readonly double _deficitVariance;
-	private readonly double _deficitDeviation;
-	
-	private readonly UnivariateMoments<double> _moments;
-	
+
+	private static readonly T MaximumExtent = T.CreateChecked(16);
+
+	private readonly T _extent;
+	private readonly T _ratio;
+	private readonly T _normalization;
+	private readonly T _logNormalization;
+	private readonly T _logScale;
+	private readonly T _logRatio;
+	private readonly T _meanDeficit;
+	private readonly T _deficitVariance;
+	private readonly T _deficitDeviation;
+
+	private readonly UnivariateMoments<T> _moments;
+
 	/// <summary>Initializes the argus functions.</summary>
-	public ArgusFunctions(double chi, double scale)
+	public ArgusFunctions(T chi, T scale)
 	{
 		MathArgumentException.ThrowIfNotFinite(chi);
 		MathArgumentException.ThrowIfNegative(chi);
@@ -36,84 +38,77 @@ public sealed partial class ArgusFunctions
 		Chi = chi;
 		Scale = scale;
 
-		_extent = Math.Min(chi, MaximumExtent);
+		_extent = T.Min(chi, MaximumExtent);
 		_ratio = chi <= MaximumExtent
-			? 1.0
+			? T.One
 			: MaximumExtent / chi;
 
-		_logScale = Math.Log(scale);
-		_logRatio = Math.Log(_ratio);
+		_logScale = T.Log(scale);
+		_logRatio = T.Log(_ratio);
 
-		_normalization = Integrate(Weight, 0.0, 1.0);
-		_logNormalization = Math.Log(_normalization);
+		_normalization = Integrate(Weight, T.Zero, T.One);
+		_logNormalization = T.Log(_normalization);
 
 		_meanDeficit = Expectation(NormalizedDeficit);
 
 		_deficitVariance = DeficitCentralMoment(2);
-		_deficitDeviation = Math.Sqrt(_deficitVariance);
+		_deficitDeviation = T.Sqrt(_deficitVariance);
 
 		StandardDeviation = (Scale * _ratio) * _ratio * _deficitDeviation;
 
 		_moments = CalculateMomentsCore();
 	}
 
-	#region Parameters
-
 	/// <summary>The ARGUS shape parameter.</summary>
-	public double Chi { get; }
+	public T Chi { get; }
 
 	/// <summary>The scale parameter.</summary>
-	public double Scale { get; }
-
-	#endregion
+	public T Scale { get; }
 
 	#region Classification
 
 	/// <summary>Whether the shape corresponds to the limiting law.</summary>
-	public bool IsLimit => Chi == 0.0;
+	public bool IsLimit => Chi == T.Zero;
 
 	#endregion
 
 	#region Support
 
 	/// <summary>The lower support bound.</summary>
-	public double Minimum => 0.0;
+	public T Minimum => T.Zero;
 
 	/// <summary>The upper support bound.</summary>
-	public double Maximum => Scale;
+	public T Maximum => Scale;
 
 	#endregion
 
 	#region Characteristics
 
 	/// <summary>The square root of the variance.</summary>
-	public double StandardDeviation { get; }
+	public T StandardDeviation { get; }
 
 	/// <summary>A point at which the density or mass is maximal.</summary>
-	public double Mode
+	public T Mode
 	{
 		get
 		{
-			double u2;
+			T u2;
 
-			if (Chi <= 1.0)
+			if (Chi <= T.One)
 			{
 				var a = Chi * Chi;
 
-				u2 = 2.0 /
-					(a + 2.0 + Math.Sqrt(a * a + 4.0));
+				u2 = Numbers<T>.Two / (a + Numbers<T>.Two + T.Sqrt(a * a + Numbers<T>.Four));
 			}
 			else
 			{
-				var inverse = 1.0 / Chi;
+				var inverse = T.One / Chi;
 				var b = inverse * inverse;
 
-				u2 = 2.0 * b /
-					(1.0 + 2.0 * b
-					 + Math.Sqrt(1.0 + 4.0 * b * b));
+				u2 = Numbers<T>.Two * b / (T.One + Numbers<T>.Two * b + T.Sqrt(T.One + Numbers<T>.Four * b * b));
 			}
 
-			return Scale * Math.Sqrt(1.0 - u2);
+			return Scale * T.Sqrt(T.One - u2);
 		}
 	}
 
@@ -121,62 +116,61 @@ public sealed partial class ArgusFunctions
 
 	#region Transformations
 
-	private double TransformToU(double x)
+	private T TransformToU(T x)
 	{
 		var y = x / Scale;
-
-		return Math.Sqrt(((Scale - x) / Scale) * (1.0 + y));
+		return T.Sqrt(((Scale - x) / Scale) * (T.One + y));
 	}
 
-	private double TransformToT(double x)
+	private T TransformToT(T x)
 		=> TransformToU(x) / _ratio;
 
-	private double TransformFromT(double t)
+	private T TransformFromT(T t)
 		=> Scale * NormalizedValue(t);
 
 	#endregion
 
 	#region Numerical Helpers
 
-	private double Expectation(Func<double, double> function)
-		=> Integrate(t => function(t) * Weight(t), 0.0, 1.0) / _normalization;
+	private T Expectation(Func<T, T> function)
+		=> Integrate(t => function(t) * Weight(t), T.Zero, T.One) / _normalization;
 
-	private double NormalizedValue(double t)
+	private T NormalizedValue(T t)
 	{
 		var u = _ratio * t;
-		return Math.Sqrt(Math.Max(0.0, (1.0 - u) * (1.0 + u)));
+		return T.Sqrt(T.Max(T.Zero, (T.One - u) * (T.One + u)));
 	}
 
-	private double NormalizedDeficit(double t)
-		=> t * t / (1.0 + NormalizedValue(t));
+	private T NormalizedDeficit(T t)
+		=> t * t / (T.One + NormalizedValue(t));
 
-	private double Weight(double t)
+	private T Weight(T t)
 	{
 		var z = _extent * t;
-		return t * t * Math.Exp(-0.5 * z * z);
+		return t * t * T.Exp(-Fractions<T>.Half * z * z);
 	}
 
-	private double LogSurvivalFromT(double t)
+	private T LogSurvivalFromT(T t)
 	{
 		switch (t)
 		{
-			case <= 0.0: return double.NegativeInfinity;
-			case >= 1.0: return 0.0;
+			case var _ when t <= T.Zero: return T.NegativeInfinity;
+			case var _ when t >= T.One: return T.Zero;
 			default:
 			{
 				var integral = Integrate(v =>
 				{
 					var z = _extent * t * v;
-					return v * v * Math.Exp(-0.5 * z * z);
+					return v * v * T.Exp(-Fractions<T>.Half * z * z);
 
-				}, 0.0, 1.0);
+				}, T.Zero, T.One);
 
-				return Math.Min(0.0, 3.0 * Math.Log(t) + Math.Log(integral) - _logNormalization);
+				return T.Min(T.Zero, Numbers<T>.Three * T.Log(t) + T.Log(integral) - _logNormalization);
 			}
 		}
 	}
 
-	private static double Integrate(Func<double, double> function, double minimum, double maximum)
+	private static T Integrate(Func<T, T> function, T minimum, T maximum)
 		=> SimpsonIntegrator.Integrate(function, minimum, maximum, IntegrationSteps);
 
 	#endregion

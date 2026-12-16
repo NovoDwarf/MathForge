@@ -39,8 +39,6 @@ public sealed partial class BetaFunctions<T> where T : IFloatingPointIeee754<T>
 		Moments = CalculateMoments();
 	}
 
-	#region Parameters
-
 	/// <summary>The first shape parameter.</summary>
 	public T Alpha { get; }
 
@@ -57,8 +55,6 @@ public sealed partial class BetaFunctions<T> where T : IFloatingPointIeee754<T>
 	public T InteriorMode => Alpha > T.One && Beta > T.One
 		? RatioMath.FractionOfSum(Alpha - T.One, Beta - T.One)
 		: T.NaN;
-
-	#endregion
 
 	#region Classification
 

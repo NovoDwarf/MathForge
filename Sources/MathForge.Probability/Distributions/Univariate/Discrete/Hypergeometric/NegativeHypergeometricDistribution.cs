@@ -1,4 +1,3 @@
-using MathForge.Numerics.Constants;
 using System.Numerics;
 using MathForge.Characteristics.GeneratingFunctions;
 using MathForge.Characteristics.Modality;
@@ -7,6 +6,7 @@ using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
 using MathForge.Intervals;
+using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 
@@ -27,12 +27,12 @@ public sealed class NegativeHypergeometricDistribution<TInteger, TReal> :
 	where TInteger : IBinaryInteger<TInteger>
 	where TReal : IFloatingPointIeee754<TReal>
 {
-	private readonly UnivariateMoments<double> _moments;
-	
+	private readonly UnivariateMoments<TReal> _moments;
+
 	private readonly long _successes;
 	private readonly long _failures;
 	private readonly long _requiredSuccesses;
-	
+
 	private readonly IReadOnlyList<TInteger> _modes;
 
 	/// <summary>Initializes the default parameters.</summary>
@@ -59,12 +59,12 @@ public sealed class NegativeHypergeometricDistribution<TInteger, TReal> :
 
 		var population = checked(_successes + _failures);
 
-		MathArgumentException.ThrowIfGreaterThan(population, Floats.DoubleMaxSafeInteger, nameof(failures), "Population exceeds the numerical backend limit.");
+		MathArgumentException.ThrowIfGreaterThan(population, long.CreateSaturating(Floats<TReal>.MaxSafeInteger), nameof(failures), "Population exceeds the numerical backend limit.");
 
-		_moments = NegativeHypergeometricFunctions.CalculateMoments<double>(_successes, _failures, _requiredSuccesses);
+		_moments = NegativeHypergeometricFunctions.CalculateMoments<TReal>(_successes, _failures, _requiredSuccesses);
 		_modes = Array.AsReadOnly(Array.ConvertAll(NegativeHypergeometricFunctions.GetModes(_successes, _failures, _requiredSuccesses), static k => TInteger.CreateChecked(k)));
-	} 
-	
+	}
+
 	/// <summary>The number of successes in the population.</summary>
 	public TInteger Successes { get; }
 
@@ -79,7 +79,7 @@ public sealed class NegativeHypergeometricDistribution<TInteger, TReal> :
 
 	/// <summary>The number of successes left after sampling.</summary>
 	public TInteger RemainingSuccesses => Successes - RequiredSuccesses;
-	
+
 	#region Classification
 
 	/// <summary>Whether all probability is concentrated at one value.</summary>
@@ -110,19 +110,19 @@ public sealed class NegativeHypergeometricDistribution<TInteger, TReal> :
 	#region Characteristics
 
 	/// <summary>The expected value.</summary>
-	public TReal Mean => TReal.CreateSaturating(_moments.Mean);
+	public TReal Mean => _moments.Mean;
 
 	/// <summary>The second central moment.</summary>
-	public TReal Variance => TReal.CreateSaturating(_moments.Variance);
+	public TReal Variance => _moments.Variance;
 
 	/// <summary>The square root of the variance.</summary>
-	public TReal StandardDeviation => TReal.CreateSaturating(_moments.StandardDeviation);
+	public TReal StandardDeviation => _moments.StandardDeviation;
 
 	/// <summary>The third standardized moment.</summary>
-	public TReal Skewness => TReal.CreateSaturating(_moments.Skewness);
+	public TReal Skewness => _moments.Skewness;
 
 	/// <summary>The fourth standardized moment minus three.</summary>
-	public TReal ExcessKurtosis => TReal.CreateSaturating(_moments.ExcessKurtosis);
+	public TReal ExcessKurtosis => _moments.ExcessKurtosis;
 
 	/// <summary>The locations of maximal probability mass.</summary>
 	public IReadOnlyList<TInteger> Modes => _modes;
@@ -145,41 +145,41 @@ public sealed class NegativeHypergeometricDistribution<TInteger, TReal> :
 	/// <inheritdoc />
 	[Pure]
 	public override TReal ProbabilityMass(TInteger x)
-		=> TReal.CreateSaturating(NegativeHypergeometricFunctions.ProbabilityMass<double>(long.CreateSaturating(x), _successes, _failures, _requiredSuccesses));
+		=> NegativeHypergeometricFunctions.ProbabilityMass<TReal>(long.CreateSaturating(x), _successes, _failures, _requiredSuccesses);
 
 	/// <inheritdoc />
 	[Pure]
 	public override TReal LogProbabilityMass(TInteger x)
-		=> TReal.CreateSaturating(NegativeHypergeometricFunctions.LogProbabilityMass<double>(long.CreateSaturating(x), _successes, _failures, _requiredSuccesses));
+		=> NegativeHypergeometricFunctions.LogProbabilityMass<TReal>(long.CreateSaturating(x), _successes, _failures, _requiredSuccesses);
 
 	/// <inheritdoc />
 	[Pure]
 	public override TReal CumulativeDistribution(TInteger x)
-		=> TReal.CreateSaturating(NegativeHypergeometricFunctions.CumulativeDistribution<double>(long.CreateSaturating(x), _successes, _failures, _requiredSuccesses));
+		=> NegativeHypergeometricFunctions.CumulativeDistribution<TReal>(long.CreateSaturating(x), _successes, _failures, _requiredSuccesses);
 
 	/// <inheritdoc />
 	[Pure]
 	public override TReal LogCumulativeDistribution(TInteger x)
-		=> TReal.CreateSaturating(NegativeHypergeometricFunctions.LogCumulativeDistribution<double>(long.CreateSaturating(x), _successes, _failures, _requiredSuccesses));
+		=> NegativeHypergeometricFunctions.LogCumulativeDistribution<TReal>(long.CreateSaturating(x), _successes, _failures, _requiredSuccesses);
 
 	#endregion
 
 	/// <inheritdoc />
 	[Pure]
 	public override TInteger Quantile(TReal p)
-		=> TInteger.CreateChecked(NegativeHypergeometricFunctions.Quantile(double.CreateChecked(p), _successes, _failures, _requiredSuccesses));
+		=> TInteger.CreateChecked(NegativeHypergeometricFunctions.Quantile(p, _successes, _failures, _requiredSuccesses));
 
 	#region Reliability
 
 	/// <summary>Calculates P(X &gt; x).</summary>
 	[Pure]
 	public TReal SurvivalFunction(TInteger x)
-		=> TReal.CreateSaturating(NegativeHypergeometricFunctions.SurvivalFunction<double>(long.CreateSaturating(x), _successes, _failures, _requiredSuccesses));
+		=> NegativeHypergeometricFunctions.SurvivalFunction<TReal>(long.CreateSaturating(x), _successes, _failures, _requiredSuccesses);
 
 	/// <summary>Calculates the natural logarithm of the survival function.</summary>
 	[Pure]
 	public TReal LogSurvivalFunction(TInteger x)
-		=> TReal.CreateSaturating(NegativeHypergeometricFunctions.LogSurvivalFunction<double>(long.CreateSaturating(x), _successes, _failures, _requiredSuccesses));
+		=> NegativeHypergeometricFunctions.LogSurvivalFunction<TReal>(long.CreateSaturating(x), _successes, _failures, _requiredSuccesses);
 
 	/// <summary>Evaluates the hazard at the specified value.</summary>
 	[Pure]
@@ -208,8 +208,8 @@ public sealed class NegativeHypergeometricDistribution<TInteger, TReal> :
 
 	/// <summary>Calculates the falling factorial moment of the specified order.</summary>
 	[Pure]
-	public TReal FactorialMoment(int order) 
-		=> TReal.CreateSaturating(NegativeHypergeometricFunctions.FactorialMoment<TReal>(order, _successes, _failures, _requiredSuccesses));
+	public TReal FactorialMoment(int order)
+		=> NegativeHypergeometricFunctions.FactorialMoment<TReal>(order, _successes, _failures, _requiredSuccesses);
 
 	/// <summary>Calculates the natural logarithm of the factorial moment.</summary>
 	[Pure]
@@ -223,7 +223,7 @@ public sealed class NegativeHypergeometricDistribution<TInteger, TReal> :
 	/// <summary>Evaluates the expectation of z raised to the random count.</summary>
 	[Pure]
 	public TReal ProbabilityGeneratingFunction(TReal z)
-		=> TReal.CreateSaturating(NegativeHypergeometricFunctions.ProbabilityGeneratingFunction(_successes, _failures, _requiredSuccesses, double.CreateChecked(z)));
+		=> NegativeHypergeometricFunctions.ProbabilityGeneratingFunction(_successes, _failures, _requiredSuccesses, z);
 
 	/// <summary>Calculates the natural logarithm of the probability generating function.</summary>
 	[Pure]
@@ -236,19 +236,20 @@ public sealed class NegativeHypergeometricDistribution<TInteger, TReal> :
 
 	/// <inheritdoc />
 	[Pure]
-	public override string ToString() 
+	public override string ToString()
 		=> $"Negative Hypergeometric Distribution [Successes = {Successes}, Failures = {Failures}, RequiredSuccesses = {RequiredSuccesses}]";
 
 	/// <inheritdoc />
 	[Pure]
-	public override bool Equals(object? obj) => obj is NegativeHypergeometricDistribution<TInteger, TReal> other
-	                                            && Successes == other.Successes
-	                                            && Failures == other.Failures
-	                                            && RequiredSuccesses == other.RequiredSuccesses;
+	public override bool Equals(object? obj)
+		=> obj is NegativeHypergeometricDistribution<TInteger, TReal> other
+		   && Successes == other.Successes
+		   && Failures == other.Failures
+		   && RequiredSuccesses == other.RequiredSuccesses;
 
 	/// <inheritdoc />
 	[Pure]
-	public override int GetHashCode() 
+	public override int GetHashCode()
 		=> HashCode.Combine(Successes, Failures, RequiredSuccesses);
 
 	#endregion

@@ -1,17 +1,16 @@
-using MathForge.Numerics.Exceptions;
 using System.Numerics;
+using MathForge.Numerics.Constants;
+using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 using MathForge.Sampling;
 
 namespace MathForge.Distributions.Univariate.Discrete.Poisson;
 
 /// <summary>Generates random samples from a Poisson count with the specified expected value.</summary>
-public static class PoissonSampler
+public static class PoissonSampler<TReal> where TReal : IFloatingPointIeee754<TReal>
 {
 	/// <summary>Draws a sample using the supplied random source.</summary>
-	public static TInteger Sample<TInteger, TReal>(IRandom random, TReal lambda)
-		where TInteger : IBinaryInteger<TInteger>
-		where TReal : IFloatingPointIeee754<TReal>
+	public static TInteger Sample<TInteger>(IRandom random, TReal lambda) where TInteger : IBinaryInteger<TInteger>
 	{
 		ArgumentNullException.ThrowIfNull(random);
 
@@ -21,67 +20,82 @@ public static class PoissonSampler
 		if (lambda == TReal.Zero)
 			return TInteger.Zero;
 
-		var rate = double.CreateChecked(lambda);
-
-		if (rate >= 9_007_199_254_740_992.0)
+		if (lambda > Floats<TReal>.MaxSafeInteger)
 			throw new ArithmeticException("Lambda exceeds the sampler's numerical range.");
 
-		var result = rate < 10.0
-			? SampleKnuth(random, rate)
-			: SamplePtrs(random, rate);
+		var result = lambda < Numbers<TReal>.Ten
+			? SampleKnuth(random, lambda)
+			: SamplePtrs(random, lambda);
 
 		return TInteger.CreateChecked(result);
 	}
 
-	private static double SampleKnuth(IRandom random, double lambda)
+	private static TReal SampleKnuth(IRandom random, TReal lambda)
 	{
-		var limit = Math.Exp(-lambda);
-		var product = 1.0;
+		var limit = TReal.Exp(-lambda);
+		var product = TReal.One;
 		var k = 0;
 
 		do
 		{
 			k++;
 
-			product *= UniformSampler.NextOpenUnit(random);
+			product *= UniformSampler.NextOpenUnit<TReal>(random);
 		}
 		while (product > limit);
 
-		return k - 1;
+		return TReal.CreateChecked(k - 1);
 	}
 
-	private static double SamplePtrs(IRandom random, double lambda)
+	private static TReal SamplePtrs(IRandom random, TReal lambda)
 	{
-		var sqrtLambda = Math.Sqrt(lambda);
-		var logLambda = Math.Log(lambda);
+		var sqrtLambda = TReal.Sqrt(lambda);
+		var logLambda = TReal.Log(lambda);
 
-		var b = 0.931 + 2.53 * sqrtLambda;
-		var a = -0.059 + 0.02483 * b;
+		var b = Ptrs.BIntercept + Ptrs.BSlope * sqrtLambda;
+		var a = -Ptrs.AOffset + Ptrs.ASlope * b;
 
-		var inverseAlpha = 1.1239 + 1.1328 / (b - 3.4);
-		var vr = 0.9277 - 3.6224 / (b - 2.0);
+		var inverseAlpha = Ptrs.AlphaIntercept + Ptrs.AlphaNumerator / (b - Ptrs.AlphaShift);
+		var vr = Ptrs.SqueezeIntercept - Ptrs.SqueezeNumerator / (b - Numbers<TReal>.Two);
 
 		while (true)
 		{
-			var u = UniformSampler.NextOpenUnit(random) - 0.5;
-			var v = UniformSampler.NextOpenUnit(random);
-			var us = 0.5 - Math.Abs(u);
-			var k = Math.Floor((2.0 * a / us + b) * u + lambda + 0.43);
+			var u = UniformSampler.NextOpenUnit<TReal>(random) - Fractions<TReal>.Half;
+			var v = UniformSampler.NextOpenUnit<TReal>(random);
+			var us = Fractions<TReal>.Half - TReal.Abs(u);
+			var k = TReal.Floor((Numbers<TReal>.Two * a / us + b) * u + lambda + Ptrs.CenterOffset);
 
-			if (k < 0.0)
+			if (k < TReal.Zero)
 				continue;
 
-			switch (us)
-			{
-				case >= 0.07 when v <= vr: return k;
-				case < 0.013 when v > us: continue;
-			}
+			if (us >= Ptrs.AcceptanceWidth && v <= vr)
+				return k;
 
-			var left = Math.Log(v) + Math.Log(inverseAlpha) - Math.Log(a / (us * us) + b);
+			if (us < Ptrs.RejectionWidth && v > us)
+				continue;
+
+			var left = TReal.Log(v) + TReal.Log(inverseAlpha) - TReal.Log(a / (us * us) + b);
 			var right = PoissonFunctions.LogProbabilityMass(k, lambda);
 
 			if (left <= right)
 				return k;
 		}
+	}
+
+	// Coefficients of the transformed rejection method for large means.
+	private static class Ptrs
+	{
+		public static readonly TReal BIntercept = TReal.CreateChecked(0.931);
+		public static readonly TReal BSlope = TReal.CreateChecked(2.53);
+		public static readonly TReal AOffset = TReal.CreateChecked(0.059);
+		public static readonly TReal ASlope = TReal.CreateChecked(0.02483);
+		public static readonly TReal AlphaIntercept = TReal.CreateChecked(1.1239);
+		public static readonly TReal AlphaNumerator = TReal.CreateChecked(1.1328);
+		public static readonly TReal AlphaShift = TReal.CreateChecked(3.4);
+		public static readonly TReal SqueezeIntercept = TReal.CreateChecked(0.9277);
+		public static readonly TReal SqueezeNumerator = TReal.CreateChecked(3.6224);
+		public static readonly TReal CenterOffset = TReal.CreateChecked(0.43);
+		public static readonly TReal AcceptanceWidth = TReal.CreateChecked(0.07);
+		public static readonly TReal RejectionWidth = TReal.CreateChecked(0.013);
 	}
 }

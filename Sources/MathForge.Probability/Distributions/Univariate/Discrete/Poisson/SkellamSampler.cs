@@ -13,8 +13,8 @@ public static class SkellamSampler
 	{
 		ArgumentNullException.ThrowIfNull(random);
 
-		var first = PoissonSampler.Sample<BigInteger, TReal>(random, mu1);
-		var second = PoissonSampler.Sample<BigInteger, TReal>(random, mu2);
+		var first = PoissonSampler<TReal>.Sample<BigInteger>(random, mu1);
+		var second = PoissonSampler<TReal>.Sample<BigInteger>(random, mu2);
 
 		return TInteger.CreateChecked(first - second);
 	}

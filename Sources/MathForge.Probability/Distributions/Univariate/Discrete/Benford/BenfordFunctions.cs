@@ -1,3 +1,4 @@
+using System.Numerics;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
 using MathForge.Numerics.Summation;
@@ -5,27 +6,27 @@ using MathForge.Numerics.Summation;
 namespace MathForge.Distributions.Univariate.Discrete.Benford;
 
 /// <summary>Evaluates probability functions for the leading nonzero digit in a given radix under Benford’s law.</summary>
-public static partial class BenfordFunctions
+public static partial class BenfordFunctions<TReal> where TReal : IFloatingPointIeee754<TReal>
 {
 	/// <summary>Calculates the shannon entropy.</summary>
 	[Pure]
-	public static double ShannonEntropy(int radix)
+	public static TReal ShannonEntropy(int radix)
 	{
 		MathArgumentException.ThrowIfLessThan(radix, 2);
 
 		if (radix == 2)
-			return 0.0;
+			return TReal.Zero;
 
-		var logRadix = Math.Log(radix);
-		var logLogRadix = Math.Log(logRadix);
+		var logRadix = TReal.Log(TReal.CreateChecked(radix));
+		var logLogRadix = TReal.Log(logRadix);
 
-		var sum = new CompensatedSum<double>();
+		var sum = new CompensatedSum<TReal>();
 
 		for (var k = 1; k < radix; k++)
 		{
-			var numerator = double.LogP1(1.0 / k);
+			var numerator = TReal.LogP1(TReal.One / TReal.CreateChecked(k));
 			var probability = numerator / logRadix;
-			var logProbability = Math.Log(numerator) - logLogRadix;
+			var logProbability = TReal.Log(numerator) - logLogRadix;
 
 			sum.Add(-probability * logProbability);
 		}
@@ -33,9 +34,9 @@ public static partial class BenfordFunctions
 		return sum.Value;
 	}
 
-	private static (double Sign, double LogMagnitude) EvaluateLogSignedDifference(double positive, double negative)
+	private static (TReal Sign, TReal LogMagnitude) EvaluateLogSignedDifference(TReal positive, TReal negative)
 	{
-		var difference = new SignedLog<double>(1.0, positive) - new SignedLog<double>(1.0, negative);
+		var difference = new SignedLog<TReal>(TReal.One, positive) - new SignedLog<TReal>(TReal.One, negative);
 		return (difference.Sign, difference.LogMagnitude);
 	}
 }

@@ -5,15 +5,15 @@ using MathForge.Sampling;
 namespace MathForge.Distributions.Univariate.Discrete.PowerLaw;
 
 /// <summary>Generates random samples from a finite power law on shifted positive ranks.</summary>
-public sealed class ZipfMandelbrotSampler
+public sealed class ZipfMandelbrotSampler<TReal> where TReal : IFloatingPointIeee754<TReal>
 {
-	private readonly ZipfMandelbrotFunctions _functions;
-	
-	/// <summary>Initializes the zipf mandelbrot sampler.</summary>
-	public ZipfMandelbrotSampler(int n, double s, double q) : this(new ZipfMandelbrotFunctions(n, s, q)) { }
+	private readonly ZipfMandelbrotFunctions<TReal> _functions;
 
 	/// <summary>Initializes the zipf mandelbrot sampler.</summary>
-	internal ZipfMandelbrotSampler(ZipfMandelbrotFunctions functions)
+	public ZipfMandelbrotSampler(int n, TReal s, TReal q) : this(new ZipfMandelbrotFunctions<TReal>(n, s, q)) { }
+
+	/// <summary>Initializes the zipf mandelbrot sampler.</summary>
+	internal ZipfMandelbrotSampler(ZipfMandelbrotFunctions<TReal> functions)
 	{
 		_functions = functions;
 	}
@@ -22,21 +22,21 @@ public sealed class ZipfMandelbrotSampler
 	public int N => _functions.N;
 
 	/// <summary>The power law exponent.</summary>
-	public double S => _functions.S;
+	public TReal S => _functions.S;
 
 	/// <summary>The shift applied to each rank.</summary>
-	public double Q => _functions.Q;
-	
+	public TReal Q => _functions.Q;
+
 	#region Sampling
 
 	/// <summary>Draws a sample using the supplied random source.</summary>
 	public int Sample(IRandom random) => Sample(random, _functions);
 
 	/// <summary>Draws a sample using the supplied random source.</summary>
-	internal static int Sample(IRandom random, ZipfMandelbrotFunctions functions)
+	internal static int Sample(IRandom random, ZipfMandelbrotFunctions<TReal> functions)
 	{
 		ArgumentNullException.ThrowIfNull(random);
-		return functions.N == 1 ? 1 : functions.Quantile(UniformSampler.NextOpenUnit(random));
+		return functions.N == 1 ? 1 : functions.Quantile(UniformSampler.NextOpenUnit<TReal>(random));
 	}
 
 	/// <summary>Draws a sample using the supplied random source.</summary>

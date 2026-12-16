@@ -5,10 +5,10 @@ using MathForge.Random.Abstractions;
 namespace MathForge.Distributions.Univariate.Continuous.Normal;
 
 /// <summary>Generates random samples from a positive variable whose natural logarithm is normally distributed.</summary>
-internal static class LogNormalSampler
+internal static class LogNormalSampler<T> where T : IFloatingPointIeee754<T>
 {
 	/// <summary>Draws a sample using the supplied random source.</summary>
-	public static T Sample<T>(IRandom random, T location, T scale) where T : IFloatingPointIeee754<T>
+	public static T Sample(IRandom random, T location, T scale)
 	{
 		ArgumentNullException.ThrowIfNull(random);
 
@@ -17,13 +17,9 @@ internal static class LogNormalSampler
 		MathArgumentException.ThrowIfNotFinite(scale);
 		MathArgumentException.ThrowIfNegativeOrZero(scale);
 
-		var z = StandardNormalSampler.Sample<double>(random);
+		var z = StandardNormalSampler<T>.Sample(random);
+		var result = LogNormalFunctions<T>.TransformNormal(location, scale, z);
 
-		var result = LogNormalFunctions<double>.TransformNormal(
-			double.CreateChecked(location),
-			double.CreateChecked(scale),
-			z);
-
-		return T.CreateSaturating(result);
+		return result;
 	}
 }

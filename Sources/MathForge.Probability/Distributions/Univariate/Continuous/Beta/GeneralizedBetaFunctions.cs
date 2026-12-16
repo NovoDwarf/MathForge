@@ -82,10 +82,6 @@ public static class GeneralizedBetaFunctions
 
 	private static class Constants<T> where T : IFloatingPointIeee754<T>
 	{
-		public static readonly UnivariateMoments<T> UniformMoments = new(
-			Fractions<T>.Half,
-				T.One / T.CreateChecked(12),
-				T.Zero,
-				-Numbers<T>.Six / Numbers<T>.Five);
+		public static readonly UnivariateMoments<T> UniformMoments = new(Fractions<T>.Half, T.One / Numbers<T>.Twelve, T.Zero, -Numbers<T>.Six / Numbers<T>.Five);
 	}
 }

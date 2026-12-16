@@ -29,17 +29,15 @@ public class NegativeBinomialDistribution<TInteger, TReal> : DiscreteDistributio
 	where TInteger : IBinaryInteger<TInteger>
 	where TReal : IFloatingPointIeee754<TReal>
 {
-	private readonly double _shape;
-	private readonly double _p;
-	private readonly double _logP;
-	private readonly double _logQ;
+	private readonly TReal _shape;
+	private readonly TReal _p;
+	private readonly TReal _logP;
+	private readonly TReal _logQ;
+	
 	private readonly Lazy<IReadOnlyList<TInteger>> _modes;
 
 	/// <summary>Initializes the default parameters.</summary>
 	public NegativeBinomialDistribution() : this(TReal.One, Fractions<TReal>.Half) { }
-
-	/// <summary>Accepts boxed numeric parameters from existing callers.</summary>
-	public NegativeBinomialDistribution(object shape, object probability) : this(ConvertParameter(shape, nameof(shape)), ConvertParameter(probability, nameof(probability))) { }
 
 	/// <summary>Creates a distribution with positive shape and success probability in (0, 1].</summary>
 	public NegativeBinomialDistribution(TReal shape, TReal probability)
@@ -51,11 +49,11 @@ public class NegativeBinomialDistribution<TInteger, TReal> : DiscreteDistributio
 
 		Shape = shape;
 		Probability = probability;
-		
-		_shape = double.CreateChecked(shape);
-		_p = double.CreateChecked(probability);
-		_logP = Math.Log(_p);
-		_logQ = double.LogP1(-_p);
+
+		_shape = shape;
+		_p = probability;
+		_logP = TReal.Log(_p);
+		_logQ = TReal.LogP1(-_p);
 		_modes = new Lazy<IReadOnlyList<TInteger>>(CalculateModes);
 	}
 
@@ -111,11 +109,12 @@ public class NegativeBinomialDistribution<TInteger, TReal> : DiscreteDistributio
 	public override TInteger Sample(IRandom random)
 	{
 		ArgumentNullException.ThrowIfNull(random);
+		
 		if (IsDegenerate)
 			return TInteger.Zero;
 
-		var logRate = GammaSampler.SampleLog(random, _shape) + _logQ - _logP;
-		return PoissonSampler.Sample<TInteger, double>(random, Math.Exp(logRate));
+		var logRate = GammaSampler<TReal>.SampleLog(random, _shape) + _logQ - _logP;
+		return PoissonSampler<TReal>.Sample<TInteger>(random, TReal.Exp(logRate));
 	}
 
 	#region Probability Functions
@@ -132,31 +131,28 @@ public class NegativeBinomialDistribution<TInteger, TReal> : DiscreteDistributio
 			return TReal.NegativeInfinity;
 
 		if (x == Minimum)
-			return TReal.CreateSaturating(_shape * _logP);
+			return _shape * _logP;
 
-		var k = double.CreateChecked(x);
+		var k = TReal.CreateChecked(x);
 		// C(k+r-1,k) = 1 / (k B(k,r)).
-		var logMass = _shape * _logP + k * _logQ - Math.Log(k) - LogBetaFunction.Calculate(k, _shape);
-		return TReal.CreateSaturating(Math.Min(0.0, logMass));
+		var logMass = _shape * _logP + k * _logQ - TReal.Log(k) - LogBetaFunction.Calculate(k, _shape);
+		return TReal.Min(TReal.Zero, logMass);
 	}
 
 	/// <inheritdoc />
 	[Pure]
-	public override TReal CumulativeDistribution(TInteger x) 
+	public override TReal CumulativeDistribution(TInteger x)
 		=> TReal.Exp(LogCumulativeDistribution(x));
 
 	/// <inheritdoc />
 	[Pure]
-	public override TReal LogCumulativeDistribution(TInteger x)
-	{
-		if (x < Minimum)
-			return TReal.NegativeInfinity;
+	public override TReal LogCumulativeDistribution(TInteger x) 
+		=> x < Minimum 
+			? TReal.NegativeInfinity 
+			: LogCdf(TReal.CreateChecked(x));
 
-		return TReal.CreateSaturating(LogCdf(double.CreateChecked(x)));
-	}
-
-	private double LogCdf(double k)
-		=> IsDegenerate ? 0.0 : RegularizedIncompleteBetaFunction.LogCalculate(_p, _shape, k + 1.0);
+	private TReal LogCdf(TReal k)
+		=> IsDegenerate ? TReal.Zero : RegularizedIncompleteBetaFunction.LogCalculate(_p, _shape, k + TReal.One);
 
 	#endregion
 
@@ -165,22 +161,22 @@ public class NegativeBinomialDistribution<TInteger, TReal> : DiscreteDistributio
 	public override TInteger Quantile(TReal p)
 	{
 		MathArgumentException.ThrowIfNotProbability(p);
-		
+
 		if (IsDegenerate || TReal.IsZero(p))
 			return Minimum;
-		
+
 		if (p == TReal.One)
 			throw new OverflowException("The quantile at probability 1 is infinite.");
 
-		var value = double.CreateChecked(p);
-		var upperTail = value > 0.5;
-		var target = upperTail ? double.LogP1(-value) : Math.Log(value);
-		
-		bool Reached(BigInteger k) => upperTail
-			? LogSurvival((double)k) <= target
-			: LogCdf((double)k) >= target;
+		var value = p;
+		var upperTail = value > Fractions<TReal>.Half;
+		var target = upperTail ? TReal.LogP1(-value) : TReal.Log(value);
 
-		return DiscreteProbability.Quantile<TInteger>(Reached, new BigInteger(Floats.DoubleMaxSafeInteger));
+		bool Reached(BigInteger k) => upperTail
+			? LogSurvival(TReal.CreateChecked(k)) <= target
+			: LogCdf(TReal.CreateChecked(k)) >= target;
+
+		return DiscreteProbability.Quantile<TInteger>(Reached, new BigInteger(long.CreateSaturating(Floats<TReal>.MaxSafeInteger)));
 	}
 
 	#region Reliability
@@ -191,13 +187,8 @@ public class NegativeBinomialDistribution<TInteger, TReal> : DiscreteDistributio
 
 	/// <summary>Calculates the natural logarithm of the survival function.</summary>
 	[Pure]
-	public TReal LogSurvivalFunction(TInteger x)
-	{
-		if (x < Minimum)
-			return TReal.Zero;
-
-		return TReal.CreateSaturating(LogSurvival(double.CreateChecked(x)));
-	}
+	public TReal LogSurvivalFunction(TInteger x) 
+		=> x < Minimum ? TReal.Zero : LogSurvival(TReal.CreateChecked(x));
 
 	/// <summary>Evaluates the hazard at the specified value.</summary>
 	[Pure]
@@ -209,15 +200,15 @@ public class NegativeBinomialDistribution<TInteger, TReal> : DiscreteDistributio
 	{
 		if (!Contains(x))
 			return TReal.NaN;
-		
+
 		if (x == Minimum)
 			return LogProbabilityMass(x);
 
 		return DiscreteProbability.LogHazard(LogProbabilityMass(x), LogSurvivalFunction(x - TInteger.One));
 	}
 
-	private double LogSurvival(double k)
-		=> IsDegenerate ? double.NegativeInfinity : RegularizedIncompleteBetaFunction.LogComplement(_p, _shape, k + 1.0);
+	private TReal LogSurvival(TReal k)
+		=> IsDegenerate ? TReal.NegativeInfinity : RegularizedIncompleteBetaFunction.LogComplement(_p, _shape, k + TReal.One);
 
 	#endregion
 
@@ -235,30 +226,24 @@ public class NegativeBinomialDistribution<TInteger, TReal> : DiscreteDistributio
 		if (z == TReal.One || IsDegenerate)
 			return TReal.Zero;
 
-		var delta = (1.0 - _p) * (1.0 - double.CreateChecked(z));
-		var logBase = delta < _p ? -double.LogP1(delta / _p) : _logP - Math.Log(_p + delta);
-		
-		return TReal.CreateSaturating(_shape * logBase);
+		var delta = (TReal.One - _p) * (TReal.One - z);
+		var logBase = delta < _p ? -TReal.LogP1(delta / _p) : _logP - TReal.Log(_p + delta);
+
+		return _shape * logBase;
 	}
 
 	#endregion
 
 	private IReadOnlyList<TInteger> CalculateModes()
 	{
-		if (_shape <= 1.0 || IsDegenerate)
+		if (_shape <= TReal.One || IsDegenerate)
 			return Array.AsReadOnly([Minimum]);
 
-		var location = (_shape - 1.0) * (1.0 - _p) / _p;
-		var mode = TInteger.CreateChecked(Math.Floor(location));
-		
-		return location > 0 && double.IsInteger(location)
+		var location = (_shape - TReal.One) * (TReal.One - _p) / _p;
+		var mode = TInteger.CreateChecked(TReal.Floor(location));
+
+		return location > TReal.Zero && TReal.IsInteger(location)
 			? Array.AsReadOnly([mode - TInteger.One, mode])
 			: Array.AsReadOnly([mode]);
-	}
-
-	private static TReal ConvertParameter(object value, string name)
-	{
-		ArgumentNullException.ThrowIfNull(value, name);
-		return value is TReal real ? real : TReal.CreateChecked(Convert.ToDouble(value, System.Globalization.CultureInfo.InvariantCulture));
 	}
 }

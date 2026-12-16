@@ -15,10 +15,7 @@ public sealed partial class PoissonBinomialDistribution<TInteger, TReal>
 		if (x < Minimum || x > Maximum)
 			return TReal.Zero;
 
-		if (IsDegenerate)
-			return TReal.One;
-
-		return TReal.CreateSaturating(_table.Value.ProbabilityMass(GetIndex(x)));
+		return IsDegenerate ? TReal.One : _table.Value.ProbabilityMass(GetIndex(x));
 	}
 
 	/// <inheritdoc />
@@ -28,10 +25,7 @@ public sealed partial class PoissonBinomialDistribution<TInteger, TReal>
 		if (x < Minimum || x > Maximum)
 			return TReal.NegativeInfinity;
 
-		if (IsDegenerate)
-			return TReal.Zero;
-
-		return TReal.CreateSaturating(_table.Value.LogProbabilityMass(GetIndex(x)));
+		return IsDegenerate ? TReal.Zero : _table.Value.LogProbabilityMass(GetIndex(x));
 	}
 
 	/// <inheritdoc />
@@ -41,10 +35,7 @@ public sealed partial class PoissonBinomialDistribution<TInteger, TReal>
 		if (x < Minimum)
 			return TReal.Zero;
 
-		if (x >= Maximum)
-			return TReal.One;
-
-		return TReal.CreateSaturating(_table.Value.CumulativeDistribution(GetIndex(x)));
+		return x >= Maximum ? TReal.One : _table.Value.CumulativeDistribution(GetIndex(x));
 	}
 
 	/// <inheritdoc />
@@ -54,10 +45,7 @@ public sealed partial class PoissonBinomialDistribution<TInteger, TReal>
 		if (x < Minimum)
 			return TReal.NegativeInfinity;
 
-		if (x >= Maximum)
-			return TReal.Zero;
-
-		return TReal.CreateSaturating(_table.Value.LogCumulativeDistribution(GetIndex(x)));
+		return x >= Maximum ? TReal.Zero : _table.Value.LogCumulativeDistribution(GetIndex(x));
 	}
 
 	#endregion
@@ -74,8 +62,7 @@ public sealed partial class PoissonBinomialDistribution<TInteger, TReal>
 		if (p == TReal.One)
 			return Maximum;
 
-		var index = _table.Value.Quantile(
-			double.CreateChecked(p));
+		var index = _table.Value.Quantile(p);
 
 		return TInteger.CreateChecked(_offset + index);
 	}
@@ -92,7 +79,7 @@ public sealed partial class PoissonBinomialDistribution<TInteger, TReal>
 		if (x >= Maximum)
 			return TReal.Zero;
 
-		return TReal.CreateSaturating(_table.Value.SurvivalFunction(GetIndex(x)));
+		return _table.Value.SurvivalFunction(GetIndex(x));
 	}
 
 	/// <summary>Calculates the natural logarithm of the survival function.</summary>
@@ -105,7 +92,7 @@ public sealed partial class PoissonBinomialDistribution<TInteger, TReal>
 		if (x >= Maximum)
 			return TReal.NegativeInfinity;
 
-		return TReal.CreateSaturating(_table.Value.LogSurvivalFunction(GetIndex(x)));
+		return _table.Value.LogSurvivalFunction(GetIndex(x));
 	}
 
 	/// <summary>Evaluates the hazard at the specified value.</summary>
@@ -118,7 +105,7 @@ public sealed partial class PoissonBinomialDistribution<TInteger, TReal>
 		if (x == Maximum)
 			return TReal.One;
 
-		return TReal.CreateSaturating(_table.Value.HazardFunction(GetIndex(x)));
+		return _table.Value.HazardFunction(GetIndex(x));
 	}
 
 	#endregion

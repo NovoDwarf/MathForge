@@ -1,187 +1,240 @@
 ﻿using System.Numerics;
 using MathForge.Characteristics.GeneratingFunctions;
-using MathForge.Characteristics.Modality;
 using MathForge.Characteristics.Modality.Sets;
+using MathForge.Characteristics.Modality;
 using MathForge.Characteristics.Moments;
 using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
-using MathForge.Functions.Uniform;
 using MathForge.Intervals;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
-using MathForge.Sampling.Continuous;
 
 namespace MathForge.Distributions.Univariate.Continuous.Uniform;
 
+/// <summary>Represents the arithmetic mean of independent standard uniform variables.</summary>
+/// <typeparam name="T">The floating-point type used in calculations.</typeparam>
 [Categories("Distributions", "Univariate", "Continuous", "Bounded")]
 [UsedImplicitly]
-public sealed class BatesDistribution<T> : ContinuousDistribution<T>, 
-    IUnivariateMoments<T>,
-    IRawMoments<T>,
-    ICentralMoments<T>,
-    IStandardizedMoments<T>,
-    IIntervalSupport<T>,
-    IModalDistribution<T>,
-    IHazardFunction<T>,
-    ILogMomentGeneratingFunction<T>,
-    ICumulants<T>
-    where T : IFloatingPointIeee754<T>
+public sealed class BatesDistribution<T> : ContinuousDistribution<T>,
+	IUnivariateMoments<T>,
+	IRawMoments<T>,
+	ICentralMoments<T>,
+	IStandardizedMoments<T>,
+	IIntervalSupport<T>,
+	IModalDistribution<T>,
+	IHazardFunction<T>,
+	ILogMomentGeneratingFunction<T>,
+	ICumulants<T>
+	where T : IFloatingPointIeee754<T>
 {
-    private static readonly T Half = Fractions<T>.Half;
-    private static readonly Interval<T> SupportInterval = Interval.Closed(T.Zero, T.One);
+	private static readonly T Half = Fractions<T>.Half;
+	private static readonly Interval<T> SupportInterval = Interval.Closed(T.Zero, T.One);
+	
+	private readonly BatesFunctions<T> _functions;
 
-    private readonly BatesFunctions _functions;
+	/// <summary>Initializes the default parameters.</summary>
+	public BatesDistribution() : this(1) { }
 
-    public BatesDistribution() : this(1) { }
+	/// <summary>Initializes the arithmetic mean of independent standard uniform variables.</summary>
+	public BatesDistribution(int n)
+	{
+		MathArgumentException.ThrowIfNegativeOrZero(n);
 
-    public BatesDistribution(int n)
-    {
-        MathArgumentException.ThrowIfNegativeOrZero(n);
+		N = n;
 
-        N = n;
+		_functions = new BatesFunctions<T>(n);
+		Moments = _functions.Moments;
 
-        _functions = new BatesFunctions(n);
-        Moments = _functions.Moments.ConvertTo<T>();
+		ModalSet = IsUniform
+			? new IntervalModalSet<T>(Support)
+			: new SingletonModalSet<T>(Half);
+	}
 
-        ModalSet = IsUniform
-            ? new IntervalModalSet<T>(Support)
-            : new SingletonModalSet<T>(Half);
-    }
+	/// <summary>The number of independent uniform terms.</summary>
+	public int N { get; }
 
-    public int N { get; }
+	/// <summary>Whether all supported values have the same density or mass.</summary>
+	public bool IsUniform => N == 1;
 
-    public bool IsUniform => N == 1;
+	#region Support
 
-    #region Characteristics
+	/// <summary>The lower support bound.</summary>
+	public T Minimum => T.Zero;
 
-    public T Minimum => T.Zero;
+	/// <summary>The upper support bound.</summary>
+	public T Maximum => T.One;
 
-    public T Maximum => T.One;
+	/// <summary>The interval of possible values.</summary>
+	public Interval<T> Support => SupportInterval;
 
-    public T Mean => Half;
+	/// <summary>Checks whether the value belongs to the support.</summary>
+	[Pure]
+	public bool Contains(T value) => Support.Contains(value);
 
-    public override T Median => Half;
+	#endregion
 
-    public T Variance => Moments.Variance;
+	#region Characteristics
 
-    public T StandardDeviation => T.CreateSaturating(_functions.StandardDeviation);
+	/// <summary>The expected value.</summary>
+	public T Mean => Half;
 
-    public T Skewness => Moments.Skewness;
+	/// <inheritdoc />
+	public override T Median => Half;
 
-    public T ExcessKurtosis => Moments.ExcessKurtosis;
+	/// <summary>The second central moment.</summary>
+	public T Variance => Moments.Variance;
 
-    public T Kurtosis => Moments.Kurtosis;
+	/// <summary>The square root of the variance.</summary>
+	public T StandardDeviation => _functions.StandardDeviation;
 
-    public UnivariateMoments<T> Moments { get; }
+	/// <summary>The third standardized moment.</summary>
+	public T Skewness => Moments.Skewness;
 
-    public Interval<T> Support => SupportInterval;
+	/// <summary>The fourth standardized moment minus three.</summary>
+	public T ExcessKurtosis => Moments.ExcessKurtosis;
 
-    public IModalSet<T> ModalSet { get; }
+	/// <summary>The fourth standardized moment.</summary>
+	public T Kurtosis => Moments.Kurtosis;
 
-    public bool Contains(T value) => Support.Contains(value);
+	/// <summary>The mean, variance, skewness and excess kurtosis.</summary>
+	public UnivariateMoments<T> Moments { get; }
 
-    #endregion
+	/// <summary>The set of modes.</summary>
+	public IModalSet<T> ModalSet { get; }
 
-    #region Sampling
+	#endregion
 
-    public override T Sample(IRandom random)
-    {
-        ArgumentNullException.ThrowIfNull(random);
+	/// <inheritdoc />
+	public override T Sample(IRandom random)
+	{
+		ArgumentNullException.ThrowIfNull(random);
 
-        if (IsUniform)
-            return random.NextFloatingPoint<T>();
+		if (IsUniform)
+			return random.NextFloatingPoint<T>();
 
-        return T.CreateSaturating(IrwinHallSampler.Sample<double>(random, N) / N);
-    }
+		return IrwinHallSampler.Sample<T>(random, N) / T.CreateChecked(N);
+	}
 
-    #endregion
+	#region Probability Functions
 
-    #region Probability Functions
+	/// <inheritdoc />
+	[Pure]
+	public override T ProbabilityDensity(T x)
+		=> _functions.ProbabilityDensity(x);
 
-    public override T Quantile(T p)
-    {
-        ValidateProbability(p);
+	/// <inheritdoc />
+	[Pure]
+	public override T LogProbabilityDensity(T x)
+		=> _functions.LogProbabilityDensity(x);
 
-        if (p == T.Zero || p == T.One || IsUniform)
-            return p;
+	/// <inheritdoc />
+	[Pure]
+	public override T CumulativeDistribution(T x)
+		=> _functions.CumulativeDistribution(x);
 
-        if (p == Half)
-            return Half;
+	/// <inheritdoc />
+	[Pure]
+	public override T LogCumulativeDistribution(T x)
+		=> _functions.LogCumulativeDistribution(x);
 
-        return T.CreateSaturating(_functions.Quantile(double.CreateChecked(p)));
-    }
+	#endregion
 
-    public override T ProbabilityDensity(T x) 
-        => T.CreateSaturating(_functions.ProbabilityDensity(double.CreateChecked(x)));
+	/// <inheritdoc />
+	[Pure]
+	public override T Quantile(T p)
+	{
+		ValidateProbability(p);
 
-    public override T LogProbabilityDensity(T x)
-        => T.CreateSaturating(_functions.LogProbabilityDensity(double.CreateChecked(x)));
+		if (p == T.Zero || p == T.One || IsUniform)
+			return p;
 
-    public override T CumulativeDistribution(T x) 
-        => T.CreateSaturating(_functions.CumulativeDistribution(double.CreateChecked(x)));
+		if (p == Half)
+			return Half;
 
-    public override T LogCumulativeDistribution(T x) 
-        => T.CreateSaturating(_functions.LogCumulativeDistribution(double.CreateChecked(x)));
+		return _functions.Quantile(p);
+	}
 
-    #endregion
+	#region Reliability
 
-    #region Reliability
+	/// <summary>Calculates P(X &gt; x).</summary>
+	[Pure]
+	public T SurvivalFunction(T x)
+		=> _functions.SurvivalFunction(x);
 
-    public T SurvivalFunction(T x) 
-        => T.CreateSaturating(_functions.SurvivalFunction(double.CreateChecked(x)));
+	/// <summary>Calculates the natural logarithm of the survival function.</summary>
+	[Pure]
+	public T LogSurvivalFunction(T x)
+		=> _functions.LogSurvivalFunction(x);
 
-    public T LogSurvivalFunction(T x) 
-        => T.CreateSaturating(_functions.LogSurvivalFunction(double.CreateChecked(x)));
+	/// <summary>Evaluates the hazard at the specified value.</summary>
+	[Pure]
+	public T HazardFunction(T x)
+		=> _functions.HazardFunction(x);
 
-    public T HazardFunction(T x) 
-        => T.CreateSaturating(_functions.HazardFunction(double.CreateChecked(x)));
+	/// <summary>Calculates the natural logarithm of the hazard function.</summary>
+	[Pure]
+	public T LogHazardFunction(T x)
+		=> _functions.LogHazardFunction(x);
 
-    public T LogHazardFunction(T x)
-        => T.CreateSaturating(_functions.LogHazardFunction(double.CreateChecked(x)));
+	/// <summary>Calculates the negative logarithm of the survival probability.</summary>
+	[Pure]
+	public T CumulativeHazardFunction(T x)
+		=> -LogSurvivalFunction(x);
 
-    public T CumulativeHazardFunction(T x) 
-        => -LogSurvivalFunction(x);
+	#endregion
 
-    #endregion
+	/// <summary>Calculates the moment about zero of the specified order.</summary>
+	[Pure]
+	public T RawMoment(int order)
+		=> _functions.RawMoment(order);
 
-    #region Moments
+	/// <summary>Calculates the moment about the mean of the specified order.</summary>
+	[Pure]
+	public T CentralMoment(int order)
+		=> _functions.CentralMoment(order);
 
-    public T RawMoment(int order) 
-        => T.CreateSaturating(_functions.RawMoment(order));
+	/// <summary>Calculates the moment of the centered and standardized variable.</summary>
+	[Pure]
+	public T StandardizedMoment(int order)
+		=> _functions.StandardizedMoment(order);
 
-    public T CentralMoment(int order) 
-        => T.CreateSaturating(_functions.CentralMoment(order));
+	/// <summary>Calculates the cumulant of the specified order.</summary>
+	[Pure]
+	public T Cumulant(int order)
+		=> _functions.Cumulant(order);
 
-    public T StandardizedMoment(int order) 
-        => T.CreateSaturating(_functions.StandardizedMoment(order));
+	#region Generating Functions
 
-    public T Cumulant(int order) 
-        => T.CreateSaturating(_functions.Cumulant(order));
+	/// <summary>Evaluates the expectation of exp(tX).</summary>
+	[Pure]
+	public T MomentGeneratingFunction(T t)
+		=> _functions.MomentGeneratingFunction(t);
 
-    #endregion
+	/// <summary>Calculates the natural logarithm of the moment generating function.</summary>
+	[Pure]
+	public T LogMomentGeneratingFunction(T t)
+		=> _functions.LogMomentGeneratingFunction(t);
 
-    #region Generating Functions
+	#endregion
 
-    public T MomentGeneratingFunction(T t) 
-        => T.CreateSaturating(_functions.MomentGeneratingFunction(double.CreateChecked(t)));
+	#region Object Methods
 
-    public T LogMomentGeneratingFunction(T t) 
-        => T.CreateSaturating(_functions.LogMomentGeneratingFunction(double.CreateChecked(t)));
+	/// <inheritdoc />
+	[Pure]
+	public override string ToString()
+		=> $"Bates Distribution [N = {N}]";
 
-    #endregion
+	/// <inheritdoc />
+	[Pure]
+	public override bool Equals(object? obj)
+		=> obj is BatesDistribution<T> other && N == other.N;
 
-    #region Equality
+	/// <inheritdoc />
+	[Pure]
+	public override int GetHashCode()
+		=> HashCode.Combine(typeof(BatesDistribution<T>), N);
 
-    public override string ToString() 
-        => $"Bates Distribution [N = {N}]";
-
-    public override bool Equals(object? obj)
-        => obj is BatesDistribution<T> other && N == other.N;
-
-    public override int GetHashCode() 
-        => HashCode.Combine(typeof(BatesDistribution<T>), N);
-
-    #endregion
+	#endregion
 }

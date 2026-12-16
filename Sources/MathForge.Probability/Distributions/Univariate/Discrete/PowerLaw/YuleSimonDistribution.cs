@@ -1,4 +1,3 @@
-using MathForge.Numerics.Exceptions;
 using System.Numerics;
 using MathForge.Characteristics.Modality;
 using MathForge.Characteristics.Moments;
@@ -6,6 +5,8 @@ using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
 using MathForge.Numerics.Constants;
+using MathForge.Numerics.Exceptions;
+using MathForge.Numerics.Integers;
 using MathForge.Random.Abstractions;
 
 namespace MathForge.Distributions.Univariate.Discrete.PowerLaw;
@@ -14,8 +15,7 @@ namespace MathForge.Distributions.Univariate.Discrete.PowerLaw;
 /// <typeparam name="TInteger">The integer type representing outcomes.</typeparam>
 /// <typeparam name="TReal">The floating-point type for probabilities and characteristics.</typeparam>
 [Categories("Distributions", "Univariate", "Discrete", "Infinite")]
-public sealed class YuleSimonDistribution<TInteger, TReal> :
-	DiscreteDistribution<TInteger, TReal>,
+public sealed class YuleSimonDistribution<TInteger, TReal> : DiscreteDistribution<TInteger, TReal>,
 	IUnivariateMoments<TReal>,
 	IMode<TInteger>,
 	ILowerBoundedSupport<TInteger>,
@@ -23,14 +23,14 @@ public sealed class YuleSimonDistribution<TInteger, TReal> :
 	ISupport<TInteger>
 	where TInteger : IBinaryInteger<TInteger>
 	where TReal : IFloatingPointIeee754<TReal>
-{ 
+{
 	private static readonly TReal Two = Numbers<TReal>.Two;
 	private static readonly TReal Three = Numbers<TReal>.Three;
 	private static readonly TReal Four = Numbers<TReal>.Four;
-	
-	private readonly double _rho;
-	private readonly double _logRho;
-	
+
+	private readonly TReal _rho;
+	private readonly TReal _logRho;
+
 	/// <summary>Initializes the default parameters.</summary>
 	public YuleSimonDistribution() : this(Two) { }
 
@@ -42,10 +42,10 @@ public sealed class YuleSimonDistribution<TInteger, TReal> :
 
 		Rho = rho;
 
-		_rho = double.CreateChecked(rho);
-		_logRho = Math.Log(_rho);
+		_rho = rho;
+		_logRho = TReal.Log(_rho);
 	}
-	
+
 	/// <summary>The Yule–Simon shape parameter.</summary>
 	public TReal Rho { get; }
 
@@ -134,40 +134,29 @@ public sealed class YuleSimonDistribution<TInteger, TReal> :
 			var r2 = r * r;
 			var r3 = r2 * r;
 
-			var numerator =
-				TReal.One
-				+ r
-				- TReal.CreateChecked(6) * r2
-				- Two * r3;
+			var numerator = TReal.One + r - Numbers<TReal>.Six * r2 - Two * r3;
+			var denominator = (TReal.One - Three * r) * (TReal.One - Four * r);
 
-			var denominator =
-				(TReal.One - Three * r)
-				* (TReal.One - Four * r);
-
-			return Rho * (numerator / denominator)
-				+ TReal.CreateChecked(5)
-				+ TReal.CreateChecked(12)
-				  / (Rho - Three)
-				- TReal.CreateChecked(6) * r;
+			return Rho * (numerator / denominator) + Numbers<TReal>.Five + Numbers<TReal>.Twelve / (Rho - Three) - Numbers<TReal>.Six * r;
 		}
 	}
 
 	#endregion
 
 	/// <inheritdoc />
-	public override TInteger Sample(IRandom random) => YuleSimonSampler.Sample<TInteger, TReal>(random, Rho);
+	public override TInteger Sample(IRandom random) => YuleSimonSampler<TReal>.Sample<TInteger>(random, Rho);
 
 	#region Probability Functions
 
 	/// <inheritdoc />
 	[Pure]
 	public override TReal ProbabilityMass(TInteger x)
-		=> TReal.CreateSaturating(Math.Exp(LogMassCore(x)));
+		=> TReal.Exp(LogMassCore(x));
 
 	/// <inheritdoc />
 	[Pure]
 	public override TReal LogProbabilityMass(TInteger x)
-		=> TReal.CreateSaturating(LogMassCore(x));
+		=> LogMassCore(x);
 
 	/// <inheritdoc />
 	[Pure]
@@ -176,7 +165,7 @@ public sealed class YuleSimonDistribution<TInteger, TReal> :
 		if (x < TInteger.One)
 			return TReal.Zero;
 
-		return TReal.CreateSaturating(-double.ExpM1(LogSurvivalCore(BigInteger.CreateChecked(x))));
+		return -TReal.ExpM1(LogSurvivalCore(BigInteger.CreateChecked(x)));
 	}
 
 	/// <inheritdoc />
@@ -188,22 +177,22 @@ public sealed class YuleSimonDistribution<TInteger, TReal> :
 
 		var logSurvival = LogSurvivalCore(BigInteger.CreateChecked(x));
 
-		var result = logSurvival < -Math.Log(2.0)
-			? double.LogP1(-Math.Exp(logSurvival))
-			: Math.Log(-double.ExpM1(logSurvival));
+		var result = logSurvival < -Logs<TReal>.NaturalTwo
+			? TReal.LogP1(-TReal.Exp(logSurvival))
+			: TReal.Log(-TReal.ExpM1(logSurvival));
 
-		return TReal.CreateSaturating(result);
+		return result;
 	}
 
-	private double LogMassCore(TInteger x)
+	private TReal LogMassCore(TInteger x)
 	{
 		if (x < TInteger.One)
-			return double.NegativeInfinity;
+			return TReal.NegativeInfinity;
 
 		var k = BigInteger.CreateChecked(x);
 
 		// P(X = k) = rho / k * P(X > k).
-		return _logRho - BigInteger.Log(k) + LogSurvivalCore(k);
+		return _logRho - IntegerRatio.Log<TReal>(k, BigInteger.One) + LogSurvivalCore(k);
 	}
 
 	#endregion
@@ -220,9 +209,9 @@ public sealed class YuleSimonDistribution<TInteger, TReal> :
 		if (p == TReal.One)
 			throw new OverflowException("The quantile at probability 1 is infinite.");
 
-		var target = double.LogP1(-double.CreateChecked(p));
+		var target = TReal.LogP1(-p);
 
-		return DiscreteProbability.Quantile<TInteger>(k => LogSurvivalCore(k) <= target, new BigInteger(double.MaxValue));
+		return DiscreteProbability.Quantile<TInteger>(k => LogSurvivalCore(k) <= target, BigInteger.CreateChecked(TReal.BitDecrement(TReal.PositiveInfinity)));
 	}
 
 	#region Reliability
@@ -234,7 +223,7 @@ public sealed class YuleSimonDistribution<TInteger, TReal> :
 		if (x < TInteger.One)
 			return TReal.One;
 
-		return TReal.CreateSaturating(Math.Exp(LogSurvivalCore(BigInteger.CreateChecked(x))));
+		return TReal.Exp(LogSurvivalCore(BigInteger.CreateChecked(x)));
 	}
 
 	/// <summary>Calculates the natural logarithm of the survival function.</summary>
@@ -244,7 +233,7 @@ public sealed class YuleSimonDistribution<TInteger, TReal> :
 		if (x < TInteger.One)
 			return TReal.Zero;
 
-		return TReal.CreateSaturating(LogSurvivalCore(BigInteger.CreateChecked(x)));
+		return LogSurvivalCore(BigInteger.CreateChecked(x));
 	}
 
 	/// <summary>Evaluates the hazard at the specified value.</summary>
@@ -267,24 +256,24 @@ public sealed class YuleSimonDistribution<TInteger, TReal> :
 
 	#endregion
 
-	private double LogSurvivalCore(BigInteger x)
+	private TReal LogSurvivalCore(BigInteger x)
 	{
 		if (x < BigInteger.One)
-			return 0.0;
+			return TReal.Zero;
 
-		return YuleSimonFunctions.LogSurvival(double.CreateChecked(x), _rho);
+		return YuleSimonFunctions<TReal>.LogSurvival(TReal.CreateChecked(x), _rho);
 	}
 
 	#region Object Methods
 
 	/// <inheritdoc />
 	[Pure]
-	public override string ToString() 
+	public override string ToString()
 		=> $"Yule-Simon Distribution [Rho = {Rho}]";
 
 	/// <inheritdoc />
 	[Pure]
-	public override bool Equals(object? obj) 
+	public override bool Equals(object? obj)
 		=> obj is YuleSimonDistribution<TInteger, TReal> other && Rho.Equals(other.Rho);
 
 	/// <inheritdoc />

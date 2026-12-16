@@ -2,8 +2,8 @@
 using MathForge.Characteristics.Dispersion;
 using MathForge.Characteristics.Entropy;
 using MathForge.Characteristics.GeneratingFunctions;
-using MathForge.Characteristics.Modality;
 using MathForge.Characteristics.Modality.Sets;
+using MathForge.Characteristics.Modality;
 using MathForge.Characteristics.Moments;
 using MathForge.Characteristics.Quantiles;
 using MathForge.Characteristics.Reliability;
@@ -19,8 +19,7 @@ namespace MathForge.Distributions.Univariate.Continuous.Normal;
 /// </summary>
 /// <typeparam name="T">The floating-point numeric type.</typeparam>
 [Categories("Distributions", "Univariate", "Continuous", "Unbounded")]
-public sealed partial class NormalDistribution<T>
-	: ContinuousDistribution<T>,
+public sealed partial class NormalDistribution<T> : ContinuousDistribution<T>,
 	IUnivariateMoments<T>,
 	IRawMoments<T>,
 	ICentralMoments<T>,
@@ -58,7 +57,7 @@ public sealed partial class NormalDistribution<T>
 
 		ModalSet = new SingletonModalSet<T>(mean);
 	}
-	
+
 	#region Classification
 
 	/// <summary>Indicates whether the distribution is standard normal.</summary>
@@ -136,7 +135,7 @@ public sealed partial class NormalDistribution<T>
 
 	/// <inheritdoc />
 	public override T Sample(IRandom random)
-		=> NormalSampler.Sample(random, Mean, StandardDeviation);
+		=> NormalSampler<T>.Sample(random, Mean, StandardDeviation);
 
 	#region Probability Functions
 

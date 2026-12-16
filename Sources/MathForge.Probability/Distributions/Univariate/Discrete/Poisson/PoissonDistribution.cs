@@ -1,6 +1,6 @@
 using System.Numerics;
-using MathForge.Characteristics.Modality;
 using MathForge.Characteristics.Modality.Sets;
+using MathForge.Characteristics.Modality;
 using MathForge.Characteristics.Moments;
 using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
@@ -16,8 +16,7 @@ namespace MathForge.Distributions.Univariate.Discrete.Poisson;
 /// <typeparam name="TInteger">The discrete outcome type.</typeparam>
 /// <typeparam name="TReal">The floating-point type.</typeparam>
 [Categories("Distributions", "Univariate", "Discrete", "Infinite")]
-public sealed class PoissonDistribution<TInteger, TReal> :
-	DiscreteDistribution<TInteger, TReal>,
+public sealed class PoissonDistribution<TInteger, TReal> : DiscreteDistribution<TInteger, TReal>,
 	IUnivariateMoments<TReal>,
 	IRawMoments<TReal>,
 	ICentralMoments<TReal>,
@@ -33,7 +32,7 @@ public sealed class PoissonDistribution<TInteger, TReal> :
 	where TReal : IFloatingPointIeee754<TReal>
 {
 	private readonly Lazy<IReadOnlyList<TInteger>> _modes;
-	
+
 	/// <summary>Initializes the default parameters.</summary>
 	public PoissonDistribution() : this(TReal.One) { }
 
@@ -47,7 +46,7 @@ public sealed class PoissonDistribution<TInteger, TReal> :
 
 		_modes = new Lazy<IReadOnlyList<TInteger>>(CalculateModes);
 	}
-	
+
 	/// <summary>The rate parameter.</summary>
 	public TReal Lambda { get; }
 
@@ -108,7 +107,7 @@ public sealed class PoissonDistribution<TInteger, TReal> :
 
 	/// <inheritdoc />
 	public override TInteger Sample(IRandom random)
-		=> PoissonSampler.Sample<TInteger, TReal>(random, Lambda);
+		=> PoissonSampler<TReal>.Sample<TInteger>(random, Lambda);
 
 	#region Probability Functions
 

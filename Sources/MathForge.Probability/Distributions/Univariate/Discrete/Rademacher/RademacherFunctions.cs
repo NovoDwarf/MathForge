@@ -17,7 +17,7 @@ public sealed partial class RademacherFunctions<T> where T : IFloatingPointIeee7
 	
 	private readonly T _logP;
 	private readonly T _logQ;
-	
+
 	/// <summary>Initializes the distribution functions.</summary>
 	public RademacherFunctions(T probability)
 	{
@@ -38,15 +38,11 @@ public sealed partial class RademacherFunctions<T> where T : IFloatingPointIeee7
 			_bernoulli.Moments.ExcessKurtosis);
 	}
 
-	#region Parameters
-
 	/// <summary>Gets the probability of a positive outcome.</summary>
 	public T P { get; }
 
 	/// <summary>Gets the probability of a negative outcome.</summary>
 	public T Q { get; }
-
-	#endregion
 
 	#region Classification
 

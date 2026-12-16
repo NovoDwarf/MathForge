@@ -1,7 +1,7 @@
 ﻿using System.Numerics;
 using MathForge.Characteristics.Entropy;
-using MathForge.Characteristics.Modality;
 using MathForge.Characteristics.Modality.Sets;
+using MathForge.Characteristics.Modality;
 using MathForge.Characteristics.Moments;
 using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
@@ -29,12 +29,12 @@ public sealed class ArcsinDistribution<T> : ContinuousDistribution<T>,
 {
 	private static readonly T Half = Fractions<T>.Half;
 	private static readonly T Two = Numbers<T>.Two;
-	
+
 	private static readonly IReadOnlyList<T> ModeValues = Array.AsReadOnly<T>([T.Zero, T.One]);
 	private static readonly IModalSet<T> ModeSet = new FiniteModalSet<T>(ModeValues);
-	
+
 	private static readonly Interval<T> SupportInterval = Interval.Closed(T.Zero, T.One);
-	
+
 	#region Support
 
 	/// <summary>The lower support bound.</summary>
@@ -61,7 +61,7 @@ public sealed class ArcsinDistribution<T> : ContinuousDistribution<T>,
 	public override T Median => Half;
 
 	/// <summary>The second central moment.</summary>
-	public T Variance => T.CreateChecked(0.125);
+	public T Variance => Fractions<T>.Eighth;
 
 	/// <summary>The square root of the variance.</summary>
 	public T StandardDeviation => T.Sqrt(Variance);
@@ -70,10 +70,10 @@ public sealed class ArcsinDistribution<T> : ContinuousDistribution<T>,
 	public T Skewness => T.Zero;
 
 	/// <summary>The fourth standardized moment minus three.</summary>
-	public T ExcessKurtosis => T.CreateChecked(-1.5);
+	public T ExcessKurtosis => -Fractions<T>.ThreeHalves;
 
 	/// <summary>The fourth standardized moment.</summary>
-	public T Kurtosis => T.CreateChecked(1.5);
+	public T Kurtosis => Fractions<T>.ThreeHalves;
 
 	/// <summary>The locations of maximal probability mass.</summary>
 	public IReadOnlyList<T> Modes => ModeValues;
@@ -120,7 +120,7 @@ public sealed class ArcsinDistribution<T> : ContinuousDistribution<T>,
 		if (x == T.Zero || x == T.One)
 			return T.PositiveInfinity;
 
-		return -T.Log(T.Pi) - Half * (T.Log(x) + T.LogP1(-x));
+		return -Maths<T>.LnPi - Half * (T.Log(x) + T.LogP1(-x));
 	}
 
 	/// <inheritdoc />
@@ -160,10 +160,8 @@ public sealed class ArcsinDistribution<T> : ContinuousDistribution<T>,
 			: T.LogP1(-LowerTail(T.One - x));
 	}
 
-	private static T LowerTail(T x)
-	{
-		return Two * T.AsinPi(T.Sqrt(x));
-	}
+	private static T LowerTail(T x) 
+		=> Two * T.AsinPi(T.Sqrt(x));
 
 	#endregion
 
@@ -232,9 +230,7 @@ public sealed class ArcsinDistribution<T> : ContinuousDistribution<T>,
 	/// <summary>Evaluates the hazard at the specified value.</summary>
 	[Pure]
 	public T HazardFunction(T x)
-	{
-		return T.Exp(LogHazardFunction(x));
-	}
+		=> T.Exp(LogHazardFunction(x));
 
 	/// <summary>Calculates the natural logarithm of the hazard function.</summary>
 	[Pure]
@@ -270,7 +266,6 @@ public sealed class ArcsinDistribution<T> : ContinuousDistribution<T>,
 		for (var i = 0; i < order; i++)
 		{
 			var k = T.CreateChecked(i + 1);
-
 			result *= T.One - Half / k;
 		}
 
@@ -310,7 +305,7 @@ public sealed class ArcsinDistribution<T> : ContinuousDistribution<T>,
 
 	/// <inheritdoc />
 	[Pure]
-	public override bool Equals(object? obj) 
+	public override bool Equals(object? obj)
 		=> obj is ArcsinDistribution<T>;
 
 	/// <inheritdoc />

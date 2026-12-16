@@ -1,6 +1,5 @@
 using System.Numerics;
 using MathForge.Numerics.Constants;
-using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Distributions.Univariate.Discrete.Logarithmic;
 
@@ -18,7 +17,7 @@ public static partial class LogarithmicFunctions
 	[Pure]
 	public static TInteger Mode<TInteger>() where TInteger : IBinaryInteger<TInteger>
 		=> TInteger.One;
-	
+
 	private static class Constants<T> where T : IFloatingPointIeee754<T>
 	{
 		public const int MaximumMomentTerms = 128;

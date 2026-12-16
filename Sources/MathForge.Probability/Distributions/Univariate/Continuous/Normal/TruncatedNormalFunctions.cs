@@ -1,19 +1,21 @@
+using System.Numerics;
 using MathForge.Characteristics.Moments;
 using MathForge.Intervals;
+using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Distributions.Univariate.Continuous.Normal;
 
 /// <summary>Evaluates probability functions for a normal variable conditioned to lie between two bounds.</summary>
-public sealed partial class TruncatedNormalFunctions
+public sealed partial class TruncatedNormalFunctions<T> where T : IFloatingPointIeee754<T>, IMinMaxValue<T>
 {
-	private static readonly Interval<double> ProbabilityInterval = Interval.Closed(0.0, 1.0);
+	private static readonly Interval<T> ProbabilityInterval = Interval.Closed(T.Zero, T.One);
 
-	private readonly StandardTruncatedNormalFunctions<double> _functions;
-	private readonly double _logScale;
-	
+	private readonly StandardTruncatedNormalFunctions<T> _functions;
+	private readonly T _logScale;
+
 	/// <summary>Initializes the truncated normal functions.</summary>
-	public TruncatedNormalFunctions(double location, double scale, double minimum, double maximum)
+	public TruncatedNormalFunctions(T location, T scale, T minimum, T maximum)
 	{
 		MathArgumentException.ThrowIfNotFinite(location);
 
@@ -30,46 +32,42 @@ public sealed partial class TruncatedNormalFunctions
 		Minimum = minimum;
 		Maximum = maximum;
 
-		_logScale = Math.Log(scale);
+		_logScale = T.Log(scale);
 
 		Alpha = Standardize(minimum);
 		Beta = Standardize(maximum);
 
 		MathArgumentException.ThrowIfLessThanOrEqual(Beta, Alpha, nameof(maximum));
 
-		_functions = new StandardTruncatedNormalFunctions<double>(Alpha, Beta);
+		_functions = new StandardTruncatedNormalFunctions<T>(Alpha, Beta);
 
 		StandardMoments = _functions.Moments;
 		StandardDeviation = Scale * _functions.StandardDeviation;
 		Moments = CalculateMoments();
 	}
 
-	#region Parameters
-
 	/// <summary>The location parameter.</summary>
-	public double Location { get; }
+	public T Location { get; }
 
 	/// <summary>The scale parameter.</summary>
-	public double Scale { get; }
+	public T Scale { get; }
 
 	/// <summary>The first shape parameter.</summary>
-	public double Alpha { get; }
+	public T Alpha { get; }
 
 	/// <summary>The second shape parameter.</summary>
-	public double Beta { get; }
+	public T Beta { get; }
 
 	/// <summary>The natural logarithm of the normalizing factor.</summary>
-	public double LogNormalization => _functions.LogNormalization;
-
-	#endregion
+	public T LogNormalization => _functions.LogNormalization;
 
 	#region Classification
 
 	/// <summary>Whether the lower bound is finite.</summary>
-	public bool IsLowerBounded => double.IsFinite(Minimum);
+	public bool IsLowerBounded => T.IsFinite(Minimum);
 
 	/// <summary>Whether the upper bound is finite.</summary>
-	public bool IsUpperBounded => double.IsFinite(Maximum);
+	public bool IsUpperBounded => T.IsFinite(Maximum);
 
 	/// <summary>Whether the support has finite bounds.</summary>
 	public bool IsBounded => IsLowerBounded && IsUpperBounded;
@@ -78,7 +76,7 @@ public sealed partial class TruncatedNormalFunctions
 	public bool IsUntruncated => !IsLowerBounded && !IsUpperBounded;
 
 	/// <summary>Whether the parameters give the standard form of the law.</summary>
-	public bool IsStandard => Location == 0.0 && Scale == 1.0;
+	public bool IsStandard => Location == T.Zero && Scale == T.One;
 
 	/// <summary>Whether the distribution is symmetric.</summary>
 	public bool IsSymmetric => _functions.IsSymmetric;
@@ -88,38 +86,38 @@ public sealed partial class TruncatedNormalFunctions
 	#region Support
 
 	/// <summary>The lower support bound.</summary>
-	public double Minimum { get; }
+	public T Minimum { get; }
 
 	/// <summary>The upper support bound.</summary>
-	public double Maximum { get; }
+	public T Maximum { get; }
 
 	#endregion
 
 	#region Characteristics
 
 	/// <summary>The normalizing factor.</summary>
-	public double Normalization => _functions.Normalization;
+	public T Normalization => _functions.Normalization;
 
 	/// <summary>The expected value.</summary>
-	public double Mean => Moments.Mean;
+	public T Mean => Moments.Mean;
 
 	/// <summary>The 0.5 quantile.</summary>
-	public double Median => IsSymmetric ? Location : Quantile(0.5);
+	public T Median => IsSymmetric ? Location : Quantile(Fractions<T>.Half);
 
 	/// <summary>A point at which the density or mass is maximal.</summary>
-	public double Mode => Math.Clamp(Location, Minimum, Maximum);
+	public T Mode => T.Clamp(Location, Minimum, Maximum);
 
 	/// <summary>The square root of the variance.</summary>
-	public double StandardDeviation { get; }
+	public T StandardDeviation { get; }
 
 	/// <summary>The differential entropy.</summary>
-	public double DifferentialEntropy => _functions.DifferentialEntropy + _logScale;
+	public T DifferentialEntropy => _functions.DifferentialEntropy + _logScale;
 
 	/// <summary>The mean, variance, skewness and excess kurtosis.</summary>
-	public UnivariateMoments<double> Moments { get; }
+	public UnivariateMoments<T> Moments { get; }
 
 	/// <summary>The moments in standard coordinates.</summary>
-	public UnivariateMoments<double> StandardMoments { get; }
+	public UnivariateMoments<T> StandardMoments { get; }
 
 	#endregion
 
@@ -127,11 +125,11 @@ public sealed partial class TruncatedNormalFunctions
 
 	/// <summary>Maps a value to standard coordinates.</summary>
 	[Pure]
-	public double Standardize(double x)
+	public T Standardize(T x)
 	{
 		var difference = x - Location;
 
-		if (double.IsInfinity(difference) && double.IsFinite(x))
+		if (T.IsInfinity(difference) && T.IsFinite(x))
 			return x / Scale - Location / Scale;
 
 		return difference / Scale;
@@ -139,8 +137,8 @@ public sealed partial class TruncatedNormalFunctions
 
 	/// <summary>Maps a standardized value back to the original coordinates.</summary>
 	[Pure]
-	public double Destandardize(double z) 
-		=> Math.FusedMultiplyAdd(Scale, z, Location);
+	public T Destandardize(T z)
+		=> T.FusedMultiplyAdd(Scale, z, Location);
 
 	#endregion
 }

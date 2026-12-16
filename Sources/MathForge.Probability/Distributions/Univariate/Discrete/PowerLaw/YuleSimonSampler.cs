@@ -1,53 +1,52 @@
-using MathForge.Numerics.Exceptions;
 using System.Numerics;
 using MathForge.Distributions.Univariate.Continuous.Gamma;
+using MathForge.Numerics.Constants;
+using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 
 namespace MathForge.Distributions.Univariate.Discrete.PowerLaw;
 
 /// <summary>Generates random samples from the Yule–Simon distribution on positive integers.</summary>
-public static class YuleSimonSampler
+public static class YuleSimonSampler<TReal> where TReal : IFloatingPointIeee754<TReal>
 {
 	/// <summary>Draws a sample using the supplied random source.</summary>
-	public static TInteger Sample<TInteger, TReal>(IRandom random, TReal rho)
-		where TInteger : IBinaryInteger<TInteger>
-		where TReal : IFloatingPointIeee754<TReal>
+	public static TInteger Sample<TInteger>(IRandom random, TReal rho) where TInteger : IBinaryInteger<TInteger>
 	{
 		ArgumentNullException.ThrowIfNull(random);
 
 		MathArgumentException.ThrowIfNotFinite(rho);
 		MathArgumentException.ThrowIfNegativeOrZero(rho);
 
-		var r = double.CreateChecked(rho);
+		var r = rho;
 
-		var e1 = ExponentialSampler.Sample<double>(random);
-		var e2 = ExponentialSampler.Sample<double>(random);
+		var e1 = ExponentialSampler.Sample<TReal>(random);
+		var e2 = ExponentialSampler.Sample<TReal>(random);
 
 		var w = e1 / r;
 		var logDenominator = LogNegativeLogOneMinusExp(w);
-		var logSample = Math.Log(e2) - logDenominator;
+		var logSample = TReal.Log(e2) - logDenominator;
 
-		if (logSample < 0.0)
+		if (logSample < TReal.Zero)
 			return TInteger.One;
 
-		if (logSample > Math.Log(double.MaxValue))
+		if (logSample > TReal.Log(TReal.BitDecrement(TReal.PositiveInfinity)))
 			throw new OverflowException("Sample exceeds the numerical range.");
 
-		var value = Math.Floor(Math.Exp(logSample));
+		var value = TReal.Floor(TReal.Exp(logSample));
 		var integer = BigInteger.CreateChecked(value) + BigInteger.One;
 
 		return TInteger.CreateChecked(integer);
 	}
 
-	private static double LogNegativeLogOneMinusExp(double x)
+	private static TReal LogNegativeLogOneMinusExp(TReal x)
 	{
-		if (x > 36.0)
+		if (x > TReal.CreateChecked(36))
 			return -x;
 
-		var result = x < Math.Log(2.0)
-			? -Math.Log(-double.ExpM1(-x))
-			: -double.LogP1(-Math.Exp(-x));
+		var result = x < Logs<TReal>.NaturalTwo
+			? -TReal.Log(-TReal.ExpM1(-x))
+			: -TReal.LogP1(-TReal.Exp(-x));
 
-		return Math.Log(result);
+		return TReal.Log(result);
 	}
 }

@@ -1,8 +1,8 @@
 ﻿using System.Numerics;
 using MathForge.Characteristics.Entropy;
 using MathForge.Characteristics.GeneratingFunctions;
-using MathForge.Characteristics.Modality;
 using MathForge.Characteristics.Modality.Sets;
+using MathForge.Characteristics.Modality;
 using MathForge.Characteristics.Moments;
 using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
@@ -40,9 +40,9 @@ public sealed partial class BernoulliDistribution<TInteger, TReal> :
 	private static readonly IModalSet<TInteger> ZeroModalSet = new SingletonModalSet<TInteger>(TInteger.Zero);
 	private static readonly IModalSet<TInteger> OneModalSet = new SingletonModalSet<TInteger>(TInteger.One);
 	private static readonly IModalSet<TInteger> BothModalSet = new FiniteModalSet<TInteger>([TInteger.Zero, TInteger.One]);
-	
+
 	private readonly BernoulliFunctions<TReal> _functions;
-	
+
 	/// <summary>Initializes the default parameters.</summary>
 	public BernoulliDistribution() : this(Half) { }
 
@@ -59,7 +59,7 @@ public sealed partial class BernoulliDistribution<TInteger, TReal> :
 		Support = DiscreteInterval.Closed(Minimum, Maximum);
 		ModalSet = CalculateModalSet();
 	}
-	
+
 	/// <summary>The probability parameter.</summary>
 	public TReal Probability { get; }
 
@@ -68,7 +68,7 @@ public sealed partial class BernoulliDistribution<TInteger, TReal> :
 
 	/// <summary>The complementary probability.</summary>
 	public TReal Q => _functions.Q;
-	
+
 	#region Classification
 
 	/// <summary>Whether all probability is concentrated at one value.</summary>
@@ -137,10 +137,9 @@ public sealed partial class BernoulliDistribution<TInteger, TReal> :
 	{
 		ArgumentNullException.ThrowIfNull(random);
 
-		if (IsDegenerate)
-			return Minimum;
-
-		return BernoulliSampler.Sample<TInteger, TReal>(random, P);
+		return IsDegenerate
+			? Minimum 
+			: BernoulliSampler<TReal>.Sample<TInteger>(random, P);
 	}
 
 	/// <summary>Draws a Boolean outcome for one trial.</summary>
@@ -148,10 +147,9 @@ public sealed partial class BernoulliDistribution<TInteger, TReal> :
 	{
 		ArgumentNullException.ThrowIfNull(random);
 
-		if (IsDegenerate)
-			return P == TReal.One;
-
-		return BernoulliSampler.Sample(random, P);
+		return IsDegenerate 
+			? P == TReal.One
+			: BernoulliSampler<TReal>.Sample(random, P);
 	}
 
 	#endregion
@@ -160,7 +158,7 @@ public sealed partial class BernoulliDistribution<TInteger, TReal> :
 
 	/// <summary>Calculates the moment about zero of the specified order.</summary>
 	[Pure]
-	public TReal RawMoment(int order) 
+	public TReal RawMoment(int order)
 		=> _functions.RawMoment(order);
 
 	/// <summary>Calculates the natural logarithm of the raw moment.</summary>
@@ -172,19 +170,19 @@ public sealed partial class BernoulliDistribution<TInteger, TReal> :
 
 	/// <summary>Calculates the moment about the mean of the specified order.</summary>
 	[Pure]
-	public TReal CentralMoment(int order) 
+	public TReal CentralMoment(int order)
 		=> _functions.CentralMoment(order);
 
 	/// <summary>Calculates the moment of the centered and standardized variable.</summary>
 	[Pure]
-	public TReal StandardizedMoment(int order) 
+	public TReal StandardizedMoment(int order)
 		=> _functions.StandardizedMoment(order);
 
 	#region Factorial Moments
 
 	/// <summary>Calculates the falling factorial moment of the specified order.</summary>
 	[Pure]
-	public TReal FactorialMoment(int order) 
+	public TReal FactorialMoment(int order)
 		=> _functions.FactorialMoment(order);
 
 	/// <summary>Calculates the natural logarithm of the factorial moment.</summary>
@@ -196,19 +194,19 @@ public sealed partial class BernoulliDistribution<TInteger, TReal> :
 
 	/// <summary>Calculates the cumulant of the specified order.</summary>
 	[Pure]
-	public TReal Cumulant(int order) 
+	public TReal Cumulant(int order)
 		=> _functions.Cumulant(order);
 
 	#region Generating Functions
 
 	/// <summary>Evaluates the expectation of exp(tX).</summary>
 	[Pure]
-	public TReal MomentGeneratingFunction(TReal t) 
+	public TReal MomentGeneratingFunction(TReal t)
 		=> _functions.MomentGeneratingFunction(t);
 
 	/// <summary>Calculates the natural logarithm of the moment generating function.</summary>
 	[Pure]
-	public TReal LogMomentGeneratingFunction(TReal t) 
+	public TReal LogMomentGeneratingFunction(TReal t)
 		=> _functions.LogMomentGeneratingFunction(t);
 
 	/// <summary>Evaluates the expectation of z raised to the random count.</summary>
@@ -243,17 +241,17 @@ public sealed partial class BernoulliDistribution<TInteger, TReal> :
 
 	/// <inheritdoc />
 	[Pure]
-	public override string ToString() 
+	public override string ToString()
 		=> $"Bernoulli Distribution [Probability = {Probability}]";
 
 	/// <inheritdoc />
 	[Pure]
-	public override bool Equals(object? obj) 
+	public override bool Equals(object? obj)
 		=> obj is BernoulliDistribution<TInteger, TReal> other && Probability.Equals(other.Probability);
 
 	/// <inheritdoc />
 	[Pure]
-	public override int GetHashCode() 
+	public override int GetHashCode()
 		=> HashCode.Combine(typeof(BernoulliDistribution<TInteger, TReal>), Probability);
 
 	#endregion

@@ -1,84 +1,85 @@
-using MathForge.Numerics.Exceptions;
+using System.Numerics;
 using MathForge.Characteristics.Moments;
 using MathForge.Numerical.SpecialFunctions.Harmonic;
+using MathForge.Numerics.Constants;
+using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Summation;
 
 namespace MathForge.Distributions.Univariate.Discrete.PowerLaw;
 
 /// <summary>Evaluates probability functions for a finite power law on ranks starting at one.</summary>
-public static class ZipfFunctions
+public static class ZipfFunctions<TReal>
+	where TReal : IFloatingPointIeee754<TReal>
 {
 	#region Probability Functions
 
 	/// <summary>Calculates the natural logarithm of the probability mass.</summary>
 	[Pure]
-	public static double LogProbabilityMass(long x, long n, double s, double logNormalization)
+	public static TReal LogProbabilityMass(long x, long n, TReal s, TReal logNormalization)
 	{
 		if (x < 1 || x > n)
-			return double.NegativeInfinity;
+			return TReal.NegativeInfinity;
 
-		return -s * Math.Log(x) - logNormalization;
+		return -s * TReal.Log(TReal.CreateChecked(x)) - logNormalization;
 	}
 
 	/// <summary>Evaluates the probability mass at the specified value.</summary>
 	[Pure]
-	public static double ProbabilityMass(long x, long n, double s, double normalization)
-	{
-		return Math.Exp(LogProbabilityMass(x, n, s, Math.Log(normalization)));
-	}
+	public static TReal ProbabilityMass(long x, long n, TReal s, TReal normalization)
+		=> TReal.Exp(LogProbabilityMass(x, n, s, TReal.Log(normalization)));
 
 	/// <summary>Calculates P(X ≤ x).</summary>
 	[Pure]
-	public static double CumulativeDistribution(long x, long n, double s, double normalization)
+	public static TReal CumulativeDistribution(long x, long n, TReal s, TReal normalization)
 	{
 		if (x < 1)
-			return 0.0;
+			return TReal.Zero;
 
 		if (x >= n)
-			return 1.0;
+			return TReal.One;
 
-		var result = GeneralizedHarmonicNumber.Calculate(x, s) / normalization;
+		var result = GeneralizedHarmonicNumber<TReal>.Calculate(x, s) / normalization;
 
-		return Math.Clamp(result, 0.0, 1.0);
+		return TReal.Clamp(result, TReal.Zero, TReal.One);
 	}
 
 	/// <summary>Calculates the natural logarithm of the cumulative distribution.</summary>
 	[Pure]
-	public static double LogCumulativeDistribution(long x, long n, double s, double normalization)
+	public static TReal LogCumulativeDistribution(long x, long n, TReal s, TReal normalization)
 	{
 		if (x < 1)
-			return double.NegativeInfinity;
+			return TReal.NegativeInfinity;
 
 		if (x >= n)
-			return 0.0;
+			return TReal.Zero;
 
 		var cdf = CumulativeDistribution(x, n, s, normalization);
 
-		if (cdf <= 0.5)
-			return Math.Log(cdf);
+		if (cdf <= Fractions<TReal>.Half)
+			return TReal.Log(cdf);
 
-		return double.LogP1(-SurvivalFunction(x, n, s, normalization));
+		return TReal.LogP1(-SurvivalFunction(x, n, s, normalization));
 	}
 
 	#endregion
 
 	/// <summary>Returns the lower quantile at the requested probability.</summary>
 	[Pure]
-	public static long Quantile(double p, long n, double s, double normalization)
+	public static long Quantile(TReal p, long n, TReal s, TReal normalization)
 	{
 		MathArgumentException.ThrowIfNotProbability(p);
 
-		if (p == 0.0 || n == 1)
+		if (p == TReal.Zero || n == 1)
 			return 1;
 
-		if (p == 1.0)
+		if (p == TReal.One)
 			return n;
 
-		if (p <= 1.0 / normalization)
+		if (p <= TReal.One / normalization)
 			return 1;
 
-		var upperTail = p > 0.5;
-		var target = upperTail ? double.LogP1(-p) : Math.Log(p);
+		var upperTail = p > Fractions<TReal>.Half;
+		var target = upperTail ? TReal.LogP1(-p) : TReal.Log(p);
 
 		var low = 1L;
 		var high = n;
@@ -104,40 +105,38 @@ public static class ZipfFunctions
 
 	/// <summary>Calculates P(X &gt; x).</summary>
 	[Pure]
-	public static double SurvivalFunction(long x, long n, double s, double normalization)
-	{
-		return Math.Exp(LogSurvivalFunction(x, n, s, normalization));
-	}
+	public static TReal SurvivalFunction(long x, long n, TReal s, TReal normalization)
+		=> TReal.Exp(LogSurvivalFunction(x, n, s, normalization));
 
 	/// <summary>Calculates the natural logarithm of the survival function.</summary>
 	[Pure]
-	public static double LogSurvivalFunction(long x, long n, double s, double normalization)
+	public static TReal LogSurvivalFunction(long x, long n, TReal s, TReal normalization)
 	{
 		if (x < 1)
-			return 0.0;
+			return TReal.Zero;
 
 		if (x >= n)
-			return double.NegativeInfinity;
+			return TReal.NegativeInfinity;
 
-		var logTail = GeneralizedHarmonicNumber.LogSumRange(x + 1, n, s);
+		var logTail = GeneralizedHarmonicNumber<TReal>.LogSumRange(x + 1, n, s);
 
-		return Math.Min(0.0, logTail - Math.Log(normalization));
+		return TReal.Min(TReal.Zero, logTail - TReal.Log(normalization));
 	}
 
 	/// <summary>Evaluates the hazard at the specified value.</summary>
 	[Pure]
-	public static double HazardFunction(long x, long n, double s)
+	public static TReal HazardFunction(long x, long n, TReal s)
 	{
 		if (x < 1 || x > n)
-			return double.NaN;
+			return TReal.NaN;
 
 		if (x == n)
-			return 1.0;
+			return TReal.One;
 
-		var logMass = -s * Math.Log(x);
-		var logTail = GeneralizedHarmonicNumber.LogSumRange(x, n, s);
+		var logMass = -s * TReal.Log(TReal.CreateChecked(x));
+		var logTail = GeneralizedHarmonicNumber<TReal>.LogSumRange(x, n, s);
 
-		return Math.Exp(Math.Min(0.0, logMass - logTail));
+		return TReal.Exp(TReal.Min(TReal.Zero, logMass - logTail));
 	}
 
 	#endregion
@@ -146,10 +145,10 @@ public static class ZipfFunctions
 
 	/// <summary>Calculates the mean, variance, skewness and excess kurtosis.</summary>
 	[Pure]
-	public static UnivariateMoments<double> CalculateMoments(long n, double s, double normalization)
+	public static UnivariateMoments<TReal> CalculateMoments(long n, TReal s, TReal normalization)
 	{
 		if (n == 1)
-			return new UnivariateMoments<double>(1.0, 0.0, double.NaN, double.NaN);
+			return new UnivariateMoments<TReal>(TReal.One, TReal.Zero, TReal.NaN, TReal.NaN);
 
 		var m1 = RawMoment(1, n, s, normalization);
 		var m2 = RawMoment(2, n, s, normalization);
@@ -158,49 +157,46 @@ public static class ZipfFunctions
 
 		var meanSquared = m1 * m1;
 
-		var variance = Math.FusedMultiplyAdd(
+		var variance = TReal.FusedMultiplyAdd(
 			-m1, m1, m2);
 
 		// Raw moments can lose precision when
 		// the distribution is concentrated at one.
-		if (variance <= 1e-8 * m2)
-		{
+		if (variance <= TReal.Sqrt(Floats<TReal>.MachineEpsilon) * m2)
 			return CalculateCenteredMoments(n, s, normalization);
-		}
 
-		var third = m3 - 3.0 * m1 * m2 + 2.0 * meanSquared * m1;
-		var fourth = m4 - 4.0 * m1 * m3 + 6.0 * meanSquared * m2 - 3.0 * meanSquared * meanSquared;
+		var third = m3 - Numbers<TReal>.Three * m1 * m2 + Numbers<TReal>.Two * meanSquared * m1;
+		var fourth = m4 - Numbers<TReal>.Four * m1 * m3 + Numbers<TReal>.Six * meanSquared * m2 - Numbers<TReal>.Three * meanSquared * meanSquared;
 
-		return new UnivariateMoments<double>(
-			m1,
-			variance,
-			third / variance / Math.Sqrt(variance),
-			fourth / variance / variance - 3.0);
+		return new UnivariateMoments<TReal>(
+			Mean: m1,
+			Variance: variance,
+			Skewness: third / variance / TReal.Sqrt(variance),
+			ExcessKurtosis: fourth / variance / variance - Numbers<TReal>.Three);
 	}
 
-	private static UnivariateMoments<double> CalculateCenteredMoments(long n, double s, double normalization)
+	private static UnivariateMoments<TReal> CalculateCenteredMoments(long n, TReal s, TReal normalization)
 	{
 		// Shift the origin to the most probable value:
 		// Y = X - 1.
-		var first = new CompensatedSum<double>();
+		var first = new CompensatedSum<TReal>();
 
 		for (var k = 2L; k <= n; k++)
 		{
-			var weight = Math.Exp(-s * Math.Log(k)) / normalization;
-
-			first.Add((k - 1.0) * weight);
+			var weight = TReal.Exp(-s * TReal.Log(TReal.CreateChecked(k))) / normalization;
+			first.Add((TReal.CreateChecked(k) - TReal.One) * weight);
 		}
 
 		var mean = first.Value;
 
-		var second = new CompensatedSum<double>();
-		var third = new CompensatedSum<double>();
-		var fourth = new CompensatedSum<double>();
+		var second = new CompensatedSum<TReal>();
+		var third = new CompensatedSum<TReal>();
+		var fourth = new CompensatedSum<TReal>();
 
 		for (var k = 1L; k <= n; k++)
 		{
-			var weight = Math.Exp(-s * Math.Log(k)) / normalization;
-			var delta = k - 1.0 - mean;
+			var weight = TReal.Exp(-s * TReal.Log(TReal.CreateChecked(k))) / normalization;
+			var delta = TReal.CreateChecked(k) - TReal.One - mean;
 			var square = delta * delta;
 
 			second.Add(weight * square);
@@ -210,81 +206,79 @@ public static class ZipfFunctions
 
 		var variance = second.Value;
 
-		if (variance == 0.0)
-		{
-			return new UnivariateMoments<double>(1.0 + mean, 0.0, double.NaN, double.NaN);
-		}
-
-		return new UnivariateMoments<double>(
-			1.0 + mean,
-			variance,
-			third.Value / variance / Math.Sqrt(variance),
-			fourth.Value / variance / variance - 3.0);
+		if (variance == TReal.Zero)
+			return new UnivariateMoments<TReal>(TReal.One + mean, TReal.Zero, TReal.NaN, TReal.NaN);
+		
+		return new UnivariateMoments<TReal>(
+			Mean: TReal.One + mean,
+			Variance: variance,
+			Skewness: third.Value / variance / TReal.Sqrt(variance),
+			ExcessKurtosis: fourth.Value / variance / variance - Numbers<TReal>.Three);
 	}
 
 	#endregion
 
 	/// <summary>Calculates the moment about zero of the specified order.</summary>
 	[Pure]
-	public static double RawMoment(int order, long n, double s, double normalization)
+	public static TReal RawMoment(int order, long n, TReal s, TReal normalization)
 	{
 		MathArgumentException.ThrowIfNegative(order);
 
 		if (order == 0 || n == 1)
-			return 1.0;
+			return TReal.One;
 
-		var logMoment = GeneralizedHarmonicNumber.LogSumRange(1, n, s - order) - Math.Log(normalization);
+		var logMoment = GeneralizedHarmonicNumber<TReal>.LogSumRange(1, n, s - TReal.CreateChecked(order)) - TReal.Log(normalization);
 
-		return Math.Exp(logMoment);
+		return TReal.Exp(logMoment);
 	}
 
 	/// <summary>Evaluates the expectation of z raised to the random count.</summary>
 	[Pure]
-	public static double ProbabilityGeneratingFunction(double z, long n, double s, double normalization)
+	public static TReal ProbabilityGeneratingFunction(TReal z, long n, TReal s, TReal normalization)
 	{
 		MathArgumentException.ThrowIfNotProbability(z);
 
-		if (z == 0.0)
-			return 0.0;
+		if (z == TReal.Zero)
+			return TReal.Zero;
 
-		if (z == 1.0)
-			return 1.0;
+		if (z == TReal.One)
+			return TReal.One;
 
-		var logZ = Math.Log(z);
-		var sum = new CompensatedSum<double>();
+		var logZ = TReal.Log(z);
+		var sum = new CompensatedSum<TReal>();
 
 		for (var k = 1L; k <= n; k++)
 		{
-			var term = Math.Exp(k * logZ - s * Math.Log(k));
+			var term = TReal.Exp(TReal.CreateChecked(k) * logZ - s * TReal.Log(TReal.CreateChecked(k)));
 
 			sum.Add(term);
 
-			var remainingBound = term * z / (1.0 - z);
+			var remainingBound = term * z / (TReal.One - z);
 
-			if (remainingBound <= sum.Value * 1e-15)
+			if (remainingBound <= sum.Value * Numbers<TReal>.Four * Floats<TReal>.MachineEpsilon)
 				break;
 		}
 
-		return Math.Clamp(sum.Value / normalization, 0.0, 1.0);
+		return TReal.Clamp(sum.Value / normalization, TReal.Zero, TReal.One);
 	}
 
 	/// <summary>Calculates the entropy.</summary>
 	[Pure]
-	public static double Entropy(long n, double s, double normalization)
+	public static TReal Entropy(long n, TReal s, TReal normalization)
 	{
 		if (n == 1)
-			return 0.0;
+			return TReal.Zero;
 
-		var sum = new CompensatedSum<double>();
+		var sum = new CompensatedSum<TReal>();
 
 		for (var k = 2L; k <= n; k++)
 		{
-			var logK = Math.Log(k);
-			var term = Math.Exp(-s * logK) * logK;
+			var logK = TReal.Log(TReal.CreateChecked(k));
+			var term = TReal.Exp(-s * logK) * logK;
 
 			sum.Add(term);
 		}
 
-		return Math.Log(normalization) + s * (sum.Value / normalization);
+		return TReal.Log(normalization) + s * (sum.Value / normalization);
 	}
 }

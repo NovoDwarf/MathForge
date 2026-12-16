@@ -1,7 +1,7 @@
 using System.Numerics;
 using MathForge.Characteristics.GeneratingFunctions;
-using MathForge.Characteristics.Modality;
 using MathForge.Characteristics.Modality.Sets;
+using MathForge.Characteristics.Modality;
 using MathForge.Characteristics.Moments;
 using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
@@ -17,8 +17,7 @@ namespace MathForge.Distributions.Univariate.Discrete.Logarithmic;
 /// <typeparam name="TInteger">The integer numeric type.</typeparam>
 /// <typeparam name="TReal">The floating-point numeric type.</typeparam>
 [Categories("Distributions", "Univariate", "Discrete", "Infinite")]
-public sealed partial class LogarithmicDistribution<TInteger, TReal>
-	: DiscreteDistribution<TInteger, TReal>,
+public sealed partial class LogarithmicDistribution<TInteger, TReal> : DiscreteDistribution<TInteger, TReal>,
 	IUnivariateMoments<TReal>,
 	IRawMoments<TReal>,
 	ICentralMoments<TReal>,
@@ -46,13 +45,13 @@ public sealed partial class LogarithmicDistribution<TInteger, TReal>
 		P = p;
 		Q = TReal.One - p;
 	}
-	
+
 	/// <summary>Gets the distribution parameter.</summary>
 	public TReal P { get; }
 
 	/// <summary>Gets the complementary parameter.</summary>
 	public TReal Q { get; }
-	
+
 	#region Classification
 
 	/// <summary>Indicates whether the distribution is degenerate.</summary>
@@ -118,7 +117,7 @@ public sealed partial class LogarithmicDistribution<TInteger, TReal>
 
 	/// <inheritdoc />
 	public override TInteger Sample(IRandom random)
-		=> LogarithmicSampler.Sample<TInteger, TReal>(random, P);
+		=> LogarithmicSampler<TReal>.Sample<TInteger>(random, P);
 
 	#region Probability Functions
 

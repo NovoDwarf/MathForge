@@ -1,7 +1,7 @@
 using System.Numerics;
 using MathForge.Characteristics.Entropy;
-using MathForge.Characteristics.Modality;
 using MathForge.Characteristics.Modality.Sets;
+using MathForge.Characteristics.Modality;
 using MathForge.Characteristics.Moments;
 using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
@@ -30,12 +30,12 @@ public sealed class ArgusLimitDistribution<T> : ContinuousDistribution<T>,
 	private static readonly T Two = Numbers<T>.Two;
 	private static readonly T Three = Numbers<T>.Three;
 	private static readonly T Half = Fractions<T>.Half;
-	
+
 	private static readonly UnivariateMoments<T> NormalizedMoments = ArgusLimitFunctions.Moments<T>();
-	
+
 	private static readonly T NormalizedDeviation = ArgusLimitFunctions.StandardDeviation<T>();
 	private static readonly T NormalizedMode = T.One / T.Sqrt(Two);
-	
+
 	/// <summary>Initializes the default parameters.</summary>
 	public ArgusLimitDistribution() : this(T.One) { }
 
@@ -50,10 +50,10 @@ public sealed class ArgusLimitDistribution<T> : ContinuousDistribution<T>,
 		Support = Interval.Closed(T.Zero, scale);
 		ModalSet = new SingletonModalSet<T>(Mode);
 	}
-	
+
 	/// <summary>The scale parameter.</summary>
 	public T Scale { get; }
-	
+
 	#region Support
 
 	/// <summary>The lower support bound.</summary>
@@ -95,7 +95,7 @@ public sealed class ArgusLimitDistribution<T> : ContinuousDistribution<T>,
 	public T Kurtosis => NormalizedMoments.Kurtosis;
 
 	/// <summary>The differential entropy.</summary>
-	public T DifferentialEntropy => T.Log(Scale) + T.CreateChecked(5.0 / 3.0) - T.Log(Numbers<T>.Six);
+	public T DifferentialEntropy => T.Log(Scale) + Numbers<T>.Five / Numbers<T>.Three - T.Log(Numbers<T>.Six);
 
 	/// <summary>The set of modes.</summary>
 	public IModalSet<T> ModalSet { get; }
@@ -263,24 +263,23 @@ public sealed class ArgusLimitDistribution<T> : ContinuousDistribution<T>,
 	/// <summary>Calculates the moment about zero of the specified order.</summary>
 	[Pure]
 	public T RawMoment(int order)
-		=> T.CreateSaturating(ArgusLimitFunctions.RawMoment(double.CreateChecked(Scale), order));
+		=> ArgusLimitFunctions.RawMoment(Scale, order);
 
 	/// <summary>Calculates the moment about the mean of the specified order.</summary>
 	[Pure]
 	public T CentralMoment(int order)
-		=> T.CreateSaturating(ArgusLimitFunctions.CentralMoment(double.CreateChecked(Scale), order));
+		=> ArgusLimitFunctions.CentralMoment(Scale, order);
 
 	/// <summary>Calculates the moment of the centered and standardized variable.</summary>
 	[Pure]
 	public T StandardizedMoment(int order)
-		=> T.CreateSaturating(ArgusLimitFunctions.StandardizedMoment<T>(order));
+		=> ArgusLimitFunctions.StandardizedMoment<T>(order);
 
 	#region Numerical Helpers
 
 	private T ComplementarySquare(T x)
 	{
 		var y = x / Scale;
-
 		return (Scale - x) / Scale * (T.One + y);
 	}
 
@@ -297,7 +296,6 @@ public sealed class ArgusLimitDistribution<T> : ContinuousDistribution<T>,
 	private T LogNormalizedValue(T x)
 	{
 		var y = x / Scale;
-
 		return y > T.Zero ? T.Log(y) : T.Log(x) - T.Log(Scale);
 	}
 

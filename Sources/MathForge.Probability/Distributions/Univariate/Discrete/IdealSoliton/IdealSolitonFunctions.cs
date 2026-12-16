@@ -1,121 +1,123 @@
-using MathForge.Numerics.Exceptions;
+using System.Numerics;
 using MathForge.Characteristics.Moments;
 using MathForge.Numerical.SpecialFunctions.Harmonic;
+using MathForge.Numerics.Constants;
+using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Summation;
 
 namespace MathForge.Distributions.Univariate.Discrete.IdealSoliton;
 
 /// <summary>Evaluates probability functions for the ideal soliton degree distribution.</summary>
-public static class IdealSolitonFunctions
+public static class IdealSolitonFunctions<TReal>
+	where TReal : IFloatingPointIeee754<TReal>
 {
-	private const long MaximumSupportedK = 9_007_199_254_740_991L;
+	internal static void ValidateK(long k)
+	{
+		MathArgumentException.ThrowIfNegativeOrZero(k);
+		MathArgumentException.ThrowIfGreaterThan(k, long.CreateSaturating(Floats<TReal>.MaxSafeInteger));
+	}
 
 	#region Probability Functions
 
 	/// <summary>Evaluates the probability mass at the specified value.</summary>
 	[Pure]
-	public static double ProbabilityMass(long x, long k)
+	public static TReal ProbabilityMass(long x, long k)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(k);
-		MathArgumentException.ThrowIfGreaterThan(k, MaximumSupportedK);
-		
+		ValidateK(k);
+
 		if (x < 1 || x > k)
-			return 0.0;
+			return TReal.Zero;
 
 		if (x == 1)
-			return 1.0 / k;
+			return TReal.One / TReal.CreateChecked(k);
 
-		return (1.0 / x) / (x - 1);
+		return (TReal.One / TReal.CreateChecked(x)) / TReal.CreateChecked(x - 1);
 	}
 
 	/// <summary>Calculates the natural logarithm of the probability mass.</summary>
 	[Pure]
-	public static double LogProbabilityMass(long x, long k)
+	public static TReal LogProbabilityMass(long x, long k)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(k);
-		MathArgumentException.ThrowIfGreaterThan(k, MaximumSupportedK);
-		
+		ValidateK(k);
+
 		if (x < 1 || x > k)
-			return double.NegativeInfinity;
+			return TReal.NegativeInfinity;
 
 		if (x == 1)
-			return -Math.Log(k);
+			return -TReal.Log(TReal.CreateChecked(k));
 
-		return -Math.Log(x) - Math.Log(x - 1);
+		return -TReal.Log(TReal.CreateChecked(x)) - TReal.Log(TReal.CreateChecked(x - 1));
 	}
 
 	/// <summary>Calculates P(X ≤ x).</summary>
 	[Pure]
-	public static double CumulativeDistribution(long x, long k)
+	public static TReal CumulativeDistribution(long x, long k)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(k);
-		MathArgumentException.ThrowIfGreaterThan(k, MaximumSupportedK);
-		
+		ValidateK(k);
+
 		if (x < 1)
-			return 0.0;
+			return TReal.Zero;
 
 		if (x >= k)
-			return 1.0;
+			return TReal.One;
 
 		if (x == 1)
-			return 1.0 / k;
+			return TReal.One / TReal.CreateChecked(k);
 
-		return 1.0 - SurvivalFunction(x, k);
+		return TReal.One - SurvivalFunction(x, k);
 	}
 
 	/// <summary>Calculates the natural logarithm of the cumulative distribution.</summary>
 	[Pure]
-	public static double LogCumulativeDistribution(long x, long k)
+	public static TReal LogCumulativeDistribution(long x, long k)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(k);
-		MathArgumentException.ThrowIfGreaterThan(k, MaximumSupportedK);
-		
+		ValidateK(k);
+
 		if (x < 1)
-			return double.NegativeInfinity;
+			return TReal.NegativeInfinity;
 
 		if (x >= k)
-			return 0.0;
+			return TReal.Zero;
 
 		if (x == 1)
-			return -Math.Log(k);
+			return -TReal.Log(TReal.CreateChecked(k));
 
-		return double.LogP1(-SurvivalFunction(x, k));
+		return TReal.LogP1(-SurvivalFunction(x, k));
 	}
 
 	#endregion
 
 	/// <summary>Returns the lower quantile at the requested probability.</summary>
 	[Pure]
-	public static long Quantile(double p, long k)
+	public static long Quantile(TReal p, long k)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(k);
-		MathArgumentException.ThrowIfGreaterThan(k, MaximumSupportedK);
+		ValidateK(k);
 		MathArgumentException.ThrowIfNotProbability(p);
 
-		if (p == 0.0 || k == 1)
+		if (p == TReal.Zero || k == 1)
 			return 1;
 
-		if (p == 1.0)
+		if (p == TReal.One)
 			return k;
 
-		if (p <= 1.0 / k)
+		if (p <= TReal.One / TReal.CreateChecked(k))
 			return 1;
 
-		var survival = 1.0 - p;
-		var estimate = Math.Ceiling(1.0 / (survival + 1.0 / k));
-		var result = Math.Clamp((long)estimate, 1L, k);
+		var survival = TReal.One - p;
+		var estimate = TReal.Ceiling(TReal.One / (survival + TReal.One / TReal.CreateChecked(k)));
+		var result = Math.Clamp(long.CreateSaturating(estimate), 1L, k);
 
 		// Correct rounding near discrete boundaries.
 		bool Reached(long x)
 		{
-			return p <= 0.5
+			return p <= Fractions<TReal>.Half
 				? CumulativeDistribution(x, k) >= p
 				: SurvivalFunction(x, k) <= survival;
 		}
 
 		if (Reached(result) && (result == 1 || !Reached(result - 1)))
 			return result;
-		
+
 		// Numerical fallback.
 		var low = 1L;
 		var high = k;
@@ -137,68 +139,64 @@ public static class IdealSolitonFunctions
 
 	/// <summary>Calculates P(X &gt; x).</summary>
 	[Pure]
-	public static double SurvivalFunction(long x, long k)
+	public static TReal SurvivalFunction(long x, long k)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(k);
-		MathArgumentException.ThrowIfGreaterThan(k, MaximumSupportedK);
-		
+		ValidateK(k);
+
 		if (x < 1)
-			return 1.0;
+			return TReal.One;
 
 		if (x >= k)
-			return 0.0;
+			return TReal.Zero;
 
-		return ((double)(k - x) / k) / x;
+		return (TReal.CreateChecked(k - x) / TReal.CreateChecked(k)) / TReal.CreateChecked(x);
 	}
 
 	/// <summary>Calculates the natural logarithm of the survival function.</summary>
 	[Pure]
-	public static double LogSurvivalFunction(long x, long k)
-	{ 
-		MathArgumentException.ThrowIfNegativeOrZero(k); 
-		MathArgumentException.ThrowIfGreaterThan(k, MaximumSupportedK);
+	public static TReal LogSurvivalFunction(long x, long k)
+	{
+		ValidateK(k);
 
 		if (x < 1)
-			return 0.0;
+			return TReal.Zero;
 
 		if (x >= k)
-			return double.NegativeInfinity;
+			return TReal.NegativeInfinity;
 
-		return Math.Log(k - x) - Math.Log(k) - Math.Log(x);
+		return TReal.Log(TReal.CreateChecked(k - x)) - TReal.Log(TReal.CreateChecked(k)) - TReal.Log(TReal.CreateChecked(x));
 	}
 
 	/// <summary>Evaluates the hazard at the specified value.</summary>
 	[Pure]
-	public static double HazardFunction(long x, long k)
+	public static TReal HazardFunction(long x, long k)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(k);
-		MathArgumentException.ThrowIfGreaterThan(k, MaximumSupportedK);
+		ValidateK(k);
 
 		if (x < 1 || x > k)
-			return double.NaN;
+			return TReal.NaN;
 
 		if (x == 1)
-			return 1.0 / k;
+			return TReal.One / TReal.CreateChecked(k);
 
 		if (x == k)
-			return 1.0;
+			return TReal.One;
 
-		return ((double)k / x) / (k - x + 1);
+		return (TReal.CreateChecked(k) / TReal.CreateChecked(x)) / TReal.CreateChecked(k - x + 1);
 	}
 
 	#endregion
 
 	/// <summary>Calculates the mean, variance, skewness and excess kurtosis.</summary>
 	[Pure]
-	public static UnivariateMoments<double> CalculateMoments(long k)
+	public static UnivariateMoments<TReal> CalculateMoments(long k)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(k);
-		MathArgumentException.ThrowIfGreaterThan(k, MaximumSupportedK);
-		
+		ValidateK(k);
+
 		switch (k)
 		{
-			case 1: return UnivariateMoments.MeanOne;
-			case 2: return new UnivariateMoments<double>(1.5, 0.25, 0.0, -2.0);
+			case 1: return UnivariateMoments<TReal>.MeanOne;
+			case 2: return new UnivariateMoments<TReal>(Fractions<TReal>.ThreeHalves, Fractions<TReal>.Quarter, TReal.Zero, -Numbers<TReal>.Two);
 		}
 
 		var m1 = RawMoment(1, k);
@@ -208,32 +206,32 @@ public static class IdealSolitonFunctions
 
 		var meanSquared = m1 * m1;
 
-		var variance = Math.FusedMultiplyAdd(
+		var variance = TReal.FusedMultiplyAdd(
 			-m1, m1, m2);
 
 		var thirdCentralMoment =
 			m3
-			- 3.0 * m1 * m2
-			+ 2.0 * meanSquared * m1;
+			- Numbers<TReal>.Three * m1 * m2
+			+ Numbers<TReal>.Two * meanSquared * m1;
 
 		var fourthCentralMoment =
 			m4
-			- 4.0 * m1 * m3
-			+ 6.0 * meanSquared * m2
-			- 3.0 * meanSquared * meanSquared;
+			- Numbers<TReal>.Four * m1 * m3
+			+ Numbers<TReal>.Six * meanSquared * m2
+			- Numbers<TReal>.Three * meanSquared * meanSquared;
 
 		var skewness =
 			thirdCentralMoment
 			/ variance
-			/ Math.Sqrt(variance);
+			/ TReal.Sqrt(variance);
 
 		var excessKurtosis =
 			fourthCentralMoment
 			/ variance
 			/ variance
-			- 3.0;
+			- Numbers<TReal>.Three;
 
-		return new UnivariateMoments<double>(
+		return new UnivariateMoments<TReal>(
 			Mean: m1,
 			Variance: variance,
 			Skewness: skewness,
@@ -244,41 +242,40 @@ public static class IdealSolitonFunctions
 
 	/// <summary>Calculates the moment about zero of the specified order.</summary>
 	[Pure]
-	public static double RawMoment(int order, long k)
+	public static TReal RawMoment(int order, long k)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(k);
-		MathArgumentException.ThrowIfGreaterThan(k, MaximumSupportedK);
+		ValidateK(k);
 		MathArgumentException.ThrowIfNegative(order);
 
 		if (order == 0 || k == 1)
-			return 1.0;
+			return TReal.One;
 
-		var n = (double)k;
-		var mean = HarmonicNumber.Calculate(k);
+		var n = TReal.CreateChecked(k);
+		var mean = HarmonicNumber<TReal>.Calculate(k);
 
 		return order switch
 		{
 			1 => mean,
-			2 => mean + n - 1.0,
-			3 => mean + (n - 1.0) * (n + 4.0) / 2.0,
-			4 => mean + (n - 1.0) * (2.0 * n * n + 5.0 * n + 18.0) / 6.0,
+			2 => mean + n - TReal.One,
+			3 => mean + (n - TReal.One) * (n + Numbers<TReal>.Four) / Numbers<TReal>.Two,
+			4 => mean + (n - TReal.One) * (Numbers<TReal>.Two * n * n + Numbers<TReal>.Five * n + TReal.CreateChecked(18)) / Numbers<TReal>.Six,
 			_ => CalculateRawMoment(order, k)
 		};
 	}
 
-	private static double CalculateRawMoment(int order, long k)
+	private static TReal CalculateRawMoment(int order, long k)
 	{
-		var sum = new CompensatedSum<double>();
+		var sum = new CompensatedSum<TReal>();
 
-		sum.Add(1.0 / k);
+		sum.Add(TReal.One / TReal.CreateChecked(k));
 
 		for (var x = 2L; x <= k; x++)
 		{
-			var logTerm = (order - 1.0) * Math.Log(x) - Math.Log(x - 1);
-			var term = Math.Exp(logTerm);
+			var logTerm = (TReal.CreateChecked(order) - TReal.One) * TReal.Log(TReal.CreateChecked(x)) - TReal.Log(TReal.CreateChecked(x - 1));
+			var term = TReal.Exp(logTerm);
 
-			if (double.IsPositiveInfinity(term))
-				return double.PositiveInfinity;
+			if (TReal.IsPositiveInfinity(term))
+				return TReal.PositiveInfinity;
 
 			sum.Add(term);
 		}

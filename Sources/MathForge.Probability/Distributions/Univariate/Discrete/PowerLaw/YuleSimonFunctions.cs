@@ -1,38 +1,39 @@
-using MathForge.Numerics.Exceptions;
+using System.Numerics;
 using MathForge.Numerical.SpecialFunctions.Gamma;
+using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Distributions.Univariate.Discrete.PowerLaw;
 
 /// <summary>Evaluates probability functions for the Yule–Simon distribution on positive integers.</summary>
-public static class YuleSimonFunctions
+public static class YuleSimonFunctions<TReal> where TReal : IFloatingPointIeee754<TReal>
 {
 	#region Probability Functions
 
 	/// <summary>Evaluates the probability mass at the specified value.</summary>
 	[Pure]
-	public static double ProbabilityMass(double k, double rho) 
-		=> Math.Exp(LogProbabilityMass(k, rho));
+	public static TReal ProbabilityMass(TReal k, TReal rho)
+		=> TReal.Exp(LogProbabilityMass(k, rho));
 
 	/// <summary>Calculates the natural logarithm of the probability mass.</summary>
 	[Pure]
-	public static double LogProbabilityMass(double k, double rho)
+	public static TReal LogProbabilityMass(TReal k, TReal rho)
 	{
 		MathArgumentException.ThrowIfNotFinite(rho);
 		MathArgumentException.ThrowIfNegativeOrZero(rho);
-		
-		if (double.IsNaN(k))
-			return double.NaN;
 
-		if (k < 1.0 || !double.IsFinite(k) || k != Math.Floor(k))
-			return double.NegativeInfinity;
+		if (TReal.IsNaN(k))
+			return TReal.NaN;
 
-		return Math.Log(rho) - Math.Log(k) + LogSurvival(k, rho);
+		if (k < TReal.One || !TReal.IsFinite(k) || k != TReal.Floor(k))
+			return TReal.NegativeInfinity;
+
+		return TReal.Log(rho) - TReal.Log(k) + LogSurvival(k, rho);
 	}
 
 	/// <summary>Calculates P(X ≤ x).</summary>
 	[Pure]
-	public static double CumulativeDistribution(double k, double rho) 
-		=> -double.ExpM1(LogSurvival(k, rho));
+	public static TReal CumulativeDistribution(TReal k, TReal rho)
+		=> -TReal.ExpM1(LogSurvival(k, rho));
 
 	#endregion
 
@@ -40,47 +41,44 @@ public static class YuleSimonFunctions
 
 	/// <summary>Calculates the survival.</summary>
 	[Pure]
-	public static double Survival(double k, double rho) 
-		=> Math.Exp(LogSurvival(k, rho));
+	public static TReal Survival(TReal k, TReal rho)
+		=> TReal.Exp(LogSurvival(k, rho));
 
 	/// <summary>Calculates the natural logarithm of the survival.</summary>
 	[Pure]
-	public static double LogSurvival(double k, double rho)
+	public static TReal LogSurvival(TReal k, TReal rho)
 	{
 		MathArgumentException.ThrowIfNotFinite(rho);
 		MathArgumentException.ThrowIfNegativeOrZero(rho);
-		
-		switch (k)
-		{
-			case double.NaN: return double.NaN;
-			case < 1.0: return 0.0;
-		}
 
-		if (double.IsPositiveInfinity(k))
-			return double.NegativeInfinity;
+		if (TReal.IsNaN(k))
+			return TReal.NaN;
 
-		k = Math.Floor(k);
+		if (k < TReal.One)
+			return TReal.Zero;
+
+		if (TReal.IsPositiveInfinity(k))
+			return TReal.NegativeInfinity;
+
+		k = TReal.Floor(k);
 
 		// S(k) = product(i / (i + rho)), i = 1..k.
 		// Stable and inexpensive for small k.
-		if (k <= 64.0)
+		if (k <= TReal.CreateChecked(64))
 		{
-			var sum = 0.0;
+			var sum = TReal.Zero;
 
-			for (var i = 1; i <= (int)k; i++)
-			{
-				sum -= double.LogP1(rho / i);
-			}
-
+			for (var i = 1; i <= int.CreateChecked(k); i++)
+				sum -= TReal.LogP1(rho / TReal.CreateChecked(i));
+			
 			return sum;
 		}
 
 		// S(k) = Gamma(k + 1) * Gamma(rho + 1)
 		//        / Gamma(k + rho + 1).
 
-		var result = LogGammaFunction.Calculate(rho + 1.0) - LogGammaRatioFunction.Calculate(k + 1.0, rho);
-
-		return Math.Min(0.0, result);
+		var result = LogGammaFunction.Calculate(rho + TReal.One) - LogGammaRatioFunction.Calculate(k + TReal.One, rho);
+		return TReal.Min(TReal.Zero, result);
 	}
 
 	#endregion

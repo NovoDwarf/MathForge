@@ -1,12 +1,12 @@
-using MathForge.Characteristics.GeneratingFunctions;
-using MathForge.Numerical.RootFinding;
-using MathForge.Numerics.Exceptions;
 using System.Numerics;
+using MathForge.Characteristics.GeneratingFunctions;
 using MathForge.Characteristics.Modality;
 using MathForge.Characteristics.Moments;
 using MathForge.Characteristics.Reliability;
 using MathForge.Core.Attributes;
+using MathForge.Numerical.RootFinding;
 using MathForge.Numerics.Constants;
+using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 
 namespace MathForge.Distributions.Univariate.Discrete.Poisson;
@@ -15,8 +15,7 @@ namespace MathForge.Distributions.Univariate.Discrete.Poisson;
 /// <typeparam name="TInteger">The integer type representing outcomes.</typeparam>
 /// <typeparam name="TReal">The floating-point type for probabilities and characteristics.</typeparam>
 [Categories("Distributions", "Univariate", "Discrete", "Infinite")]
-public sealed class SkellamDistribution<TInteger, TReal> :
-	DiscreteDistribution<TInteger, TReal>,
+public sealed class SkellamDistribution<TInteger, TReal> : DiscreteDistribution<TInteger, TReal>,
 	IUnivariateMoments<TReal>,
 	IMode<TInteger>,
 	ISurvivalFunction<TInteger, TReal>,
@@ -25,11 +24,11 @@ public sealed class SkellamDistribution<TInteger, TReal> :
 	where TInteger : IBinaryInteger<TInteger>, ISignedNumber<TInteger>
 	where TReal : IFloatingPointIeee754<TReal>
 {
-	private readonly double _mu1;
-	private readonly double _mu2;
-	
+	private readonly TReal _mu1;
+	private readonly TReal _mu2;
+
 	private readonly Lazy<TInteger> _mode;
-	
+
 	/// <summary>Initializes the default parameters.</summary>
 	public SkellamDistribution() : this(TReal.One, TReal.One) { }
 
@@ -45,18 +44,18 @@ public sealed class SkellamDistribution<TInteger, TReal> :
 		Mu1 = mu1;
 		Mu2 = mu2;
 
-		_mu1 = double.CreateChecked(mu1);
-		_mu2 = double.CreateChecked(mu2);
+		_mu1 = mu1;
+		_mu2 = mu2;
 
 		_mode = new Lazy<TInteger>(CalculateMode);
 	}
-	
+
 	/// <summary>The mean of the first Poisson count.</summary>
 	public TReal Mu1 { get; }
 
 	/// <summary>The mean of the subtracted Poisson count.</summary>
 	public TReal Mu2 { get; }
-	
+
 	/// <summary>Whether the distribution is symmetric.</summary>
 	public bool IsSymmetric => Mu1 == Mu2;
 
@@ -83,7 +82,6 @@ public sealed class SkellamDistribution<TInteger, TReal> :
 		get
 		{
 			var sigma = StandardDeviation;
-
 			return ((Mu1 / sigma - Mu2 / sigma) / sigma) / sigma;
 		}
 	}
@@ -94,7 +92,6 @@ public sealed class SkellamDistribution<TInteger, TReal> :
 		get
 		{
 			var inverseSigma = TReal.One / StandardDeviation;
-
 			return inverseSigma * inverseSigma;
 		}
 	}
@@ -102,33 +99,33 @@ public sealed class SkellamDistribution<TInteger, TReal> :
 	#endregion
 
 	/// <inheritdoc />
-	public override TInteger Sample(IRandom random) 
+	public override TInteger Sample(IRandom random)
 		=> SkellamSampler.Sample<TInteger, TReal>(random, Mu1, Mu2);
 
 	#region Probability Functions
 
 	/// <inheritdoc />
 	[Pure]
-	public override TReal ProbabilityMass(TInteger x) 
-		=> TReal.CreateSaturating(Math.Exp(LogMassCore(x)));
+	public override TReal ProbabilityMass(TInteger x)
+		=> TReal.Exp(LogMassCore(x));
 
 	/// <inheritdoc />
 	[Pure]
-	public override TReal LogProbabilityMass(TInteger x) 
-		=> TReal.CreateSaturating(LogMassCore(x));
+	public override TReal LogProbabilityMass(TInteger x)
+		=> LogMassCore(x);
 
 	/// <inheritdoc />
 	[Pure]
-	public override TReal CumulativeDistribution(TInteger x) 
-		=> TReal.CreateSaturating(SkellamFunctions.CumulativeDistribution(double.CreateChecked(x), _mu1, _mu2));
+	public override TReal CumulativeDistribution(TInteger x)
+		=> SkellamFunctions.CumulativeDistribution(TReal.CreateChecked(x), _mu1, _mu2);
 
-	private double LogMassCore(TInteger x) 
-		=> SkellamFunctions.LogProbabilityMass(double.CreateChecked(x), _mu1, _mu2);
+	private TReal LogMassCore(TInteger x)
+		=> SkellamFunctions.LogProbabilityMass(TReal.CreateChecked(x), _mu1, _mu2);
 
 	/// <inheritdoc />
 	[Pure]
 	public override TReal LogCumulativeDistribution(TInteger x)
-		=> TReal.CreateSaturating(SkellamFunctions.LogCumulativeDistribution(double.CreateChecked(x), _mu1, _mu2));
+		=> SkellamFunctions.LogCumulativeDistribution(TReal.CreateChecked(x), _mu1, _mu2);
 
 	#endregion
 
@@ -144,23 +141,23 @@ public sealed class SkellamDistribution<TInteger, TReal> :
 		if (IsSymmetric && p == Fractions<TReal>.Half)
 			return TInteger.Zero;
 
-		var probability = double.CreateChecked(p);
-		var upperTail = probability > 0.5;
-		
+		var probability = p;
+		var upperTail = probability > Fractions<TReal>.Half;
+
 		var target = upperTail
-			? double.LogP1(-probability)
+			? TReal.LogP1(-probability)
 			: probability;
 
 		bool IsBelowQuantile(BigInteger k)
 		{
-			var x = double.CreateChecked(k);
+			var x = TReal.CreateChecked(k);
 
 			return upperTail
 				? SkellamFunctions.LogSurvivalFunction(x, _mu1, _mu2) > target
 				: SkellamFunctions.CumulativeDistribution(x, _mu1, _mu2) < target;
 		}
 
-		var center = BigInteger.CreateChecked(Math.Floor(_mu1 - _mu2));
+		var center = BigInteger.CreateChecked(TReal.Floor(_mu1 - _mu2));
 
 		var step = BigInteger.One;
 
@@ -199,13 +196,13 @@ public sealed class SkellamDistribution<TInteger, TReal> :
 
 	/// <summary>Calculates P(X &gt; x).</summary>
 	[Pure]
-	public TReal SurvivalFunction(TInteger x) 
-		=> TReal.CreateSaturating(SkellamFunctions.SurvivalFunction(double.CreateChecked(x), _mu1, _mu2));
+	public TReal SurvivalFunction(TInteger x)
+		=> SkellamFunctions.SurvivalFunction(TReal.CreateChecked(x), _mu1, _mu2);
 
 	/// <summary>Calculates the natural logarithm of the survival function.</summary>
 	[Pure]
-	public TReal LogSurvivalFunction(TInteger x) 
-		=> TReal.CreateSaturating(SkellamFunctions.LogSurvivalFunction(double.CreateChecked(x), _mu1, _mu2));
+	public TReal LogSurvivalFunction(TInteger x)
+		=> SkellamFunctions.LogSurvivalFunction(TReal.CreateChecked(x), _mu1, _mu2);
 
 	#endregion
 
@@ -239,11 +236,11 @@ public sealed class SkellamDistribution<TInteger, TReal> :
 		if (IsSymmetric)
 			return TInteger.Zero;
 
-		var k = BigInteger.CreateChecked(Math.Floor(_mu1 - _mu2));
+		var k = BigInteger.CreateChecked(TReal.Floor(_mu1 - _mu2));
 
-		double LogMass(BigInteger value)
+		TReal LogMass(BigInteger value)
 		{
-			return SkellamFunctions.LogProbabilityMass(double.CreateChecked(value), _mu1, _mu2);
+			return SkellamFunctions.LogProbabilityMass(TReal.CreateChecked(value), _mu1, _mu2);
 		}
 
 		var current = LogMass(k);

@@ -1,6 +1,6 @@
 ﻿using System.Numerics;
-using MathForge.Characteristics.Modality;
 using MathForge.Characteristics.Modality.Sets;
+using MathForge.Characteristics.Modality;
 using MathForge.Characteristics.Moments;
 using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
@@ -24,8 +24,8 @@ public sealed class ArgusDistribution<T> : ContinuousDistribution<T>,
 	IHazardFunction<T>
 	where T : IFloatingPointIeee754<T>
 {
-	private readonly ArgusFunctions _functions;
-	
+	private readonly ArgusFunctions<T> _functions;
+
 	/// <summary>Initializes the default parameters.</summary>
 	public ArgusDistribution() : this(T.One, T.One) { }
 
@@ -44,21 +44,21 @@ public sealed class ArgusDistribution<T> : ContinuousDistribution<T>,
 		Chi = chi;
 		Scale = scale;
 
-		_functions = new ArgusFunctions(double.CreateChecked(chi), double.CreateChecked(scale));
+		_functions = new ArgusFunctions<T>(chi, scale);
 
-		Moments = _functions.CalculateMoments().ConvertTo<T>();
-		StandardDeviation = T.CreateSaturating(_functions.StandardDeviation);
-		Mode = T.CreateSaturating(_functions.Mode);
+		Moments = _functions.CalculateMoments();
+		StandardDeviation = _functions.StandardDeviation;
+		Mode = _functions.Mode;
 		Support = Interval.Closed(T.Zero, scale);
 		ModalSet = new SingletonModalSet<T>(Mode);
 	}
-	
+
 	/// <summary>The ARGUS shape parameter.</summary>
 	public T Chi { get; }
 
 	/// <summary>The scale parameter.</summary>
 	public T Scale { get; }
-	
+
 	/// <summary>Whether the shape corresponds to the limiting law.</summary>
 	public bool IsLimit => Chi == T.Zero;
 
@@ -115,22 +115,22 @@ public sealed class ArgusDistribution<T> : ContinuousDistribution<T>,
 	/// <inheritdoc />
 	[Pure]
 	public override T ProbabilityDensity(T x)
-		=> T.CreateSaturating(_functions.ProbabilityDensity(double.CreateChecked(x)));
+		=> _functions.ProbabilityDensity(x);
 
 	/// <inheritdoc />
 	[Pure]
 	public override T LogProbabilityDensity(T x)
-		=> T.CreateSaturating(_functions.LogProbabilityDensity(double.CreateChecked(x)));
+		=> _functions.LogProbabilityDensity(x);
 
 	/// <inheritdoc />
 	[Pure]
 	public override T CumulativeDistribution(T x)
-		=> T.CreateSaturating(_functions.CumulativeDistribution(double.CreateChecked(x)));
+		=> _functions.CumulativeDistribution(x);
 
 	/// <inheritdoc />
 	[Pure]
 	public override T LogCumulativeDistribution(T x)
-		=> T.CreateSaturating(_functions.LogCumulativeDistribution(double.CreateChecked(x)));
+		=> _functions.LogCumulativeDistribution(x);
 
 	#endregion
 
@@ -139,8 +139,7 @@ public sealed class ArgusDistribution<T> : ContinuousDistribution<T>,
 	public override T Quantile(T p)
 	{
 		ValidateProbability(p);
-
-		return T.CreateSaturating(_functions.Quantile(double.CreateChecked(p)));
+		return _functions.Quantile(p);
 	}
 
 	#region Reliability
@@ -148,22 +147,22 @@ public sealed class ArgusDistribution<T> : ContinuousDistribution<T>,
 	/// <summary>Calculates P(X &gt; x).</summary>
 	[Pure]
 	public T SurvivalFunction(T x)
-		=> T.CreateSaturating(_functions.SurvivalFunction(double.CreateChecked(x)));
+		=> _functions.SurvivalFunction(x);
 
 	/// <summary>Calculates the natural logarithm of the survival function.</summary>
 	[Pure]
 	public T LogSurvivalFunction(T x)
-		=> T.CreateSaturating(_functions.LogSurvivalFunction(double.CreateChecked(x)));
+		=> _functions.LogSurvivalFunction(x);
 
 	/// <summary>Evaluates the hazard at the specified value.</summary>
 	[Pure]
 	public T HazardFunction(T x)
-		=> T.CreateSaturating(_functions.HazardFunction(double.CreateChecked(x)));
+		=> _functions.HazardFunction(x);
 
 	/// <summary>Calculates the natural logarithm of the hazard function.</summary>
 	[Pure]
 	public T LogHazardFunction(T x)
-		=> T.CreateSaturating(_functions.LogHazardFunction(double.CreateChecked(x)));
+		=> _functions.LogHazardFunction(x);
 
 	/// <summary>Calculates the negative logarithm of the survival probability.</summary>
 	[Pure]
@@ -175,17 +174,17 @@ public sealed class ArgusDistribution<T> : ContinuousDistribution<T>,
 	/// <summary>Calculates the moment about zero of the specified order.</summary>
 	[Pure]
 	public T RawMoment(int order)
-		=> T.CreateSaturating(_functions.RawMoment(order));
+		=> _functions.RawMoment(order);
 
 	/// <summary>Calculates the moment about the mean of the specified order.</summary>
 	[Pure]
 	public T CentralMoment(int order)
-		=> T.CreateSaturating(_functions.CentralMoment(order));
+		=> _functions.CentralMoment(order);
 
 	/// <summary>Calculates the moment of the centered and standardized variable.</summary>
 	[Pure]
 	public T StandardizedMoment(int order)
-		=> T.CreateSaturating(_functions.StandardizedMoment(order));
+		=> _functions.StandardizedMoment(order);
 
 	#region Object Methods
 

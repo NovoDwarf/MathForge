@@ -6,10 +6,11 @@ using MathForge.Random.Abstractions;
 namespace MathForge.Distributions.Univariate.Continuous.Beta;
 
 /// <summary>Generates random samples from the beta distribution on the unit interval.</summary>
-public static class BetaSampler
+public static class BetaSampler<T>
+	where T : IFloatingPointIeee754<T>
 {
 	/// <summary>Draws a sample using the supplied random source.</summary>
-	public static T Sample<T>(IRandom random, T alpha, T beta) where T : IFloatingPointIeee754<T>
+	public static T Sample(IRandom random, T alpha, T beta)
 	{
 		ArgumentNullException.ThrowIfNull(random);
 
@@ -22,11 +23,11 @@ public static class BetaSampler
 		if (alpha == T.One && beta == T.One)
 			return random.NextFloatingPoint<T>();
 
-		return T.CreateSaturating(SampleCore(random, double.CreateChecked(alpha), double.CreateChecked(beta)));
+		return SampleCore(random, alpha, beta);
 	}
 
 	/// <summary>Fills the destination with random samples.</summary>
-	public static void Fill<T>(IRandom random, Span<T> destination, T alpha, T beta) where T : IFloatingPointIeee754<T>
+	public static void Fill(IRandom random, Span<T> destination, T alpha, T beta)
 	{
 		ArgumentNullException.ThrowIfNull(random);
 
@@ -36,35 +37,35 @@ public static class BetaSampler
 		MathArgumentException.ThrowIfNotFinite(beta);
 		MathArgumentException.ThrowIfNegativeOrZero(beta);
 
-		var a = double.CreateChecked(alpha);
-		var b = double.CreateChecked(beta);
+		var a = alpha;
+		var b = beta;
 
-		for (var i = 0; i < destination.Length; i++) 
-			destination[i] = T.CreateSaturating(SampleCore(random, a, b));
+		for (var i = 0; i < destination.Length; i++)
+			destination[i] = SampleCore(random, a, b);
 	}
 
-	private static double SampleCore(IRandom random, double alpha, double beta)
+	private static T SampleCore(IRandom random, T alpha, T beta)
 	{
-		if (alpha == 1.0 && beta == 1.0)
-			return random.NextDouble();
+		if (alpha == T.One && beta == T.One)
+			return random.NextFloatingPoint<T>();
 
-		var logX = GammaSampler.SampleLog(random, alpha);
-		var logY = GammaSampler.SampleLog(random, beta);
+		var logX = GammaSampler<T>.SampleLog(random, alpha);
+		var logY = GammaSampler<T>.SampleLog(random, beta);
 
 		var difference = logX - logY;
 
 		switch (difference)
 		{
-			case double.NaN:
+			case var candidate when T.IsNaN(candidate):
 			{
-				var functions = new BetaFunctions<double>(alpha, beta);
-				return functions.Quantile(random.NextDouble());
+				var functions = new BetaFunctions<T>(alpha, beta);
+				return functions.Quantile(random.NextFloatingPoint<T>());
 			}
-			case >= 0.0: return 1.0 / (1.0 + Math.Exp(-difference));
+			case var candidate when candidate >= T.Zero: return T.One / (T.One + T.Exp(-difference));
 			default:
 			{
-				var exp = Math.Exp(difference);
-				return exp / (1.0 + exp);
+				var exp = T.Exp(difference);
+				return exp / (T.One + exp);
 			}
 		}
 	}

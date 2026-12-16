@@ -1,106 +1,108 @@
+using System.Numerics;
 using MathForge.Intervals;
+using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Distributions.Univariate.Discrete.Benford;
 
-public static partial class BenfordFunctions
+public static partial class BenfordFunctions<TReal>
+	where TReal : IFloatingPointIeee754<TReal>
 {
 	#region Probability Functions
 
 	/// <summary>Evaluates the probability mass at the specified value.</summary>
 	[Pure]
-	public static double ProbabilityMass(int digit, int radix)
+	public static TReal ProbabilityMass(int digit, int radix)
 	{
 		MathArgumentException.ThrowIfLessThan(radix, 2);
 
 		if (digit < 1 || digit >= radix)
-			return 0.0;
+			return TReal.Zero;
 
-		return double.LogP1(1.0 / digit) / Math.Log(radix);
+		return TReal.LogP1(TReal.One / TReal.CreateChecked(digit)) / TReal.Log(TReal.CreateChecked(radix));
 	}
 
 	/// <summary>Calculates the natural logarithm of the probability mass.</summary>
 	[Pure]
-	public static double LogProbabilityMass(int digit, int radix)
+	public static TReal LogProbabilityMass(int digit, int radix)
 	{
 		MathArgumentException.ThrowIfLessThan(radix, 2);
 
 		if (digit < 1 || digit >= radix)
-			return double.NegativeInfinity;
+			return TReal.NegativeInfinity;
 
-		return LogProbabilityMassCore(
-			digit, Math.Log(Math.Log(radix)));
+		return LogProbabilityMassCore(digit, TReal.Log(TReal.Log(TReal.CreateChecked(radix))));
 	}
 
 	/// <summary>Calculates P(X ≤ x).</summary>
 	[Pure]
-	public static double CumulativeDistribution(int digit, int radix)
+	public static TReal CumulativeDistribution(int digit, int radix)
 	{
 		MathArgumentException.ThrowIfLessThan(radix, 2);
 
 		if (digit < 1)
-			return 0.0;
+			return TReal.Zero;
 
 		if (digit >= radix - 1)
-			return 1.0;
+			return TReal.One;
 
-		return double.LogP1(digit) / Math.Log(radix);
+		return TReal.LogP1(TReal.CreateChecked(digit)) / TReal.Log(TReal.CreateChecked(radix));
 	}
 
 	/// <summary>Calculates the natural logarithm of the cumulative distribution.</summary>
 	[Pure]
-	public static double LogCumulativeDistribution(int digit, int radix)
+	public static TReal LogCumulativeDistribution(int digit, int radix)
 	{
 		MathArgumentException.ThrowIfLessThan(radix, 2);
 
 		if (digit < 1)
-			return double.NegativeInfinity;
+			return TReal.NegativeInfinity;
 
 		if (digit >= radix - 1)
-			return 0.0;
+			return TReal.Zero;
 
-		var logRadix = Math.Log(radix);
-		var numerator = double.LogP1(digit);
+		var logRadix = TReal.Log(TReal.CreateChecked(radix));
+		var numerator = TReal.LogP1(TReal.CreateChecked(digit));
 
-		if (numerator <= 0.5 * logRadix)
-			return Math.Log(numerator) - Math.Log(logRadix);
+		if (numerator <= Fractions<TReal>.Half * logRadix)
+			return TReal.Log(numerator) - TReal.Log(logRadix);
 
-		return double.LogP1(-SurvivalFunctionCore(digit, radix, logRadix));
+		return TReal.LogP1(-SurvivalFunctionCore(digit, radix, logRadix));
 	}
 
-	private static double LogProbabilityMassCore(int digit, double logLogRadix) 
-		=> Math.Log(double.LogP1(1.0 / digit)) - logLogRadix;
+	private static TReal LogProbabilityMassCore(int digit, TReal logLogRadix)
+		=> TReal.Log(TReal.LogP1(TReal.One / TReal.CreateChecked(digit))) - logLogRadix;
 
 	#endregion
 
 	/// <summary>Returns the lower quantile at the requested probability.</summary>
 	[Pure]
-	public static int Quantile(double p, int radix)
+	public static int Quantile(TReal p, int radix)
 	{
 		MathArgumentException.ThrowIfLessThan(radix, 2);
 
 		MathArgumentException.ThrowIfNotFinite(p);
-		MathArgumentException.ThrowIfNotInRange(p, Interval.Normalized<double>());
+		MathArgumentException.ThrowIfNotInRange(p, Interval.Normalized<TReal>());
 
-		if (p == 0.0 || radix == 2)
+		if (p == TReal.Zero || radix == 2)
 			return 1;
 
-		if (p == 1.0)
+		if (p == TReal.One)
 			return radix - 1;
 
-		var logRadix = Math.Log(radix);
+		var logRadix = TReal.Log(TReal.CreateChecked(radix));
 		var target = p * logRadix;
 
-		var result = (int)Math.Clamp(Math.Ceiling(double.ExpM1(target)), 1.0, radix - 1.0);
+		var result = int.CreateChecked(TReal.Clamp(TReal.Ceiling(TReal.ExpM1(target)), TReal.One, TReal.CreateChecked(radix) - TReal.One));
 
 		// Correct rounding near integer boundaries.
 
-		while (result > 1 && Math.Log(result) / logRadix >= p)
+		while (result > 1 && TReal.Log(TReal.CreateChecked(result)) / logRadix >= p)
 			result--;
-		
-		while (result < radix - 1 && double.LogP1(result) / logRadix < p) 
+
+		while (result < radix - 1 && TReal.LogP1(TReal.CreateChecked(result)) / logRadix < p)
 			result++;
-		
+
 		return result;
 	}
 
@@ -108,93 +110,93 @@ public static partial class BenfordFunctions
 
 	/// <summary>Calculates P(X &gt; x).</summary>
 	[Pure]
-	public static double SurvivalFunction(int digit, int radix)
+	public static TReal SurvivalFunction(int digit, int radix)
 	{
 		MathArgumentException.ThrowIfLessThan(radix, 2);
 
 		if (digit < 1)
-			return 1.0;
+			return TReal.One;
 
 		if (digit >= radix - 1)
-			return 0.0;
+			return TReal.Zero;
 
-		return SurvivalFunctionCore(digit, radix, Math.Log(radix));
+		return SurvivalFunctionCore(digit, radix, TReal.Log(TReal.CreateChecked(radix)));
 	}
 
 	/// <summary>Calculates the natural logarithm of the survival function.</summary>
 	[Pure]
-	public static double LogSurvivalFunction(int digit, int radix)
+	public static TReal LogSurvivalFunction(int digit, int radix)
 	{
 		MathArgumentException.ThrowIfLessThan(radix, 2);
 
 		if (digit < 1)
-			return 0.0;
+			return TReal.Zero;
 
 		if (digit >= radix - 1)
-			return double.NegativeInfinity;
+			return TReal.NegativeInfinity;
 
-		var logRadix = Math.Log(radix);
-		var cumulative = double.LogP1(digit) / logRadix;
+		var logRadix = TReal.Log(TReal.CreateChecked(radix));
+		var cumulative = TReal.LogP1(TReal.CreateChecked(digit)) / logRadix;
 
-		if (cumulative <= 0.5)
-			return double.LogP1(-cumulative);
+		if (cumulative <= Fractions<TReal>.Half)
+			return TReal.LogP1(-cumulative);
 
-		var relative = (radix - digit - 1.0) / (digit + 1.0);
+		var relative = (TReal.CreateChecked(radix - digit) - TReal.One) / (TReal.CreateChecked(digit) + TReal.One);
 
-		return Math.Log(double.LogP1(relative)) - Math.Log(logRadix);
+		return TReal.Log(TReal.LogP1(relative)) - TReal.Log(logRadix);
 	}
 
 	/// <summary>Evaluates the hazard at the specified value.</summary>
 	[Pure]
-	public static double HazardFunction(int digit, int radix)
+	public static TReal HazardFunction(int digit, int radix)
 	{
 		MathArgumentException.ThrowIfLessThan(radix, 2);
 
 		if (digit < 1)
-			return 0.0;
+			return TReal.Zero;
 
 		if (digit >= radix)
-			return double.NaN;
+			return TReal.NaN;
 
 		if (digit == radix - 1)
-			return 1.0;
+			return TReal.One;
 
-		var numerator = double.LogP1(1.0 / digit);
-		var denominator = double.LogP1((radix - (double)digit) / digit);
+		var numerator = TReal.LogP1(TReal.One / TReal.CreateChecked(digit));
+		var denominator = TReal.LogP1((TReal.CreateChecked(radix) - TReal.CreateChecked(digit)) / TReal.CreateChecked(digit));
 
-		return Math.Min(1.0, numerator / denominator);
+		return TReal.Min(TReal.One, numerator / denominator);
 	}
 
 	/// <summary>Calculates the natural logarithm of the hazard function.</summary>
 	[Pure]
-	public static double LogHazardFunction(int digit, int radix)
+	public static TReal LogHazardFunction(int digit, int radix)
 	{
 		MathArgumentException.ThrowIfLessThan(radix, 2);
 
 		if (digit < 1)
-			return double.NegativeInfinity;
+			return TReal.NegativeInfinity;
 
 		if (digit >= radix)
-			return double.NaN;
+			return TReal.NaN;
 
 		if (digit == radix - 1)
-			return 0.0;
+			return TReal.Zero;
 
-		var numerator = Math.Log(double.LogP1(1.0 / digit));
-		var denominator = Math.Log(double.LogP1((radix - (double)digit) / digit));
+		var numerator = TReal.Log(TReal.LogP1(TReal.One / TReal.CreateChecked(digit)));
+		var denominator = TReal.Log(TReal.LogP1((TReal.CreateChecked(radix) - TReal.CreateChecked(digit)) / TReal.CreateChecked(digit)));
 
-		return Math.Min(0.0, numerator - denominator);
+		return TReal.Min(TReal.Zero, numerator - denominator);
 	}
 
 	/// <summary>Calculates the negative logarithm of the survival probability.</summary>
 	[Pure]
-	public static double CumulativeHazardFunction(int digit, int radix)
+	public static TReal CumulativeHazardFunction(int digit, int radix)
 		=> -LogSurvivalFunction(digit, radix);
 
-	private static double SurvivalFunctionCore(int digit, int radix, double logRadix)
+	private static TReal SurvivalFunctionCore(int digit, int radix, TReal logRadix)
 	{
-		var relative = (radix - digit - 1.0) / (digit + 1.0);
-		return double.LogP1(relative) / logRadix;
+		var relative = (TReal.CreateChecked(radix - digit) - TReal.One) / (TReal.CreateChecked(digit) + TReal.One);
+		return TReal.LogP1(relative) / logRadix;
 	}
 
 	#endregion

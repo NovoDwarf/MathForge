@@ -13,7 +13,7 @@ public static class StandardCauchyFunctions
 
 	/// <summary>Evaluates the probability density.</summary>
 	[Pure]
-	public static T ProbabilityDensity<T>(T x) where T : IFloatingPointIeee754<T> 
+	public static T ProbabilityDensity<T>(T x) where T : IFloatingPointIeee754<T>
 		=> T.Exp(LogProbabilityDensity(x));
 
 	/// <summary>Calculates the natural logarithm of the probability density.</summary>
@@ -23,15 +23,13 @@ public static class StandardCauchyFunctions
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		return -T.Log(T.Pi) - LogQuadraticTerm(T.Log(T.Abs(x)));
+		return -Maths<T>.LnPi - LogQuadraticTerm(T.Log(T.Abs(x)));
 	}
 
 	/// <summary>Calculates P(X ≤ x).</summary>
 	[Pure]
 	public static T CumulativeDistribution<T>(T x) where T : IFloatingPointIeee754<T>
-	{
-		return T.Exp(LogCumulativeDistribution(x));
-	}
+		=> T.Exp(LogCumulativeDistribution(x));
 
 	/// <summary>Calculates the natural logarithm of the cumulative distribution.</summary>
 	[Pure]
@@ -111,7 +109,7 @@ public static class StandardCauchyFunctions
 
 	/// <summary>Calculates the natural logarithm of the survival function.</summary>
 	[Pure]
-	public static T LogSurvivalFunction<T>(T x) where T : IFloatingPointIeee754<T> 
+	public static T LogSurvivalFunction<T>(T x) where T : IFloatingPointIeee754<T>
 		=> LogCumulativeDistribution(-x);
 
 	/// <summary>Evaluates the hazard at the specified value.</summary>
@@ -143,7 +141,7 @@ public static class StandardCauchyFunctions
 
 	/// <summary>Calculates the natural logarithm of the quadratic term.</summary>
 	[Pure]
-	public static T LogQuadraticTerm<T>(T logAbsoluteX) where T : IFloatingPointIeee754<T> 
+	public static T LogQuadraticTerm<T>(T logAbsoluteX) where T : IFloatingPointIeee754<T>
 		=> LogMath.Softplus(Numbers<T>.Two * logAbsoluteX);
 
 	/// <summary>Calculates the natural logarithm of the tail.</summary>
@@ -164,12 +162,12 @@ public static class StandardCauchyFunctions
 		var inverse = T.Exp(-logAbsoluteX);
 
 		if (inverse == T.Zero || !T.IsNormal(inverse))
-			return -logAbsoluteX - T.Log(T.Pi);
+			return -logAbsoluteX - Maths<T>.LnPi;
 
 		var tail = T.AtanPi(inverse);
 
 		if (tail == T.Zero || !T.IsNormal(tail))
-			return -logAbsoluteX - T.Log(T.Pi);
+			return -logAbsoluteX - Maths<T>.LnPi;
 
 		return T.Log(tail);
 	}

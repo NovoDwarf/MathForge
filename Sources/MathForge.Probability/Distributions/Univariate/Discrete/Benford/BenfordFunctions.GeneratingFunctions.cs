@@ -1,151 +1,149 @@
+using System.Numerics;
+using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
 using MathForge.Numerics.Summation;
 
 namespace MathForge.Distributions.Univariate.Discrete.Benford;
 
-public static partial class BenfordFunctions
+public static partial class BenfordFunctions<TReal>
+	where TReal : IFloatingPointIeee754<TReal>
 {
 	/// <summary>Evaluates the expectation of exp(tX).</summary>
 	[Pure]
-	public static double MomentGeneratingFunction(int radix, double t) 
-		=> Math.Exp(LogMomentGeneratingFunction(radix, t));
+	public static TReal MomentGeneratingFunction(int radix, TReal t)
+		=> TReal.Exp(LogMomentGeneratingFunction(radix, t));
 
 	/// <summary>Calculates the natural logarithm of the moment generating function.</summary>
 	[Pure]
-	public static double LogMomentGeneratingFunction(int radix, double t)
+	public static TReal LogMomentGeneratingFunction(int radix, TReal t)
 	{
 		MathArgumentException.ThrowIfLessThan(radix, 2);
 
-		if (double.IsNaN(t))
-			return double.NaN;
+		if (TReal.IsNaN(t))
+			return TReal.NaN;
 
-		if (t == 0.0)
-			return 0.0;
+		if (t == TReal.Zero)
+			return TReal.Zero;
 
-		if (radix == 2 || double.IsInfinity(t))
+		if (radix == 2 || TReal.IsInfinity(t))
 			return t;
 
 		var maximum = radix - 1;
-		var logRadix = Math.Log(radix);
+		var logRadix = TReal.Log(TReal.CreateChecked(radix));
 
 		// Close to zero, evaluate M(t) - 1 directly.
-
-		if (Math.Abs(t) <= 0.125 / maximum)
+		if (TReal.Abs(t) <= Fractions<TReal>.Eighth / TReal.CreateChecked(maximum))
 		{
-			var sum = new CompensatedSum<double>();
+			var sum = new CompensatedSum<TReal>();
 
 			for (var k = 1; k < radix; k++)
 			{
-				var probability = double.LogP1(1.0 / k) / logRadix;
-				sum.Add(probability * double.ExpM1(t * k));
+				var probability = TReal.LogP1(TReal.One / TReal.CreateChecked(k)) / logRadix;
+				sum.Add(probability * TReal.ExpM1(t * TReal.CreateChecked(k)));
 			}
 
-			return double.LogP1(sum.Value);
+			return TReal.LogP1(sum.Value);
 		}
 
 		// Extract the largest exponential factor:
 		//
-		// M(t) = exp(t * endpoint)
-		//        * sum(p_k * exp(t * (k-endpoint))).
+		// M(t) = exp(t * endpoint) * sum(p_k * exp(t * (k-endpoint))).
 
-		var endpoint = t > 0.0 ? maximum : 1;
-
-		var logLogRadix = Math.Log(logRadix);
-		var logSum = double.NegativeInfinity;
+		var endpoint = t > TReal.Zero ? maximum : 1;
+		var logLogRadix = TReal.Log(logRadix);
+		var logSum = TReal.NegativeInfinity;
 
 		for (var k = 1; k < radix; k++)
 		{
-			var term = LogProbabilityMassCore(k, logLogRadix) + t * (k - (double)endpoint);
-
+			var term = LogProbabilityMassCore(k, logLogRadix) + t * (TReal.CreateChecked(k) - TReal.CreateChecked(endpoint));
 			logSum = LogMath.LogAddExp(logSum, term);
 		}
 
-		return t * endpoint + logSum;
+		return t * TReal.CreateChecked(endpoint) + logSum;
 	}
 
 	/// <summary>Evaluates the expectation of z raised to the random count.</summary>
 	[Pure]
-	public static double ProbabilityGeneratingFunction(int radix, double z)
+	public static TReal ProbabilityGeneratingFunction(int radix, TReal z)
 	{
 		MathArgumentException.ThrowIfLessThan(radix, 2);
 
-		if (double.IsNaN(z))
-			return double.NaN;
+		if (TReal.IsNaN(z))
+			return TReal.NaN;
 
 		if (radix == 2)
 			return z;
 
-		if (z == 0.0)
-			return 0.0;
+		if (z == TReal.Zero)
+			return TReal.Zero;
 
-		if (z == 1.0)
-			return 1.0;
+		if (z == TReal.One)
+			return TReal.One;
 
-		if (double.IsPositiveInfinity(z))
-			return double.PositiveInfinity;
+		if (TReal.IsPositiveInfinity(z))
+			return TReal.PositiveInfinity;
 
 		var maximum = radix - 1;
 
-		if (double.IsNegativeInfinity(z))
-			return (maximum & 1) == 0 ? double.PositiveInfinity : double.NegativeInfinity;
-		
-		if (z > 0.0)
-			return Math.Exp(LogProbabilityGeneratingFunction(radix, z));
+		if (TReal.IsNegativeInfinity(z))
+			return (maximum & 1) == 0 ? TReal.PositiveInfinity : TReal.NegativeInfinity;
+
+		if (z > TReal.Zero)
+			return TReal.Exp(LogProbabilityGeneratingFunction(radix, z));
 
 		// For negative arguments, separate positive
 		// and negative terms in logarithmic space.
 
-		var logAbsolute = Math.Log(-z);
-		var logLogRadix = Math.Log(Math.Log(radix));
+		var logAbsolute = TReal.Log(-z);
+		var logLogRadix = TReal.Log(TReal.Log(TReal.CreateChecked(radix)));
 
-		var endpoint = logAbsolute > 0.0
+		var endpoint = logAbsolute > TReal.Zero
 			? maximum
 			: 1;
 
-		var positive = double.NegativeInfinity;
-		var negative = double.NegativeInfinity;
+		var positive = TReal.NegativeInfinity;
+		var negative = TReal.NegativeInfinity;
 
 		for (var k = 1; k < radix; k++)
 		{
-			var term = LogProbabilityMassCore(k, logLogRadix) + (k - (double)endpoint) * logAbsolute;
+			var term = LogProbabilityMassCore(k, logLogRadix) + (TReal.CreateChecked(k) - TReal.CreateChecked(endpoint)) * logAbsolute;
 
 			if ((k & 1) == 0)
 				positive = LogMath.LogAddExp(positive, term);
-			
 			else
 				negative = LogMath.LogAddExp(negative, term);
 		}
 
 		var (sign, logMagnitude) = EvaluateLogSignedDifference(positive, negative);
 
-		if (sign == 0.0)
-			return 0.0;
+		if (sign == TReal.Zero)
+			return TReal.Zero;
 
-		return sign * Math.Exp(logMagnitude + endpoint * logAbsolute);
+		return sign * TReal.Exp(logMagnitude + TReal.CreateChecked(endpoint) * logAbsolute);
 	}
 
 	/// <summary>Calculates the natural logarithm of the probability generating function.</summary>
 	[Pure]
-	public static double LogProbabilityGeneratingFunction(int radix, double z)
+	public static TReal LogProbabilityGeneratingFunction(int radix, TReal z)
 	{
 		MathArgumentException.ThrowIfLessThan(radix, 2);
 
-		if (double.IsNaN(z))
-			return double.NaN;
+		if (TReal.IsNaN(z))
+			return TReal.NaN;
 
-		if (z == 0.0)
-			return double.NegativeInfinity;
+		if (z == TReal.Zero)
+			return TReal.NegativeInfinity;
 
-		if (z == 1.0)
-			return 0.0;
+		if (z == TReal.One)
+			return TReal.Zero;
 
-		if (z < 0.0)
-			return Math.Log(ProbabilityGeneratingFunction(radix, z));
-		
-		var logarithm = z >= 0.5 && z <= 1.5
-			? double.LogP1(z - 1.0)
-			: Math.Log(z);
+		if (z < TReal.Zero)
+			return TReal.Log(ProbabilityGeneratingFunction(radix, z));
+
+		var logarithm = z >= Fractions<TReal>.Half && z <= Fractions<TReal>.ThreeHalves
+			? TReal.LogP1(z - TReal.One)
+			: TReal.Log(z);
 
 		return LogMomentGeneratingFunction(radix, logarithm);
 	}

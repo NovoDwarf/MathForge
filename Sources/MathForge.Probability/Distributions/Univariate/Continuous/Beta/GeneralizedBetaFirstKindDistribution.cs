@@ -1,7 +1,7 @@
 ﻿using System.Numerics;
 using MathForge.Characteristics.Entropy;
-using MathForge.Characteristics.Modality;
 using MathForge.Characteristics.Modality.Sets;
+using MathForge.Characteristics.Modality;
 using MathForge.Characteristics.Moments;
 using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
@@ -29,9 +29,9 @@ public sealed class GeneralizedBetaFirstKindDistribution<T> : ContinuousDistribu
 	where T : IFloatingPointIeee754<T>
 {
 	private static readonly T Two = Numbers<T>.Two;
-	
+
 	private readonly GeneralizedBetaFirstKindFunctions<T> _functions;
-	
+
 	/// <summary>Initializes the default parameters.</summary>
 	public GeneralizedBetaFirstKindDistribution() : this(Two, Two, T.One, T.One) { }
 
@@ -56,12 +56,12 @@ public sealed class GeneralizedBetaFirstKindDistribution<T> : ContinuousDistribu
 		Scale = scale;
 
 		_functions = new GeneralizedBetaFirstKindFunctions<T>(alpha, beta, p, scale);
-		Moments = _functions.Moments.ConvertTo<T>();
+		Moments = _functions.Moments;
 
 		Support = Interval.Closed(T.Zero, Scale);
 		ModalSet = CalculateModalSet();
 	}
-	
+
 	/// <summary>The first shape parameter.</summary>
 	public T Alpha { get; }
 
@@ -73,7 +73,7 @@ public sealed class GeneralizedBetaFirstKindDistribution<T> : ContinuousDistribu
 
 	/// <summary>The scale parameter.</summary>
 	public T Scale { get; }
-	
+
 	#region Classification
 
 	/// <summary>Whether the parameters give a beta distribution.</summary>
@@ -113,13 +113,13 @@ public sealed class GeneralizedBetaFirstKindDistribution<T> : ContinuousDistribu
 	public T Mean => Moments.Mean;
 
 	/// <inheritdoc />
-	public override T Median => T.CreateSaturating(_functions.Median);
+	public override T Median => _functions.Median;
 
 	/// <summary>The second central moment.</summary>
 	public T Variance => Moments.Variance;
 
 	/// <summary>The square root of the variance.</summary>
-	public T StandardDeviation => T.CreateSaturating(_functions.StandardDeviation);
+	public T StandardDeviation => _functions.StandardDeviation;
 
 	/// <summary>The third standardized moment.</summary>
 	public T Skewness => Moments.Skewness;
@@ -131,7 +131,7 @@ public sealed class GeneralizedBetaFirstKindDistribution<T> : ContinuousDistribu
 	public T Kurtosis => Moments.Kurtosis;
 
 	/// <summary>The differential entropy.</summary>
-	public T DifferentialEntropy => T.CreateSaturating(_functions.DifferentialEntropy);
+	public T DifferentialEntropy => _functions.DifferentialEntropy;
 
 	/// <summary>The mean, variance, skewness and excess kurtosis.</summary>
 	public UnivariateMoments<T> Moments { get; }
@@ -145,7 +145,7 @@ public sealed class GeneralizedBetaFirstKindDistribution<T> : ContinuousDistribu
 	public override T Sample(IRandom random)
 	{
 		ArgumentNullException.ThrowIfNull(random);
-		return IsUniform ? Scale * random.NextFloatingPoint<T>() : GeneralizedBetaFirstKindSampler.Sample(random, Alpha, Beta, P, Scale);
+		return IsUniform ? Scale * random.NextFloatingPoint<T>() : GeneralizedBetaFirstKindSampler<T>.Sample(random, Alpha, Beta, P, Scale);
 	}
 
 	#region Probability Functions
@@ -153,22 +153,22 @@ public sealed class GeneralizedBetaFirstKindDistribution<T> : ContinuousDistribu
 	/// <inheritdoc />
 	[Pure]
 	public override T ProbabilityDensity(T x)
-		=> T.CreateSaturating(_functions.ProbabilityDensity(x));
+		=> _functions.ProbabilityDensity(x);
 
 	/// <inheritdoc />
 	[Pure]
 	public override T LogProbabilityDensity(T x)
-		=> T.CreateSaturating(_functions.LogProbabilityDensity(x));
+		=> _functions.LogProbabilityDensity(x);
 
 	/// <inheritdoc />
 	[Pure]
 	public override T CumulativeDistribution(T x)
-		=> T.CreateSaturating(_functions.CumulativeDistribution(x));
+		=> _functions.CumulativeDistribution(x);
 
 	/// <inheritdoc />
 	[Pure]
 	public override T LogCumulativeDistribution(T x)
-		=> T.CreateSaturating(_functions.LogCumulativeDistribution(x));
+		=> _functions.LogCumulativeDistribution(x);
 
 	#endregion
 
@@ -187,7 +187,7 @@ public sealed class GeneralizedBetaFirstKindDistribution<T> : ContinuousDistribu
 		if (IsUniform)
 			return Scale * p;
 
-		return T.CreateSaturating(_functions.Quantile(p));
+		return _functions.Quantile(p);
 	}
 
 	#region Reliability
@@ -195,22 +195,22 @@ public sealed class GeneralizedBetaFirstKindDistribution<T> : ContinuousDistribu
 	/// <summary>Calculates P(X &gt; x).</summary>
 	[Pure]
 	public T SurvivalFunction(T x)
-		=> T.CreateSaturating(_functions.SurvivalFunction(x));
+		=> _functions.SurvivalFunction(x);
 
 	/// <summary>Calculates the natural logarithm of the survival function.</summary>
 	[Pure]
 	public T LogSurvivalFunction(T x)
-		=> T.CreateSaturating(_functions.LogSurvivalFunction(x));
+		=> _functions.LogSurvivalFunction(x);
 
 	/// <summary>Evaluates the hazard at the specified value.</summary>
 	[Pure]
 	public T HazardFunction(T x)
-		=> T.CreateSaturating(_functions.HazardFunction(x));
+		=> _functions.HazardFunction(x);
 
 	/// <summary>Calculates the natural logarithm of the hazard function.</summary>
 	[Pure]
 	public T LogHazardFunction(T x)
-		=> T.CreateSaturating(_functions.LogHazardFunction(x));
+		=> _functions.LogHazardFunction(x);
 
 	/// <summary>Calculates the negative logarithm of the survival probability.</summary>
 	[Pure]
@@ -224,7 +224,7 @@ public sealed class GeneralizedBetaFirstKindDistribution<T> : ContinuousDistribu
 	/// <summary>Calculates the moment about zero of the specified order.</summary>
 	[Pure]
 	public T RawMoment(int order)
-		=> T.CreateSaturating(_functions.RawMoment(order));
+		=> _functions.RawMoment(order);
 
 	/// <summary>Calculates the natural logarithm of the raw moment.</summary>
 	[Pure]
@@ -236,12 +236,12 @@ public sealed class GeneralizedBetaFirstKindDistribution<T> : ContinuousDistribu
 	/// <summary>Calculates the moment about the mean of the specified order.</summary>
 	[Pure]
 	public T CentralMoment(int order)
-		=> T.CreateSaturating(_functions.CentralMoment(order));
+		=> _functions.CentralMoment(order);
 
 	/// <summary>Calculates the moment of the centered and standardized variable.</summary>
 	[Pure]
 	public T StandardizedMoment(int order)
-		=> T.CreateSaturating(_functions.StandardizedMoment(order));
+		=> _functions.StandardizedMoment(order);
 
 	private IModalSet<T> CalculateModalSet()
 	{
@@ -250,10 +250,10 @@ public sealed class GeneralizedBetaFirstKindDistribution<T> : ContinuousDistribu
 
 		return _functions.AlphaP switch
 		{
-			< 1.0 when Beta < T.One => new FiniteModalSet<T>([Minimum, Maximum]),
-			<= 1.0 when Beta >= T.One => new SingletonModalSet<T>(Minimum),
-			>= 1.0 when Beta <= T.One => new SingletonModalSet<T>(Maximum),
-			_ => new SingletonModalSet<T>(T.CreateSaturating(_functions.InteriorMode))
+			var product when product < T.One && Beta < T.One => new FiniteModalSet<T>([Minimum, Maximum]),
+			var product when product <= T.One && Beta >= T.One => new SingletonModalSet<T>(Minimum),
+			var product when product >= T.One && Beta <= T.One => new SingletonModalSet<T>(Maximum),
+			_ => new SingletonModalSet<T>(_functions.InteriorMode)
 		};
 	}
 

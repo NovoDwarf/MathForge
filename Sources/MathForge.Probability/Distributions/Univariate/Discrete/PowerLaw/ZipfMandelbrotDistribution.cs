@@ -1,4 +1,3 @@
-using MathForge.Numerics.Exceptions;
 using System.Numerics;
 using MathForge.Characteristics.Entropy;
 using MathForge.Characteristics.GeneratingFunctions;
@@ -8,6 +7,7 @@ using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
 using MathForge.Intervals;
+using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 
 namespace MathForge.Distributions.Univariate.Discrete.PowerLaw;
@@ -16,8 +16,7 @@ namespace MathForge.Distributions.Univariate.Discrete.PowerLaw;
 /// <typeparam name="TInteger">The integer type representing outcomes.</typeparam>
 /// <typeparam name="TReal">The floating-point type for probabilities and characteristics.</typeparam>
 [Categories("Distributions", "Univariate", "Discrete", "Finite")]
-public sealed class ZipfMandelbrotDistribution<TInteger, TReal> :
-	DiscreteDistribution<TInteger, TReal>,
+public sealed class ZipfMandelbrotDistribution<TInteger, TReal> : DiscreteDistribution<TInteger, TReal>,
 	IUnivariateMoments<TReal>,
 	IDiscreteIntervalSupport<TInteger>,
 	IMode<TInteger>,
@@ -29,8 +28,8 @@ public sealed class ZipfMandelbrotDistribution<TInteger, TReal> :
 	where TInteger : IBinaryInteger<TInteger>
 	where TReal : IFloatingPointIeee754<TReal>
 {
-	private readonly ZipfMandelbrotFunctions _functions;
-	private readonly ZipfMandelbrotSampler _sampler;
+	private readonly ZipfMandelbrotFunctions<TReal> _functions;
+	private readonly ZipfMandelbrotSampler<TReal> _sampler;
 
 	/// <summary>Initializes the default parameters.</summary>
 	public ZipfMandelbrotDistribution() : this(TInteger.CreateChecked(10), TReal.One, TReal.Zero) { }
@@ -50,10 +49,10 @@ public sealed class ZipfMandelbrotDistribution<TInteger, TReal> :
 		S = s;
 		Q = q;
 
-		_functions = new ZipfMandelbrotFunctions(int.CreateChecked(n), double.CreateChecked(s), double.CreateChecked(q));
-		_sampler = new ZipfMandelbrotSampler(_functions);
+		_functions = new ZipfMandelbrotFunctions<TReal>(int.CreateChecked(n), s, q);
+		_sampler = new ZipfMandelbrotSampler<TReal>(_functions);
 	}
-	
+
 	/// <summary>The largest rank.</summary>
 	public TInteger N { get; }
 
@@ -64,8 +63,8 @@ public sealed class ZipfMandelbrotDistribution<TInteger, TReal> :
 	public TReal Q { get; }
 
 	/// <summary>The natural logarithm of the normalizing factor.</summary>
-	public TReal LogNormalization => TReal.CreateSaturating(_functions.LogNormalization);
-	
+	public TReal LogNormalization => _functions.LogNormalization;
+
 	#region Classification
 
 	/// <summary>Whether all probability is concentrated at one value.</summary>
@@ -100,36 +99,36 @@ public sealed class ZipfMandelbrotDistribution<TInteger, TReal> :
 
 	/// <summary>The normalizing factor.</summary>
 	public TReal Normalization =>
-		TReal.CreateSaturating(Math.Exp(_functions.LogNormalization));
+		TReal.Exp(_functions.LogNormalization);
 
 	/// <summary>The expected value.</summary>
 	public TReal Mean =>
-		TReal.CreateSaturating(_functions.Moments.Mean);
+		_functions.Moments.Mean;
 
 	/// <summary>The second central moment.</summary>
 	public TReal Variance =>
-		TReal.CreateSaturating(_functions.Moments.Variance);
+		_functions.Moments.Variance;
 
 	/// <summary>The square root of the variance.</summary>
 	public TReal StandardDeviation =>
-		TReal.CreateSaturating(Math.Sqrt(_functions.Moments.Variance));
+		TReal.Sqrt(_functions.Moments.Variance);
 
 	/// <summary>The third standardized moment.</summary>
 	public TReal Skewness =>
-		TReal.CreateSaturating(_functions.Moments.Skewness);
+		_functions.Moments.Skewness;
 
 	/// <summary>The fourth standardized moment minus three.</summary>
 	public TReal ExcessKurtosis =>
-		TReal.CreateSaturating(_functions.Moments.ExcessKurtosis);
+		_functions.Moments.ExcessKurtosis;
 
 	/// <summary>The Shannon entropy.</summary>
 	public TReal Entropy =>
-		TReal.CreateSaturating(_functions.Entropy);
+		_functions.Entropy;
 
 	#endregion
 
 	/// <inheritdoc />
-	public override TInteger Sample(IRandom random) 
+	public override TInteger Sample(IRandom random)
 		=> _sampler.Sample<TInteger>(random);
 
 	#region Probability Functions
@@ -141,7 +140,7 @@ public sealed class ZipfMandelbrotDistribution<TInteger, TReal> :
 		if (x < Minimum || x > Maximum)
 			return TReal.Zero;
 
-		return TReal.CreateSaturating(_functions.ProbabilityMass(int.CreateChecked(x)));
+		return _functions.ProbabilityMass(int.CreateChecked(x));
 	}
 
 	/// <inheritdoc />
@@ -151,7 +150,7 @@ public sealed class ZipfMandelbrotDistribution<TInteger, TReal> :
 		if (x < Minimum || x > Maximum)
 			return TReal.NegativeInfinity;
 
-		return TReal.CreateSaturating(_functions.LogProbabilityMass(int.CreateChecked(x)));
+		return _functions.LogProbabilityMass(int.CreateChecked(x));
 	}
 
 	/// <inheritdoc />
@@ -164,7 +163,7 @@ public sealed class ZipfMandelbrotDistribution<TInteger, TReal> :
 		if (x >= Maximum)
 			return TReal.One;
 
-		return TReal.CreateSaturating(_functions.CumulativeDistribution(int.CreateChecked(x)));
+		return _functions.CumulativeDistribution(int.CreateChecked(x));
 	}
 
 	/// <inheritdoc />
@@ -177,7 +176,7 @@ public sealed class ZipfMandelbrotDistribution<TInteger, TReal> :
 		if (x >= Maximum)
 			return TReal.Zero;
 
-		return TReal.CreateSaturating(_functions.LogCumulativeDistribution(int.CreateChecked(x)));
+		return _functions.LogCumulativeDistribution(int.CreateChecked(x));
 	}
 
 	#endregion
@@ -187,8 +186,7 @@ public sealed class ZipfMandelbrotDistribution<TInteger, TReal> :
 	public override TInteger Quantile(TReal p)
 	{
 		ValidateProbability(p);
-
-		return TInteger.CreateChecked(_functions.Quantile(double.CreateChecked(p)));
+		return TInteger.CreateChecked(_functions.Quantile(p));
 	}
 
 	#region Reliability
@@ -203,7 +201,7 @@ public sealed class ZipfMandelbrotDistribution<TInteger, TReal> :
 		if (x >= Maximum)
 			return TReal.Zero;
 
-		return TReal.CreateSaturating(_functions.SurvivalFunction(int.CreateChecked(x)));
+		return _functions.SurvivalFunction(int.CreateChecked(x));
 	}
 
 	/// <summary>Calculates the natural logarithm of the survival function.</summary>
@@ -216,7 +214,7 @@ public sealed class ZipfMandelbrotDistribution<TInteger, TReal> :
 		if (x >= Maximum)
 			return TReal.NegativeInfinity;
 
-		return TReal.CreateSaturating(_functions.LogSurvivalFunction(int.CreateChecked(x)));
+		return _functions.LogSurvivalFunction(int.CreateChecked(x));
 	}
 
 	/// <summary>Evaluates the hazard at the specified value.</summary>
@@ -226,32 +224,32 @@ public sealed class ZipfMandelbrotDistribution<TInteger, TReal> :
 		if (x < Minimum || x > Maximum)
 			return TReal.NaN;
 
-		return TReal.CreateSaturating(_functions.HazardFunction(int.CreateChecked(x)));
+		return _functions.HazardFunction(int.CreateChecked(x));
 	}
 
 	#endregion
 
 	/// <summary>Calculates the moment about zero of the specified order.</summary>
 	[Pure]
-	public TReal RawMoment(int order) 
-		=> TReal.CreateSaturating(_functions.RawMoment(order));
+	public TReal RawMoment(int order)
+		=> _functions.RawMoment(order);
 
 	#region Generating Functions
 
 	/// <summary>Evaluates the expectation of z raised to the random count.</summary>
 	[Pure]
-	public TReal ProbabilityGeneratingFunction(TReal z) 
-		=> TReal.CreateSaturating(_functions.ProbabilityGeneratingFunction(double.CreateChecked(z)));
+	public TReal ProbabilityGeneratingFunction(TReal z)
+		=> _functions.ProbabilityGeneratingFunction(z);
 
 	/// <summary>Evaluates the expectation of exp(tX).</summary>
 	[Pure]
 	public TReal MomentGeneratingFunction(TReal t)
-		=> TReal.CreateSaturating(_functions.MomentGeneratingFunction(double.CreateChecked(t)));
+		=> _functions.MomentGeneratingFunction(t);
 
 	/// <summary>Calculates the natural logarithm of the moment generating function.</summary>
 	[Pure]
 	public TReal LogMomentGeneratingFunction(TReal t)
-		=> TReal.CreateSaturating(_functions.LogMomentGeneratingFunction(double.CreateChecked(t)));
+		=> _functions.LogMomentGeneratingFunction(t);
 
 	#endregion
 

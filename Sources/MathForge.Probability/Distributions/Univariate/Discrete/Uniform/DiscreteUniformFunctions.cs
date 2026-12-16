@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics.Constants;
 using MathForge.Numerics.Integers;
 
 namespace MathForge.Distributions.Univariate.Discrete.Uniform;
@@ -12,8 +13,8 @@ internal sealed class DiscreteUniformFunctions<TInteger, TReal>
 {
 	private readonly BigInteger _minimum;
 	private readonly BigInteger _maximum;
-	private readonly double _logSize;
-	
+	private readonly TReal _logSize;
+
 	/// <summary>Initializes the discrete uniform functions.</summary>
 	public DiscreteUniformFunctions(TInteger minimum, TInteger maximum)
 	{
@@ -23,7 +24,7 @@ internal sealed class DiscreteUniformFunctions<TInteger, TReal>
 		_minimum = BigInteger.CreateChecked(minimum);
 		_maximum = BigInteger.CreateChecked(maximum);
 		Size = _maximum - _minimum + BigInteger.One;
-		_logSize = BigInteger.Log(Size);
+		_logSize = IntegerRatio.Log<TReal>(Size, BigInteger.One);
 	}
 
 	/// <summary>The size.</summary>
@@ -65,9 +66,9 @@ internal sealed class DiscreteUniformFunctions<TInteger, TReal>
 			if (IsDegenerate)
 				return TReal.Zero;
 
-			var logVariance = BigInteger.Log(Range) + BigInteger.Log(Size + BigInteger.One) - Math.Log(12.0);
+			var logVariance = IntegerRatio.Log<TReal>(Range, BigInteger.One) + IntegerRatio.Log<TReal>(Size + BigInteger.One, BigInteger.One) - TReal.Log(Numbers<TReal>.Twelve);
 
-			return TReal.CreateSaturating(Math.Exp(0.5 * logVariance));
+			return TReal.Exp(Fractions<TReal>.Half * logVariance);
 		}
 	}
 
@@ -91,7 +92,7 @@ internal sealed class DiscreteUniformFunctions<TInteger, TReal>
 	}
 
 	/// <summary>The Shannon entropy.</summary>
-	public TReal Entropy => TReal.CreateSaturating(_logSize);
+	public TReal Entropy => _logSize;
 
 	#endregion
 
@@ -114,7 +115,7 @@ internal sealed class DiscreteUniformFunctions<TInteger, TReal>
 		if (x < Minimum || x > Maximum)
 			return TReal.NegativeInfinity;
 
-		return TReal.CreateSaturating(-_logSize);
+		return -_logSize;
 	}
 
 	/// <summary>Calculates P(X ≤ x).</summary>
@@ -144,7 +145,7 @@ internal sealed class DiscreteUniformFunctions<TInteger, TReal>
 
 		var count = BigInteger.CreateChecked(x) - _minimum + BigInteger.One;
 
-		return TReal.CreateSaturating(IntegerRatio.Log(count, Size));
+		return IntegerRatio.Log<TReal>(count, Size);
 	}
 
 	#endregion
@@ -193,7 +194,7 @@ internal sealed class DiscreteUniformFunctions<TInteger, TReal>
 
 		var count = _maximum - BigInteger.CreateChecked(x);
 
-		return TReal.CreateSaturating(IntegerRatio.Log(count, Size));
+		return IntegerRatio.Log<TReal>(count, Size);
 	}
 
 	/// <summary>Evaluates the hazard at the specified value.</summary>

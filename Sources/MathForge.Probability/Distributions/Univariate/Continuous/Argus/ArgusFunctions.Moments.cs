@@ -1,24 +1,26 @@
+using System.Numerics;
 using MathForge.Characteristics.Moments;
+using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Integers;
 using MathForge.Numerics.Logarithmic;
 
 namespace MathForge.Distributions.Univariate.Continuous.Argus;
 
-public sealed partial class ArgusFunctions
+public sealed partial class ArgusFunctions<T> where T : IFloatingPointIeee754<T>
 {
 	#region Moments
 
 	/// <summary>Calculates the mean, variance, skewness and excess kurtosis.</summary>
 	[Pure]
-	public UnivariateMoments<double> CalculateMoments()
+	public UnivariateMoments<T> CalculateMoments()
 		=> _moments;
 
-	private UnivariateMoments<double> CalculateMomentsCore()
+	private UnivariateMoments<T> CalculateMomentsCore()
 	{
 		var ratioSquared = _ratio * _ratio;
 
-		var mean = Scale * Math.FusedMultiplyAdd(-ratioSquared, _meanDeficit, 1.0);
+		var mean = Scale * T.FusedMultiplyAdd(-ratioSquared, _meanDeficit, T.One);
 		var variance = MomentMath.Variance(StandardDeviation);
 
 		var mu3 = DeficitCentralMoment(3);
@@ -27,40 +29,40 @@ public sealed partial class ArgusFunctions
 		var skewness = MomentMath.Skewness(-mu3, _deficitVariance);
 		var excessKurtosis = MomentMath.ExcessKurtosis(mu4, _deficitVariance);
 
-		return new UnivariateMoments<double>(mean, variance, skewness, excessKurtosis);
+		return new UnivariateMoments<T>(mean, variance, skewness, excessKurtosis);
 	}
 
 	#endregion
 
 	/// <summary>Calculates the moment about zero of the specified order.</summary>
 	[Pure]
-	public double RawMoment(int order)
+	public T RawMoment(int order)
 	{
 		MathArgumentException.ThrowIfNegative(order);
 
 		switch (order)
 		{
-			case 0: return 1.0;
+			case 0: return T.One;
 			case 1: return _moments.Mean;
 		}
 
 		var normalized = Expectation(t => IntegerPower.Calculate(NormalizedValue(t), order));
 
-		return LogMath.Scale(normalized, order * _logScale);
+		return LogMath.Scale(normalized, T.CreateChecked(order) * _logScale);
 	}
 
 	#region Central Moments
 
 	/// <summary>Calculates the moment about the mean of the specified order.</summary>
 	[Pure]
-	public double CentralMoment(int order)
+	public T CentralMoment(int order)
 	{
 		MathArgumentException.ThrowIfNegative(order);
 
 		switch (order)
 		{
-			case 0: return 1.0;
-			case 1: return 0.0;
+			case 0: return T.One;
+			case 1: return T.Zero;
 			case 2: return _moments.Variance;
 		}
 
@@ -69,10 +71,10 @@ public sealed partial class ArgusFunctions
 		if ((order & 1) != 0)
 			moment = -moment;
 
-		return MomentMath.LogScaleCentralMoment(moment, _logScale + 2.0 * _logRatio, order);
+		return MomentMath.LogScaleCentralMoment(moment, _logScale + Numbers<T>.Two * _logRatio, order);
 	}
 
-	private double DeficitCentralMoment(int order)
+	private T DeficitCentralMoment(int order)
 	{
 		return Expectation(t =>
 		{
@@ -85,15 +87,15 @@ public sealed partial class ArgusFunctions
 
 	/// <summary>Calculates the moment of the centered and standardized variable.</summary>
 	[Pure]
-	public double StandardizedMoment(int order)
+	public T StandardizedMoment(int order)
 	{
 		MathArgumentException.ThrowIfNegative(order);
 
 		return order switch
 		{
-			0 => 1.0,
-			1 => 0.0,
-			2 => 1.0,
+			0 => T.One,
+			1 => T.Zero,
+			2 => T.One,
 			3 => _moments.Skewness,
 			4 => MomentMath.FromExcessKurtosis(_moments.Kurtosis),
 			_ => Expectation(t =>

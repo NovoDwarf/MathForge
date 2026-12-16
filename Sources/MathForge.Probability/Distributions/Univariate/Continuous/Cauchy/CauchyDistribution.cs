@@ -1,7 +1,7 @@
 ﻿using System.Numerics;
 using MathForge.Characteristics.Entropy;
-using MathForge.Characteristics.Modality;
 using MathForge.Characteristics.Modality.Sets;
+using MathForge.Characteristics.Modality;
 using MathForge.Characteristics.Moments;
 using MathForge.Characteristics.Reliability;
 using MathForge.Core.Attributes;
@@ -26,7 +26,7 @@ public sealed class CauchyDistribution<T> : ContinuousDistribution<T>,
 	private static readonly T Half = Fractions<T>.Half;
 	private static readonly T Two = Numbers<T>.Two;
 	private static readonly T Four = Numbers<T>.Four;
-	private static readonly T LogPi = T.Log(T.Pi);
+	private static readonly T LogPi = Maths<T>.LnPi;
 	private static readonly T LogFourPi = T.Log(Four * T.Pi);
 
 	private readonly T _logScale;
@@ -49,13 +49,13 @@ public sealed class CauchyDistribution<T> : ContinuousDistribution<T>,
 
 		ModalSet = new SingletonModalSet<T>(location);
 	}
-	
+
 	/// <summary>The location parameter.</summary>
 	public T Location { get; }
 
 	/// <summary>The scale parameter.</summary>
 	public T Scale { get; }
-	
+
 	#region Classification
 
 	/// <summary>Whether the parameters give the standard form of the law.</summary>
@@ -188,7 +188,6 @@ public sealed class CauchyDistribution<T> : ContinuousDistribution<T>,
 	public override T Quantile(T p)
 	{
 		ValidateProbability(p);
-
 		return StandardCauchyFunctions.Quantile(p, Location, Scale);
 	}
 
@@ -197,9 +196,7 @@ public sealed class CauchyDistribution<T> : ContinuousDistribution<T>,
 	/// <summary>Calculates P(X &gt; x).</summary>
 	[Pure]
 	public T SurvivalFunction(T x)
-	{
-		return T.Exp(LogSurvivalFunction(x));
-	}
+		=> T.Exp(LogSurvivalFunction(x));
 
 	/// <summary>Calculates the natural logarithm of the survival function.</summary>
 	[Pure]
@@ -263,7 +260,7 @@ public sealed class CauchyDistribution<T> : ContinuousDistribution<T>,
 
 	/// <summary>Maps a standardized value back to the original coordinates.</summary>
 	[Pure]
-	public T Destandardize(T z) 
+	public T Destandardize(T z)
 		=> T.FusedMultiplyAdd(Scale, z, Location);
 
 	#endregion

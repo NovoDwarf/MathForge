@@ -5,10 +5,10 @@ using MathForge.Random.Abstractions;
 namespace MathForge.Distributions.Univariate.Continuous.Beta;
 
 /// <summary>Generates random samples from the generalized beta distribution of the first kind.</summary>
-internal static class GeneralizedBetaFirstKindSampler
+internal static class GeneralizedBetaFirstKindSampler<T> where T : IFloatingPointIeee754<T>
 {
 	/// <summary>Draws a sample using the supplied random source.</summary>
-	public static T Sample<T>(IRandom random, T alpha, T beta, T p, T scale) where T : IFloatingPointIeee754<T>
+	public static T Sample(IRandom random, T alpha, T beta, T p, T scale)
 	{
 		ArgumentNullException.ThrowIfNull(random);
 
@@ -24,17 +24,12 @@ internal static class GeneralizedBetaFirstKindSampler
 		MathArgumentException.ThrowIfNotFinite(scale);
 		MathArgumentException.ThrowIfNegativeOrZero(scale);
 
-		var doubleAlpha = double.CreateChecked(alpha);
-		var doubleBeta = double.CreateChecked(beta);
-		var doubleP = double.CreateChecked(p);
-		var doubleScale = double.CreateChecked(scale);
-
-		if (doubleAlpha * doubleP == 1.0 && doubleBeta == 1.0)
+		if (alpha * p == T.One && beta == T.One)
 			return scale * random.NextFloatingPoint<T>();
 
-		var value = BetaSampler.Sample(random, doubleAlpha, doubleBeta);
-		var result = GeneralizedBetaFirstKindFunctions<double>.TransformBeta(value, doubleP, doubleScale);
+		var value = BetaSampler<T>.Sample(random, alpha, beta);
+		var result = GeneralizedBetaFirstKindFunctions<T>.TransformBeta(value, p, scale);
 
-		return T.CreateSaturating(result);
+		return result;
 	}
 }

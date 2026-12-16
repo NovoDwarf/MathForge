@@ -1,124 +1,150 @@
+using System.Numerics;
 using MathForge.Distributions.Univariate.Discrete.Categorical;
+using MathForge.Numerics.Constants;
+using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Summation;
 using MathForge.Random.Abstractions;
 
 namespace MathForge.Numerics.Tables;
 
-public sealed class CategoricalTable
+/// <summary>Stores normalized category probabilities and both cumulative tails.</summary>
+public sealed class CategoricalTable<T> where T : IFloatingPointIeee754<T>
 {
-	private readonly double[] _probabilities;
-	private readonly double[] _cumulative;
-	private readonly double[] _survival;
+	private readonly T[] _probabilities;
+	private readonly T[] _cumulative;
+	private readonly T[] _survival;
 
-	public CategoricalTable(ReadOnlySpan<double> weights)
+	/// <summary>Builds the table from nonnegative weights.</summary>
+	public CategoricalTable(ReadOnlySpan<T> weights)
 	{
-		_probabilities = ProbabilityWeights.Normalize<double>(weights);
+		_probabilities = ProbabilityWeights.Normalize<T>(weights);
 
-		Minimum = Array.FindIndex(_probabilities, static p => p > 0.0);
-		Maximum = Array.FindLastIndex(_probabilities, static p => p > 0.0);
+		Minimum = Array.FindIndex(_probabilities, static p => p > T.Zero);
+		Maximum = Array.FindLastIndex(_probabilities, static p => p > T.Zero);
 
-		ActiveCategoryCount = _probabilities.Count(static p => p > 0.0);
+		ActiveCategoryCount = _probabilities.Count(static p => p > T.Zero);
 
 		_cumulative = BuildCumulative(_probabilities);
 		_survival = BuildSurvival(_probabilities);
 
 		for (var i = Maximum; i < Count; i++)
-			_cumulative[i] = 1.0;
+			_cumulative[i] = T.One;
 
 		for (var i = 0; i < Minimum; i++)
-			_survival[i] = 1.0;
+			_survival[i] = T.One;
 	}
 
+	/// <summary>Number of entries in the table.</summary>
 	public int Count => _probabilities.Length;
 
+	/// <summary>Number of categories with positive probability.</summary>
 	public int ActiveCategoryCount { get; }
 
+	/// <summary>First category with positive probability.</summary>
 	public int Minimum { get; }
 
+	/// <summary>Last category with positive probability.</summary>
 	public int Maximum { get; }
 
-	public ReadOnlySpan<double> Probabilities => _probabilities;
+	/// <summary>Normalized category weights.</summary>
+	public ReadOnlySpan<T> Probabilities => _probabilities;
 
-	public ReadOnlySpan<double> CumulativeProbabilities => _cumulative;
+	/// <summary>Probabilities of outcomes up to each category.</summary>
+	public ReadOnlySpan<T> CumulativeProbabilities => _cumulative;
 
-	public ReadOnlySpan<double> SurvivalProbabilities => _survival;
+	/// <summary>Probabilities of outcomes above each category.</summary>
+	public ReadOnlySpan<T> SurvivalProbabilities => _survival;
 
-	public double ProbabilityMass(int k)
+	/// <summary>Returns the probability of outcome k.</summary>
+	[Pure]
+	public T ProbabilityMass(int k)
 	{
 		if (k < 0 || k >= Count)
-			return 0.0;
+			return T.Zero;
 
 		return _probabilities[k];
 	}
 
-	public double LogProbabilityMass(int k)
-	{
-		return Math.Log(ProbabilityMass(k));
-	}
+	/// <summary>Returns the natural logarithm of the probability of k.</summary>
+	[Pure]
+	public T LogProbabilityMass(int k) 
+		=> T.Log(ProbabilityMass(k));
+	
 
-	public double CumulativeDistribution(int k)
+	/// <summary>Returns the probability of an outcome at most k.</summary>
+	[Pure]
+	public T CumulativeDistribution(int k)
 	{
 		if (k < Minimum)
-			return 0.0;
+			return T.Zero;
 
 		if (k >= Maximum)
-			return 1.0;
+			return T.One;
 
 		return _cumulative[k];
 	}
 
-	public double LogCumulativeDistribution(int k)
+	/// <summary>Returns the natural logarithm of the cumulative probability through k.</summary>
+	[Pure]
+	public T LogCumulativeDistribution(int k)
 	{
 		if (k < Minimum)
-			return double.NegativeInfinity;
+			return T.NegativeInfinity;
 
 		if (k >= Maximum)
-			return 0.0;
+			return T.Zero;
 
 		var upper = _survival[k];
 
-		return upper < 0.5
-			? double.LogP1(-upper)
-			: Math.Log(_cumulative[k]);
+		return upper < Fractions<T>.Half
+			? T.LogP1(-upper)
+			: T.Log(_cumulative[k]);
 	}
 
-	public double SurvivalFunction(int k)
+	/// <summary>Returns the probability of an outcome greater than k.</summary>
+	[Pure]
+	public T SurvivalFunction(int k)
 	{
 		if (k < Minimum)
-			return 1.0;
+			return T.One;
 
 		if (k >= Maximum)
-			return 0.0;
+			return T.Zero;
 
 		return _survival[k];
 	}
 
-	public double LogSurvivalFunction(int k)
+	/// <summary>Returns the natural logarithm of the probability above k.</summary>
+	[Pure]
+	public T LogSurvivalFunction(int k)
 	{
 		if (k < Minimum)
-			return 0.0;
+			return T.Zero;
 
 		if (k >= Maximum)
-			return double.NegativeInfinity;
+			return T.NegativeInfinity;
 
 		var lower = _cumulative[k];
 
-		return lower < 0.5
-			? double.LogP1(-lower)
-			: Math.Log(_survival[k]);
+		return lower < Fractions<T>.Half
+			? T.LogP1(-lower)
+			: T.Log(_survival[k]);
 	}
 
-	public double HazardFunction(int k)
+	/// <summary>Returns the conditional probability of k given an outcome of at least k.</summary>
+	[Pure]
+	public T HazardFunction(int k)
 	{
 		if (k < Minimum || k > Maximum)
-			return double.NaN;
+			return T.NaN;
 
 		if (k == Maximum)
-			return 1.0;
+			return T.One;
 
-		return Math.Min(1.0, _probabilities[k] / SurvivalFunction(k - 1));
+		return T.Min(T.One, _probabilities[k] / SurvivalFunction(k - 1));
 	}
 
+	/// <summary>Draws one index from the distribution.</summary>
 	public int Sample(IRandom random)
 	{
 		ArgumentNullException.ThrowIfNull(random);
@@ -126,25 +152,26 @@ public sealed class CategoricalTable
 		if (Minimum == Maximum)
 			return Minimum;
 
-		return CategoricalSampler.Sample(random, _cumulative);
+		return CategoricalSampler<T>.Sample(random, _cumulative);
 	}
 
-	public int Quantile(double p)
+	/// <summary>Returns the smallest supported index whose cumulative probability reaches p.</summary>
+	[Pure]
+	public int Quantile(T p)
 	{
-		if (!double.IsFinite(p) || p < 0.0 || p > 1.0)
-			throw new ArgumentOutOfRangeException(nameof(p));
+		MathArgumentException.ThrowIfNotProbability(p);
 
-		if (p == 0.0 || Minimum == Maximum)
+		if (p == T.Zero || Minimum == Maximum)
 			return Minimum;
 
-		if (p == 1.0)
+		if (p == T.One)
 			return Maximum;
 
 		var low = Minimum;
 		var high = Maximum;
 
-		var upperTail = p > 0.5;
-		var target = upperTail ? 1.0 - p : p;
+		var upperTail = p > Fractions<T>.Half;
+		var target = upperTail ? T.One - p : p;
 
 		while (low < high)
 		{
@@ -163,6 +190,8 @@ public sealed class CategoricalTable
 		return low;
 	}
 
+	/// <summary>Returns the indices with maximum probability.</summary>
+	[Pure]
 	public int[] GetModes()
 	{
 		var maximum = _probabilities.Max();
@@ -177,30 +206,29 @@ public sealed class CategoricalTable
 		return [.. modes];
 	}
 
-	private static double[] BuildCumulative(ReadOnlySpan<double> probabilities)
+	private static T[] BuildCumulative(ReadOnlySpan<T> probabilities)
 	{
-		var result = new double[probabilities.Length];
-		var sum = new CompensatedSum<double>();
+		var result = new T[probabilities.Length];
+		var sum = new CompensatedSum<T>();
 
 		for (var i = 0; i < probabilities.Length; i++)
 		{
 			sum.Add(probabilities[i]);
 
-			result[i] = Math.Clamp(sum.Value, 0.0, 1.0);
+			result[i] = T.Clamp(sum.Value, T.Zero, T.One);
 		}
 
 		return result;
 	}
 
-	private static double[] BuildSurvival(ReadOnlySpan<double> probabilities)
+	private static T[] BuildSurvival(ReadOnlySpan<T> probabilities)
 	{
-		var result = new double[probabilities.Length];
-		var sum = new CompensatedSum<double>();
+		var result = new T[probabilities.Length];
+		var sum = new CompensatedSum<T>();
 
 		for (var i = probabilities.Length - 1; i >= 0; i--)
 		{
-			result[i] = Math.Clamp(sum.Value, 0.0, 1.0);
-
+			result[i] = T.Clamp(sum.Value, T.Zero, T.One);
 			sum.Add(probabilities[i]);
 		}
 

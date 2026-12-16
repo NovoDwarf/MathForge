@@ -1,4 +1,3 @@
-using MathForge.Numerics.Exceptions;
 using System.Numerics;
 using MathForge.Characteristics.GeneratingFunctions;
 using MathForge.Characteristics.Modality;
@@ -7,6 +6,7 @@ using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
 using MathForge.Intervals;
+using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Tables;
 using MathForge.Random.Abstractions;
 
@@ -29,19 +29,19 @@ public sealed partial class PoissonBinomialDistribution<TInteger, TReal> :
 	where TInteger : IBinaryInteger<TInteger>
 	where TReal : IFloatingPointIeee754<TReal>
 {
-	private readonly double[] _probabilities;
-	private readonly double[] _activeProbabilities;
-	
+	private readonly TReal[] _probabilities;
+	private readonly TReal[] _activeProbabilities;
+
 	private readonly int _offset;
-	
-	private readonly double _mean;
-	private readonly double _variance;
-	private readonly double _thirdCumulant;
-	private readonly double _fourthCumulant;
-	
-	private readonly Lazy<PoissonBinomialTable> _table;
+
+	private readonly TReal _mean;
+	private readonly TReal _variance;
+	private readonly TReal _thirdCumulant;
+	private readonly TReal _fourthCumulant;
+
+	private readonly Lazy<PoissonBinomialTable<TReal>> _table;
 	private readonly Lazy<IReadOnlyList<TInteger>> _modes;
-	
+
 	/// <summary>Initializes the default parameters.</summary>
 	public PoissonBinomialDistribution() : this([TReal.CreateChecked(0.3), TReal.CreateChecked(0.7)]) { }
 
@@ -53,7 +53,7 @@ public sealed partial class PoissonBinomialDistribution<TInteger, TReal> :
 
 		var values = probabilities.ToArray();
 
-		foreach (var probability in values) 
+		foreach (var probability in values)
 			MathArgumentException.ThrowIfNotProbability(probability, nameof(probabilities));
 
 		// Canonical representation:
@@ -64,17 +64,17 @@ public sealed partial class PoissonBinomialDistribution<TInteger, TReal> :
 
 		_probabilities = Array.ConvertAll(
 			values,
-			static p => double.CreateChecked(p));
+			static p => p);
 
-		_offset = _probabilities.Count(p => p == 1.0);
-		_activeProbabilities = [.. _probabilities.Where(p => p > 0.0 && p < 1.0)];
+		_offset = _probabilities.Count(p => p == TReal.One);
+		_activeProbabilities = [.. _probabilities.Where(p => p > TReal.Zero && p < TReal.One)];
 
 		Minimum = TInteger.CreateChecked(_offset);
 		Maximum = TInteger.CreateChecked(_offset + _activeProbabilities.Length);
 
-		(_mean, _variance, _thirdCumulant, _fourthCumulant) = PoissonBinomialFunctions.CalculateCumulants<double>(_probabilities);
+		(_mean, _variance, _thirdCumulant, _fourthCumulant) = PoissonBinomialFunctions.CalculateCumulants<TReal>(_probabilities);
 
-		_table = new Lazy<PoissonBinomialTable>(() => new PoissonBinomialTable(_activeProbabilities));
+		_table = new Lazy<PoissonBinomialTable<TReal>>(() => new PoissonBinomialTable<TReal>(_activeProbabilities));
 		_modes = new Lazy<IReadOnlyList<TInteger>>(CalculateModes);
 	}
 
@@ -92,7 +92,7 @@ public sealed partial class PoissonBinomialDistribution<TInteger, TReal> :
 
 	/// <summary>The number of trials that always fail.</summary>
 	public int DeterministicFailureCount => TrialCount - ActiveTrialCount - _offset;
-	
+
 	/// <summary>Whether all probability is concentrated at one value.</summary>
 	public bool IsDegenerate => ActiveTrialCount == 0;
 
@@ -116,19 +116,19 @@ public sealed partial class PoissonBinomialDistribution<TInteger, TReal> :
 	#region Characteristics
 
 	/// <summary>The expected value.</summary>
-	public TReal Mean => TReal.CreateSaturating(_mean);
+	public TReal Mean => _mean;
 
 	/// <summary>The second central moment.</summary>
-	public TReal Variance => TReal.CreateSaturating(_variance);
+	public TReal Variance => _variance;
 
 	/// <summary>The square root of the variance.</summary>
-	public TReal StandardDeviation => TReal.CreateSaturating(Math.Sqrt(_variance));
+	public TReal StandardDeviation => TReal.Sqrt(_variance);
 
 	/// <summary>The third standardized moment.</summary>
-	public TReal Skewness => IsDegenerate ? TReal.NaN : TReal.CreateSaturating(_thirdCumulant / (_variance * Math.Sqrt(_variance)));
+	public TReal Skewness => IsDegenerate ? TReal.NaN : _thirdCumulant / (_variance * TReal.Sqrt(_variance));
 
 	/// <summary>The fourth standardized moment minus three.</summary>
-	public TReal ExcessKurtosis => IsDegenerate ? TReal.NaN : TReal.CreateSaturating(_fourthCumulant / (_variance * _variance));
+	public TReal ExcessKurtosis => IsDegenerate ? TReal.NaN : _fourthCumulant / (_variance * _variance);
 
 	/// <summary>The locations of maximal probability mass.</summary>
 	public IReadOnlyList<TInteger> Modes => _modes.Value;
@@ -140,7 +140,7 @@ public sealed partial class PoissonBinomialDistribution<TInteger, TReal> :
 	{
 		ArgumentNullException.ThrowIfNull(random);
 
-		var successes = _offset + PoissonBinomialSampler.Sample(random, _activeProbabilities);
+		var successes = _offset + PoissonBinomialSampler<TReal>.Sample(random, _activeProbabilities);
 
 		return TInteger.CreateChecked(successes);
 	}
@@ -149,15 +149,13 @@ public sealed partial class PoissonBinomialDistribution<TInteger, TReal> :
 
 	/// <summary>Calculates the falling factorial moment of the specified order.</summary>
 	[Pure]
-	public TReal FactorialMoment(int order)
-	{
-		return TReal.CreateSaturating(PoissonBinomialFunctions.FactorialMoment(_probabilities, order));
-	}
+	public TReal FactorialMoment(int order) 
+		=> PoissonBinomialFunctions.FactorialMoment(_probabilities, order);
 
 	/// <summary>Calculates the natural logarithm of the factorial moment.</summary>
 	[Pure]
 	public TReal LogFactorialMoment(int order)
-		=> TReal.CreateSaturating(PoissonBinomialFunctions.LogFactorialMoment<double>(_probabilities, order));
+		=> PoissonBinomialFunctions.LogFactorialMoment<TReal>(_probabilities, order);
 
 	#endregion
 
@@ -171,9 +169,9 @@ public sealed partial class PoissonBinomialDistribution<TInteger, TReal> :
 		{
 			1 => Mean,
 			2 => Variance,
-			3 => TReal.CreateSaturating(_thirdCumulant),
-			4 => TReal.CreateSaturating(_fourthCumulant),
-			_ => TReal.CreateSaturating(PoissonBinomialFunctions.Cumulant<double>(_activeProbabilities, order))
+			3 => _thirdCumulant,
+			4 => _fourthCumulant,
+			_ => PoissonBinomialFunctions.Cumulant<TReal>(_activeProbabilities, order)
 		};
 	}
 
@@ -182,27 +180,27 @@ public sealed partial class PoissonBinomialDistribution<TInteger, TReal> :
 	/// <summary>Evaluates the expectation of z raised to the random count.</summary>
 	[Pure]
 	public TReal ProbabilityGeneratingFunction(TReal z)
-		=> TReal.CreateSaturating(PoissonBinomialFunctions.ProbabilityGeneratingFunction(_probabilities, double.CreateChecked(z)));
+		=> PoissonBinomialFunctions.ProbabilityGeneratingFunction(_probabilities, z);
 
 	/// <summary>Calculates the natural logarithm of the probability generating function.</summary>
 	[Pure]
 	public TReal LogProbabilityGeneratingFunction(TReal z)
-		=> TReal.CreateSaturating(PoissonBinomialFunctions.LogProbabilityGeneratingFunction<double>(_probabilities, double.CreateChecked(z)));
+		=> PoissonBinomialFunctions.LogProbabilityGeneratingFunction<TReal>(_probabilities, z);
 
 	/// <summary>Evaluates the expectation of exp(tX).</summary>
 	[Pure]
 	public TReal MomentGeneratingFunction(TReal t)
-		=> TReal.CreateSaturating(PoissonBinomialFunctions.MomentGeneratingFunction<double>(_probabilities, double.CreateChecked(t)));
+		=> PoissonBinomialFunctions.MomentGeneratingFunction<TReal>(_probabilities, t);
 
 	/// <summary>Calculates the natural logarithm of the moment generating function.</summary>
 	[Pure]
 	public TReal LogMomentGeneratingFunction(TReal t)
-		=> TReal.CreateSaturating(PoissonBinomialFunctions.LogMomentGeneratingFunction<double>(_probabilities, double.CreateChecked(t)));
+		=> PoissonBinomialFunctions.LogMomentGeneratingFunction<TReal>(_probabilities, t);
 
 	/// <summary>Evaluates the logarithm of the moment generating function.</summary>
 	[Pure]
 	public TReal CumulantGeneratingFunction(TReal t)
-		=> TReal.CreateSaturating(PoissonBinomialFunctions.CumulantGeneratingFunction<double>(_probabilities, double.CreateChecked(t)));
+		=> PoissonBinomialFunctions.CumulantGeneratingFunction<TReal>(_probabilities, t);
 
 	#endregion
 
@@ -217,9 +215,7 @@ public sealed partial class PoissonBinomialDistribution<TInteger, TReal> :
 	}
 
 	private int GetIndex(TInteger x)
-	{
-		return int.CreateChecked(x) - _offset;
-	}
+		=> int.CreateChecked(x) - _offset;
 
 	#region Object Methods
 
@@ -230,8 +226,8 @@ public sealed partial class PoissonBinomialDistribution<TInteger, TReal> :
 
 	/// <inheritdoc />
 	[Pure]
-	public override bool Equals(object? obj) => obj is PoissonBinomialDistribution<TInteger, TReal> other
-	                                            && Probabilities.SequenceEqual(other.Probabilities);
+	public override bool Equals(object? obj) 
+		=> obj is PoissonBinomialDistribution<TInteger, TReal> other && Probabilities.SequenceEqual(other.Probabilities);
 
 	/// <inheritdoc />
 	[Pure]

@@ -1,48 +1,48 @@
+using System.Numerics;
+using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Distributions.Univariate.Continuous.Normal;
 
-public sealed partial class TruncatedNormalFunctions
+public sealed partial class TruncatedNormalFunctions<T> where T : IFloatingPointIeee754<T>, IMinMaxValue<T>
 {
 	#region Probability Functions
 
 	/// <summary>Evaluates the probability density.</summary>
 	[Pure]
-	public double ProbabilityDensity(double x) 
-		=> Math.Exp(LogProbabilityDensity(x));
-	
+	public T ProbabilityDensity(T x)
+		=> T.Exp(LogProbabilityDensity(x));
 
 	/// <summary>Calculates the natural logarithm of the probability density.</summary>
 	[Pure]
-	public double LogProbabilityDensity(double x)
+	public T LogProbabilityDensity(T x)
 	{
-		if (double.IsNaN(x))
-			return double.NaN;
+		if (T.IsNaN(x))
+			return T.NaN;
 
-		if (x < Minimum || x > Maximum || double.IsInfinity(x))
-			return double.NegativeInfinity;
+		if (x < Minimum || x > Maximum || T.IsInfinity(x))
+			return T.NegativeInfinity;
 
 		return _functions.LogProbabilityDensity(Standardize(x)) - _logScale;
 	}
 
 	/// <summary>Calculates P(X ≤ x).</summary>
 	[Pure]
-	public double CumulativeDistribution(double x) 
-		=> Math.Exp(LogCumulativeDistribution(x));
-	
+	public T CumulativeDistribution(T x)
+		=> T.Exp(LogCumulativeDistribution(x));
 
 	/// <summary>Calculates the natural logarithm of the cumulative distribution.</summary>
 	[Pure]
-	public double LogCumulativeDistribution(double x)
+	public T LogCumulativeDistribution(T x)
 	{
-		if (double.IsNaN(x))
-			return double.NaN;
+		if (T.IsNaN(x))
+			return T.NaN;
 
 		if (x <= Minimum)
-			return double.NegativeInfinity;
+			return T.NegativeInfinity;
 
 		if (x >= Maximum)
-			return 0.0;
+			return T.Zero;
 
 		return _functions.LogCumulativeDistribution(Standardize(x));
 	}
@@ -51,70 +51,70 @@ public sealed partial class TruncatedNormalFunctions
 
 	/// <summary>Returns the lower quantile at the requested probability.</summary>
 	[Pure]
-	public double Quantile(double p)
+	public T Quantile(T p)
 	{
 		MathArgumentException.ThrowIfNotFinite(p);
 		MathArgumentException.ThrowIfNotInRange(p, ProbabilityInterval);
 
-		switch (p)
-		{
-			case 0.0: return Minimum;
-			case 1.0: return Maximum;
-		}
+		if (p == T.Zero)
+			return Minimum;
 
-		if (IsSymmetric && p == 0.5)
+		if (p == T.One)
+			return Maximum;
+
+		if (IsSymmetric && p == Fractions<T>.Half)
 			return Location;
 
-		return Math.Clamp(Destandardize(_functions.Quantile(p)), Minimum, Maximum);
+		return T.Clamp(Destandardize(_functions.Quantile(p)), Minimum, Maximum);
 	}
 
 	#region Reliability
 
 	/// <summary>Calculates P(X &gt; x).</summary>
 	[Pure]
-	public double SurvivalFunction(double x) 
-		=> Math.Exp(LogSurvivalFunction(x));
+	public T SurvivalFunction(T x)
+		=> T.Exp(LogSurvivalFunction(x));
 
 	/// <summary>Calculates the natural logarithm of the survival function.</summary>
 	[Pure]
-	public double LogSurvivalFunction(double x)
+	public T LogSurvivalFunction(T x)
 	{
-		if (double.IsNaN(x))
-			return double.NaN;
+		if (T.IsNaN(x))
+			return T.NaN;
 
 		if (x <= Minimum)
-			return 0.0;
+			return T.Zero;
 
 		if (x >= Maximum)
-			return double.NegativeInfinity;
+			return T.NegativeInfinity;
 
 		return _functions.LogSurvivalFunction(Standardize(x));
 	}
 
 	/// <summary>Evaluates the hazard at the specified value.</summary>
 	[Pure]
-	public double HazardFunction(double x) 
-		=> Math.Exp(LogHazardFunction(x));
+	public T HazardFunction(T x)
+		=> T.Exp(LogHazardFunction(x));
 
 	/// <summary>Calculates the natural logarithm of the hazard function.</summary>
 	[Pure]
-	public double LogHazardFunction(double x)
+	public T LogHazardFunction(T x)
 	{
-		if (double.IsNaN(x) || x > Maximum)
-			return double.NaN;
+		if (T.IsNaN(x) || x > Maximum)
+			return T.NaN;
 
-		if (x < Minimum || double.IsNegativeInfinity(x))
-			return double.NegativeInfinity;
+		if (x < Minimum || T.IsNegativeInfinity(x))
+			return T.NegativeInfinity;
 
 		if (x == Maximum)
-			return double.PositiveInfinity;
+			return T.PositiveInfinity;
 
 		return _functions.LogHazardFunction(Standardize(x)) - _logScale;
 	}
 
 	/// <summary>Calculates the negative logarithm of the survival probability.</summary>
 	[Pure]
-	public double CumulativeHazardFunction(double x) 
+	public T CumulativeHazardFunction(T x)
 		=> -LogSurvivalFunction(x);
 
 	#endregion

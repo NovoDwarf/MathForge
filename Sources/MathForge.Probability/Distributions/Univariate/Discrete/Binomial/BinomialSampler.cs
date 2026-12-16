@@ -1,64 +1,65 @@
-using MathForge.Numerics.Exceptions;
 using System.Numerics;
 using MathForge.Distributions.Univariate.Continuous.Beta;
+using MathForge.Numerics.Constants;
+using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 
 namespace MathForge.Distributions.Univariate.Discrete.Binomial;
 
 /// <summary>Generates random samples from the success count in independent trials with a common success probability.</summary>
-public static class BinomialSampler
+public static class BinomialSampler<TReal> where TReal : IFloatingPointIeee754<TReal>
 {
-	private const double InversionThreshold = 30.0;
+	private static readonly TReal InversionThreshold = TReal.CreateChecked(30);
 
 	#region Sampling
 
 	/// <summary>Draws a sample using the supplied random source.</summary>
-	public static TInteger Sample<TInteger, TReal>(IRandom random, TInteger trials, TReal probability)
-		where TInteger : IBinaryInteger<TInteger>
-		where TReal : IFloatingPointIeee754<TReal> 
-		=> TInteger.CreateChecked(Sample(random, int.CreateChecked(trials), double.CreateChecked(probability)));
+	public static TInteger Sample<TInteger>(IRandom random, TInteger trials, TReal probability) where TInteger : IBinaryInteger<TInteger>
+		=> TInteger.CreateChecked(Sample(random, int.CreateChecked(trials), probability));
 
 	/// <summary>Draws a sample using the supplied random source.</summary>
-	public static int Sample(IRandom random, int trials, double probability)
+	public static int Sample(IRandom random, int trials, TReal probability)
 	{
 		ArgumentNullException.ThrowIfNull(random);
 		MathArgumentException.ThrowIfNegative(trials);
 
 		MathArgumentException.ThrowIfNotProbability(probability);
 
-		if (trials == 0 || probability == 0.0)
+		if (trials == 0 || probability == TReal.Zero)
 			return 0;
 
-		if (probability == 1.0)
+		if (probability == TReal.One)
 			return trials;
 
 		// Reflection reduces the probability to [0, 0.5].
-		if (probability > 0.5)
-			return trials - SampleCore(random, trials, 1.0 - probability);
-		
+		if (probability > Fractions<TReal>.Half)
+			return trials - SampleCore(random, trials, TReal.One - probability);
+
 		return SampleCore(random, trials, probability);
 	}
 
-	private static int SampleCore(IRandom random, int n, double p)
+	private static int SampleCore(IRandom random, int n, TReal p)
 	{
 		var result = 0;
 
 		while (n > 0)
 		{
-			switch (p)
-			{
-				case <= 0.0: return result;
-				case >= 1.0: return result + n;
-				case > 0.5: return result + n - SampleCore(random, n, 1.0 - p);
-			}
+			if (p <= TReal.Zero)
+				return result;
 
-			if (n * p < InversionThreshold)
+			if (p >= TReal.One)
+				return result + n;
+
+			if (p > Fractions<TReal>.Half)
+				return result + n - SampleCore(random, n, TReal.One - p);
+
+			if (TReal.CreateChecked(n) * p < InversionThreshold)
 				return result + SampleInversion(random, n, p);
 
 			var a = n / 2 + 1;
 			var b = n - a + 1;
 
-			var y = BetaSampler.Sample<double>(random, a, b);
+			var y = BetaSampler<TReal>.Sample(random, TReal.CreateChecked(a), TReal.CreateChecked(b));
 
 			if (y > p)
 			{
@@ -69,22 +70,22 @@ public static class BinomialSampler
 			{
 				result += a;
 				n = b - 1;
-				p = (p - y) / (1.0 - y);
+				p = (p - y) / (TReal.One - y);
 			}
 
-			p = Math.Clamp(p, 0.0, 1.0);
+			p = TReal.Clamp(p, TReal.Zero, TReal.One);
 		}
 
 		return result;
 	}
 
-	private static int SampleInversion(IRandom random, int n, double p)
+	private static int SampleInversion(IRandom random, int n, TReal p)
 	{
-		var q = 1.0 - p;
-		var mass = Math.Exp(n * double.LogP1(-p));
+		var q = TReal.One - p;
+		var mass = TReal.Exp(TReal.CreateChecked(n) * TReal.LogP1(-p));
 		var odds = p / q;
 
-		var originalProbability = random.NextDouble();
+		var originalProbability = random.NextFloatingPoint<TReal>();
 		var u = originalProbability;
 		var k = 0;
 
@@ -92,9 +93,9 @@ public static class BinomialSampler
 		{
 			u -= mass;
 			k++;
-			mass *= ((n - k + 1.0) / k) * odds;
+			mass *= ((TReal.CreateChecked(n - k) + TReal.One) / TReal.CreateChecked(k)) * odds;
 
-			if (mass == 0.0)
+			if (mass == TReal.Zero)
 				return BinomialFunctions.Quantile(n, p, originalProbability);
 		}
 

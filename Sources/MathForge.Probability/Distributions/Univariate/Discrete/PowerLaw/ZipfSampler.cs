@@ -1,29 +1,32 @@
-using MathForge.Numerics.Exceptions;
+using System.Numerics;
 using MathForge.Numerical.SpecialFunctions.Harmonic;
 using MathForge.Numerics.Constants;
+using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 
 namespace MathForge.Distributions.Univariate.Discrete.PowerLaw;
 
 /// <summary>Generates random samples from a finite power law on ranks starting at one.</summary>
-public sealed class ZipfSampler
+public sealed class ZipfSampler<TReal> where TReal : IFloatingPointIeee754<TReal>
 {
+	private static readonly TReal SeriesThreshold = TReal.CreateChecked(1e-5);
+
 	private readonly long _n;
 
-	private readonly double _s;
-	private readonly double _integralLower;
-	private readonly double _integralUpper;
-	private readonly double _squeeze;
-	
+	private readonly TReal _s;
+	private readonly TReal _integralLower;
+	private readonly TReal _integralUpper;
+	private readonly TReal _squeeze;
+
 	private readonly bool _useFallback;
-	
-	private readonly Lazy<double> _normalization;
-	
+
+	private readonly Lazy<TReal> _normalization;
+
 	/// <summary>Initializes the zipf sampler.</summary>
-	public ZipfSampler(long n, double s)
+	public ZipfSampler(long n, TReal s)
 	{
 		MathArgumentException.ThrowIfNegativeOrZero(n);
-		MathArgumentException.ThrowIfGreaterThan(n, Floats.DoubleMaxSafeInteger);
+		MathArgumentException.ThrowIfGreaterThan(n, long.CreateSaturating(Floats<TReal>.MaxSafeInteger));
 
 		MathArgumentException.ThrowIfNotFinite(s);
 		MathArgumentException.ThrowIfNegativeOrZero(s);
@@ -31,14 +34,14 @@ public sealed class ZipfSampler
 		_n = n;
 		_s = s;
 
-		_normalization = new Lazy<double>(() => GeneralizedHarmonicNumber.Calculate(n, s));
+		_normalization = new Lazy<TReal>(() => GeneralizedHarmonicNumber<TReal>.Calculate(n, s));
 
-		_integralLower = Integral(1.5) - 1.0;
-		_integralUpper = Integral(n + 0.5);
+		_integralLower = Integral(Fractions<TReal>.ThreeHalves) - TReal.One;
+		_integralUpper = Integral(TReal.CreateChecked(n) + Fractions<TReal>.Half);
 
-		_squeeze = 2.0 - InverseIntegral(Integral(2.5) - Density(2.0));
+		_squeeze = Numbers<TReal>.Two - InverseIntegral(Integral(TReal.CreateChecked(2.5)) - Density(Numbers<TReal>.Two));
 
-		_useFallback = !double.IsFinite(_integralLower) || !double.IsFinite(_integralUpper) || !double.IsFinite(_squeeze) || _integralUpper <= _integralLower;
+		_useFallback = !TReal.IsFinite(_integralLower) || !TReal.IsFinite(_integralUpper) || !TReal.IsFinite(_squeeze) || _integralUpper <= _integralLower;
 	}
 
 	#region Sampling
@@ -56,16 +59,16 @@ public sealed class ZipfSampler
 
 		while (true)
 		{
-			var u = double.Lerp(_integralUpper, _integralLower, random.NextDouble());
+			var u = TReal.Lerp(_integralUpper, _integralLower, random.NextFloatingPoint<TReal>());
 			var x = InverseIntegral(u);
 
-			if (!double.IsFinite(x))
+			if (!TReal.IsFinite(x))
 				return SampleInverse(random);
 
-			var rounded = Math.Floor(x + 0.5);
-			var k = (long)Math.Clamp(rounded, 1.0, _n);
+			var rounded = TReal.Floor(x + Fractions<TReal>.Half);
+			var k = long.CreateChecked(TReal.Clamp(rounded, TReal.One, TReal.CreateChecked(_n)));
 
-			if (k - x <= _squeeze || u >= Integral(k + 0.5) - Density(k))
+			if (TReal.CreateChecked(k) - x <= _squeeze || u >= Integral(TReal.CreateChecked(k) + Fractions<TReal>.Half) - Density(TReal.CreateChecked(k)))
 				return k;
 		}
 	}
@@ -85,49 +88,49 @@ public sealed class ZipfSampler
 			destination[i] = Sample(random);
 	}
 
-	private long SampleInverse(IRandom random) 
-		=> ZipfFunctions.Quantile(random.NextDouble(), _n, _s, _normalization.Value);
+	private long SampleInverse(IRandom random)
+		=> ZipfFunctions<TReal>.Quantile(random.NextFloatingPoint<TReal>(), _n, _s, _normalization.Value);
 
 	#endregion
 
-	private double Density(double x) 
-		=> Math.Exp(-_s * Math.Log(x));
+	private TReal Density(TReal x)
+		=> TReal.Exp(-_s * TReal.Log(x));
 
 	#region Numerical Helpers
 
-	private double Integral(double x)
+	private TReal Integral(TReal x)
 	{
-		var logX = Math.Log(x);
-		var exponent = 1.0 - _s;
+		var logX = TReal.Log(x);
+		var exponent = TReal.One - _s;
 
 		return logX * ExpM1OverX(exponent * logX);
 	}
 
-	private double InverseIntegral(double x)
+	private TReal InverseIntegral(TReal x)
 	{
-		var exponent = 1.0 - _s;
+		var exponent = TReal.One - _s;
 		var value = exponent * x;
 
-		if (value <= -1.0)
-			return double.PositiveInfinity;
+		if (value <= -TReal.One)
+			return TReal.PositiveInfinity;
 
-		return Math.Exp(x * Log1POverX(value));
+		return TReal.Exp(x * Log1POverX(value));
 	}
 
-	private static double ExpM1OverX(double x)
+	private static TReal ExpM1OverX(TReal x)
 	{
-		if (Math.Abs(x) < 1e-5)
-			return 1.0 + x * (0.5 + x * (1.0 / 6.0 + x * (1.0 / 24.0 + x / 120.0)));
+		if (TReal.Abs(x) < SeriesThreshold)
+			return TReal.One + x * (Fractions<TReal>.Half + x * (TReal.One / Numbers<TReal>.Six + x * (TReal.One / TReal.CreateChecked(24) + x / TReal.CreateChecked(120))));
 
-		return double.ExpM1(x) / x;
+		return TReal.ExpM1(x) / x;
 	}
 
-	private static double Log1POverX(double x)
+	private static TReal Log1POverX(TReal x)
 	{
-		if (Math.Abs(x) < 1e-5)
-			return 1.0 - x * (0.5 - x * (1.0 / 3.0 - x * (0.25 - x / 5.0)));
+		if (TReal.Abs(x) < SeriesThreshold)
+			return TReal.One - x * (Fractions<TReal>.Half - x * (Fractions<TReal>.Third - x * (Fractions<TReal>.Quarter - x / Numbers<TReal>.Five)));
 
-		return double.LogP1(x) / x;
+		return TReal.LogP1(x) / x;
 	}
 
 	#endregion

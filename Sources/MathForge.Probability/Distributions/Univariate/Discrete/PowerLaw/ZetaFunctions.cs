@@ -1,6 +1,8 @@
-using MathForge.Numerics.Exceptions;
 using System.Numerics;
 using MathForge.Numerical.SpecialFunctions.Zeta;
+using MathForge.Numerics.Constants;
+using MathForge.Numerics.Exceptions;
+using MathForge.Numerics.Integers;
 
 namespace MathForge.Distributions.Univariate.Discrete.PowerLaw;
 
@@ -11,20 +13,20 @@ internal sealed class ZetaFunctions<TInteger, TReal>
 	where TInteger : IBinaryInteger<TInteger>
 	where TReal : IFloatingPointIeee754<TReal>
 {
-	private readonly double _s;
-	private readonly double _zeta;
-	private readonly double _logZeta;
-	private readonly double _mean;
-	private readonly double _variance;
-	private readonly double _skewness;
-	private readonly double _excessKurtosis;
-	
+	private readonly TReal _s;
+	private readonly TReal _zeta;
+	private readonly TReal _logZeta;
+	private readonly TReal _mean;
+	private readonly TReal _variance;
+	private readonly TReal _skewness;
+	private readonly TReal _excessKurtosis;
+
 	/// <summary>Initializes the zeta functions.</summary>
-	public ZetaFunctions(double s)
+	public ZetaFunctions(TReal s)
 	{
 		_s = s;
-		_zeta = HurwitzZetaFunction.Calculate(_s, 1.0);
-		_logZeta = Math.Log(_zeta);
+		_zeta = HurwitzZetaFunction<TReal>.Calculate(_s, TReal.One);
+		_logZeta = TReal.Log(_zeta);
 
 		_mean = CalculateMean();
 		_variance = CalculateVariance();
@@ -33,40 +35,40 @@ internal sealed class ZetaFunctions<TInteger, TReal>
 	}
 
 	/// <summary>The normalizing constant.</summary>
-	public TReal NormalizationConstant => TReal.CreateSaturating(_zeta);
+	public TReal NormalizationConstant => _zeta;
 
 	#region Classification
 
 	/// <summary>Whether the mean is finite.</summary>
-	public bool HasFiniteMean => _s > 2.0;
+	public bool HasFiniteMean => _s > Numbers<TReal>.Two;
 
 	/// <summary>Whether the variance is finite.</summary>
-	public bool HasFiniteVariance => _s > 3.0;
+	public bool HasFiniteVariance => _s > Numbers<TReal>.Three;
 
 	/// <summary>Whether the skewness is finite.</summary>
-	public bool HasFiniteSkewness => _s > 4.0;
+	public bool HasFiniteSkewness => _s > Numbers<TReal>.Four;
 
 	/// <summary>Whether the excess kurtosis is finite.</summary>
-	public bool HasFiniteExcessKurtosis => _s > 5.0;
+	public bool HasFiniteExcessKurtosis => _s > Numbers<TReal>.Five;
 
 	#endregion
 
 	#region Characteristics
 
 	/// <summary>The expected value.</summary>
-	public TReal Mean => TReal.CreateSaturating(_mean);
+	public TReal Mean => _mean;
 
 	/// <summary>The second central moment.</summary>
-	public TReal Variance => TReal.CreateSaturating(_variance);
+	public TReal Variance => _variance;
 
 	/// <summary>The square root of the variance.</summary>
-	public TReal StandardDeviation => TReal.CreateSaturating(Math.Sqrt(_variance));
+	public TReal StandardDeviation => TReal.Sqrt(_variance);
 
 	/// <summary>The third standardized moment.</summary>
-	public TReal Skewness => TReal.CreateSaturating(_skewness);
+	public TReal Skewness => _skewness;
 
 	/// <summary>The fourth standardized moment minus three.</summary>
-	public TReal ExcessKurtosis => TReal.CreateSaturating(_excessKurtosis);
+	public TReal ExcessKurtosis => _excessKurtosis;
 
 	#endregion
 
@@ -74,13 +76,13 @@ internal sealed class ZetaFunctions<TInteger, TReal>
 
 	/// <summary>Evaluates the probability mass at the specified value.</summary>
 	[Pure]
-	public TReal ProbabilityMass(TInteger x) 
-		=> TReal.CreateSaturating(Math.Exp(LogMassCore(x)));
+	public TReal ProbabilityMass(TInteger x)
+		=> TReal.Exp(LogMassCore(x));
 
 	/// <summary>Calculates the natural logarithm of the probability mass.</summary>
 	[Pure]
 	public TReal LogProbabilityMass(TInteger x)
-		=> TReal.CreateSaturating(LogMassCore(x));
+		=> LogMassCore(x);
 
 	/// <summary>Calculates P(X ≤ x).</summary>
 	[Pure]
@@ -89,36 +91,36 @@ internal sealed class ZetaFunctions<TInteger, TReal>
 		if (x < TInteger.One)
 			return TReal.Zero;
 
-		return TReal.CreateChecked(CumulativeCore(BigInteger.CreateChecked(x)));
+		return CumulativeCore(BigInteger.CreateChecked(x));
 	}
 
-	private double LogMassCore(TInteger x)
+	private TReal LogMassCore(TInteger x)
 	{
 		if (x < TInteger.One)
-			return double.NegativeInfinity;
+			return TReal.NegativeInfinity;
 
 		var integer = BigInteger.CreateChecked(x);
 
-		return -_s * BigInteger.Log(integer) - _logZeta;
+		return -_s * IntegerRatio.Log<TReal>(integer, BigInteger.One) - _logZeta;
 	}
 
-	private double CumulativeCore(BigInteger x)
+	private TReal CumulativeCore(BigInteger x)
 	{
 		if (x < BigInteger.One)
-			return 0.0;
+			return TReal.Zero;
 
 		if (x <= 64)
 		{
 			var count = (int)x;
-			var sum = 0.0;
+			var sum = TReal.Zero;
 
 			for (var k = 1; k <= count; k++)
-				sum += Math.Exp(-_s * Math.Log(k) - _logZeta);
-			
-			return Math.Clamp(sum, 0.0, 1.0);
+				sum += TReal.Exp(-_s * TReal.Log(TReal.CreateChecked(k)) - _logZeta);
+
+			return TReal.Clamp(sum, TReal.Zero, TReal.One);
 		}
 
-		return Math.Clamp(-double.ExpM1(LogSurvivalCore(x)), 0.0, 1.0);
+		return TReal.Clamp(-TReal.ExpM1(LogSurvivalCore(x)), TReal.Zero, TReal.One);
 	}
 
 	#endregion
@@ -135,10 +137,10 @@ internal sealed class ZetaFunctions<TInteger, TReal>
 			throw new OverflowException("The quantile at probability 1 is infinite.");
 		}
 
-		var probability = double.CreateChecked(p);
-		var upperTail = probability > 0.5;
+		var probability = p;
+		var upperTail = probability > Fractions<TReal>.Half;
 		var target = upperTail
-			? double.LogP1(-probability)
+			? TReal.LogP1(-probability)
 			: probability;
 
 		bool IsBelowQuantile(BigInteger k)
@@ -148,7 +150,7 @@ internal sealed class ZetaFunctions<TInteger, TReal>
 				: CumulativeCore(k) < target;
 		}
 
-		return DiscreteProbability.Quantile<TInteger>(k => !IsBelowQuantile(k), new BigInteger(double.MaxValue));
+		return DiscreteProbability.Quantile<TInteger>(k => !IsBelowQuantile(k), BigInteger.CreateChecked(TReal.BitDecrement(TReal.PositiveInfinity)));
 	}
 
 	#region Reliability
@@ -160,7 +162,7 @@ internal sealed class ZetaFunctions<TInteger, TReal>
 		if (x < TInteger.One)
 			return TReal.One;
 
-		return TReal.CreateChecked(SurvivalCore(BigInteger.CreateChecked(x)));
+		return SurvivalCore(BigInteger.CreateChecked(x));
 	}
 
 	/// <summary>Calculates the natural logarithm of the survival function.</summary>
@@ -170,63 +172,53 @@ internal sealed class ZetaFunctions<TInteger, TReal>
 		if (x < TInteger.One)
 			return TReal.Zero;
 
-		return TReal.CreateSaturating(LogSurvivalCore(BigInteger.CreateChecked(x)));
+		return LogSurvivalCore(BigInteger.CreateChecked(x));
 	}
 
 	#endregion
 
 	#region Moments
 
-	private double CalculateMean()
+	private TReal CalculateMean()
 		=> RawMomentCore(1);
 
-	private double CalculateSkewness()
+	private TReal CalculateSkewness()
 	{
-		if (_s <= 3.0)
-			return double.NaN;
+		if (_s <= Numbers<TReal>.Three)
+			return TReal.NaN;
 
-		if (_s <= 4.0)
-			return double.PositiveInfinity;
+		if (_s <= Numbers<TReal>.Four)
+			return TReal.PositiveInfinity;
 
-		if (!(_variance > 0.0))
-			return double.NaN;
+		if (!(_variance > TReal.Zero))
+			return TReal.NaN;
 
 		var second = RawMomentCore(2);
 		var third = RawMomentCore(3);
+		var centralMoment = third - Numbers<TReal>.Three * _mean * second + Numbers<TReal>.Two * _mean * _mean * _mean;
 
-		var centralMoment =
-			third
-			- 3.0 * _mean * second
-			+ 2.0 * _mean * _mean * _mean;
-
-		return centralMoment /
-			(_variance * Math.Sqrt(_variance));
+		return centralMoment / (_variance * TReal.Sqrt(_variance));
 	}
 
-	private double CalculateExcessKurtosis()
+	private TReal CalculateExcessKurtosis()
 	{
-		if (_s <= 3.0)
-			return double.NaN;
+		if (_s <= Numbers<TReal>.Three)
+			return TReal.NaN;
 
-		if (_s <= 5.0)
-			return double.PositiveInfinity;
+		if (_s <= Numbers<TReal>.Five)
+			return TReal.PositiveInfinity;
 
-		if (!(_variance > 0.0))
-			return double.NaN;
+		if (!(_variance > TReal.Zero))
+			return TReal.NaN;
 
 		var second = RawMomentCore(2);
 		var third = RawMomentCore(3);
 		var fourth = RawMomentCore(4);
 
 		var meanSquared = _mean * _mean;
+		var centralMoment = fourth - Numbers<TReal>.Four * _mean * third + Numbers<TReal>.Six * meanSquared * second - Numbers<TReal>.Three * meanSquared * meanSquared;
 
-		var centralMoment =
-			fourth
-			- 4.0 * _mean * third
-			+ 6.0 * meanSquared * second
-			- 3.0 * meanSquared * meanSquared;
-
-		return centralMoment / (_variance * _variance) - 3.0;
+		return centralMoment / (_variance * _variance) - Numbers<TReal>.Three;
 	}
 
 	#endregion
@@ -238,49 +230,49 @@ internal sealed class ZetaFunctions<TInteger, TReal>
 	public TReal RawMoment(int order)
 	{
 		MathArgumentException.ThrowIfNegative(order);
-		return TReal.CreateSaturating(RawMomentCore(order));
+		return RawMomentCore(order);
 	}
 
-	private double RawMomentCore(int order)
+	private TReal RawMomentCore(int order)
 	{
 		if (order == 0)
-			return 1.0;
+			return TReal.One;
 
-		if (_s <= order + 1.0)
-			return double.PositiveInfinity;
+		if (_s <= TReal.CreateChecked(order) + TReal.One)
+			return TReal.PositiveInfinity;
 
-		return HurwitzZetaFunction.Calculate(_s - order, 1.0) / _zeta;
+		return HurwitzZetaFunction<TReal>.Calculate(_s - TReal.CreateChecked(order), TReal.One) / _zeta;
 	}
 
 	#endregion
 
 	#region Numerical Helpers
 
-	private double SurvivalCore(BigInteger x) 
-		=> Math.Exp(LogSurvivalCore(x));
+	private TReal SurvivalCore(BigInteger x)
+		=> TReal.Exp(LogSurvivalCore(x));
 
-	private double LogSurvivalCore(BigInteger x)
+	private TReal LogSurvivalCore(BigInteger x)
 	{
 		if (x < BigInteger.One)
-			return 0.0;
+			return TReal.Zero;
 
-		var q = double.CreateSaturating(x + BigInteger.One);
-		var logTail = HurwitzZetaFunction.LogCalculate(_s, q);
+		var q = TReal.CreateSaturating(x + BigInteger.One);
+		var logTail = HurwitzZetaFunction<TReal>.LogCalculate(_s, q);
 
-		return Math.Min(0.0, logTail - _logZeta);
+		return TReal.Min(TReal.Zero, logTail - _logZeta);
 	}
 
-	private double CalculateVariance()
+	private TReal CalculateVariance()
 	{
-		if (_s <= 2.0)
-			return double.NaN;
+		if (_s <= Numbers<TReal>.Two)
+			return TReal.NaN;
 
-		if (_s <= 3.0)
-			return double.PositiveInfinity;
+		if (_s <= Numbers<TReal>.Three)
+			return TReal.PositiveInfinity;
 
 		var second = RawMomentCore(2);
 
-		return Math.Max(0.0, Math.FusedMultiplyAdd(-_mean, _mean, second));
+		return TReal.Max(TReal.Zero, TReal.FusedMultiplyAdd(-_mean, _mean, second));
 	}
 
 	#endregion

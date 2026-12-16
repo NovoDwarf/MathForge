@@ -1,4 +1,3 @@
-using MathForge.Numerics.Exceptions;
 using System.Numerics;
 using MathForge.Characteristics.Entropy;
 using MathForge.Characteristics.GeneratingFunctions;
@@ -10,6 +9,7 @@ using MathForge.Core.Attributes;
 using MathForge.Intervals;
 using MathForge.Numerical.SpecialFunctions.Harmonic;
 using MathForge.Numerics.Constants;
+using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 
 namespace MathForge.Distributions.Univariate.Discrete.PowerLaw;
@@ -18,8 +18,7 @@ namespace MathForge.Distributions.Univariate.Discrete.PowerLaw;
 /// <typeparam name="TInteger">The integer type representing outcomes.</typeparam>
 /// <typeparam name="TReal">The floating-point type for probabilities and characteristics.</typeparam>
 [Categories("Distributions", "Univariate", "Discrete", "Finite")]
-public sealed class ZipfDistribution<TInteger, TReal> :
-	DiscreteDistribution<TInteger, TReal>,
+public sealed class ZipfDistribution<TInteger, TReal> : DiscreteDistribution<TInteger, TReal>,
 	IUnivariateMoments<TReal>,
 	IDiscreteIntervalSupport<TInteger>,
 	IMode<TInteger>,
@@ -31,13 +30,13 @@ public sealed class ZipfDistribution<TInteger, TReal> :
 	where TReal : IFloatingPointIeee754<TReal>
 {
 	private readonly long _n;
-	private readonly double _s;
-	private readonly double _normalization;
-	private readonly double _logNormalization;
+	private readonly TReal _s;
+	private readonly TReal _normalization;
+	private readonly TReal _logNormalization;
 
-	private readonly Lazy<UnivariateMoments<double>> _moments;
-	private readonly Lazy<double> _entropy;
-	private readonly ZipfSampler _sampler;
+	private readonly Lazy<UnivariateMoments<TReal>> _moments;
+	private readonly Lazy<TReal> _entropy;
+	private readonly ZipfSampler<TReal> _sampler;
 
 	/// <summary>Initializes the default parameters.</summary>
 	public ZipfDistribution() : this(TInteger.CreateChecked(10), TReal.One) { }
@@ -51,20 +50,20 @@ public sealed class ZipfDistribution<TInteger, TReal> :
 		MathArgumentException.ThrowIfNegativeOrZero(s);
 
 		_n = long.CreateChecked(n);
-		_s = double.CreateChecked(s);
+		_s = s;
 
-		MathArgumentException.ThrowIfGreaterThan(_n, Floats.SingleMaxSafeInteger, nameof(n), "N exceeds the numerical backend limit.");
+		MathArgumentException.ThrowIfGreaterThan(_n, long.CreateSaturating(Floats<TReal>.MaxSafeInteger), nameof(n), "N exceeds the numerical backend limit.");
 
 		N = n;
 		S = s;
 
-		_normalization = GeneralizedHarmonicNumber.Calculate(_n, _s);
-		_logNormalization = Math.Log(_normalization);
-		_moments = new Lazy<UnivariateMoments<double>>(() => ZipfFunctions.CalculateMoments(_n, _s, _normalization));
-		_entropy = new Lazy<double>(() => ZipfFunctions.Entropy(_n, _s, _normalization));
-		_sampler = new ZipfSampler(_n, _s);
+		_normalization = GeneralizedHarmonicNumber<TReal>.Calculate(_n, _s);
+		_logNormalization = TReal.Log(_normalization);
+		_moments = new Lazy<UnivariateMoments<TReal>>(() => ZipfFunctions<TReal>.CalculateMoments(_n, _s, _normalization));
+		_entropy = new Lazy<TReal>(() => ZipfFunctions<TReal>.Entropy(_n, _s, _normalization));
+		_sampler = new ZipfSampler<TReal>(_n, _s);
 	}
-	
+
 	/// <summary>The largest rank.</summary>
 	public TInteger N { get; }
 
@@ -72,8 +71,8 @@ public sealed class ZipfDistribution<TInteger, TReal> :
 	public TReal S { get; }
 
 	/// <summary>The natural logarithm of the normalizing factor.</summary>
-	public TReal LogNormalization => TReal.CreateSaturating(_logNormalization);
-	
+	public TReal LogNormalization => _logNormalization;
+
 	/// <summary>Whether all probability is concentrated at one value.</summary>
 	public bool IsDegenerate => N == TInteger.One;
 
@@ -100,30 +99,30 @@ public sealed class ZipfDistribution<TInteger, TReal> :
 	public TInteger Mode => TInteger.One;
 
 	/// <summary>The normalizing factor.</summary>
-	public TReal Normalization => TReal.CreateSaturating(_normalization);
+	public TReal Normalization => _normalization;
 
 	/// <summary>The expected value.</summary>
-	public TReal Mean => TReal.CreateSaturating(_moments.Value.Mean);
+	public TReal Mean => _moments.Value.Mean;
 
 	/// <summary>The second central moment.</summary>
-	public TReal Variance => TReal.CreateSaturating(_moments.Value.Variance);
+	public TReal Variance => _moments.Value.Variance;
 
 	/// <summary>The square root of the variance.</summary>
-	public TReal StandardDeviation => TReal.CreateSaturating(Math.Sqrt(_moments.Value.Variance));
+	public TReal StandardDeviation => TReal.Sqrt(_moments.Value.Variance);
 
 	/// <summary>The third standardized moment.</summary>
-	public TReal Skewness => TReal.CreateSaturating(_moments.Value.Skewness);
+	public TReal Skewness => _moments.Value.Skewness;
 
 	/// <summary>The fourth standardized moment minus three.</summary>
-	public TReal ExcessKurtosis => TReal.CreateSaturating(_moments.Value.ExcessKurtosis);
+	public TReal ExcessKurtosis => _moments.Value.ExcessKurtosis;
 
 	/// <summary>The Shannon entropy.</summary>
-	public TReal Entropy => TReal.CreateSaturating(_entropy.Value);
+	public TReal Entropy => _entropy.Value;
 
 	#endregion
 
 	/// <inheritdoc />
-	public override TInteger Sample(IRandom random) 
+	public override TInteger Sample(IRandom random)
 		=> TInteger.CreateChecked(_sampler.Sample(random));
 
 	#region Probability Functions
@@ -140,7 +139,7 @@ public sealed class ZipfDistribution<TInteger, TReal> :
 		if (x < Minimum || x > Maximum)
 			return TReal.NegativeInfinity;
 
-		return TReal.CreateSaturating(ZipfFunctions.LogProbabilityMass(long.CreateChecked(x), _n, _s, _logNormalization));
+		return ZipfFunctions<TReal>.LogProbabilityMass(long.CreateChecked(x), _n, _s, _logNormalization);
 	}
 
 	/// <inheritdoc />
@@ -153,7 +152,7 @@ public sealed class ZipfDistribution<TInteger, TReal> :
 		if (x >= Maximum)
 			return TReal.One;
 
-		return TReal.CreateSaturating(ZipfFunctions.CumulativeDistribution(long.CreateChecked(x), _n, _s, _normalization));
+		return ZipfFunctions<TReal>.CumulativeDistribution(long.CreateChecked(x), _n, _s, _normalization);
 	}
 
 	/// <inheritdoc />
@@ -166,7 +165,7 @@ public sealed class ZipfDistribution<TInteger, TReal> :
 		if (x >= Maximum)
 			return TReal.Zero;
 
-		return TReal.CreateSaturating(ZipfFunctions.LogCumulativeDistribution(long.CreateChecked(x), _n, _s, _normalization));
+		return ZipfFunctions<TReal>.LogCumulativeDistribution(long.CreateChecked(x), _n, _s, _normalization);
 	}
 
 	#endregion
@@ -176,7 +175,7 @@ public sealed class ZipfDistribution<TInteger, TReal> :
 	public override TInteger Quantile(TReal p)
 	{
 		ValidateProbability(p);
-		return TInteger.CreateChecked(ZipfFunctions.Quantile(double.CreateChecked(p), _n, _s, _normalization));
+		return TInteger.CreateChecked(ZipfFunctions<TReal>.Quantile(p, _n, _s, _normalization));
 	}
 
 	#region Reliability
@@ -191,7 +190,7 @@ public sealed class ZipfDistribution<TInteger, TReal> :
 		if (x >= Maximum)
 			return TReal.Zero;
 
-		return TReal.CreateSaturating(ZipfFunctions.SurvivalFunction(long.CreateChecked(x), _n, _s, _normalization));
+		return ZipfFunctions<TReal>.SurvivalFunction(long.CreateChecked(x), _n, _s, _normalization);
 	}
 
 	/// <summary>Calculates the natural logarithm of the survival function.</summary>
@@ -204,7 +203,7 @@ public sealed class ZipfDistribution<TInteger, TReal> :
 		if (x >= Maximum)
 			return TReal.NegativeInfinity;
 
-		return TReal.CreateSaturating(ZipfFunctions.LogSurvivalFunction(long.CreateChecked(x), _n, _s, _normalization));
+		return ZipfFunctions<TReal>.LogSurvivalFunction(long.CreateChecked(x), _n, _s, _normalization);
 	}
 
 	/// <summary>Evaluates the hazard at the specified value.</summary>
@@ -217,7 +216,7 @@ public sealed class ZipfDistribution<TInteger, TReal> :
 		if (x == Maximum)
 			return TReal.One;
 
-		return TReal.CreateSaturating(ZipfFunctions.HazardFunction(long.CreateChecked(x), _n, _s));
+		return ZipfFunctions<TReal>.HazardFunction(long.CreateChecked(x), _n, _s);
 	}
 
 	#endregion
@@ -225,14 +224,14 @@ public sealed class ZipfDistribution<TInteger, TReal> :
 	/// <summary>Calculates the moment about zero of the specified order.</summary>
 	[Pure]
 	public TReal RawMoment(int order)
-		=> TReal.CreateSaturating(ZipfFunctions.RawMoment(order, _n, _s, _normalization));
+		=> ZipfFunctions<TReal>.RawMoment(order, _n, _s, _normalization);
 
 	/// <summary>Evaluates the expectation of z raised to the random count.</summary>
 	[Pure]
 	public TReal ProbabilityGeneratingFunction(TReal z)
 	{
 		MathArgumentException.ThrowIfNotProbability(z);
-		return TReal.CreateSaturating(ZipfFunctions.ProbabilityGeneratingFunction(double.CreateChecked(z), _n, _s, _normalization));
+		return ZipfFunctions<TReal>.ProbabilityGeneratingFunction(z, _n, _s, _normalization);
 	}
 
 	#region Object Methods

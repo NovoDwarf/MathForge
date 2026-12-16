@@ -1,156 +1,156 @@
-using MathForge.Numerics.Exceptions;
+using System.Numerics;
 using MathForge.Characteristics.Moments;
+using MathForge.Numerics.Constants;
+using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
 using MathForge.Numerics.Summation;
 
 namespace MathForge.Distributions.Univariate.Discrete.PowerLaw;
 
-public sealed partial class ZipfMandelbrotFunctions
+public sealed partial class ZipfMandelbrotFunctions<TReal>
+	where TReal : IFloatingPointIeee754<TReal>
 {
-	private UnivariateMoments<double> CalculateMoments()
+	private UnivariateMoments<TReal> CalculateMoments()
 	{
 		if (N == 1)
-			return new UnivariateMoments<double>(1.0, 0.0, double.NaN, double.NaN);
-		
+			return new UnivariateMoments<TReal>(TReal.One, TReal.Zero, TReal.NaN, TReal.NaN);
+
 		// Calculate moments of Y = X - 1.
-		var first = new CompensatedSum<double>();
+		var first = new CompensatedSum<TReal>();
 
 		for (var k = 2; k <= N; k++)
 		{
-			var term = Math.Exp(Math.Log(k - 1.0) + LogProbabilityMass(k));
+			var term = TReal.Exp(TReal.Log(TReal.CreateChecked(k) - TReal.One) + LogProbabilityMass(k));
 
 			first.Add(term);
 		}
 
 		var mean = first.Value;
 
-		var second = new CompensatedSum<double>();
-		var third = new CompensatedSum<double>();
-		var fourth = new CompensatedSum<double>();
+		var second = new CompensatedSum<TReal>();
+		var third = new CompensatedSum<TReal>();
+		var fourth = new CompensatedSum<TReal>();
 
 		for (var k = 1; k <= N; k++)
 		{
-			var delta = k - 1.0 - mean;
+			var delta = TReal.CreateChecked(k) - TReal.One - mean;
 
-			if (delta == 0.0)
+			if (delta == TReal.Zero)
 				continue;
 
 			var logP = LogProbabilityMass(k);
-			var logDelta = Math.Log(Math.Abs(delta));
+			var logDelta = TReal.Log(TReal.Abs(delta));
 
-			second.Add(Math.Exp(logP + 2.0 * logDelta));
-			third.Add(Math.CopySign(Math.Exp(logP + 3.0 * logDelta), delta));
-			fourth.Add(Math.Exp(logP + 4.0 * logDelta));
+			second.Add(TReal.Exp(logP + Numbers<TReal>.Two * logDelta));
+			third.Add(TReal.CopySign(TReal.Exp(logP + Numbers<TReal>.Three * logDelta), delta));
+			fourth.Add(TReal.Exp(logP + Numbers<TReal>.Four * logDelta));
 		}
 
 		var variance = second.Value;
 
-		if (variance == 0.0)
+		if (variance == TReal.Zero)
 		{
-			return new UnivariateMoments<double>(
-				1.0 + mean,
-				0.0,
-				double.NaN,
-				double.NaN);
+			return new UnivariateMoments<TReal>(
+				TReal.One + mean,
+				TReal.Zero,
+				TReal.NaN,
+				TReal.NaN);
 		}
 
-		return new UnivariateMoments<double>(
-			1.0 + mean,
-			variance,
-			third.Value / variance / Math.Sqrt(variance),
-			fourth.Value / variance / variance - 3.0);
+		return new UnivariateMoments<TReal>(
+			Mean: TReal.One + mean,
+			Variance: variance,
+			Skewness: third.Value / variance / TReal.Sqrt(variance),
+			ExcessKurtosis: fourth.Value / variance / variance - Numbers<TReal>.Three);
 	}
 
 	/// <summary>Calculates the moment about zero of the specified order.</summary>
 	[Pure]
-	public double RawMoment(int order)
+	public TReal RawMoment(int order)
 	{
 		MathArgumentException.ThrowIfNegative(order);
 
 		if (order == 0 || N == 1)
-			return 1.0;
+			return TReal.One;
 
-		var logSum = double.NegativeInfinity;
+		var logSum = TReal.NegativeInfinity;
 
 		for (var k = 1; k <= N; k++)
 		{
-			var term = order * Math.Log(k) + LogProbabilityMass(k);
-
+			var term = TReal.CreateChecked(order) * TReal.Log(TReal.CreateChecked(k)) + LogProbabilityMass(k);
 			logSum = LogMath.LogAddExp(logSum, term);
 		}
 
-		return Math.Exp(logSum);
+		return TReal.Exp(logSum);
 	}
 
 	#region Generating Functions
 
 	/// <summary>Evaluates the expectation of z raised to the random count.</summary>
 	[Pure]
-	public double ProbabilityGeneratingFunction(double z)
+	public TReal ProbabilityGeneratingFunction(TReal z)
 	{
 		MathArgumentException.ThrowIfNotProbability(z);
 
-		if (z == 0.0)
-			return 0.0;
+		if (z == TReal.Zero)
+			return TReal.Zero;
 
-		if (z == 1.0)
-			return 1.0;
+		if (z == TReal.One)
+			return TReal.One;
 
-		return MomentGeneratingFunction(Math.Log(z));
+		return MomentGeneratingFunction(TReal.Log(z));
 	}
 
 	/// <summary>Evaluates the expectation of exp(tX).</summary>
 	[Pure]
-	public double MomentGeneratingFunction(double t)
-	{
-		return Math.Exp(LogMomentGeneratingFunction(t));
-	}
+	public TReal MomentGeneratingFunction(TReal t) 
+		=> TReal.Exp(LogMomentGeneratingFunction(t));
 
 	/// <summary>Calculates the natural logarithm of the moment generating function.</summary>
 	[Pure]
-	public double LogMomentGeneratingFunction(double t)
+	public TReal LogMomentGeneratingFunction(TReal t)
 	{
-		if (double.IsNaN(t))
-			return double.NaN;
+		if (TReal.IsNaN(t))
+			return TReal.NaN;
 
-		if (t == 0.0)
-			return 0.0;
+		if (t == TReal.Zero)
+			return TReal.Zero;
 
-		if (double.IsInfinity(t) || N == 1)
+		if (TReal.IsInfinity(t) || N == 1)
 			return t;
 
 		// Anchor at the endpoint with the largest
 		// exponential multiplier.
-		var anchor = t > 0.0 ? N : 1;
-		var logSum = double.NegativeInfinity;
+		var anchor = t > TReal.Zero ? N : 1;
+		var logSum = TReal.NegativeInfinity;
 
 		for (var k = 1; k <= N; k++)
 		{
-			var term = t * (k - (double)anchor) + LogProbabilityMass(k);
+			var term = t * (TReal.CreateChecked(k) - TReal.CreateChecked(anchor)) + LogProbabilityMass(k);
 
 			logSum = LogMath.LogAddExp(logSum, term);
 		}
 
-		return t * anchor + logSum;
+		return t * TReal.CreateChecked(anchor) + logSum;
 	}
 
 	#endregion
 
-	private double CalculateEntropy()
+	private TReal CalculateEntropy()
 	{
 		if (N == 1)
-			return 0.0;
+			return TReal.Zero;
 
-		var sum = new CompensatedSum<double>();
+		var sum = new CompensatedSum<TReal>();
 
 		for (var k = 1; k <= N; k++)
 		{
 			var logP = LogProbabilityMass(k);
 
-			if (double.IsNegativeInfinity(logP))
+			if (TReal.IsNegativeInfinity(logP))
 				continue;
 
-			var p = Math.Exp(logP);
+			var p = TReal.Exp(logP);
 
 			sum.Add(-p * logP);
 		}

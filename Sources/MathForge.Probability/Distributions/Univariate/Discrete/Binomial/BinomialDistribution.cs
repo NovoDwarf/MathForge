@@ -33,9 +33,9 @@ public sealed class BinomialDistribution<TInteger, TReal> :
 	where TReal : IFloatingPointIeee754<TReal>
 {
 	private readonly int _n;
-	private readonly double _p;
-	
-	private readonly UnivariateMoments<double> _moments;
+	private readonly TReal _p;
+
+	private readonly UnivariateMoments<TReal> _moments;
 
 	/// <summary>Initializes the default parameters.</summary>
 	public BinomialDistribution() : this(TInteger.CreateChecked(10), Fractions<TReal>.Half) { }
@@ -51,12 +51,12 @@ public sealed class BinomialDistribution<TInteger, TReal> :
 		Probability = probability;
 
 		_n = int.CreateChecked(trials);
-		_p = double.CreateChecked(probability);
+		_p = probability;
 		_moments = BinomialFunctions.CalculateMoments(_n, _p);
 
 		Modes = Array.AsReadOnly(Array.ConvertAll(BinomialFunctions.GetModes(_n, _p), static x => TInteger.CreateChecked(x)));
 	}
-	
+
 	/// <summary>The number of independent trials.</summary>
 	public TInteger Trials { get; }
 
@@ -68,7 +68,7 @@ public sealed class BinomialDistribution<TInteger, TReal> :
 
 	/// <summary>The complementary probability.</summary>
 	public TReal Q => TReal.One - P;
-	
+
 	#region Classification
 
 	/// <summary>Whether all probability is concentrated at one value.</summary>
@@ -99,19 +99,19 @@ public sealed class BinomialDistribution<TInteger, TReal> :
 	#region Characteristics
 
 	/// <summary>The expected value.</summary>
-	public TReal Mean => TReal.CreateSaturating(_moments.Mean);
+	public TReal Mean => _moments.Mean;
 
 	/// <summary>The second central moment.</summary>
-	public TReal Variance => TReal.CreateSaturating(_moments.Variance);
+	public TReal Variance => _moments.Variance;
 
 	/// <summary>The square root of the variance.</summary>
-	public TReal StandardDeviation => TReal.CreateSaturating(_moments.StandardDeviation);
+	public TReal StandardDeviation => _moments.StandardDeviation;
 
 	/// <summary>The third standardized moment.</summary>
-	public TReal Skewness => TReal.CreateSaturating(_moments.Skewness);
+	public TReal Skewness => _moments.Skewness;
 
 	/// <summary>The fourth standardized moment minus three.</summary>
-	public TReal ExcessKurtosis => TReal.CreateSaturating(_moments.ExcessKurtosis);
+	public TReal ExcessKurtosis => _moments.ExcessKurtosis;
 
 	/// <summary>The locations of maximal probability mass.</summary>
 	public IReadOnlyList<TInteger> Modes { get; }
@@ -119,8 +119,8 @@ public sealed class BinomialDistribution<TInteger, TReal> :
 	#endregion
 
 	/// <inheritdoc />
-	public override TInteger Sample(IRandom random) 
-		=> TInteger.CreateChecked(BinomialSampler.Sample(random, _n, _p));
+	public override TInteger Sample(IRandom random)
+		=> TInteger.CreateChecked(BinomialSampler<TReal>.Sample(random, _n, _p));
 
 	#region Probability Functions
 
@@ -131,7 +131,7 @@ public sealed class BinomialDistribution<TInteger, TReal> :
 		if (x < Minimum || x > Maximum)
 			return TReal.Zero;
 
-		return TReal.CreateSaturating(BinomialFunctions.ProbabilityMass(_n, int.CreateChecked(x), _p));
+		return BinomialFunctions.ProbabilityMass(_n, int.CreateChecked(x), _p);
 	}
 
 	/// <inheritdoc />
@@ -141,7 +141,7 @@ public sealed class BinomialDistribution<TInteger, TReal> :
 		if (x < Minimum || x > Maximum)
 			return TReal.NegativeInfinity;
 
-		return TReal.CreateSaturating(BinomialFunctions.LogProbabilityMass(_n, int.CreateChecked(x), _p));
+		return BinomialFunctions.LogProbabilityMass(_n, int.CreateChecked(x), _p);
 	}
 
 	/// <inheritdoc />
@@ -154,7 +154,7 @@ public sealed class BinomialDistribution<TInteger, TReal> :
 		if (x >= Maximum)
 			return TReal.One;
 
-		return TReal.CreateSaturating(BinomialFunctions.CumulativeDistribution(_n, int.CreateChecked(x), _p));
+		return BinomialFunctions.CumulativeDistribution(_n, int.CreateChecked(x), _p);
 	}
 
 	/// <inheritdoc />
@@ -167,7 +167,7 @@ public sealed class BinomialDistribution<TInteger, TReal> :
 		if (x >= Maximum)
 			return TReal.Zero;
 
-		return TReal.CreateSaturating(BinomialFunctions.LogCumulativeDistribution(_n, int.CreateChecked(x), _p));
+		return BinomialFunctions.LogCumulativeDistribution(_n, int.CreateChecked(x), _p);
 	}
 
 	#endregion
@@ -177,7 +177,7 @@ public sealed class BinomialDistribution<TInteger, TReal> :
 	public override TInteger Quantile(TReal p)
 	{
 		ValidateProbability(p);
-		return TInteger.CreateChecked(BinomialFunctions.Quantile(_n, _p, double.CreateChecked(p)));
+		return TInteger.CreateChecked(BinomialFunctions.Quantile(_n, _p, p));
 	}
 
 	#region Reliability
@@ -192,7 +192,7 @@ public sealed class BinomialDistribution<TInteger, TReal> :
 		if (x >= Maximum)
 			return TReal.Zero;
 
-		return TReal.CreateSaturating(BinomialFunctions.SurvivalFunction(_n, int.CreateChecked(x), _p));
+		return BinomialFunctions.SurvivalFunction(_n, int.CreateChecked(x), _p);
 	}
 
 	/// <summary>Calculates the natural logarithm of the survival function.</summary>
@@ -205,7 +205,7 @@ public sealed class BinomialDistribution<TInteger, TReal> :
 		if (x >= Maximum)
 			return TReal.NegativeInfinity;
 
-		return TReal.CreateSaturating(BinomialFunctions.LogSurvivalFunction(_n, int.CreateChecked(x), _p));
+		return BinomialFunctions.LogSurvivalFunction(_n, int.CreateChecked(x), _p);
 	}
 
 	/// <summary>Evaluates the hazard at the specified value.</summary>
@@ -234,65 +234,63 @@ public sealed class BinomialDistribution<TInteger, TReal> :
 	/// <summary>Calculates the moment about zero of the specified order.</summary>
 	[Pure]
 	public TReal RawMoment(int order)
-		=> TReal.CreateSaturating(BinomialFunctions.RawMoment<double>(_n, _p, order));
+		=> BinomialFunctions.RawMoment(_n, _p, order);
 
 	/// <summary>Calculates the moment about the mean of the specified order.</summary>
 	[Pure]
 	public TReal CentralMoment(int order)
-		=> TReal.CreateSaturating(BinomialFunctions.CentralMoment<double>(_n, _p, order));
+		=> BinomialFunctions.CentralMoment(_n, _p, order);
 
 	/// <summary>Calculates the moment of the centered and standardized variable.</summary>
 	[Pure]
 	public TReal StandardizedMoment(int order)
-		=> TReal.CreateSaturating(BinomialFunctions.StandardizedMoment<double>(_n, _p, order));
+		=> BinomialFunctions.StandardizedMoment(_n, _p, order);
 
 	#region Factorial Moments
 
 	/// <summary>Calculates the falling factorial moment of the specified order.</summary>
 	[Pure]
 	public TReal FactorialMoment(int order)
-	{
-		return TReal.CreateSaturating(BinomialFunctions.FactorialMoment(_n, _p, order));
-	}
+		=> BinomialFunctions.FactorialMoment(_n, _p, order);
 
 	/// <summary>Calculates the natural logarithm of the factorial moment.</summary>
 	[Pure]
 	public TReal LogFactorialMoment(int order)
-		=> TReal.CreateSaturating(BinomialFunctions.LogFactorialMoment<double>(_n, _p, order));
+		=> BinomialFunctions.LogFactorialMoment(_n, _p, order);
 
 	#endregion
 
 	/// <summary>Calculates the cumulant of the specified order.</summary>
 	[Pure]
 	public TReal Cumulant(int order)
-		=> TReal.CreateSaturating(BinomialFunctions.Cumulant(_n, _p, order));
+		=> BinomialFunctions.Cumulant(_n, _p, order);
 
 	#region Generating Functions
 
 	/// <summary>Evaluates the expectation of z raised to the random count.</summary>
 	[Pure]
 	public TReal ProbabilityGeneratingFunction(TReal z)
-		=> TReal.CreateSaturating(BinomialFunctions.ProbabilityGeneratingFunction(_n, _p, double.CreateChecked(z)));
+		=> BinomialFunctions.ProbabilityGeneratingFunction(_n, _p, z);
 
 	/// <summary>Calculates the natural logarithm of the probability generating function.</summary>
 	[Pure]
 	public TReal LogProbabilityGeneratingFunction(TReal z)
-		=> TReal.CreateSaturating(BinomialFunctions.LogProbabilityGeneratingFunction<double>(_n, _p, double.CreateChecked(z)));
+		=> BinomialFunctions.LogProbabilityGeneratingFunction(_n, _p, z);
 
 	/// <summary>Evaluates the expectation of exp(tX).</summary>
 	[Pure]
 	public TReal MomentGeneratingFunction(TReal t)
-		=> TReal.CreateSaturating(BinomialFunctions.MomentGeneratingFunction<double>(_n, _p, double.CreateChecked(t)));
+		=> BinomialFunctions.MomentGeneratingFunction(_n, _p, t);
 
 	/// <summary>Calculates the natural logarithm of the moment generating function.</summary>
 	[Pure]
 	public TReal LogMomentGeneratingFunction(TReal t)
-		=> TReal.CreateSaturating(BinomialFunctions.LogMomentGeneratingFunction<double>(_n, _p, double.CreateChecked(t)));
+		=> BinomialFunctions.LogMomentGeneratingFunction(_n, _p, t);
 
 	/// <summary>Evaluates the logarithm of the moment generating function.</summary>
 	[Pure]
 	public TReal CumulantGeneratingFunction(TReal t)
-		=> TReal.CreateSaturating(BinomialFunctions.CumulantGeneratingFunction<double>(_n, _p, double.CreateChecked(t)));
+		=> BinomialFunctions.CumulantGeneratingFunction(_n, _p, t);
 
 	#endregion
 
@@ -300,7 +298,7 @@ public sealed class BinomialDistribution<TInteger, TReal> :
 
 	/// <inheritdoc />
 	[Pure]
-	public override string ToString() 
+	public override string ToString()
 		=> $"Binomial Distribution [Trials = {Trials}, Probability = {Probability}]";
 
 	/// <inheritdoc />

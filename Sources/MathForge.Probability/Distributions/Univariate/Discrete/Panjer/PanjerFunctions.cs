@@ -1,5 +1,6 @@
-using MathForge.Numerics.Exceptions;
 using System.Numerics;
+using MathForge.Numerics.Constants;
+using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Distributions.Univariate.Discrete.Panjer;
 
@@ -10,13 +11,9 @@ internal sealed class PanjerFunctions<TInteger, TReal>
 	where TInteger : struct, IBinaryInteger<TInteger>
 	where TReal : IFloatingPointIeee754<TReal>
 {
-	#region State
-
-	private static readonly TReal Four = TReal.CreateChecked(4);
+	private static readonly TReal Four = Numbers<TReal>.Four;
 	private readonly TReal _sum;
 	private readonly TReal _complement;
-
-	#endregion
 
 	/// <summary>Initializes the panjer functions.</summary>
 	public PanjerFunctions(TReal a, TReal b, TReal sum)
@@ -26,8 +23,6 @@ internal sealed class PanjerFunctions<TInteger, TReal>
 		_sum = sum;
 		_complement = TReal.One - a;
 	}
-
-	#region Parameters
 
 	private TReal A { get; }
 
@@ -51,8 +46,6 @@ internal sealed class PanjerFunctions<TInteger, TReal>
 			return _sum * (TReal.LogP1(-A) / A);
 		}
 	}
-
-	#endregion
 
 	private bool IsDegenerate => _sum == TReal.Zero;
 

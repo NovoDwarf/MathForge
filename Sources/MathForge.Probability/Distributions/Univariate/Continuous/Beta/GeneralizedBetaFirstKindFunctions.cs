@@ -21,7 +21,7 @@ public sealed partial class GeneralizedBetaFirstKindFunctions<T> where T : IFloa
 	private readonly T _logNormalization;
 	private readonly T _logStandardDeviation;
 	private readonly UnivariateMoments<T> _standardMoments;
-	
+
 	/// <summary>Initializes the generalized beta first kind functions.</summary>
 	public GeneralizedBetaFirstKindFunctions(T alpha, T beta, T p, T scale)
 	{
@@ -52,14 +52,8 @@ public sealed partial class GeneralizedBetaFirstKindFunctions<T> where T : IFloa
 		_logStandardDeviation = _logScale + Fractions<T>.Half * T.Log(_standardMoments.Variance);
 
 		StandardDeviation = T.Exp(_logStandardDeviation);
-		Moments = new UnivariateMoments<T>(
-			Scale * _standardMoments.Mean,
-			T.Exp(Numbers<T>.Two * _logStandardDeviation),
-			_standardMoments.Skewness,
-			_standardMoments.ExcessKurtosis);
+		Moments = new UnivariateMoments<T>(Scale * _standardMoments.Mean, T.Exp(Numbers<T>.Two * _logStandardDeviation), _standardMoments.Skewness, _standardMoments.ExcessKurtosis);
 	}
-
-	#region Parameters
 
 	/// <summary>The first shape parameter.</summary>
 	public T Alpha { get; }
@@ -97,8 +91,6 @@ public sealed partial class GeneralizedBetaFirstKindFunctions<T> where T : IFloa
 			return TransformLogBeta(logRatio);
 		}
 	}
-
-	#endregion
 
 	#region Classification
 

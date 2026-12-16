@@ -1,8 +1,8 @@
 ﻿using System.Numerics;
 using MathForge.Characteristics.Entropy;
 using MathForge.Characteristics.GeneratingFunctions;
-using MathForge.Characteristics.Modality;
 using MathForge.Characteristics.Modality.Sets;
+using MathForge.Characteristics.Modality;
 using MathForge.Characteristics.Moments;
 using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
@@ -29,14 +29,14 @@ public sealed partial class ErlangDistribution<T> : ContinuousDistribution<T>,
 	IHazardFunction<T>,
 	ILogMomentGeneratingFunction<T>,
 	IDifferentialEntropy<T>
-	where T : IFloatingPointIeee754<T>
+	where T : IFloatingPointIeee754<T>, IMinMaxValue<T>
 {
 	private static readonly T Two = Numbers<T>.Two;
 	private static readonly T Three = Numbers<T>.Three;
-	private readonly double _shape;
-	private readonly double _rate;
-	private readonly double _logRate;
-	private readonly double _logGamma;
+	private readonly T _shape;
+	private readonly T _rate;
+	private readonly T _logRate;
+	private readonly T _logGamma;
 
 	/// <summary>Initializes the default parameters.</summary>
 	public ErlangDistribution() : this(2, T.One) { }
@@ -52,15 +52,15 @@ public sealed partial class ErlangDistribution<T> : ContinuousDistribution<T>,
 		Shape = shape;
 		Rate = rate;
 
-		_shape = shape;
-		_rate = double.CreateChecked(rate);
+		_shape = T.CreateChecked(shape);
+		_rate = rate;
 
-		_logRate = Math.Log(_rate);
+		_logRate = T.Log(_rate);
 		_logGamma = LogGammaFunction.Calculate(_shape);
 
 		ModalSet = new SingletonModalSet<T>(Mode);
 	}
-	
+
 	/// <summary>The shape parameter.</summary>
 	public int Shape { get; }
 
@@ -69,7 +69,7 @@ public sealed partial class ErlangDistribution<T> : ContinuousDistribution<T>,
 
 	/// <summary>The scale parameter.</summary>
 	public T Scale => T.One / Rate;
-	
+
 	#region Classification
 
 	/// <summary>Whether the parameters give the standard form of the law.</summary>
@@ -100,39 +100,39 @@ public sealed partial class ErlangDistribution<T> : ContinuousDistribution<T>,
 	#region Characteristics
 
 	/// <summary>The expected value.</summary>
-	public T Mean => T.CreateSaturating(_shape / _rate);
+	public T Mean => _shape / _rate;
 
 	/// <inheritdoc />
 	public override T Median => IsExponential ? T.Log(Two) / Rate : base.Median;
 
 	/// <summary>A point at which the density or mass is maximal.</summary>
-	public T Mode => T.CreateSaturating((_shape - 1.0) / _rate);
+	public T Mode => (_shape - T.One) / _rate;
 
 	/// <summary>The second central moment.</summary>
 	public T Variance
 	{
 		get
 		{
-			var deviation = Math.Sqrt(_shape) / _rate;
+			var deviation = T.Sqrt(_shape) / _rate;
 
-			return T.CreateSaturating(deviation * deviation);
+			return deviation * deviation;
 		}
 	}
 
 	/// <summary>The square root of the variance.</summary>
-	public T StandardDeviation => T.CreateSaturating(Math.Sqrt(_shape) / _rate);
+	public T StandardDeviation => T.Sqrt(_shape) / _rate;
 
 	/// <summary>The third standardized moment.</summary>
-	public T Skewness => T.CreateSaturating(2.0 / Math.Sqrt(_shape));
+	public T Skewness => Numbers<T>.Two / T.Sqrt(_shape);
 
 	/// <summary>The fourth standardized moment minus three.</summary>
-	public T ExcessKurtosis => T.CreateSaturating(6.0 / _shape);
+	public T ExcessKurtosis => Numbers<T>.Six / _shape;
 
 	/// <summary>The fourth standardized moment.</summary>
 	public T Kurtosis => ExcessKurtosis + Three;
 
 	/// <summary>The differential entropy.</summary>
-	public T DifferentialEntropy => T.CreateSaturating(StandardGammaFunctions.DifferentialEntropy(_shape) - _logRate);
+	public T DifferentialEntropy => StandardGammaFunctions.DifferentialEntropy(_shape) - _logRate;
 
 	/// <summary>The set of modes.</summary>
 	public IModalSet<T> ModalSet { get; }
@@ -144,7 +144,7 @@ public sealed partial class ErlangDistribution<T> : ContinuousDistribution<T>,
 
 	/// <inheritdoc />
 	public override T Sample(IRandom random)
-		=> ErlangSampler.Sample(random, Shape, Rate);
+		=> ErlangSampler<T>.Sample(random, Shape, Rate);
 
 	/// <summary>Calculates the moment about zero of the specified order.</summary>
 	[Pure]
@@ -159,7 +159,7 @@ public sealed partial class ErlangDistribution<T> : ContinuousDistribution<T>,
 	/// <summary>Calculates the moment of the centered and standardized variable.</summary>
 	[Pure]
 	public T StandardizedMoment(int order)
-		=> T.CreateSaturating(StandardGammaFunctions.StandardizedMoment(_shape, order));
+		=> StandardGammaFunctions.StandardizedMoment(_shape, order);
 
 	/// <summary>Calculates the cumulant of the specified order.</summary>
 	[Pure]
@@ -171,37 +171,37 @@ public sealed partial class ErlangDistribution<T> : ContinuousDistribution<T>,
 	/// <summary>Evaluates the expectation of exp(tX).</summary>
 	[Pure]
 	public T MomentGeneratingFunction(T t)
-		=> T.CreateSaturating(Math.Exp(EvaluateLogMgf(t)));
+		=> T.Exp(EvaluateLogMgf(t));
 
 	/// <summary>Calculates the natural logarithm of the moment generating function.</summary>
 	[Pure]
 	public T LogMomentGeneratingFunction(T t)
-		=> T.CreateSaturating(EvaluateLogMgf(t));
+		=> EvaluateLogMgf(t);
 
-	private double EvaluateLogMgf(T t)
+	private T EvaluateLogMgf(T t)
 	{
 		if (T.IsNaN(t))
-			return double.NaN;
+			return T.NaN;
 
 		if (t >= Rate)
-			return double.PositiveInfinity;
+			return T.PositiveInfinity;
 
 		if (T.IsNegativeInfinity(t))
-			return double.NegativeInfinity;
+			return T.NegativeInfinity;
 
 		if (t == T.Zero)
-			return 0.0;
+			return T.Zero;
 
-		var value = double.CreateChecked(t);
+		var value = t;
 		var ratio = value / _rate;
 
-		if (double.IsNegativeInfinity(ratio))
-			return _shape * (_logRate - Math.Log(-value));
+		if (T.IsNegativeInfinity(ratio))
+			return _shape * (_logRate - T.Log(-value));
 
-		if (ratio > 0.5)
-			return _shape * (_logRate - Math.Log(_rate - value));
+		if (ratio > Fractions<T>.Half)
+			return _shape * (_logRate - T.Log(_rate - value));
 
-		return -_shape * double.LogP1(-ratio);
+		return -_shape * T.LogP1(-ratio);
 	}
 
 	#endregion
@@ -211,17 +211,17 @@ public sealed partial class ErlangDistribution<T> : ContinuousDistribution<T>,
 	/// <summary>Maps a value to standard coordinates.</summary>
 	[Pure]
 	public T Standardize(T x)
-		=> T.CreateSaturating(StandardizeCore(x));
+		=> StandardizeCore(x);
 
 	/// <summary>Maps a standardized value back to the original coordinates.</summary>
 	[Pure]
 	public T Destandardize(T x)
-		=> T.CreateSaturating(double.CreateChecked(x) / _rate);
+		=> x / _rate;
 
 	#endregion
 
-	private double StandardizeCore(T x)
-		=> _rate * double.CreateChecked(x);
+	private T StandardizeCore(T x)
+		=> _rate * x;
 
 	#region Object Methods
 

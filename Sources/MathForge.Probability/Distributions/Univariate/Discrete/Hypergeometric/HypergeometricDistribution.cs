@@ -1,4 +1,3 @@
-using MathForge.Numerics.Exceptions;
 using System.Numerics;
 using MathForge.Characteristics.Modality;
 using MathForge.Characteristics.Moments;
@@ -7,6 +6,7 @@ using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
 using MathForge.Intervals;
 using MathForge.Numerics.Constants;
+using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 
 namespace MathForge.Distributions.Univariate.Discrete.Hypergeometric;
@@ -30,8 +30,8 @@ public sealed class HypergeometricDistribution<TInteger, TReal> :
 	private readonly long _draws;
 	private readonly long _minimum;
 	private readonly long _maximum;
-	
-	private readonly UnivariateMoments<double> _moments;
+
+	private readonly UnivariateMoments<TReal> _moments;
 	private readonly IReadOnlyList<TInteger> _modes;
 
 	/// <summary>Initializes the default parameters.</summary>
@@ -53,8 +53,8 @@ public sealed class HypergeometricDistribution<TInteger, TReal> :
 		_populationSize = long.CreateChecked(populationSize);
 		_successStates = long.CreateChecked(successStates);
 		_draws = long.CreateChecked(draws);
-		
-		MathArgumentException.ThrowIfGreaterThan(_populationSize, Floats.DoubleMaxSafeInteger, nameof(populationSize), "Population exceeds the numerical backend limit.");
+
+		MathArgumentException.ThrowIfGreaterThan(_populationSize, long.CreateSaturating(Floats<TReal>.MaxSafeInteger), nameof(populationSize), "Population exceeds the numerical backend limit.");
 
 		_minimum = HypergeometricFunctions.Minimum(_populationSize, _successStates, _draws);
 		_maximum = HypergeometricFunctions.Maximum(_populationSize, _successStates, _draws);
@@ -62,7 +62,7 @@ public sealed class HypergeometricDistribution<TInteger, TReal> :
 		Minimum = TInteger.CreateChecked(_minimum);
 		Maximum = TInteger.CreateChecked(_maximum);
 
-		_moments = HypergeometricFunctions.CalculateMoments<double>(_populationSize, _successStates, _draws);
+		_moments = HypergeometricFunctions.CalculateMoments<TReal>(_populationSize, _successStates, _draws);
 		_modes = Array.AsReadOnly(Array.ConvertAll(HypergeometricFunctions.GetModes(_populationSize, _successStates, _draws), static k => TInteger.CreateChecked(k)));
 	}
 
@@ -79,14 +79,14 @@ public sealed class HypergeometricDistribution<TInteger, TReal> :
 	public TInteger FailureStates => PopulationSize - SuccessStates;
 
 	/// <summary>The success probability.</summary>
-	public TReal P => TReal.CreateSaturating((double)_successStates / _populationSize);
+	public TReal P => TReal.CreateChecked(_successStates) / TReal.CreateChecked(_populationSize);
 
 	/// <summary>The complementary probability.</summary>
-	public TReal Q => TReal.CreateSaturating((double)(_populationSize - _successStates) / _populationSize);
+	public TReal Q => TReal.CreateChecked(_populationSize - _successStates) / TReal.CreateChecked(_populationSize);
 
 	/// <summary>The fraction of the population drawn.</summary>
-	public TReal SamplingFraction => TReal.CreateSaturating((double)_draws / _populationSize);
-	
+	public TReal SamplingFraction => TReal.CreateChecked(_draws) / TReal.CreateChecked(_populationSize);
+
 	/// <summary>Whether all probability is concentrated at one value.</summary>
 	public bool IsDegenerate => Minimum == Maximum;
 
@@ -110,19 +110,19 @@ public sealed class HypergeometricDistribution<TInteger, TReal> :
 	#region Characteristics
 
 	/// <summary>The expected value.</summary>
-	public TReal Mean => TReal.CreateSaturating(_moments.Mean);
+	public TReal Mean => _moments.Mean;
 
 	/// <summary>The second central moment.</summary>
-	public TReal Variance => TReal.CreateSaturating(_moments.Variance);
+	public TReal Variance => _moments.Variance;
 
 	/// <summary>The square root of the variance.</summary>
-	public TReal StandardDeviation => TReal.CreateSaturating(Math.Sqrt(_moments.Variance));
+	public TReal StandardDeviation => TReal.Sqrt(_moments.Variance);
 
 	/// <summary>The third standardized moment.</summary>
-	public TReal Skewness => TReal.CreateSaturating(_moments.Skewness);
+	public TReal Skewness => _moments.Skewness;
 
 	/// <summary>The fourth standardized moment minus three.</summary>
-	public TReal ExcessKurtosis => TReal.CreateSaturating(_moments.ExcessKurtosis);
+	public TReal ExcessKurtosis => _moments.ExcessKurtosis;
 
 	/// <summary>The locations of maximal probability mass.</summary>
 	public IReadOnlyList<TInteger> Modes => _modes;
@@ -152,7 +152,7 @@ public sealed class HypergeometricDistribution<TInteger, TReal> :
 		if (IsDegenerate)
 			return TReal.One;
 
-		return TReal.CreateSaturating(Math.Exp(HypergeometricFunctions.LogProbabilityMass<double>(long.CreateChecked(x), _populationSize, _successStates, _draws)));
+		return TReal.Exp(HypergeometricFunctions.LogProbabilityMass<TReal>(long.CreateChecked(x), _populationSize, _successStates, _draws));
 	}
 
 	/// <inheritdoc />
@@ -165,7 +165,7 @@ public sealed class HypergeometricDistribution<TInteger, TReal> :
 		if (IsDegenerate)
 			return TReal.Zero;
 
-		return TReal.CreateSaturating(HypergeometricFunctions.LogProbabilityMass<double>(long.CreateChecked(x), _populationSize, _successStates, _draws));
+		return HypergeometricFunctions.LogProbabilityMass<TReal>(long.CreateChecked(x), _populationSize, _successStates, _draws);
 	}
 
 	/// <inheritdoc />
@@ -178,7 +178,7 @@ public sealed class HypergeometricDistribution<TInteger, TReal> :
 		if (x >= Maximum)
 			return TReal.One;
 
-		return TReal.CreateSaturating(Math.Exp(HypergeometricFunctions.LogCumulativeDistribution<double>(long.CreateChecked(x), _populationSize, _successStates, _draws)));
+		return TReal.Exp(HypergeometricFunctions.LogCumulativeDistribution<TReal>(long.CreateChecked(x), _populationSize, _successStates, _draws));
 	}
 
 	/// <inheritdoc />
@@ -191,7 +191,7 @@ public sealed class HypergeometricDistribution<TInteger, TReal> :
 		if (x >= Maximum)
 			return TReal.Zero;
 
-		return TReal.CreateSaturating(HypergeometricFunctions.LogCumulativeDistribution<double>(long.CreateChecked(x), _populationSize, _successStates, _draws));
+		return HypergeometricFunctions.LogCumulativeDistribution<TReal>(long.CreateChecked(x), _populationSize, _successStates, _draws);
 	}
 
 	#endregion
@@ -208,7 +208,7 @@ public sealed class HypergeometricDistribution<TInteger, TReal> :
 		if (p == TReal.One)
 			return Maximum;
 
-		return TInteger.CreateChecked(HypergeometricFunctions.Quantile(double.CreateChecked(p), _populationSize, _successStates, _draws));
+		return TInteger.CreateChecked(HypergeometricFunctions.Quantile(p, _populationSize, _successStates, _draws));
 	}
 
 	#region Reliability
@@ -223,7 +223,7 @@ public sealed class HypergeometricDistribution<TInteger, TReal> :
 		if (x >= Maximum)
 			return TReal.Zero;
 
-		return TReal.CreateSaturating(Math.Exp(HypergeometricFunctions.LogSurvivalFunction<double>(long.CreateChecked(x), _populationSize, _successStates, _draws)));
+		return TReal.Exp(HypergeometricFunctions.LogSurvivalFunction<TReal>(long.CreateChecked(x), _populationSize, _successStates, _draws));
 	}
 
 	/// <summary>Calculates the natural logarithm of the survival function.</summary>
@@ -236,7 +236,7 @@ public sealed class HypergeometricDistribution<TInteger, TReal> :
 		if (x >= Maximum)
 			return TReal.NegativeInfinity;
 
-		return TReal.CreateSaturating(HypergeometricFunctions.LogSurvivalFunction<double>(long.CreateChecked(x), _populationSize, _successStates, _draws));
+		return HypergeometricFunctions.LogSurvivalFunction<TReal>(long.CreateChecked(x), _populationSize, _successStates, _draws);
 	}
 
 	/// <summary>Evaluates the hazard at the specified value.</summary>
@@ -266,15 +266,13 @@ public sealed class HypergeometricDistribution<TInteger, TReal> :
 
 	/// <summary>Calculates the falling factorial moment of the specified order.</summary>
 	[Pure]
-	public TReal FactorialMoment(int order)
-	{
-		return TReal.CreateSaturating(HypergeometricFunctions.FactorialMoment<double>(order, _populationSize, _successStates, _draws));
-	}
+	public TReal FactorialMoment(int order) 
+		=> HypergeometricFunctions.FactorialMoment<TReal>(order, _populationSize, _successStates, _draws);
 
 	/// <summary>Calculates the natural logarithm of the factorial moment.</summary>
 	[Pure]
 	public TReal LogFactorialMoment(int order)
-		=> TReal.CreateSaturating(HypergeometricFunctions.LogFactorialMoment<double>(order, _populationSize, _successStates, _draws));
+		=> HypergeometricFunctions.LogFactorialMoment<TReal>(order, _populationSize, _successStates, _draws);
 
 	#endregion
 
@@ -282,15 +280,16 @@ public sealed class HypergeometricDistribution<TInteger, TReal> :
 
 	/// <inheritdoc />
 	[Pure]
-	public override string ToString() 
+	public override string ToString()
 		=> $"Hypergeometric Distribution [Population = {PopulationSize}, Successes = {SuccessStates}, Draws = {Draws}]";
 
 	/// <inheritdoc />
 	[Pure]
-	public override bool Equals(object? obj) => obj is HypergeometricDistribution<TInteger, TReal> other
-	                                            && PopulationSize == other.PopulationSize
-	                                            && SuccessStates == other.SuccessStates
-	                                            && Draws == other.Draws;
+	public override bool Equals(object? obj) 
+		=> obj is HypergeometricDistribution<TInteger, TReal> other
+		   && PopulationSize == other.PopulationSize
+		   && SuccessStates == other.SuccessStates
+		   && Draws == other.Draws;
 
 	/// <inheritdoc />
 	[Pure]

@@ -10,23 +10,17 @@ public sealed partial class BenfordDistribution<TInteger, TReal>
 
 	/// <inheritdoc />
 	[Pure]
-	public override TReal ProbabilityMass(TInteger x)
-	{
-		if (!Contains(x))
-			return TReal.Zero;
-
-		return TReal.CreateSaturating(BenfordFunctions.ProbabilityMass(int.CreateChecked(x), Radix));
-	}
+	public override TReal ProbabilityMass(TInteger x) 
+		=> !Contains(x) 
+			? TReal.Zero 
+			: BenfordFunctions<TReal>.ProbabilityMass(int.CreateChecked(x), Radix);
 
 	/// <inheritdoc />
 	[Pure]
-	public override TReal LogProbabilityMass(TInteger x)
-	{
-		if (!Contains(x))
-			return TReal.NegativeInfinity;
-
-		return TReal.CreateSaturating(BenfordFunctions.LogProbabilityMass(int.CreateChecked(x), Radix));
-	}
+	public override TReal LogProbabilityMass(TInteger x) 
+		=> !Contains(x)
+			? TReal.NegativeInfinity
+			: BenfordFunctions<TReal>.LogProbabilityMass(int.CreateChecked(x), Radix);
 
 	/// <inheritdoc />
 	[Pure]
@@ -38,7 +32,7 @@ public sealed partial class BenfordDistribution<TInteger, TReal>
 		if (x >= Maximum)
 			return TReal.One;
 
-		return TReal.CreateSaturating(BenfordFunctions.CumulativeDistribution(int.CreateChecked(x), Radix));
+		return BenfordFunctions<TReal>.CumulativeDistribution(int.CreateChecked(x), Radix);
 	}
 
 	/// <inheritdoc />
@@ -51,7 +45,7 @@ public sealed partial class BenfordDistribution<TInteger, TReal>
 		if (x >= Maximum)
 			return TReal.Zero;
 
-		return TReal.CreateSaturating(BenfordFunctions.LogCumulativeDistribution(int.CreateChecked(x), Radix));
+		return BenfordFunctions<TReal>.LogCumulativeDistribution(int.CreateChecked(x), Radix);
 	}
 
 	#endregion
@@ -68,7 +62,7 @@ public sealed partial class BenfordDistribution<TInteger, TReal>
 		if (p == TReal.One)
 			return Maximum;
 
-		return TInteger.CreateChecked(BenfordFunctions.Quantile(double.CreateChecked(p), Radix));
+		return TInteger.CreateChecked(BenfordFunctions<TReal>.Quantile(p, Radix));
 	}
 
 	#region Reliability
@@ -83,7 +77,7 @@ public sealed partial class BenfordDistribution<TInteger, TReal>
 		if (x >= Maximum)
 			return TReal.Zero;
 
-		return TReal.CreateSaturating(BenfordFunctions.SurvivalFunction(int.CreateChecked(x), Radix));
+		return BenfordFunctions<TReal>.SurvivalFunction(int.CreateChecked(x), Radix);
 	}
 
 	/// <summary>Calculates the natural logarithm of the survival function.</summary>
@@ -96,7 +90,7 @@ public sealed partial class BenfordDistribution<TInteger, TReal>
 		if (x >= Maximum)
 			return TReal.NegativeInfinity;
 
-		return TReal.CreateSaturating(BenfordFunctions.LogSurvivalFunction(int.CreateChecked(x), Radix));
+		return BenfordFunctions<TReal>.LogSurvivalFunction(int.CreateChecked(x), Radix);
 	}
 
 	/// <summary>Evaluates the hazard at the specified value.</summary>
@@ -109,7 +103,7 @@ public sealed partial class BenfordDistribution<TInteger, TReal>
 		if (x > Maximum)
 			return TReal.NaN;
 
-		return TReal.CreateSaturating(BenfordFunctions.HazardFunction(int.CreateChecked(x), Radix));
+		return BenfordFunctions<TReal>.HazardFunction(int.CreateChecked(x), Radix);
 	}
 
 	/// <summary>Calculates the natural logarithm of the hazard function.</summary>
@@ -122,12 +116,12 @@ public sealed partial class BenfordDistribution<TInteger, TReal>
 		if (x > Maximum)
 			return TReal.NaN;
 
-		return TReal.CreateSaturating(BenfordFunctions.LogHazardFunction(int.CreateChecked(x), Radix));
+		return BenfordFunctions<TReal>.LogHazardFunction(int.CreateChecked(x), Radix);
 	}
 
 	/// <summary>Calculates the negative logarithm of the survival probability.</summary>
 	[Pure]
-	public TReal CumulativeHazardFunction(TInteger x) 
+	public TReal CumulativeHazardFunction(TInteger x)
 		=> -LogSurvivalFunction(x);
 
 	#endregion

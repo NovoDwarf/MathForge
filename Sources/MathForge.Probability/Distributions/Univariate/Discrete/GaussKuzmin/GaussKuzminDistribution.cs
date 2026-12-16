@@ -1,6 +1,6 @@
 using System.Numerics;
-using MathForge.Characteristics.Modality;
 using MathForge.Characteristics.Modality.Sets;
+using MathForge.Characteristics.Modality;
 using MathForge.Characteristics.Moments;
 using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
@@ -101,7 +101,7 @@ public sealed class GaussKuzminDistribution<TInteger, TReal> : DiscreteDistribut
 	#endregion
 
 	/// <inheritdoc />
-	public override TInteger Sample(IRandom random) => GaussKuzminSampler.Sample<TInteger>(random);
+	public override TInteger Sample(IRandom random) => GaussKuzminSampler<TReal>.Sample<TInteger>(random);
 
 	#region Probability Functions
 
@@ -122,7 +122,7 @@ public sealed class GaussKuzminDistribution<TInteger, TReal> : DiscreteDistribut
 
 	/// <inheritdoc />
 	[Pure]
-	public override TReal LogCumulativeDistribution(TInteger x) 
+	public override TReal LogCumulativeDistribution(TInteger x)
 		=> !Contains(x) ? TReal.NegativeInfinity : GaussKuzminFunctions.LogCumulativeDistribution(TReal.CreateSaturating(x));
 
 	#endregion

@@ -1,46 +1,46 @@
-using MathForge.Numerics.Exceptions;
 using System.Numerics;
+using MathForge.Numerics.Constants;
+using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 using MathForge.Sampling;
 
 namespace MathForge.Distributions.Univariate.Discrete.PowerLaw;
 
 /// <summary>Generates random samples from the zeta distribution on positive integers.</summary>
-public static class ZetaSampler
+public static class ZetaSampler<TReal> where TReal : IFloatingPointIeee754<TReal>
 {
 	/// <summary>Draws a sample using the supplied random source.</summary>
-	public static TInteger Sample<TInteger, TReal>(IRandom random, TReal s)
+	public static TInteger Sample<TInteger>(IRandom random, TReal s)
 		where TInteger : IBinaryInteger<TInteger>
-		where TReal : IFloatingPointIeee754<TReal>
 	{
 		ArgumentNullException.ThrowIfNull(random);
 
 		MathArgumentException.ThrowIfNotFinite(s);
 		MathArgumentException.ThrowIfLessThanOrEqual(s, TReal.One);
 
-		var exponent = double.CreateChecked(s) - 1.0;
-		var logB = exponent * Math.Log(2.0);
-		var logOneMinusInverseB = Math.Log(-double.ExpM1(-logB));
+		var exponent = s - TReal.One;
+		var logB = exponent * Logs<TReal>.NaturalTwo;
+		var logOneMinusInverseB = TReal.Log(-TReal.ExpM1(-logB));
 
 		while (true)
 		{
-			var u = UniformSampler.NextOpenUnit(random);
-			var v = UniformSampler.NextOpenUnit(random);
+			var u = UniformSampler.NextOpenUnit<TReal>(random);
+			var v = UniformSampler.NextOpenUnit<TReal>(random);
 
-			var logCandidate = -Math.Log(u) / exponent;
+			var logCandidate = -TReal.Log(u) / exponent;
 
-			if (logCandidate > Math.Log(double.MaxValue))
+			if (logCandidate > TReal.Log(TReal.BitDecrement(TReal.PositiveInfinity)))
 				throw new OverflowException("Sample exceeds the numerical range.");
 
-			var x = Math.Floor(Math.Exp(logCandidate));
+			var x = TReal.Floor(TReal.Exp(logCandidate));
 
-			if (x < 1.0)
+			if (x < TReal.One)
 				continue;
 
-			var logT = exponent * double.LogP1(1.0 / x);
-			var logAcceptance = Math.Log(x) + Math.Log(-double.ExpM1(-logT)) - logOneMinusInverseB;
+			var logT = exponent * TReal.LogP1(TReal.One / x);
+			var logAcceptance = TReal.Log(x) + TReal.Log(-TReal.ExpM1(-logT)) - logOneMinusInverseB;
 
-			if (Math.Log(v) <= logAcceptance)
+			if (TReal.Log(v) <= logAcceptance)
 				return TInteger.CreateChecked(x);
 		}
 	}

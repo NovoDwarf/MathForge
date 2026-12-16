@@ -1,4 +1,3 @@
-using MathForge.Numerics.Exceptions;
 using System.Numerics;
 using MathForge.Characteristics.Modality;
 using MathForge.Characteristics.Moments;
@@ -6,6 +5,7 @@ using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
 using MathForge.Numerics.Constants;
+using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 
 namespace MathForge.Distributions.Univariate.Discrete.PowerLaw;
@@ -14,8 +14,7 @@ namespace MathForge.Distributions.Univariate.Discrete.PowerLaw;
 /// <typeparam name="TInteger">The integer type representing outcomes.</typeparam>
 /// <typeparam name="TReal">The floating-point type for probabilities and characteristics.</typeparam>
 [Categories("Distributions", "Univariate", "Discrete", "Infinite")]
-public sealed class ZetaDistribution<TInteger, TReal> :
-	DiscreteDistribution<TInteger, TReal>,
+public sealed class ZetaDistribution<TInteger, TReal> : DiscreteDistribution<TInteger, TReal>,
 	IUnivariateMoments<TReal>,
 	IMode<TInteger>,
 	IRawMoments<TReal>,
@@ -26,7 +25,7 @@ public sealed class ZetaDistribution<TInteger, TReal> :
 	where TReal : IFloatingPointIeee754<TReal>
 {
 	private readonly ZetaFunctions<TInteger, TReal> _functions;
-	
+
 	/// <summary>Initializes the default parameters.</summary>
 	public ZetaDistribution() : this(Numbers<TReal>.Two) { }
 
@@ -38,15 +37,15 @@ public sealed class ZetaDistribution<TInteger, TReal> :
 
 		S = s;
 
-		_functions = new ZetaFunctions<TInteger, TReal>(double.CreateChecked(s));
+		_functions = new ZetaFunctions<TInteger, TReal>(s);
 	}
-	
+
 	/// <summary>The power law exponent.</summary>
 	public TReal S { get; }
 
 	/// <summary>The normalizing constant.</summary>
 	public TReal NormalizationConstant => _functions.NormalizationConstant;
-	
+
 	#region Classification
 
 	/// <summary>Whether the mean is finite.</summary>
@@ -97,18 +96,18 @@ public sealed class ZetaDistribution<TInteger, TReal> :
 	#endregion
 
 	/// <inheritdoc />
-	public override TInteger Sample(IRandom random) => ZetaSampler.Sample<TInteger, TReal>(random, S);
+	public override TInteger Sample(IRandom random) => ZetaSampler<TReal>.Sample<TInteger>(random, S);
 
 	#region Probability Functions
 
 	/// <inheritdoc />
 	[Pure]
-	public override TReal ProbabilityMass(TInteger x) 
+	public override TReal ProbabilityMass(TInteger x)
 		=> _functions.ProbabilityMass(x);
 
 	/// <inheritdoc />
 	[Pure]
-	public override TReal LogProbabilityMass(TInteger x) 
+	public override TReal LogProbabilityMass(TInteger x)
 		=> _functions.LogProbabilityMass(x);
 
 	/// <inheritdoc />
@@ -138,7 +137,7 @@ public sealed class ZetaDistribution<TInteger, TReal> :
 
 	/// <summary>Calculates P(X &gt; x).</summary>
 	[Pure]
-	public TReal SurvivalFunction(TInteger x) 
+	public TReal SurvivalFunction(TInteger x)
 		=> _functions.SurvivalFunction(x);
 
 	/// <summary>Calculates the natural logarithm of the survival function.</summary>

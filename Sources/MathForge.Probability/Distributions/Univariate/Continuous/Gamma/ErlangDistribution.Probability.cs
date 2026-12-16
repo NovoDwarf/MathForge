@@ -3,24 +3,24 @@ using MathForge.Numerical.SpecialFunctions.Gamma;
 
 namespace MathForge.Distributions.Univariate.Continuous.Gamma;
 
-public sealed partial class ErlangDistribution<T> where T : IFloatingPointIeee754<T>
+public sealed partial class ErlangDistribution<T> where T : IFloatingPointIeee754<T>, IMinMaxValue<T>
 {
 	#region Probability Functions
 
 	/// <inheritdoc />
 	[Pure]
 	public override T ProbabilityDensity(T x)
-		=> T.CreateSaturating(Math.Exp(EvaluateLogDensity(x)));
+		=> T.Exp(EvaluateLogDensity(x));
 
 	/// <inheritdoc />
 	[Pure]
 	public override T LogProbabilityDensity(T x)
-		=> T.CreateSaturating(EvaluateLogDensity(x));
+		=> EvaluateLogDensity(x);
 
 	/// <inheritdoc />
 	[Pure]
 	public override T CumulativeDistribution(T x)
-		=> T.CreateSaturating(StandardGammaFunctions.CumulativeDistribution(_shape, StandardizeCore(x)));
+		=> StandardGammaFunctions.CumulativeDistribution(_shape, StandardizeCore(x));
 
 	/// <inheritdoc />
 	[Pure]
@@ -34,36 +34,36 @@ public sealed partial class ErlangDistribution<T> where T : IFloatingPointIeee75
 
 		var z = StandardizeCore(x);
 
-		if (z != 0.0)
-			return T.CreateSaturating(StandardGammaFunctions.LogCumulativeDistribution(_shape, z));
+		if (z != T.Zero)
+			return StandardGammaFunctions.LogCumulativeDistribution(_shape, z);
 
-		var logZ = _logRate + Math.Log(double.CreateChecked(x));
+		var logZ = _logRate + T.Log(x);
 
-		return T.CreateSaturating(_shape * logZ - LogGammaFunction.Calculate(_shape + 1.0));
+		return _shape * logZ - LogGammaFunction.Calculate(_shape + T.One);
 
 	}
 
-	private double EvaluateLogDensity(T x)
+	private T EvaluateLogDensity(T x)
 	{
 		if (T.IsNaN(x))
-			return double.NaN;
+			return T.NaN;
 
 		if (x < T.Zero || T.IsPositiveInfinity(x))
-			return double.NegativeInfinity;
+			return T.NegativeInfinity;
 
 		if (x == T.Zero)
-			return IsExponential ? _logRate : double.NegativeInfinity;
+			return IsExponential ? _logRate : T.NegativeInfinity;
 
-		var value = double.CreateChecked(x);
+		var value = x;
 		var z = _rate * value;
 
-		if (double.IsPositiveInfinity(z))
-			return double.NegativeInfinity;
+		if (T.IsPositiveInfinity(z))
+			return T.NegativeInfinity;
 
 		if (IsExponential)
 			return _logRate - z;
 
-		var logZ = z > 0.0 ? Math.Log(z) : _logRate + Math.Log(value);
+		var logZ = z > T.Zero ? T.Log(z) : _logRate + T.Log(value);
 
 		return _logRate + StandardGammaFunctions.LogProbabilityDensity(_shape, z, logZ, _logGamma);
 	}
@@ -85,9 +85,9 @@ public sealed partial class ErlangDistribution<T> where T : IFloatingPointIeee75
 		if (IsExponential)
 			return -T.LogP1(-p) / Rate;
 
-		var quantile = StandardGammaFunctions.Quantile(_shape, double.CreateChecked(p));
+		var quantile = StandardGammaFunctions.Quantile(_shape, p);
 
-		return T.CreateSaturating(quantile / _rate);
+		return quantile / _rate;
 	}
 
 	#region Reliability
@@ -95,12 +95,12 @@ public sealed partial class ErlangDistribution<T> where T : IFloatingPointIeee75
 	/// <summary>Calculates P(X &gt; x).</summary>
 	[Pure]
 	public T SurvivalFunction(T x)
-		=> T.CreateSaturating(StandardGammaFunctions.SurvivalFunction(_shape, StandardizeCore(x)));
+		=> StandardGammaFunctions.SurvivalFunction(_shape, StandardizeCore(x));
 
 	/// <summary>Calculates the natural logarithm of the survival function.</summary>
 	[Pure]
 	public T LogSurvivalFunction(T x)
-		=> T.CreateSaturating(StandardGammaFunctions.LogSurvivalFunction(_shape, StandardizeCore(x)));
+		=> StandardGammaFunctions.LogSurvivalFunction(_shape, StandardizeCore(x));
 
 	/// <summary>Evaluates the hazard at the specified value.</summary>
 	[Pure]
@@ -115,36 +115,36 @@ public sealed partial class ErlangDistribution<T> where T : IFloatingPointIeee75
 		if (IsExponential || T.IsPositiveInfinity(x))
 			return Rate;
 
-		return T.CreateSaturating(Math.Exp(EvaluateLogHazard(x)));
+		return T.Exp(EvaluateLogHazard(x));
 	}
 
 	/// <summary>Calculates the natural logarithm of the hazard function.</summary>
 	[Pure]
 	public T LogHazardFunction(T x)
-		=> T.CreateSaturating(EvaluateLogHazard(x));
+		=> EvaluateLogHazard(x);
 
 	/// <summary>Calculates the negative logarithm of the survival probability.</summary>
 	[Pure]
 	public T CumulativeHazardFunction(T x)
 		=> -LogSurvivalFunction(x);
 
-	private double EvaluateLogHazard(T x)
+	private T EvaluateLogHazard(T x)
 	{
 		if (T.IsNaN(x))
-			return double.NaN;
+			return T.NaN;
 
 		if (x < T.Zero)
-			return double.NegativeInfinity;
+			return T.NegativeInfinity;
 
 		if (IsExponential || T.IsPositiveInfinity(x))
 			return _logRate;
 
 		if (x == T.Zero)
-			return double.NegativeInfinity;
+			return T.NegativeInfinity;
 
 		var z = StandardizeCore(x);
 
-		if (z == 0.0)
+		if (z == T.Zero)
 			return EvaluateLogDensity(x);
 
 		return _logRate + StandardGammaFunctions.LogHazardFunction(_shape, z);

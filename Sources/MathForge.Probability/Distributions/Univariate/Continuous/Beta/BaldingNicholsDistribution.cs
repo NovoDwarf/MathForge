@@ -28,10 +28,11 @@ public sealed class BaldingNicholsDistribution<T> : ContinuousDistribution<T>,
 	where T : IFloatingPointIeee754<T>
 {
 	private static readonly Interval<T> SupportInterval = Interval.Closed(T.Zero, T.One);
-	private readonly BetaDistribution<T> _distribution;
 	
+	private readonly BetaDistribution<T> _distribution;
+
 	/// <summary>Initializes the default parameters.</summary>
-	public BaldingNicholsDistribution() : this(Fractions<T>.Half, T.CreateChecked(0.1)) { }
+	public BaldingNicholsDistribution() : this(Fractions<T>.Half, Fractions<T>.Tenth) { }
 
 	/// <summary>Initializes the Balding–Nichols law parameterized by frequency and population differentiation.</summary>
 	public BaldingNicholsDistribution(T p, T fst)
@@ -52,8 +53,6 @@ public sealed class BaldingNicholsDistribution<T> : ContinuousDistribution<T>,
 
 		_distribution = new BetaDistribution<T>(Alpha, Beta);
 	}
-	
-	#region Parameters
 
 	/// <summary>The mean allele frequency.</summary>
 	public T P { get; }
@@ -69,8 +68,6 @@ public sealed class BaldingNicholsDistribution<T> : ContinuousDistribution<T>,
 
 	/// <summary>The concentration.</summary>
 	public T Concentration => (T.One - Fst) / Fst;
-
-	#endregion
 
 	#region Classification
 

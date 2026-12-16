@@ -1,127 +1,137 @@
+using System.Numerics;
+using MathForge.Numerics.Constants;
+using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
 
 namespace MathForge.Numerics.Tables;
 
-public sealed class PoissonBinomialTable
+/// <summary>Stores log probabilities for a sum of independent Bernoulli trials.</summary>
+public sealed class PoissonBinomialTable<T> where T : IFloatingPointIeee754<T>
 {
-	private readonly double[] _logMass;
-	private readonly double[] _logCumulative;
-	private readonly double[] _logSurvival;
+	private readonly T[] _logMass;
+	private readonly T[] _logCumulative;
+	private readonly T[] _logSurvival;
 
-	public PoissonBinomialTable(
-		ReadOnlySpan<double> probabilities)
+	/// <summary>Builds the table from trial probabilities strictly between zero and one.</summary>
+	public PoissonBinomialTable(ReadOnlySpan<T> probabilities)
 	{
 		foreach (var p in probabilities)
 		{
-			if (!double.IsFinite(p) || p <= 0.0 || p >= 1.0)
-			{
-				throw new ArgumentOutOfRangeException(
-					nameof(probabilities),
-					"Table requires probabilities in (0, 1).");
-			}
+			MathArgumentException.ThrowIfNotFinite(p, nameof(probabilities));
+			MathArgumentException.ThrowIfNegativeOrZero(p, nameof(probabilities));
+			MathArgumentException.ThrowIfGreaterThanOrEqual(p, T.One, nameof(probabilities));
 		}
 
 		TrialCount = probabilities.Length;
 
 		_logMass = BuildLogMass(probabilities);
-
 		_logCumulative = BuildLogCumulative(_logMass);
-
 		_logSurvival = BuildLogSurvival(_logMass);
 	}
 
+	/// <summary>Number of independent trials.</summary>
 	public int TrialCount { get; }
 
+	/// <summary>Number of entries in the table.</summary>
 	public int Count => _logMass.Length;
 
-	public double ProbabilityMass(int k)
-	{
-		return Math.Exp(LogProbabilityMass(k));
-	}
+	/// <summary>Returns the probability of outcome k.</summary>
+	[Pure]
+	public T ProbabilityMass(int k) 
+		=> T.Exp(LogProbabilityMass(k));
 
-	public double LogProbabilityMass(int k)
+	/// <summary>Returns the natural logarithm of the probability of k.</summary>
+	[Pure]
+	public T LogProbabilityMass(int k)
 	{
 		if (k < 0 || k > TrialCount)
-			return double.NegativeInfinity;
+			return T.NegativeInfinity;
 
 		return _logMass[k];
 	}
 
-	public double CumulativeDistribution(int k)
-	{
-		return Math.Exp(LogCumulativeDistribution(k));
-	}
+	/// <summary>Returns the probability of an outcome at most k.</summary>
+	[Pure]
+	public T CumulativeDistribution(int k) 
+		=> T.Exp(LogCumulativeDistribution(k));
 
-	public double LogCumulativeDistribution(int k)
+	/// <summary>Returns the natural logarithm of the cumulative probability through k.</summary>
+	[Pure]
+	public T LogCumulativeDistribution(int k)
 	{
 		if (k < 0)
-			return double.NegativeInfinity;
+			return T.NegativeInfinity;
 
 		if (k >= TrialCount)
-			return 0.0;
+			return T.Zero;
 
 		var upper = _logSurvival[k];
 
-		if (upper < -Math.Log(2.0))
+		if (upper < -Logs<T>.NaturalTwo)
 			return LogMath.LogOneMinusExp(upper);
 
 		return _logCumulative[k];
 	}
 
-	public double SurvivalFunction(int k)
-	{
-		return Math.Exp(LogSurvivalFunction(k));
-	}
+	/// <summary>Returns the probability of an outcome greater than k.</summary>
+	[Pure]
+	public T SurvivalFunction(int k) 
+		=> T.Exp(LogSurvivalFunction(k));
 
-	public double LogSurvivalFunction(int k)
+	/// <summary>Returns the natural logarithm of the probability above k.</summary>
+	[Pure]
+	public T LogSurvivalFunction(int k)
 	{
 		if (k < 0)
-			return 0.0;
+			return T.Zero;
 
 		if (k >= TrialCount)
-			return double.NegativeInfinity;
+			return T.NegativeInfinity;
 
 		var lower = _logCumulative[k];
 
-		if (lower < -Math.Log(2.0))
+		if (lower < -Logs<T>.NaturalTwo)
 			return LogMath.LogOneMinusExp(lower);
 
 		return _logSurvival[k];
 	}
 
-	public double HazardFunction(int k)
+	/// <summary>Returns the conditional probability of k given an outcome of at least k.</summary>
+	[Pure]
+	public T HazardFunction(int k)
 	{
 		if (k < 0 || k > TrialCount)
-			return double.NaN;
+			return T.NaN;
 
 		if (k == TrialCount)
-			return 1.0;
+			return T.One;
 
 		var logMass = _logMass[k];
 
 		var logSurvival = LogSurvivalFunction(k - 1);
 
-		return Math.Min(
-			1.0,
-			Math.Exp(logMass - logSurvival));
+		return T.Min(
+			T.One,
+			T.Exp(logMass - logSurvival));
 	}
 
-	public int Quantile(double p)
+	/// <summary>Returns the smallest supported index whose cumulative probability reaches p.</summary>
+	[Pure]
+	public int Quantile(T p)
 	{
-		if (!double.IsFinite(p) || p < 0.0 || p > 1.0)
-			throw new ArgumentOutOfRangeException(nameof(p));
+		MathArgumentException.ThrowIfNotProbability(p);
 
-		if (p == 0.0 || TrialCount == 0)
+		if (p == T.Zero || TrialCount == 0)
 			return 0;
 
-		if (p == 1.0)
+		if (p == T.One)
 			return TrialCount;
 
-		var upperTail = p > 0.5;
+		var upperTail = p > Fractions<T>.Half;
 
 		var target = upperTail
-			? double.LogP1(-p)
-			: Math.Log(p);
+			? T.LogP1(-p)
+			: T.Log(p);
 
 		var low = 0;
 		var high = TrialCount;
@@ -129,7 +139,6 @@ public sealed class PoissonBinomialTable
 		while (low < high)
 		{
 			var middle = low + (high - low) / 2;
-
 			var reached = upperTail
 				? LogSurvivalFunction(middle) <= target
 				: LogCumulativeDistribution(middle) >= target;
@@ -143,57 +152,52 @@ public sealed class PoissonBinomialTable
 		return low;
 	}
 
+	/// <summary>Returns the indices with maximum probability.</summary>
+	[Pure]
 	public int[] GetModes()
 	{
-		var maximum = double.NegativeInfinity;
+		var maximum = T.NegativeInfinity;
 
 		foreach (var value in _logMass)
-			maximum = Math.Max(maximum, value);
+			maximum = T.Max(maximum, value);
 
 		var modes = new List<int>(2);
 
-		const double tolerance = 1e-13;
+		var tolerance = Numbers<T>.Eight * Floats<T>.MachineEpsilon * T.Max(T.One, T.Abs(maximum));
 
 		for (var k = 0; k < _logMass.Length; k++)
 		{
-			if (Math.Abs(_logMass[k] - maximum) <= tolerance)
+			if (T.Abs(_logMass[k] - maximum) <= tolerance)
 				modes.Add(k);
 		}
 
 		return [.. modes];
 	}
 
-	private static double[] BuildLogMass(
-		ReadOnlySpan<double> probabilities)
+	private static T[] BuildLogMass(ReadOnlySpan<T> probabilities)
 	{
 		var n = probabilities.Length;
 
-		var mass = new double[checked(n + 1)];
+		var mass = new T[checked(n + 1)];
 
-		Array.Fill(mass, double.NegativeInfinity);
+		Array.Fill(mass, T.NegativeInfinity);
 
-		mass[0] = 0.0;
+		mass[0] = T.Zero;
 
 		for (var i = 0; i < n; i++)
 		{
 			var p = probabilities[i];
 
-			var logP = Math.Log(p);
-			var logQ = double.LogP1(-p);
+			var logP = T.Log(p);
+			var logQ = T.LogP1(-p);
 
 			for (var k = i + 1; k >= 1; k--)
-			{
-				mass[k] = LogMath.LogAddExp(
-					mass[k] + logQ,
-					mass[k - 1] + logP);
-			}
-
+				mass[k] = LogMath.LogAddExp(mass[k] + logQ, mass[k - 1] + logP);
+			
 			mass[0] += logQ;
 		}
 
-		// Correct accumulated normalization error.
-		var normalization =
-			LogMath.LogSumExp<double>(mass);
+		var normalization = LogMath.LogSumExp(mass);
 
 		for (var k = 0; k < mass.Length; k++)
 			mass[k] -= normalization;
@@ -201,36 +205,30 @@ public sealed class PoissonBinomialTable
 		return mass;
 	}
 
-	private static double[] BuildLogCumulative(
-		ReadOnlySpan<double> mass)
+	private static T[] BuildLogCumulative(ReadOnlySpan<T> mass)
 	{
-		var result = new double[mass.Length];
-
-		var sum = double.NegativeInfinity;
+		var result = new T[mass.Length];
+		var sum = T.NegativeInfinity;
 
 		for (var k = 0; k < mass.Length; k++)
 		{
 			sum = LogMath.LogAddExp(sum, mass[k]);
-
-			result[k] = Math.Min(0.0, sum);
+			result[k] = T.Min(T.Zero, sum);
 		}
 
-		result[^1] = 0.0;
+		result[^1] = T.Zero;
 
 		return result;
 	}
 
-	private static double[] BuildLogSurvival(
-		ReadOnlySpan<double> mass)
+	private static T[] BuildLogSurvival(ReadOnlySpan<T> mass)
 	{
-		var result = new double[mass.Length];
-
-		var sum = double.NegativeInfinity;
+		var result = new T[mass.Length];
+		var sum = T.NegativeInfinity;
 
 		for (var k = mass.Length - 1; k >= 0; k--)
 		{
-			result[k] = Math.Min(0.0, sum);
-
+			result[k] = T.Min(T.Zero, sum);
 			sum = LogMath.LogAddExp(sum, mass[k]);
 		}
 

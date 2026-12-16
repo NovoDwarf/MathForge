@@ -116,7 +116,7 @@ public sealed partial class StandardTruncatedNormalFunctions<T>
 
 	#endregion
 
-	private static class Constants
+	internal static class Constants
 	{
 		public static readonly T TwentyFour = Numbers<T>.Four * Numbers<T>.Six;
 

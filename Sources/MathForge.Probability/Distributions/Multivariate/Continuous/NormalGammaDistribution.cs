@@ -1,6 +1,6 @@
 ﻿using MathForge.Core;
 using MathForge.Core.Attributes;
-using MathForge.Numerical.Functions.Special.Gamma;
+using MathForge.Numerical.SpecialFunctions.Gamma;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 

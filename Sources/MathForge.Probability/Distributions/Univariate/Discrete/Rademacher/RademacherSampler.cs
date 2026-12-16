@@ -1,6 +1,7 @@
-using MathForge.Numerics.Exceptions;
 using System.Numerics;
 using MathForge.Distributions.Univariate.Discrete.Binomial;
+using MathForge.Numerics.Constants;
+using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 
 namespace MathForge.Distributions.Univariate.Discrete.Rademacher;
@@ -33,10 +34,10 @@ public static class RademacherSampler
 		if (probability == TReal.One)
 			return TInteger.One;
 
-		if (probability == TReal.One / TReal.CreateChecked(2))
+		if (probability == TReal.One / Numbers<TReal>.Two)
 			return Sample<TInteger>(random);
 
-		return BernoulliSampler.Sample(random, probability)
+		return BernoulliSampler<TReal>.Sample(random, probability)
 			? TInteger.One
 			: TInteger.NegativeOne;
 	}

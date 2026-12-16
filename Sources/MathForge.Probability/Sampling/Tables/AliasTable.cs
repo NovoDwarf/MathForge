@@ -1,31 +1,35 @@
+using System.Numerics;
+using MathForge.Numerics.Constants;
 using MathForge.Numerics;
 using MathForge.Random.Abstractions;
 
 namespace MathForge.Sampling.Tables;
 
-public sealed class AliasTable
+/// <summary>Samples a discrete distribution in constant time after preprocessing its weights.</summary>
+public sealed class AliasTable<T> where T : IFloatingPointIeee754<T>
 {
-	private readonly double[] _thresholds;
+	private readonly T[] _thresholds;
 	private readonly int[] _aliases;
 
-	public AliasTable(ReadOnlySpan<double> weights)
+	/// <summary>Builds the table from nonnegative weights.</summary>
+	public AliasTable(ReadOnlySpan<T> weights)
 	{
 		var probabilities = ProbabilityWeights.Normalize(weights);
 		var n = probabilities.Length;
 
-		_thresholds = new double[n];
+		_thresholds = new T[n];
 		_aliases = new int[n];
 
-		var scaled = new double[n];
+		var scaled = new T[n];
 
 		var small = new Stack<int>(n);
 		var large = new Stack<int>(n);
 
 		for (var i = 0; i < n; i++)
 		{
-			scaled[i] = probabilities[i] * n;
+			scaled[i] = probabilities[i] * T.CreateChecked(n);
 
-			if (scaled[i] < 1.0)
+			if (scaled[i] < T.One)
 				small.Push(i);
 			else
 				large.Push(i);
@@ -36,12 +40,12 @@ public sealed class AliasTable
 			var s = small.Pop();
 			var l = large.Pop();
 
-			_thresholds[s] = Math.Clamp(scaled[s], 0.0, 1.0);
+			_thresholds[s] = T.Clamp(scaled[s], T.Zero, T.One);
 			_aliases[s] = l;
 
-			scaled[l] -= 1.0 - scaled[s];
+			scaled[l] -= T.One - scaled[s];
 
-			if (scaled[l] < 1.0)
+			if (scaled[l] < T.One)
 				small.Push(l);
 			else
 				large.Push(l);
@@ -51,7 +55,7 @@ public sealed class AliasTable
 		{
 			var index = large.Pop();
 
-			_thresholds[index] = 1.0;
+			_thresholds[index] = T.One;
 			_aliases[index] = index;
 		}
 
@@ -59,13 +63,15 @@ public sealed class AliasTable
 		{
 			var index = small.Pop();
 
-			_thresholds[index] = 1.0;
+			_thresholds[index] = T.One;
 			_aliases[index] = index;
 		}
 	}
 
+	/// <summary>Number of entries in the table.</summary>
 	public int Count => _thresholds.Length;
 
+	/// <summary>Draws one index from the distribution.</summary>
 	public int Sample(IRandom random)
 	{
 		ArgumentNullException.ThrowIfNull(random);
@@ -73,27 +79,11 @@ public sealed class AliasTable
 		if (Count == 1)
 			return 0;
 
-		var column = NextIndex(random, Count);
-		var threshold = random.NextDouble();
+		var column = random.Next(Count);
+		var threshold = random.NextFloatingPoint<T>();
 
 		return threshold < _thresholds[column]
 			? column
 			: _aliases[column];
-	}
-
-	private static int NextIndex(IRandom random, int count)
-	{
-		var bound = (ulong)count;
-		var threshold = unchecked(0UL - bound) % bound;
-
-		ulong value;
-
-		do
-		{
-			value = random.NextUInt64();
-		}
-		while (value < threshold);
-
-		return (int)(value % bound);
 	}
 }

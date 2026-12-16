@@ -1,40 +1,31 @@
 using System.Numerics;
+using MathForge.Numerics.Constants;
 using MathForge.Random.Abstractions;
 using MathForge.Sampling;
 
 namespace MathForge.Distributions.Univariate.Continuous.Normal;
 
 /// <summary>Generates random samples from the standard normal distribution.</summary>
-public static class StandardNormalSampler
+public static class StandardNormalSampler<T>
+	where T : IFloatingPointIeee754<T>
 {
 	/// <summary>Draws a sample using the supplied random source.</summary>
-	public static double Sample(IRandom random)
-	{
-		ArgumentNullException.ThrowIfNull(random);
-
-		var u1 = UniformSampler.NextOpenUnit(random);
-		var u2 = random.NextDouble();
-
-		return Math.Sqrt(-2.0 * Math.Log(u1)) * Math.Cos(Math.Tau * u2);
-	}
-
-	/// <summary>Draws a sample using the supplied random source.</summary>
-	public static T Sample<T>(IRandom random) where T : IFloatingPointIeee754<T>
-		=> T.CreateChecked(Sample(random));
+	public static T Sample(IRandom random)
+		=> SamplePair(random).X;
 
 	/// <summary>Draws two samples from the same random transformation.</summary>
-	public static (T X, T Y) SamplePair<T>(IRandom random) where T : IFloatingPointIeee754<T>
+	public static (T X, T Y) SamplePair(IRandom random)
 	{
 		ArgumentNullException.ThrowIfNull(random);
 
-		var u1 = UniformSampler.NextOpenUnit(random);
-		var u2 = random.NextDouble();
+		var u1 = UniformSampler.NextOpenUnit<T>(random);
+		var u2 = random.NextFloatingPoint<T>();
 
-		var radius = Math.Sqrt(-2.0 * Math.Log(u1));
-		var angle = Math.Tau * u2;
+		var radius = T.Sqrt(-Numbers<T>.Two * T.Log(u1));
+		var angle = T.Tau * u2;
 
-		var (sin, cos) = Math.SinCos(angle);
+		var (sin, cos) = T.SinCos(angle);
 
-		return (T.CreateChecked(radius * cos), T.CreateChecked(radius * sin));
+		return (radius * cos, radius * sin);
 	}
 }

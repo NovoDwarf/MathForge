@@ -27,7 +27,7 @@ public sealed class GeometricDistribution<TInteger, TReal> : DiscreteDistributio
 	where TReal : IFloatingPointIeee754<TReal>
 {
 	private readonly GeometricFunctions<TInteger, TReal> _functions;
-	
+
 	/// <summary>Initializes the default parameters.</summary>
 	public GeometricDistribution() : this(Fractions<TReal>.Half) { }
 
@@ -36,7 +36,7 @@ public sealed class GeometricDistribution<TInteger, TReal> : DiscreteDistributio
 	{
 		_functions = new GeometricFunctions<TInteger, TReal>(probability);
 	}
-	
+
 	/// <summary>The probability parameter.</summary>
 	public TReal Probability => _functions.P;
 
@@ -84,7 +84,7 @@ public sealed class GeometricDistribution<TInteger, TReal> : DiscreteDistributio
 
 	/// <inheritdoc />
 	public override TInteger Sample(IRandom random)
-		=> GeometricSampler.Sample<TInteger, TReal>(random, P);
+		=> GeometricSampler<TReal>.Sample<TInteger>(random, P);
 
 	#region Probability Functions
 
@@ -115,7 +115,6 @@ public sealed class GeometricDistribution<TInteger, TReal> : DiscreteDistributio
 	public override TInteger Quantile(TReal p)
 	{
 		ValidateProbability(p);
-
 		return _functions.Quantile(p);
 	}
 

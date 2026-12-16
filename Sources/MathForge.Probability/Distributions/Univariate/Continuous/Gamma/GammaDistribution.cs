@@ -1,8 +1,8 @@
 ﻿using System.Numerics;
 using MathForge.Characteristics.Entropy;
 using MathForge.Characteristics.GeneratingFunctions;
-using MathForge.Characteristics.Modality;
 using MathForge.Characteristics.Modality.Sets;
+using MathForge.Characteristics.Modality;
 using MathForge.Characteristics.Moments;
 using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
@@ -29,15 +29,15 @@ public sealed partial class GammaDistribution<T> : ContinuousDistribution<T>,
 	IHazardFunction<T>,
 	ILogMomentGeneratingFunction<T>,
 	IDifferentialEntropy<T>
-	where T : IFloatingPointIeee754<T>
+	where T : IFloatingPointIeee754<T>, IMinMaxValue<T>
 {
 	private static readonly T Two = Numbers<T>.Two;
 	private static readonly T Three = Numbers<T>.Three;
 	private static readonly T Six = Numbers<T>.Six;
-	private readonly double _shape;
-	private readonly double _scale;
-	private readonly double _logScale;
-	private readonly double _logGamma;
+	private readonly T _shape;
+	private readonly T _scale;
+	private readonly T _logScale;
+	private readonly T _logGamma;
 
 	/// <summary>Initializes the default parameters.</summary>
 	public GammaDistribution() : this(Two, T.One) { }
@@ -54,15 +54,15 @@ public sealed partial class GammaDistribution<T> : ContinuousDistribution<T>,
 		Shape = shape;
 		Scale = scale;
 
-		_shape = double.CreateChecked(shape);
-		_scale = double.CreateChecked(scale);
+		_shape = shape;
+		_scale = scale;
 
-		_logScale = Math.Log(_scale);
+		_logScale = T.Log(_scale);
 		_logGamma = LogGammaFunction.Calculate(_shape);
 
 		ModalSet = new SingletonModalSet<T>(Mode);
 	}
-	
+
 	/// <summary>The shape parameter.</summary>
 	public T Shape { get; }
 
@@ -71,7 +71,7 @@ public sealed partial class GammaDistribution<T> : ContinuousDistribution<T>,
 
 	/// <summary>The rate parameter.</summary>
 	public T Rate => T.One / Scale;
-	
+
 	#region Classification
 
 	/// <summary>Whether the parameters give the standard form of the law.</summary>
@@ -123,7 +123,7 @@ public sealed partial class GammaDistribution<T> : ContinuousDistribution<T>,
 	public T Kurtosis => ExcessKurtosis + Three;
 
 	/// <summary>The differential entropy.</summary>
-	public T DifferentialEntropy => T.CreateSaturating(StandardGammaFunctions.DifferentialEntropy(_shape) + _logScale);
+	public T DifferentialEntropy => StandardGammaFunctions.DifferentialEntropy(_shape) + _logScale;
 
 	/// <summary>The set of modes.</summary>
 	public IModalSet<T> ModalSet { get; }
@@ -137,7 +137,7 @@ public sealed partial class GammaDistribution<T> : ContinuousDistribution<T>,
 	public override T Sample(IRandom random)
 	{
 		ArgumentNullException.ThrowIfNull(random);
-		return GammaSampler.Sample(random, Shape, Scale);
+		return GammaSampler<T>.Sample(random, Shape, Scale);
 	}
 
 	/// <summary>Calculates the moment about zero of the specified order.</summary>
@@ -153,7 +153,7 @@ public sealed partial class GammaDistribution<T> : ContinuousDistribution<T>,
 	/// <summary>Calculates the moment of the centered and standardized variable.</summary>
 	[Pure]
 	public T StandardizedMoment(int order)
-		=> T.CreateSaturating(StandardGammaFunctions.StandardizedMoment(_shape, order));
+		=> StandardGammaFunctions.StandardizedMoment(_shape, order);
 
 	/// <summary>Calculates the cumulant of the specified order.</summary>
 	[Pure]
@@ -183,24 +183,24 @@ public sealed partial class GammaDistribution<T> : ContinuousDistribution<T>,
 		if (T.IsPositiveInfinity(t))
 			return T.PositiveInfinity;
 
-		var argument = _scale * double.CreateChecked(t);
+		var argument = _scale * t;
 
-		if (argument >= 1.0)
+		if (argument >= T.One)
 			return T.PositiveInfinity;
 
-		if (!double.IsNegativeInfinity(argument))
-			return T.CreateSaturating(-_shape * double.LogP1(-argument));
+		if (!T.IsNegativeInfinity(argument))
+			return -_shape * T.LogP1(-argument);
 
-		var logArgument = _logScale + Math.Log(-double.CreateChecked(t));
+		var logArgument = _logScale + T.Log(-t);
 
-		return T.CreateSaturating(-_shape * logArgument);
+		return -_shape * logArgument;
 
 	}
 
 	#endregion
 
-	private double Standardize(T x)
-		=> double.CreateChecked(x) / _scale;
+	private T Standardize(T x)
+		=> x / _scale;
 
 	#region Object Methods
 

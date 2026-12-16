@@ -9,22 +9,20 @@ internal static class GammaMoments
 {
 	/// <summary>Calculates the moment about zero of the specified order.</summary>
 	[Pure]
-	internal static T RawMoment<T>(double shape, double logScale, int order, T mean)
-		where T : IFloatingPointIeee754<T>
+	internal static T RawMoment<T>(T shape, T logScale, int order, T mean) where T : IFloatingPointIeee754<T>
 	{
 		MathArgumentException.ThrowIfNegative(order);
 		return order switch
 		{
 			0 => T.One,
 			1 => mean,
-			_ => T.CreateSaturating(Math.Exp(StandardGammaFunctions.LogRawMoment(shape, order) + order * logScale))
+			_ => T.Exp(StandardGammaFunctions.LogRawMoment(shape, order) + T.CreateChecked(order) * logScale)
 		};
 	}
 
 	/// <summary>Calculates the moment about the mean of the specified order.</summary>
 	[Pure]
-	internal static T CentralMoment<T>(double shape, double logScale, int order, T variance)
-		where T : IFloatingPointIeee754<T>
+	internal static T CentralMoment<T>(T shape, T logScale, int order, T variance) where T : IFloatingPointIeee754<T>
 	{
 		MathArgumentException.ThrowIfNegative(order);
 		return order switch
@@ -32,21 +30,20 @@ internal static class GammaMoments
 			0 => T.One,
 			1 => T.Zero,
 			2 => variance,
-			_ => T.CreateSaturating(Math.Exp(StandardGammaFunctions.LogCentralMoment(shape, order) + order * logScale))
+			_ => T.Exp(StandardGammaFunctions.LogCentralMoment(shape, order) + T.CreateChecked(order) * logScale)
 		};
 	}
 
 	/// <summary>Calculates the cumulant of the specified order.</summary>
 	[Pure]
-	internal static T Cumulant<T>(double shape, double logScale, int order, T mean, T variance)
-		where T : IFloatingPointIeee754<T>
+	internal static T Cumulant<T>(T shape, T logScale, int order, T mean, T variance) where T : IFloatingPointIeee754<T>
 	{
 		MathArgumentException.ThrowIfNegativeOrZero(order);
 		return order switch
 		{
 			1 => mean,
 			2 => variance,
-			_ => T.CreateSaturating(Math.Exp(Math.Log(shape) + LogGammaFunction.Calculate<double>(order) + order * logScale))
+			_ => T.Exp(T.Log(shape) + LogGammaFunction.Calculate<T>(T.CreateChecked(order)) + T.CreateChecked(order) * logScale)
 		};
 	}
 }

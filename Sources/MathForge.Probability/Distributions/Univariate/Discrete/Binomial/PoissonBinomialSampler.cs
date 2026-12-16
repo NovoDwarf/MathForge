@@ -4,10 +4,10 @@ using MathForge.Random.Abstractions;
 namespace MathForge.Distributions.Univariate.Discrete.Binomial;
 
 /// <summary>Generates random samples from the success count in independent trials with individual success probabilities.</summary>
-public static class PoissonBinomialSampler
+public static class PoissonBinomialSampler<TReal> where TReal : IFloatingPointIeee754<TReal>
 {
 	/// <summary>Draws a sample using the supplied random source.</summary>
-	public static int Sample(IRandom random, ReadOnlySpan<double> probabilities)
+	public static int Sample(IRandom random, ReadOnlySpan<TReal> probabilities)
 	{
 		ArgumentNullException.ThrowIfNull(random);
 
@@ -15,7 +15,7 @@ public static class PoissonBinomialSampler
 
 		foreach (var probability in probabilities)
 		{
-			if (BernoulliSampler.Sample(random, probability))
+			if (BernoulliSampler<TReal>.Sample(random, probability))
 				successes++;
 		}
 
@@ -23,9 +23,8 @@ public static class PoissonBinomialSampler
 	}
 
 	/// <summary>Draws a sample using the supplied random source.</summary>
-	public static TInteger Sample<TInteger, TReal>(IRandom random, ReadOnlySpan<TReal> probabilities)
+	public static TInteger Sample<TInteger>(IRandom random, ReadOnlySpan<TReal> probabilities)
 		where TInteger : IBinaryInteger<TInteger>
-		where TReal : IFloatingPointIeee754<TReal>
 	{
 		ArgumentNullException.ThrowIfNull(random);
 
@@ -33,7 +32,7 @@ public static class PoissonBinomialSampler
 
 		foreach (var probability in probabilities)
 		{
-			if (BernoulliSampler.Sample(random, probability))
+			if (BernoulliSampler<TReal>.Sample(random, probability))
 				successes = checked(successes + TInteger.One);
 		}
 

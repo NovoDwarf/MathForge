@@ -8,7 +8,9 @@ namespace MathForge.Distributions.Univariate.Discrete.Benford;
 public static class BenfordSampler
 {
 	/// <summary>Draws a sample using the supplied random source.</summary>
-	public static TInteger Sample<TInteger>(IRandom random, int radix = 10) where TInteger : IBinaryInteger<TInteger>
+	public static TInteger Sample<TInteger, T>(IRandom random, int radix = 10)
+		where TInteger : IBinaryInteger<TInteger>
+		where T : IFloatingPointIeee754<T>
 	{
 		ArgumentNullException.ThrowIfNull(random);
 		MathArgumentException.ThrowIfLessThan(radix, 2);
@@ -16,10 +18,10 @@ public static class BenfordSampler
 		if (radix == 2)
 			return TInteger.One;
 
-		var u = random.NextDouble();
-		var value = Math.Floor(Math.Exp(u * Math.Log(radix)));
+		var u = random.NextFloatingPoint<T>();
+		var value = T.Floor(T.Exp(u * T.Log(T.CreateChecked(radix))));
 
-		value = Math.Clamp(value, 1.0, radix - 1.0);
+		value = T.Clamp(value, T.One, T.CreateChecked(radix) - T.One);
 
 		return TInteger.CreateChecked(value);
 	}
