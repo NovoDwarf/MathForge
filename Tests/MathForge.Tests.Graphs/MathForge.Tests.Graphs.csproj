@@ -16,11 +16,7 @@
           <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
     </ItemGroup>
-
-    <ItemGroup>
-        <Using Include="Xunit"/>
-    </ItemGroup>
-
+    
     <ItemGroup>
       <ProjectReference Include="..\..\Sources\MathForge.Graphs\MathForge.Graphs.csproj" />
     </ItemGroup>

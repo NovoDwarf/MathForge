@@ -13,7 +13,4 @@
         </PackageReference>
         <ProjectReference Include="..\..\Sources\MathForge.Physics\MathForge.Physics.csproj" />
     </ItemGroup>
-    <ItemGroup>
-        <Using Include="Xunit" />
-    </ItemGroup>
 </Project>

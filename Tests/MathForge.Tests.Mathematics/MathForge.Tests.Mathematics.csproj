@@ -16,7 +16,6 @@
                           OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
     </ItemGroup>
     <ItemGroup>
-        <Using Include="Xunit" />
         <Compile Include="..\..\Sources\MathForge.Mathematics\Attributes\VectorAttribute.cs"
                  Link="Generated\VectorAttribute.cs" />
     </ItemGroup>
