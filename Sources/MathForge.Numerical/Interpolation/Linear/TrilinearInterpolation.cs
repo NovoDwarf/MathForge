@@ -3,8 +3,10 @@ using Float3 = MathForge.LinearAlgebra.Vectors.Float3;
 
 namespace MathForge.Numerical.Interpolation.Linear;
 
-public class TrilinearInterpolation
+[UsedImplicitly]
+public static class TrilinearInterpolation
 {
+	[Pure]
 	public static float Interpolate(
 		float frontTopLeft, float frontTopRight,
 		float frontBottomLeft, float frontBottomRight,

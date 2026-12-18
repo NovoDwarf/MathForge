@@ -1,6 +1,7 @@
 namespace MathForge.Numerical.Interpolation.Spline;
 
-public class CatmullRomInterpolation
+[UsedImplicitly]
+public static class CatmullRomInterpolation
 {
 	// TODO: implement
 }

@@ -4,8 +4,10 @@ using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Numerical.Integration.Quadrature;
 
+[UsedImplicitly]
 public static class SimpsonIntegrator
 {
+	[Pure]
 	public static T Integrate<T>(Func<T, T> function, T lower, T upper, int intervals = 1024) where T : IFloatingPointIeee754<T>
 	{
 		ArgumentNullException.ThrowIfNull(function);

@@ -1,14 +1,17 @@
 using System.Numerics;
+using MathForge.Numerics.Constants;
 
 namespace MathForge.Numerical.Interpolation.Spline;
 
-public class HermiteInterpolation
+[UsedImplicitly]
+public static class HermiteInterpolation
 {
-    public static T Interpolate<T>(T start, T end, T startTangent, T endTangent, T t)
-        where T : IFloatingPoint<T>
+	[Pure]
+    public static T Interpolate<T>(T start, T end, T startTangent, T endTangent, T t) where T : IFloatingPoint<T>
     {
-        var two = T.CreateChecked(2);
-        var three = T.CreateChecked(3);
+        var two = Numbers<T>.Two;
+        var three = Numbers<T>.Three;
+       
         var squared = t * t;
         var cubed = squared * t;
 

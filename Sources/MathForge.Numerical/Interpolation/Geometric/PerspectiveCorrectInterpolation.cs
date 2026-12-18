@@ -1,6 +1,7 @@
 namespace MathForge.Numerical.Interpolation.Geometric;
 
-public class PerspectiveCorrectInterpolation
+[UsedImplicitly]
+public static class PerspectiveCorrectInterpolation
 {
 	// TODO: implement
 }

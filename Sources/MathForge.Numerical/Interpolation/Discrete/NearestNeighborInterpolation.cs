@@ -3,8 +3,10 @@ using Float3 = MathForge.LinearAlgebra.Vectors.Float3;
 
 namespace MathForge.Numerical.Interpolation.Discrete;
 
+[UsedImplicitly]
 public static class NearestNeighborInterpolation
 {
+	[Pure]
 	public static T Interpolate<T>(
 		T topLeft, T topRight,
 		T bottomLeft, T bottomRight,
@@ -22,6 +24,7 @@ public static class NearestNeighborInterpolation
 		};
 	}
 
+	[Pure]
 	public static T Interpolate<T>(
 		T frontTopLeft, T frontTopRight,
 		T frontBottomLeft, T frontBottomRight,

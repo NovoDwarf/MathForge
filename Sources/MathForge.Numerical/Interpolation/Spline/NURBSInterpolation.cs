@@ -1,6 +1,7 @@
 namespace MathForge.Numerical.Interpolation.Spline;
 
-public class NURBSInterpolation
+[UsedImplicitly]
+public static class NURBSInterpolation
 {
 
 }

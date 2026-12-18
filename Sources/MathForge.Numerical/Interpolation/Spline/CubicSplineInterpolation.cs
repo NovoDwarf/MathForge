@@ -1,6 +1,7 @@
 namespace MathForge.Numerical.Interpolation.Spline;
 
-public class CubicSplineInterpolation
+[UsedImplicitly]
+public static class CubicSplineInterpolation
 {
 	// TODO: implement
 }

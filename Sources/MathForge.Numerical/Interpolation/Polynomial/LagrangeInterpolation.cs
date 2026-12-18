@@ -1,19 +1,22 @@
-using MathForge.LinearAlgebra.Vectors;
+using System.Numerics;
+using MathForge.Geometry.Primitives;
+using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Numerical.Interpolation.Polynomial;
 
+[UsedImplicitly]
 public static class LagrangeInterpolation
 {
-	public static float Interpolate(ReadOnlySpan<Float2> points, float x)
+	[Pure]
+	public static T Interpolate<T>(ReadOnlySpan<Point2<T>> points, T x) where T : INumber<T>
 	{
-		if (points.Length == 0)
-			throw new ArgumentException("At least one point is required.");
-
-		var result = 0f;
+		MathArgumentException.ThrowIfZero(points.Length);
+		
+		var result = T.Zero;
 
 		for (var i = 0; i < points.Length; i++)
 		{
-			var basis = 1f;
+			var basis = T.One;
 
 			for (var j = 0; j < points.Length; j++)
 			{

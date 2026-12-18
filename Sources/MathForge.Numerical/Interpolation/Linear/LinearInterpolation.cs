@@ -3,6 +3,7 @@ using System.Runtime.CompilerServices;
 
 namespace MathForge.Numerical.Interpolation.Linear;
 
+[UsedImplicitly]
 public static class LinearInterpolation
 {
 	[Pure]

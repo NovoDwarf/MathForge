@@ -4,6 +4,7 @@ using MathForge.Numerics.Constants;
 
 namespace MathForge.Numerical.Interpolation.Easing;
 
+[UsedImplicitly]
 public static class Smootherstep
 {
 	[Pure]

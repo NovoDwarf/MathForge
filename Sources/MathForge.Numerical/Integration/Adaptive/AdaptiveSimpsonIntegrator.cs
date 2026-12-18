@@ -4,8 +4,10 @@ using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Numerical.Integration.Adaptive;
 
+[UsedImplicitly]
 public static class AdaptiveSimpsonIntegrator
 {
+	[Pure]
 	public static T Integrate<T>(Func<T, T> function, T lower, T upper, T tolerance, int maxDepth = 24)
 		where T : IFloatingPointIeee754<T>
 	{
