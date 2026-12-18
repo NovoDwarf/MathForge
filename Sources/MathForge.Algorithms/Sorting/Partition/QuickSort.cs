@@ -1,11 +1,10 @@
 namespace MathForge.Algorithms.Sorting.Partition;
 
+[UsedImplicitly]
 public sealed class QuickSort<T> : SortingAlgorithm<T> where T : IComparable<T>
 {
 	public override void Sort(T[] array)
-	{
-		Quick(array, 0, array.Length - 1);
-	}
+		=> Quick(array, 0, array.Length - 1);
 
 	private void Quick(T[] array, int left, int right)
 	{

@@ -1,5 +1,6 @@
 namespace MathForge.Algorithms.Sorting.Merge;
 
+[UsedImplicitly]
 public sealed class TimSort<T> : SortingAlgorithm<T> where T : IComparable<T>
 {
 	private const int MinRun = 32;

@@ -1,5 +1,6 @@
 namespace MathForge.Algorithms.Sorting.Selection;
 
+[UsedImplicitly]
 public sealed class SelectionSort<T> : SortingAlgorithm<T> where T : IComparable<T>
 {
 	public override void Sort(T[] array)

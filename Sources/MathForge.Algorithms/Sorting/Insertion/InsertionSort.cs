@@ -1,5 +1,6 @@
 namespace MathForge.Algorithms.Sorting.Insertion;
 
+[UsedImplicitly]
 public sealed class InsertionSort<T> : SortingAlgorithm<T> where T : IComparable<T>
 {
 	public override void Sort(T[] array)

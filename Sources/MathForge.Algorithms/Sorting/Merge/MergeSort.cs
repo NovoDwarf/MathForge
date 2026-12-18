@@ -1,5 +1,6 @@
 ﻿namespace MathForge.Algorithms.Sorting.Merge;
 
+[UsedImplicitly]
 public sealed class MergeSort<T> : SortingAlgorithm<T> where T : IComparable<T>
 {
 	public override void Sort(T[] array)
@@ -41,13 +42,9 @@ public sealed class MergeSort<T> : SortingAlgorithm<T> where T : IComparable<T>
 		while (leftIndex <= middle && rightIndex <= right)
 		{
 			if (array[leftIndex].CompareTo(array[rightIndex]) <= 0)
-			{
 				buffer[bufferIndex++] = array[leftIndex++];
-			}
 			else
-			{
 				buffer[bufferIndex++] = array[rightIndex++];
-			}
 		}
 
 		while (leftIndex <= middle)

@@ -1,5 +1,6 @@
 namespace MathForge.Algorithms.Sorting.Tree;
 
+[UsedImplicitly]
 public sealed class TreeSort<T> : SortingAlgorithm<T> where T : IComparable<T>
 {
 	public override void Sort(T[] array)

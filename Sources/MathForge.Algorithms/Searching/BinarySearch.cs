@@ -1,5 +1,6 @@
 namespace MathForge.Algorithms.Searching;
 
+[UsedImplicitly]
 public sealed class BinarySearch<T> where T : IComparable<T>
 {
 	public Action<SearchStep<T>>? OnStep { get; set; }
@@ -24,13 +25,12 @@ public sealed class BinarySearch<T> where T : IComparable<T>
 
 			var comparison = array[middle].CompareTo(value);
 
-			if (comparison == 0)
-				return middle;
-
-			if (comparison < 0)
-				left = middle + 1;
-			else
-				right = middle - 1;
+			switch (comparison)
+			{
+				case 0: return middle;
+				case < 0: left = middle + 1; break;
+				default: right = middle - 1; break;
+			}
 		}
 
 		return -1;

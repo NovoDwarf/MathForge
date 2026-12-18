@@ -1,5 +1,6 @@
 namespace MathForge.Algorithms.Sorting;
 
+[UsedImplicitly]
 public sealed class DictatorSort<T> : SortingAlgorithm<T> where T : IComparable<T>
 {
 	public override void Sort(T[] array)

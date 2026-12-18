@@ -2,6 +2,7 @@ using MathForge.Core.Attributes;
 
 namespace MathForge.Algorithms.Sorting.Exchange;
 
+[UsedImplicitly]
 [Categories("Sort", "Exchange")]
 public sealed class GnomeSort<T> : SortingAlgorithm<T> where T : IComparable<T>
 {

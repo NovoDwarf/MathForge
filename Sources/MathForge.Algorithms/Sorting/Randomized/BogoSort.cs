@@ -1,7 +1,9 @@
 using MathForge.Random.Abstractions;
+using MathForge.Random.Sampling;
 
 namespace MathForge.Algorithms.Sorting.Randomized;
 
+[UsedImplicitly]
 public sealed class BogoSort<T> : SortingAlgorithm<T> where T : IComparable<T>
 {
 	private readonly IRandom _random;
@@ -15,7 +17,7 @@ public sealed class BogoSort<T> : SortingAlgorithm<T> where T : IComparable<T>
 	{
 		while (!IsSorted(array))
 		{
-			Shuffle(array);
+			FisherYatesShuffle.Shuffle(array, _random);
 
 			OnStep?.Invoke(new SortingStep<T>
 			{
@@ -35,15 +37,5 @@ public sealed class BogoSort<T> : SortingAlgorithm<T> where T : IComparable<T>
 		}
 
 		return true;
-	}
-
-	private void Shuffle(T[] array)
-	{
-		for (var i = array.Length - 1; i > 0; i--)
-		{
-			var j = _random.Next(i + 1);
-
-			(array[i], array[j]) = (array[j], array[i]);
-		}
 	}
 }
