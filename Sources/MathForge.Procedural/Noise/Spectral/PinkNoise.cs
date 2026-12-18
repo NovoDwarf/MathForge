@@ -37,11 +37,15 @@ public sealed class PinkNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, INoise
         _fractal = new FractalNoise<T>(white, fracOptions);
     }
 
-    public T Sample(T x) => _fractal.Sample(x);
+    public T Sample(T x) 
+        => _fractal.Sample(x);
 
-    public T Sample(T x, T y) => _fractal.Sample(x, y);
+    public T Sample(T x, T y) 
+        => _fractal.Sample(x, y);
 
-    public T Sample(T x, T y, T z) => _fractal.Sample(x, y, z);
+    public T Sample(T x, T y, T z) 
+        => _fractal.Sample(x, y, z);
 
-    public T Sample(T x, T y, T z, T w) => _fractal.Sample(x, y, z, w);
+    public T Sample(T x, T y, T z, T w) 
+        => _fractal.Sample(x, y, z, w);
 }

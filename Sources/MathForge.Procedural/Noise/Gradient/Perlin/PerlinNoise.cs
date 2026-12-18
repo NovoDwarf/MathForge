@@ -3,6 +3,7 @@ using System.Runtime.CompilerServices;
 using MathForge.Noise.Abstractions.Scalar;
 using MathForge.Noise.Infrastructure;
 using MathForge.Numerics.Exceptions;
+using MathForge.Random.Generators.SplitMix;
 
 namespace MathForge.Noise.Gradient.Perlin;
 
@@ -36,10 +37,12 @@ public sealed partial class PerlinNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private T Coordinate(T value, T offset) => NoiseTransform<T>.Coordinate(value, _options.Scale, offset);
+    private T Coordinate(T value, T offset) 
+        => NoiseTransform<T>.Coordinate(value, _options.Scale, offset);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private T ApplyOutput(T value, T magnitude) => NoiseTransform<T>.Output(value, magnitude, _options);
+    private T ApplyOutput(T value, T magnitude) 
+        => NoiseTransform<T>.Output(value, magnitude, _options);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private int GetCell(ref T coordinate)

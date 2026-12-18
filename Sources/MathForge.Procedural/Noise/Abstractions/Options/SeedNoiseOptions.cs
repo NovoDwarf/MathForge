@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Random.Abstractions;
+using MathForge.Random.Seeding;
 
 namespace MathForge.Noise.Abstractions.Options;
 

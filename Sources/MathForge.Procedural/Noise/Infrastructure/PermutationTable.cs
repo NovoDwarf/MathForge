@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
+using MathForge.Random.Generators.SplitMix;
 using MathForge.Random.Sampling;
 
 namespace MathForge.Noise.Infrastructure;

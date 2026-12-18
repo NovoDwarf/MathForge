@@ -3,6 +3,7 @@ using System.Runtime.CompilerServices;
 using MathForge.Hashing.Abstractions;
 using MathForge.Noise.Abstractions.Scalar;
 using MathForge.Noise.Infrastructure;
+using MathForge.Random.Conversion;
 
 namespace MathForge.Noise.Spectral;
 
@@ -20,7 +21,8 @@ public sealed class WhiteNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, INois
         _hash = _options.Hash;
     }
 
-    public T Sample(T x) => Output(Hash(_seed, x, _options.Offset.X));
+    public T Sample(T x) 
+        => Output(Hash(_seed, x, _options.Offset.X));
 
     public T Sample(T x, T y)
     {

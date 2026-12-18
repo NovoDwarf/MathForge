@@ -4,8 +4,7 @@ using MathForge.Numerics.Constants;
 
 namespace MathForge.Noise.Infrastructure;
 
-public static class NoiseTransform<T>
-	where T : IFloatingPointIeee754<T>
+public static class NoiseTransform<T> where T : IFloatingPointIeee754<T>
 {
 	public static T Coordinate(T value, T scale, T offset) 
 		=> value * scale + offset;

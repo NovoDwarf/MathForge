@@ -5,6 +5,7 @@ using MathForge.Noise.Abstractions.Options;
 using MathForge.Noise.Abstractions.Scalar;
 using MathForge.Noise.Infrastructure;
 using MathForge.Numerics.Exceptions;
+using MathForge.Random.Conversion;
 
 namespace MathForge.Noise.Hash;
 
@@ -22,10 +23,8 @@ public sealed class HashNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, INoise
         _seed = _options.ResolveSeed();
     }
 
-    public T Sample(T x)
-    {
-        return Output(Hash(_seed, x, _options.Offset.X));
-    }
+    public T Sample(T x) 
+        => Output(Hash(_seed, x, _options.Offset.X));
 
     public T Sample(T x, T y)
     {

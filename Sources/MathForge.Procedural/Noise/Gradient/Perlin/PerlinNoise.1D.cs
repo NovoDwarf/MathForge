@@ -28,8 +28,6 @@ public sealed partial class PerlinNoise<T> where T : IFloatingPointIeee754<T>
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private static T Grad(int hash, T x)
-	{
-		return (hash & 1) == 0 ? x : -x;
-	}
+	private static T Grad(int hash, T x) 
+		=> (hash & 1) == 0 ? x : -x;
 }
