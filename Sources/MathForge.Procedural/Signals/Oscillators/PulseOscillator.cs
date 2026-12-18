@@ -4,6 +4,7 @@ using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Signals.Oscillators;
 
+[UsedImplicitly]
 public sealed class PulseOscillator<T> : Oscillator<T> where T : IFloatingPointIeee754<T>
 {
 	public T DutyCycle { get; }

@@ -3,8 +3,7 @@ using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Signals.Oscillators;
 
-public abstract class Oscillator<T> : IOscillator<T>
-	where T : IFloatingPointIeee754<T>
+public abstract class Oscillator<T> : IOscillator<T> where T : IFloatingPointIeee754<T>
 {
 	public T Frequency { get; }
 

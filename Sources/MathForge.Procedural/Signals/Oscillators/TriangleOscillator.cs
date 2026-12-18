@@ -3,6 +3,7 @@ using MathForge.Numerics.Constants;
 
 namespace MathForge.Signals.Oscillators;
 
+[UsedImplicitly]
 public sealed class TriangleOscillator<T> : Oscillator<T> where T : IFloatingPointIeee754<T>
 {
 	private static readonly T Four = Numbers<T>.Four;

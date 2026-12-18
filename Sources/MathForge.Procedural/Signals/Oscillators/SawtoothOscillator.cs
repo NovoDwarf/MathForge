@@ -3,6 +3,7 @@ using MathForge.Numerics.Constants;
 
 namespace MathForge.Signals.Oscillators;
 
+[UsedImplicitly]
 public sealed class SawtoothOscillator<T> : Oscillator<T> where T : IFloatingPointIeee754<T>
 {
 	private static readonly T Half = Fractions<T>.Half;
