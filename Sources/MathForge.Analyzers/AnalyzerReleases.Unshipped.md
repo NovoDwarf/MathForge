@@ -4,4 +4,4 @@
 
 Rule ID | Category | Severity | Notes
 --------|----------|----------|-------
-MFA001 | Usage | Info | Use MathArgumentException
+MFA001 | Usage | Info | Use MathGuard

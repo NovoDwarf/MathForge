@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Composition;
+using MathForge.Analyzers.Matching;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
@@ -12,34 +13,48 @@ namespace MathForge.Analyzers.CodeFixes;
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(MathArgumentExceptionCodeFixProvider)), Shared]
 public sealed class MathArgumentExceptionCodeFixProvider : CodeFixProvider
 {
-    public override ImmutableArray<string> FixableDiagnosticIds => [MathArgumentExceptionAnalyzer.DiagnosticId];
+    public override ImmutableArray<string> FixableDiagnosticIds => [MathGuardAnalyzer.DiagnosticId];
 
-    public override FixAllProvider GetFixAllProvider() => WellKnownFixAllProviders.BatchFixer;
+    public override FixAllProvider GetFixAllProvider() => FixAllProvider.Create(
+        (context, document, diagnostics) => FixDocumentAsync(document, diagnostics, context.CancellationToken));
 
     public override async Task RegisterCodeFixesAsync(CodeFixContext context)
     {
-        var root = await context.Document.GetSyntaxRootAsync(context.CancellationToken).ConfigureAwait(false);
-        var statement = root?.FindNode(context.Span).FirstAncestorOrSelf<IfStatementSyntax>();
-
-        if (statement is null)
+        var changed = await FixDocumentAsync(context.Document, context.Diagnostics, context.CancellationToken)
+            .ConfigureAwait(false);
+        if (changed is null)
             return;
 
-        context.RegisterCodeFix(
-            CodeAction.Create("Use MathArgumentException", token => ReplaceAsync(context.Document, statement, token),
-                MathArgumentExceptionAnalyzer.DiagnosticId), context.Diagnostics);
+        var action = CodeAction.Create("Use MathGuard", _ => Task.FromResult(changed),
+            MathGuardAnalyzer.DiagnosticId);
+        context.RegisterCodeFix(action, context.Diagnostics);
     }
 
-    private static async Task<Document> ReplaceAsync(Document document, IfStatementSyntax statement, CancellationToken cancellationToken)
+    private static async Task<Document?> FixDocumentAsync(Document document, ImmutableArray<Diagnostic> diagnostics,
+        CancellationToken cancellationToken)
     {
-        var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
         var model = await document.GetSemanticModelAsync(cancellationToken).ConfigureAwait(false);
+        if (model is null || MathGuardAnalyzer.FindHelper(model.Compilation) is not { } helper)
+            return null;
 
-        if (root is null || model is null)
-            return document;
+        var root = await model.SyntaxTree.GetRootAsync(cancellationToken).ConfigureAwait(false);
+        var replacements = new Dictionary<IfStatementSyntax, ExpressionStatementSyntax>();
+        foreach (var diagnostic in diagnostics)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var span = diagnostic.Location.SourceSpan;
+            var statement = root.FindToken(span.Start).Parent as IfStatementSyntax;
+            if (statement is null || statement.IfKeyword.Span != span)
+                continue;
 
-        var replacement = MathGuardReplacement.TryCreate(statement, model, cancellationToken);
-        return replacement is null
-            ? document
-            : document.WithSyntaxRoot(root.ReplaceNode(statement, replacement.WithAdditionalAnnotations(Formatter.Annotation, Simplifier.Annotation)));
+            var replacement = MathGuardReplacement.TryCreate(statement, model, helper, cancellationToken);
+            if (replacement is not null)
+                replacements[statement] = replacement.WithAdditionalAnnotations(Formatter.Annotation, Simplifier.Annotation);
+        }
+
+        if (replacements.Count == 0)
+            return null;
+
+        return document.WithSyntaxRoot(root.ReplaceNodes(replacements.Keys, (statement, _) => replacements[statement]));
     }
 }
