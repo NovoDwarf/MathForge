@@ -80,9 +80,9 @@ public sealed partial class ArgusFunctions<T> where T : IFloatingPointIeee754<T>
 	[Pure]
 	public T Quantile(T p)
 	{
-		MathArgumentException.ThrowIfNotFinite(p);
-		MathArgumentException.ThrowIfNegative(p);
-		MathArgumentException.ThrowIfGreaterThan(p, T.One);
+		MathGuard.ThrowIfNotFinite(p);
+		MathGuard.ThrowIfNegative(p);
+		MathGuard.ThrowIfGreaterThan(p, T.One);
 
 		if (p == T.Zero)
 			return Minimum;

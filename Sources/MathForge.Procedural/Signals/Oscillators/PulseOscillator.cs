@@ -15,8 +15,8 @@ public sealed class PulseOscillator<T> : Oscillator<T> where T : IFloatingPointI
 		
 		DutyCycle = options.DutyCycle;
 		
-		MathArgumentException.ThrowIfNotFinite(DutyCycle);
-		MathArgumentException.ThrowIfNotInRange(DutyCycle, Interval.Normalized<T>());
+		MathGuard.ThrowIfNotFinite(DutyCycle);
+		MathGuard.ThrowIfNotInRange(DutyCycle, Interval.Normalized<T>());
 	}
 
 	protected override T Evaluate(T phase)

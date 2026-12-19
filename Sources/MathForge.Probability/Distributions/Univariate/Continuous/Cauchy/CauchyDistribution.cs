@@ -37,10 +37,10 @@ public sealed class CauchyDistribution<T> : ContinuousDistribution<T>,
 	/// <summary>Initializes the Cauchy location-scale distribution.</summary>
 	public CauchyDistribution(T location, T scale)
 	{
-		MathArgumentException.ThrowIfNotFinite(location);
+		MathGuard.ThrowIfNotFinite(location);
 
-		MathArgumentException.ThrowIfNotFinite(scale);
-		MathArgumentException.ThrowIfNegativeOrZero(scale);
+		MathGuard.ThrowIfNotFinite(scale);
+		MathGuard.ThrowIfNegativeOrZero(scale);
 
 		Location = location;
 		Scale = scale;

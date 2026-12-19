@@ -62,7 +62,7 @@ public static class StandardExponentialFunctions
 	[Pure]
 	public static T Quantile<T>(T p) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotProbability(p);
+		MathGuard.ThrowIfNotProbability(p);
 		return T.IsZero(p) ? T.Zero : -T.LogP1(-p);
 	}
 
@@ -146,7 +146,7 @@ public static class StandardExponentialFunctions
 	[Pure]
 	public static T RawMoment<T>(int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		return order switch
 		{
@@ -161,7 +161,7 @@ public static class StandardExponentialFunctions
 	[Pure]
 	public static T LogRawMoment<T>(int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		return order <= 1
 			? T.Zero
@@ -176,7 +176,7 @@ public static class StandardExponentialFunctions
 	[Pure]
 	public static T CentralMoment<T>(int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		return order switch
 		{
@@ -192,7 +192,7 @@ public static class StandardExponentialFunctions
 	[Pure]
 	public static T LogCentralMoment<T>(int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		return order switch
 		{
@@ -216,7 +216,7 @@ public static class StandardExponentialFunctions
 	[Pure]
 	public static T Cumulant<T>(int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(order);
+		MathGuard.ThrowIfNegativeOrZero(order);
 
 		return RawMoment<T>(order - 1);
 	}
@@ -225,7 +225,7 @@ public static class StandardExponentialFunctions
 	[Pure]
 	public static T LogCumulant<T>(int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(order);
+		MathGuard.ThrowIfNegativeOrZero(order);
 
 		return LogRawMoment<T>(order - 1);
 	}
@@ -271,7 +271,7 @@ public static class StandardExponentialFunctions
 	[Pure]
 	public static T LaplaceTransform<T>(T s) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(s);
+		MathGuard.ThrowIfNegative(s);
 
 		return MomentGeneratingFunction(-s);
 	}
@@ -280,7 +280,7 @@ public static class StandardExponentialFunctions
 	[Pure]
 	public static T LogLaplaceTransform<T>(T s) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(s);
+		MathGuard.ThrowIfNegative(s);
 
 		return LogMomentGeneratingFunction(-s);
 	}

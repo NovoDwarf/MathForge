@@ -44,10 +44,10 @@ public sealed partial class ErlangDistribution<T> : ContinuousDistribution<T>,
 	/// <summary>Initializes the waiting time for a fixed number of events in a Poisson process.</summary>
 	public ErlangDistribution(int shape, T rate)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(shape);
+		MathGuard.ThrowIfNegativeOrZero(shape);
 
-		MathArgumentException.ThrowIfNotFinite(rate);
-		MathArgumentException.ThrowIfNegativeOrZero(rate);
+		MathGuard.ThrowIfNotFinite(rate);
+		MathGuard.ThrowIfNegativeOrZero(rate);
 
 		Shape = shape;
 		Rate = rate;

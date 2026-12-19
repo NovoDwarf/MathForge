@@ -40,11 +40,11 @@ public sealed class HypergeometricDistribution<TInteger, TReal> :
 	/// <summary>Initializes the success count in a sample drawn without replacement.</summary>
 	public HypergeometricDistribution(TInteger populationSize, TInteger successStates, TInteger draws)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(populationSize);
-		MathArgumentException.ThrowIfNegative(successStates);
-		MathArgumentException.ThrowIfGreaterThan(successStates, populationSize);
-		MathArgumentException.ThrowIfNegative(draws);
-		MathArgumentException.ThrowIfGreaterThan(draws, populationSize);
+		MathGuard.ThrowIfNegativeOrZero(populationSize);
+		MathGuard.ThrowIfNegative(successStates);
+		MathGuard.ThrowIfGreaterThan(successStates, populationSize);
+		MathGuard.ThrowIfNegative(draws);
+		MathGuard.ThrowIfGreaterThan(draws, populationSize);
 
 		PopulationSize = populationSize;
 		SuccessStates = successStates;
@@ -54,7 +54,7 @@ public sealed class HypergeometricDistribution<TInteger, TReal> :
 		_successStates = long.CreateChecked(successStates);
 		_draws = long.CreateChecked(draws);
 
-		MathArgumentException.ThrowIfGreaterThan(_populationSize, long.CreateSaturating(Floats<TReal>.MaxSafeInteger), nameof(populationSize), "Population exceeds the numerical backend limit.");
+		MathGuard.ThrowIfGreaterThan(_populationSize, long.CreateSaturating(Floats<TReal>.MaxSafeInteger), nameof(populationSize), "Population exceeds the numerical backend limit.");
 
 		_minimum = HypergeometricFunctions.Minimum(_populationSize, _successStates, _draws);
 		_maximum = HypergeometricFunctions.Maximum(_populationSize, _successStates, _draws);

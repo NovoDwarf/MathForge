@@ -72,7 +72,7 @@ public sealed partial class ParetoFunctions<T> where T : IFloatingPointIeee754<T
 	[Pure]
 	public T RawMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0)
 			return T.One;
@@ -92,7 +92,7 @@ public sealed partial class ParetoFunctions<T> where T : IFloatingPointIeee754<T
 	[Pure]
 	public T CentralMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0)
 			return T.One;
@@ -120,7 +120,7 @@ public sealed partial class ParetoFunctions<T> where T : IFloatingPointIeee754<T
 	[Pure]
 	public T StandardizedMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0)
 			return T.One;
@@ -173,7 +173,7 @@ public sealed partial class ParetoFunctions<T> where T : IFloatingPointIeee754<T
 	[Pure]
 	public T Cumulant(int order)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(order);
+		MathGuard.ThrowIfNegativeOrZero(order);
 
 		if (order == 1)
 			return Mean;

@@ -131,7 +131,7 @@ public static partial class HypergeometricFunctions
 	public static long Quantile<T>(T p, long population, long successes, long draws) where T : IFloatingPointIeee754<T>
 	{
 		ValidateParameters(population, successes, draws);
-		MathArgumentException.ThrowIfNotProbability(p);
+		MathGuard.ThrowIfNotProbability(p);
 
 		var minimum = MinimumCore(population, successes, draws);
 		var maximum = MaximumCore(successes, draws);

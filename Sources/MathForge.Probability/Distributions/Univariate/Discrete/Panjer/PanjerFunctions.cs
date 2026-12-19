@@ -83,7 +83,7 @@ internal sealed class PanjerFunctions<TInteger, TReal>
 	[Pure]
 	public TReal RecurrenceFactor(TInteger k, TInteger? maximumSupport)
 	{
-		MathArgumentException.ThrowIfLessThanOrEqual(k, TInteger.Zero);
+		MathGuard.ThrowIfLessThanOrEqual(k, TInteger.Zero);
 
 		if (maximumSupport is { } maximum && k > maximum)
 			return TReal.Zero;

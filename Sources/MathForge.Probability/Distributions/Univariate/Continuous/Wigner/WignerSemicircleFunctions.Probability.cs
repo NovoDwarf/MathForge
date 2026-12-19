@@ -96,8 +96,8 @@ public sealed partial class WignerSemicircleFunctions<T>
 	[Pure]
 	public T Quantile(T p)
 	{
-		MathArgumentException.ThrowIfNotFinite(p);
-		MathArgumentException.ThrowIfNotInRange(p, ProbabilityInterval);
+		MathGuard.ThrowIfNotFinite(p);
+		MathGuard.ThrowIfNotInRange(p, ProbabilityInterval);
 
 		if (p == T.Zero)
 			return Minimum;

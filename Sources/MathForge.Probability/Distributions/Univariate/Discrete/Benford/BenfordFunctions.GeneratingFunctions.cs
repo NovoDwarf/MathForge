@@ -18,7 +18,7 @@ public static partial class BenfordFunctions<TReal>
 	[Pure]
 	public static TReal LogMomentGeneratingFunction(int radix, TReal t)
 	{
-		MathArgumentException.ThrowIfLessThan(radix, 2);
+		MathGuard.ThrowIfLessThan(radix, 2);
 
 		if (TReal.IsNaN(t))
 			return TReal.NaN;
@@ -67,7 +67,7 @@ public static partial class BenfordFunctions<TReal>
 	[Pure]
 	public static TReal ProbabilityGeneratingFunction(int radix, TReal z)
 	{
-		MathArgumentException.ThrowIfLessThan(radix, 2);
+		MathGuard.ThrowIfLessThan(radix, 2);
 
 		if (TReal.IsNaN(z))
 			return TReal.NaN;
@@ -127,7 +127,7 @@ public static partial class BenfordFunctions<TReal>
 	[Pure]
 	public static TReal LogProbabilityGeneratingFunction(int radix, TReal z)
 	{
-		MathArgumentException.ThrowIfLessThan(radix, 2);
+		MathGuard.ThrowIfLessThan(radix, 2);
 
 		if (TReal.IsNaN(z))
 			return TReal.NaN;

@@ -61,7 +61,7 @@ public sealed partial class IrwinHallFunctions<T>
 	[Pure]
 	internal T ScaledRawMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		var moments = CalculateNormalizedCentralMoments(order);
 
@@ -89,7 +89,7 @@ public sealed partial class IrwinHallFunctions<T>
 	[Pure]
 	public T RawMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		switch (order)
 		{
@@ -126,7 +126,7 @@ public sealed partial class IrwinHallFunctions<T>
 	[Pure]
 	internal T ScaledCentralMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0)
 			return T.One;
@@ -141,7 +141,7 @@ public sealed partial class IrwinHallFunctions<T>
 	[Pure]
 	public T CentralMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		switch (order)
 		{
@@ -166,7 +166,7 @@ public sealed partial class IrwinHallFunctions<T>
 	[Pure]
 	public T StandardizedMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		switch (order)
 		{
@@ -189,7 +189,7 @@ public sealed partial class IrwinHallFunctions<T>
 	[Pure]
 	public T Cumulant(int order)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(order);
+		MathGuard.ThrowIfNegativeOrZero(order);
 		return _n * UniformCumulants<T>.Calculate(order);
 	}
 

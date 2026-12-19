@@ -18,10 +18,10 @@ internal static class ClippingMath
 	/// <summary>Validates the bounds of a clipping rectangle.</summary>
 	public static void ValidateRectangle<T>(Rect2<T> rect) where T : INumber<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(rect.MinX);
-		MathArgumentException.ThrowIfNotFinite(rect.MinY);
-		MathArgumentException.ThrowIfNotFinite(rect.MaxX);
-		MathArgumentException.ThrowIfNotFinite(rect.MaxY);
+		MathGuard.ThrowIfNotFinite(rect.MinX);
+		MathGuard.ThrowIfNotFinite(rect.MinY);
+		MathGuard.ThrowIfNotFinite(rect.MaxX);
+		MathGuard.ThrowIfNotFinite(rect.MaxY);
 
 		if (rect.MinX > rect.MaxX || rect.MinY > rect.MaxY)
 			throw new ArgumentException("The clipping rectangle has invalid bounds.", nameof(rect));

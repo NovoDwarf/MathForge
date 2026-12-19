@@ -24,9 +24,9 @@ public sealed partial class StandardTruncatedNormalFunctions<T>
 	/// <param name="maximum">The upper truncation boundary.</param>
 	public StandardTruncatedNormalFunctions(T minimum, T maximum)
 	{
-		MathArgumentException.ThrowIfIsNaN(minimum);
-		MathArgumentException.ThrowIfIsNaN(maximum);
-		MathArgumentException.ThrowIfLessThanOrEqual(maximum, minimum);
+		MathGuard.ThrowIfIsNaN(minimum);
+		MathGuard.ThrowIfIsNaN(maximum);
+		MathGuard.ThrowIfLessThanOrEqual(maximum, minimum);
 
 		Minimum = minimum;
 		Maximum = maximum;

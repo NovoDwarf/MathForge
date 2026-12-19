@@ -19,10 +19,10 @@ public static partial class LogarithmicFunctions
 	[Pure]
 	public static T LogProbabilityGeneratingFunction<T>(T p, T z) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(p);
-		MathArgumentException.ThrowIfNegativeOrZero(p);
-		MathArgumentException.ThrowIfGreaterThanOrEqual(p, T.One);
-		MathArgumentException.ThrowIfNotProbability(z);
+		MathGuard.ThrowIfNotFinite(p);
+		MathGuard.ThrowIfNegativeOrZero(p);
+		MathGuard.ThrowIfGreaterThanOrEqual(p, T.One);
+		MathGuard.ThrowIfNotProbability(z);
 
 		if (T.IsZero(z))
 			return T.NegativeInfinity;
@@ -42,9 +42,9 @@ public static partial class LogarithmicFunctions
 	[Pure]
 	public static T LogMomentGeneratingFunction<T>(T p, T t) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(p);
-		MathArgumentException.ThrowIfNegativeOrZero(p);
-		MathArgumentException.ThrowIfGreaterThanOrEqual(p, T.One);
+		MathGuard.ThrowIfNotFinite(p);
+		MathGuard.ThrowIfNegativeOrZero(p);
+		MathGuard.ThrowIfGreaterThanOrEqual(p, T.One);
 		
 		return LogMomentGeneratingFunctionCore(p, t);
 	}
@@ -99,7 +99,7 @@ public static partial class LogarithmicFunctions
 	[Pure]
 	public static T LogLaplaceTransform<T>(T p, T s) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(s);
+		MathGuard.ThrowIfNegative(s);
 		return LogMomentGeneratingFunction(p, -s);
 	}
 }

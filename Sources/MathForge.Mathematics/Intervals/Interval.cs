@@ -56,9 +56,9 @@ public readonly struct Interval<TNumber> where TNumber : INumber<TNumber>
     /// <exception cref="ArgumentException">A boundary type is not defined.</exception>
     public Interval(TNumber start, TNumber end, BoundType startType = BoundType.Exclusive, BoundType endType = BoundType.Exclusive)
     {
-        MathArgumentException.ThrowIfIsNaN(start);
-        MathArgumentException.ThrowIfIsNaN(end);
-        MathArgumentException.ThrowIfGreaterThan(start, end);
+        MathGuard.ThrowIfIsNaN(start);
+        MathGuard.ThrowIfIsNaN(end);
+        MathGuard.ThrowIfGreaterThan(start, end);
 
         if (!Enum.IsDefined(startType))
             throw new ArgumentException(nameof(startType));
@@ -95,7 +95,7 @@ public readonly struct Interval<TNumber> where TNumber : INumber<TNumber>
     /// <exception cref="InvalidOperationException">The range is empty or the nearest endpoint is excluded.</exception>
     public TNumber Clamp(TNumber value)
     {
-        MathArgumentException.ThrowIfIsNaN(value);
+        MathGuard.ThrowIfIsNaN(value);
 
         if (IsEmpty)
             throw new InvalidOperationException("Cannot clamp to an empty range.");

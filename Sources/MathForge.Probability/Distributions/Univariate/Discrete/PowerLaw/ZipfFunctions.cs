@@ -67,7 +67,7 @@ public static class ZipfFunctions<TReal>
 	[Pure]
 	public static long Quantile(TReal p, long n, TReal s, TReal normalization)
 	{
-		MathArgumentException.ThrowIfNotProbability(p);
+		MathGuard.ThrowIfNotProbability(p);
 
 		if (p == TReal.Zero || n == 1)
 			return 1;
@@ -222,7 +222,7 @@ public static class ZipfFunctions<TReal>
 	[Pure]
 	public static TReal RawMoment(int order, long n, TReal s, TReal normalization)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0 || n == 1)
 			return TReal.One;
@@ -236,7 +236,7 @@ public static class ZipfFunctions<TReal>
 	[Pure]
 	public static TReal ProbabilityGeneratingFunction(TReal z, long n, TReal s, TReal normalization)
 	{
-		MathArgumentException.ThrowIfNotProbability(z);
+		MathGuard.ThrowIfNotProbability(z);
 
 		if (z == TReal.Zero)
 			return TReal.Zero;

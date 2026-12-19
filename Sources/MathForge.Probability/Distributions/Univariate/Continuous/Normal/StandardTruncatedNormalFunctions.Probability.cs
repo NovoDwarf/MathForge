@@ -83,7 +83,7 @@ public sealed partial class StandardTruncatedNormalFunctions<T> where T : IFloat
 	[Pure]
 	public T Quantile(T p)
 	{
-		MathArgumentException.ThrowIfNotProbability(p);
+		MathGuard.ThrowIfNotProbability(p);
 
 		if (T.IsZero(p))
 			return Minimum;

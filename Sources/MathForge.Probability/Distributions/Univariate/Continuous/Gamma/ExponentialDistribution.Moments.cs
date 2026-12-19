@@ -12,7 +12,7 @@ public sealed partial class ExponentialDistribution<T>
 	[Pure]
 	public T RawMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		return order switch
 		{
@@ -26,7 +26,7 @@ public sealed partial class ExponentialDistribution<T>
 	[Pure]
 	public T LogRawMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0)
 			return T.Zero;
@@ -42,7 +42,7 @@ public sealed partial class ExponentialDistribution<T>
 	[Pure]
 	public T CentralMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		return order switch
 		{
@@ -57,7 +57,7 @@ public sealed partial class ExponentialDistribution<T>
 	[Pure]
 	public T LogCentralMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		return order switch
 		{
@@ -80,7 +80,7 @@ public sealed partial class ExponentialDistribution<T>
 	[Pure]
 	public T Cumulant(int order)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(order);
+		MathGuard.ThrowIfNegativeOrZero(order);
 
 		return order switch
 		{
@@ -94,7 +94,7 @@ public sealed partial class ExponentialDistribution<T>
 	[Pure]
 	public T LogCumulant(int order)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(order);
+		MathGuard.ThrowIfNegativeOrZero(order);
 
 		return T.FusedMultiplyAdd(-T.CreateChecked(order), _logRate, StandardExponentialFunctions.LogCumulant<T>(order));
 	}
@@ -127,7 +127,7 @@ public sealed partial class ExponentialDistribution<T>
 	[Pure]
 	public T LogLaplaceTransform(T s)
 	{
-		MathArgumentException.ThrowIfNegative(s);
+		MathGuard.ThrowIfNegative(s);
 
 		return LogMomentGeneratingFunction(-s);
 	}

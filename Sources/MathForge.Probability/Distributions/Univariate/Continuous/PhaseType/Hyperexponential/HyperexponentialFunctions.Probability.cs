@@ -97,7 +97,7 @@ public sealed partial class HyperexponentialFunctions<T>
 	[Pure]
 	public T Quantile(T p)
 	{
-		MathArgumentException.ThrowIfNotProbability(p);
+		MathGuard.ThrowIfNotProbability(p);
 
 		if (T.IsZero(p))
 			return Minimum;

@@ -22,8 +22,8 @@ public static class PhaseTypeFunctions
 	[Pure]
 	public static T[] SequentialLogProbabilities<T>(ReadOnlySpan<T> rates, T time) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(time);
-		MathArgumentException.ThrowIfNegative(time);
+		MathGuard.ThrowIfNotFinite(time);
+		MathGuard.ThrowIfNegative(time);
 
 		var maximumRate = ValidateRates(rates);
 		var size = checked(rates.Length + 1);
@@ -140,8 +140,8 @@ public static class PhaseTypeFunctions
 
 		foreach (var rate in rates)
 		{
-			MathArgumentException.ThrowIfNotFinite(rate, nameof(rates));
-			MathArgumentException.ThrowIfNegativeOrZero(rate, nameof(rates));
+			MathGuard.ThrowIfNotFinite(rate, nameof(rates));
+			MathGuard.ThrowIfNegativeOrZero(rate, nameof(rates));
 
 			maximum = T.Max(maximum, rate);
 		}

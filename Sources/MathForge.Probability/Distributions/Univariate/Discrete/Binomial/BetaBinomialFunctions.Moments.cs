@@ -21,13 +21,13 @@ public static partial class BetaBinomialFunctions
 	[Pure]
 	internal static UnivariateMoments<T> CalculateMoments<T>(long n, T alpha, T beta) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(n);
+		MathGuard.ThrowIfNegative(n);
 
-		MathArgumentException.ThrowIfNotFinite(alpha);
-		MathArgumentException.ThrowIfNotFinite(beta);
+		MathGuard.ThrowIfNotFinite(alpha);
+		MathGuard.ThrowIfNotFinite(beta);
 
-		MathArgumentException.ThrowIfNegativeOrZero(alpha);
-		MathArgumentException.ThrowIfNegativeOrZero(beta);
+		MathGuard.ThrowIfNegativeOrZero(alpha);
+		MathGuard.ThrowIfNegativeOrZero(beta);
 		
 		if (n == 0)
 			return UnivariateMoments<T>.Degenerate(T.Zero);
@@ -103,14 +103,14 @@ public static partial class BetaBinomialFunctions
 	[Pure]
 	internal static T FactorialMoment<T>(long n, T alpha, T beta, int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(n);
+		MathGuard.ThrowIfNegative(n);
 
-		MathArgumentException.ThrowIfNotFinite(alpha);
-		MathArgumentException.ThrowIfNotFinite(beta);
+		MathGuard.ThrowIfNotFinite(alpha);
+		MathGuard.ThrowIfNotFinite(beta);
 
-		MathArgumentException.ThrowIfNegativeOrZero(alpha);
-		MathArgumentException.ThrowIfNegativeOrZero(beta);
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegativeOrZero(alpha);
+		MathGuard.ThrowIfNegativeOrZero(beta);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0)
 			return T.One;
@@ -142,14 +142,14 @@ public static partial class BetaBinomialFunctions
 	[Pure]
 	internal static T LogFactorialMoment<T>(long n, T alpha, T beta, int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(n);
+		MathGuard.ThrowIfNegative(n);
 
-		MathArgumentException.ThrowIfNotFinite(alpha);
-		MathArgumentException.ThrowIfNotFinite(beta);
+		MathGuard.ThrowIfNotFinite(alpha);
+		MathGuard.ThrowIfNotFinite(beta);
 
-		MathArgumentException.ThrowIfNegativeOrZero(alpha);
-		MathArgumentException.ThrowIfNegativeOrZero(beta);
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegativeOrZero(alpha);
+		MathGuard.ThrowIfNegativeOrZero(beta);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0)
 			return T.Zero;
@@ -192,14 +192,14 @@ public static partial class BetaBinomialFunctions
 	[Pure]
 	internal static T LogProbabilityGeneratingFunction<T>(long n, T alpha, T beta, T z) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(n);
+		MathGuard.ThrowIfNegative(n);
 
-		MathArgumentException.ThrowIfNotFinite(alpha);
-		MathArgumentException.ThrowIfNotFinite(beta);
+		MathGuard.ThrowIfNotFinite(alpha);
+		MathGuard.ThrowIfNotFinite(beta);
 
-		MathArgumentException.ThrowIfNegativeOrZero(alpha);
-		MathArgumentException.ThrowIfNegativeOrZero(beta);
-		MathArgumentException.ThrowIfNotProbability(z);
+		MathGuard.ThrowIfNegativeOrZero(alpha);
+		MathGuard.ThrowIfNegativeOrZero(beta);
+		MathGuard.ThrowIfNotProbability(z);
 
 		if (n == 0 || z == T.One)
 			return T.Zero;

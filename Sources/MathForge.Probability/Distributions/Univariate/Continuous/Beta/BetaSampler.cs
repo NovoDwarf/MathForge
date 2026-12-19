@@ -14,11 +14,11 @@ public static class BetaSampler<T>
 	{
 		ArgumentNullException.ThrowIfNull(random);
 
-		MathArgumentException.ThrowIfNotFinite(alpha);
-		MathArgumentException.ThrowIfNotFinite(beta);
+		MathGuard.ThrowIfNotFinite(alpha);
+		MathGuard.ThrowIfNotFinite(beta);
 
-		MathArgumentException.ThrowIfNegativeOrZero(alpha);
-		MathArgumentException.ThrowIfNegativeOrZero(beta);
+		MathGuard.ThrowIfNegativeOrZero(alpha);
+		MathGuard.ThrowIfNegativeOrZero(beta);
 
 		if (alpha == T.One && beta == T.One)
 			return random.NextFloatingPoint<T>();
@@ -31,11 +31,11 @@ public static class BetaSampler<T>
 	{
 		ArgumentNullException.ThrowIfNull(random);
 
-		MathArgumentException.ThrowIfNotFinite(alpha);
-		MathArgumentException.ThrowIfNegativeOrZero(alpha);
+		MathGuard.ThrowIfNotFinite(alpha);
+		MathGuard.ThrowIfNegativeOrZero(alpha);
 
-		MathArgumentException.ThrowIfNotFinite(beta);
-		MathArgumentException.ThrowIfNegativeOrZero(beta);
+		MathGuard.ThrowIfNotFinite(beta);
+		MathGuard.ThrowIfNegativeOrZero(beta);
 
 		var a = alpha;
 		var b = beta;

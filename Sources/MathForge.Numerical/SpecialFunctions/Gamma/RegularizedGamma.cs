@@ -183,11 +183,11 @@ public static class RegularizedGamma
 	/// </summary>
 	private static void Validate<T>(T a, T x) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(a);
-		MathArgumentException.ThrowIfNegativeOrZero(a);
+		MathGuard.ThrowIfNotFinite(a);
+		MathGuard.ThrowIfNegativeOrZero(a);
 
 		if (!T.IsNaN(x))
-			MathArgumentException.ThrowIfNegative(x);
+			MathGuard.ThrowIfNegative(x);
 	}
 	
 	/// <summary>

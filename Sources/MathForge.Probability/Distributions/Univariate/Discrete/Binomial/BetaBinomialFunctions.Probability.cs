@@ -25,13 +25,13 @@ public static partial class BetaBinomialFunctions
 	[Pure]
 	internal static T LogProbabilityMass<T>(long n, long k, T alpha, T beta) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(n);
+		MathGuard.ThrowIfNegative(n);
 
-		MathArgumentException.ThrowIfNotFinite(alpha);
-		MathArgumentException.ThrowIfNotFinite(beta);
+		MathGuard.ThrowIfNotFinite(alpha);
+		MathGuard.ThrowIfNotFinite(beta);
 
-		MathArgumentException.ThrowIfNegativeOrZero(alpha);
-		MathArgumentException.ThrowIfNegativeOrZero(beta);
+		MathGuard.ThrowIfNegativeOrZero(alpha);
+		MathGuard.ThrowIfNegativeOrZero(beta);
 		
 		return LogProbabilityMassCore(n, k, alpha, beta);
 	}
@@ -81,13 +81,13 @@ public static partial class BetaBinomialFunctions
 	[Pure]
 	internal static T LogCumulativeDistribution<T>(long n, long k, T alpha, T beta) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(n);
+		MathGuard.ThrowIfNegative(n);
 
-		MathArgumentException.ThrowIfNotFinite(alpha);
-		MathArgumentException.ThrowIfNotFinite(beta);
+		MathGuard.ThrowIfNotFinite(alpha);
+		MathGuard.ThrowIfNotFinite(beta);
 
-		MathArgumentException.ThrowIfNegativeOrZero(alpha);
-		MathArgumentException.ThrowIfNegativeOrZero(beta);
+		MathGuard.ThrowIfNegativeOrZero(alpha);
+		MathGuard.ThrowIfNegativeOrZero(beta);
 		
 		return LogCumulativeDistributionCore(n, k, alpha, beta);
 	}
@@ -159,14 +159,14 @@ public static partial class BetaBinomialFunctions
 	[Pure]
 	internal static long Quantile<T>(long n, T alpha, T beta, T probability) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(n);
+		MathGuard.ThrowIfNegative(n);
 
-		MathArgumentException.ThrowIfNotFinite(alpha);
-		MathArgumentException.ThrowIfNotFinite(beta);
+		MathGuard.ThrowIfNotFinite(alpha);
+		MathGuard.ThrowIfNotFinite(beta);
 
-		MathArgumentException.ThrowIfNegativeOrZero(alpha);
-		MathArgumentException.ThrowIfNegativeOrZero(beta);
-		MathArgumentException.ThrowIfNotProbability(probability);
+		MathGuard.ThrowIfNegativeOrZero(alpha);
+		MathGuard.ThrowIfNegativeOrZero(beta);
+		MathGuard.ThrowIfNotProbability(probability);
 
 		if (n == 0 || probability == T.Zero)
 			return 0;
@@ -235,13 +235,13 @@ public static partial class BetaBinomialFunctions
 	[Pure]
 	internal static T LogSurvivalFunction<T>(long n, long k, T alpha, T beta) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(n);
+		MathGuard.ThrowIfNegative(n);
 
-		MathArgumentException.ThrowIfNotFinite(alpha);
-		MathArgumentException.ThrowIfNotFinite(beta);
+		MathGuard.ThrowIfNotFinite(alpha);
+		MathGuard.ThrowIfNotFinite(beta);
 
-		MathArgumentException.ThrowIfNegativeOrZero(alpha);
-		MathArgumentException.ThrowIfNegativeOrZero(beta);
+		MathGuard.ThrowIfNegativeOrZero(alpha);
+		MathGuard.ThrowIfNegativeOrZero(beta);
 		
 		if (k < 0)
 			return T.Zero;

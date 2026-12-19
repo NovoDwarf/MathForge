@@ -37,7 +37,7 @@ public sealed partial class NormalDistribution<T> where T : IFloatingPointIeee75
 	[Pure]
 	public T CentralMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		return order switch
 		{
@@ -51,7 +51,7 @@ public sealed partial class NormalDistribution<T> where T : IFloatingPointIeee75
 	[Pure]
 	public T LogCentralMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 		return MomentMath.ScaleLogMoment(StandardNormalFunctions.LogCentralMoment<T>(order), _logStandardDeviation, order);
 	}
 
@@ -77,7 +77,7 @@ public sealed partial class NormalDistribution<T> where T : IFloatingPointIeee75
 	[Pure]
 	public T Cumulant(int order)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(order);
+		MathGuard.ThrowIfNegativeOrZero(order);
 
 		return order switch
 		{
@@ -93,7 +93,7 @@ public sealed partial class NormalDistribution<T> where T : IFloatingPointIeee75
 	[Pure]
 	public SignedLog<T> SignedLogCumulant(int order)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(order);
+		MathGuard.ThrowIfNegativeOrZero(order);
 
 		return order switch
 		{

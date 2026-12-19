@@ -21,11 +21,11 @@ public static class LogGammaRatioFunction
 	[Pure]
 	public static T Calculate<T>(T x, T a) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(x);
-		MathArgumentException.ThrowIfNotFinite(a);
+		MathGuard.ThrowIfNotFinite(x);
+		MathGuard.ThrowIfNotFinite(a);
 
-		MathArgumentException.ThrowIfNegativeOrZero(x);
-		MathArgumentException.ThrowIfNegative(a);
+		MathGuard.ThrowIfNegativeOrZero(x);
+		MathGuard.ThrowIfNegative(a);
 
 		if (T.IsZero(a))
 			return T.Zero;

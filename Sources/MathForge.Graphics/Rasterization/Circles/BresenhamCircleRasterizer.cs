@@ -16,8 +16,8 @@ public sealed class BresenhamCircleRasterizer<TInput, TCoordinate, TCoverage> : 
     
     public IEnumerable<RasterPixel<TCoordinate, TCoverage>> Rasterize(Point2<TInput> center, TInput radius)
     {
-        MathArgumentException.ThrowIfNotFinite(radius);
-        MathArgumentException.ThrowIfNegativeOrZero(radius);
+        MathGuard.ThrowIfNotFinite(radius);
+        MathGuard.ThrowIfNegativeOrZero(radius);
         
         var cx = TCoordinate.CreateChecked(TInput.Round(center.X));
         var cy = TCoordinate.CreateChecked(TInput.Round(center.Y));

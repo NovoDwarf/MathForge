@@ -38,7 +38,7 @@ public static class PoissonBinomialFunctions
 	[Pure]
 	public static T LogFactorialMoment<T>(ReadOnlySpan<T> probabilities, int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		ValidateProbabilities(probabilities);
 
@@ -85,7 +85,7 @@ public static class PoissonBinomialFunctions
 	[Pure]
 	public static T Cumulant<T>(ReadOnlySpan<T> probabilities, int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(order);
+		MathGuard.ThrowIfNegativeOrZero(order);
 
 		var sum = new CompensatedSum<T>();
 
@@ -107,7 +107,7 @@ public static class PoissonBinomialFunctions
 
 		foreach (var p in probabilities)
 		{
-			MathArgumentException.ThrowIfNotProbability(p);
+			MathGuard.ThrowIfNotProbability(p);
 
 			var cumulants = BernoulliCumulants.CalculateFirstFourCore(p);
 
@@ -137,7 +137,7 @@ public static class PoissonBinomialFunctions
 	[Pure]
 	public static T LogProbabilityGeneratingFunction<T>(ReadOnlySpan<T> probabilities, T z) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotProbability(z);
+		MathGuard.ThrowIfNotProbability(z);
 		ValidateProbabilities(probabilities);
 
 		if (z == T.One)
@@ -241,6 +241,6 @@ public static class PoissonBinomialFunctions
 	private static void ValidateProbabilities<T>(ReadOnlySpan<T> probabilities) where T : IFloatingPointIeee754<T>
 	{
 		foreach (var p in probabilities)
-			MathArgumentException.ThrowIfNotProbability(p);
+			MathGuard.ThrowIfNotProbability(p);
 	}
 }

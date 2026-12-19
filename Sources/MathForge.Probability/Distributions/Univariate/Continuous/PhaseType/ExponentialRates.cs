@@ -17,7 +17,7 @@ internal sealed class ExponentialRates<T> where T : IFloatingPointIeee754<T>
 	public ExponentialRates(IReadOnlyList<T> rates)
 	{
 		ArgumentNullException.ThrowIfNull(rates);
-		MathArgumentException.ThrowIfZero(rates.Count);
+		MathGuard.ThrowIfZero(rates.Count);
 
 		_values = new T[rates.Count];
 		_logarithms = new T[rates.Count];
@@ -30,8 +30,8 @@ internal sealed class ExponentialRates<T> where T : IFloatingPointIeee754<T>
 		{
 			var rate = rates[i];
 
-			MathArgumentException.ThrowIfNotFinite(rate);
-			MathArgumentException.ThrowIfNegativeOrZero(rate);
+			MathGuard.ThrowIfNotFinite(rate);
+			MathGuard.ThrowIfNegativeOrZero(rate);
 
 			_values[i] = rate;
 			_logarithms[i] = T.Log(rate);

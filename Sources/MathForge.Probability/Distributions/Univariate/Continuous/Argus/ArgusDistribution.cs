@@ -35,11 +35,11 @@ public sealed class ArgusDistribution<T> : ContinuousDistribution<T>,
 	/// <summary>Initializes the ARGUS law on a bounded interval.</summary>
 	public ArgusDistribution(T chi, T scale)
 	{
-		MathArgumentException.ThrowIfNotFinite(chi);
-		MathArgumentException.ThrowIfNegative(chi);
+		MathGuard.ThrowIfNotFinite(chi);
+		MathGuard.ThrowIfNegative(chi);
 
-		MathArgumentException.ThrowIfNotFinite(scale);
-		MathArgumentException.ThrowIfNegativeOrZero(scale);
+		MathGuard.ThrowIfNotFinite(scale);
+		MathGuard.ThrowIfNegativeOrZero(scale);
 
 		Chi = chi;
 		Scale = scale;

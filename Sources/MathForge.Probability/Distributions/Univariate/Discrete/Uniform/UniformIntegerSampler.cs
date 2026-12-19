@@ -16,7 +16,7 @@ public static class UniformIntegerSampler
 	public static ulong NextBelow(IRandom random, ulong bound)
 	{
 		ArgumentNullException.ThrowIfNull(random);
-		MathArgumentException.ThrowIfZero(bound);
+		MathGuard.ThrowIfZero(bound);
 
 		if (bound == 1)
 			return 0;
@@ -38,7 +38,7 @@ public static class UniformIntegerSampler
 	public static BigInteger NextBelow(IRandom random, BigInteger bound)
 	{
 		ArgumentNullException.ThrowIfNull(random);
-		MathArgumentException.ThrowIfLessThanOrEqual(bound, BigInteger.Zero);
+		MathGuard.ThrowIfLessThanOrEqual(bound, BigInteger.Zero);
 
 		if (bound.IsOne)
 			return BigInteger.Zero;
@@ -74,7 +74,7 @@ public static class UniformIntegerSampler
 	/// <summary>Draws a sample using the supplied random source.</summary>
 	public static TInteger Sample<TInteger>(IRandom random, TInteger minimum, TInteger maximum) where TInteger : IBinaryInteger<TInteger>
 	{
-		MathArgumentException.ThrowIfGreaterThan(minimum, maximum);
+		MathGuard.ThrowIfGreaterThan(minimum, maximum);
 
 		var lower = BigInteger.CreateChecked(minimum);
 		var upper = BigInteger.CreateChecked(maximum);

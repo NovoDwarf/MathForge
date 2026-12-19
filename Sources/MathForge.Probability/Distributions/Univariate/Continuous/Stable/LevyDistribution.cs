@@ -34,10 +34,10 @@ public sealed class LevyDistribution<T> :
 	/// <summary>Initializes the Lévy location-scale distribution.</summary>
 	public LevyDistribution(T location, T scale)
 	{
-		MathArgumentException.ThrowIfNotFinite(location);
+		MathGuard.ThrowIfNotFinite(location);
 
-		MathArgumentException.ThrowIfNotFinite(scale);
-		MathArgumentException.ThrowIfNegativeOrZero(scale);
+		MathGuard.ThrowIfNotFinite(scale);
+		MathGuard.ThrowIfNegativeOrZero(scale);
 
 		Location = location;
 		Scale = scale;

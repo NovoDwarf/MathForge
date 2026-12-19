@@ -22,13 +22,13 @@ public static class HypergeometricSampler
 	public static long Sample(IRandom random, long populationSize, long successStates, long draws)
 	{
 		ArgumentNullException.ThrowIfNull(random);
-		MathArgumentException.ThrowIfNegativeOrZero(populationSize);
+		MathGuard.ThrowIfNegativeOrZero(populationSize);
 
-		MathArgumentException.ThrowIfNegative(successStates);
-		MathArgumentException.ThrowIfGreaterThan(successStates, populationSize);
+		MathGuard.ThrowIfNegative(successStates);
+		MathGuard.ThrowIfGreaterThan(successStates, populationSize);
 
-		MathArgumentException.ThrowIfNegative(draws);
-		MathArgumentException.ThrowIfGreaterThan(draws, populationSize);
+		MathGuard.ThrowIfNegative(draws);
+		MathGuard.ThrowIfGreaterThan(draws, populationSize);
 
 		return SampleCore(random, populationSize, successStates, draws);
 	}

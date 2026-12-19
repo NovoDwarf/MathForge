@@ -39,8 +39,8 @@ public sealed class WignerSemicircleDistribution<T> :
 	/// <summary>Initializes the Wigner semicircle distribution centered at zero.</summary>
 	public WignerSemicircleDistribution(T radius)
 	{
-		MathArgumentException.ThrowIfNotFinite(radius);
-		MathArgumentException.ThrowIfNegativeOrZero(radius);
+		MathGuard.ThrowIfNotFinite(radius);
+		MathGuard.ThrowIfNegativeOrZero(radius);
 
 		Radius = radius;
 

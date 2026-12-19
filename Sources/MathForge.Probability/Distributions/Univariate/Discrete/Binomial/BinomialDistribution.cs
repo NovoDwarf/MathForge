@@ -43,9 +43,9 @@ public sealed class BinomialDistribution<TInteger, TReal> :
 	/// <summary>Initializes the success count in independent trials with a common success probability.</summary>
 	public BinomialDistribution(TInteger trials, TReal probability)
 	{
-		MathArgumentException.ThrowIfLessThan(trials, TInteger.Zero);
+		MathGuard.ThrowIfLessThan(trials, TInteger.Zero);
 
-		MathArgumentException.ThrowIfNotProbability(probability);
+		MathGuard.ThrowIfNotProbability(probability);
 
 		Trials = trials;
 		Probability = probability;

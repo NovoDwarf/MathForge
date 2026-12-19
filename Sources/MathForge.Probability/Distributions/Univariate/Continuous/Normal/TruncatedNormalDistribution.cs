@@ -42,14 +42,14 @@ public sealed class TruncatedNormalDistribution<T> :
 	/// <summary>Initializes a normal variable conditioned to lie between two bounds.</summary>
 	public TruncatedNormalDistribution(T location, T scale, T minimum, T maximum)
 	{
-		MathArgumentException.ThrowIfNotFinite(location);
+		MathGuard.ThrowIfNotFinite(location);
 
-		MathArgumentException.ThrowIfNotFinite(scale);
-		MathArgumentException.ThrowIfNegativeOrZero(scale);
+		MathGuard.ThrowIfNotFinite(scale);
+		MathGuard.ThrowIfNegativeOrZero(scale);
 
-		MathArgumentException.ThrowIfIsNaN(minimum);
-		MathArgumentException.ThrowIfIsNaN(maximum);
-		MathArgumentException.ThrowIfLessThanOrEqual(maximum, minimum);
+		MathGuard.ThrowIfIsNaN(minimum);
+		MathGuard.ThrowIfIsNaN(maximum);
+		MathGuard.ThrowIfLessThanOrEqual(maximum, minimum);
 
 		Location = location;
 		Scale = scale;

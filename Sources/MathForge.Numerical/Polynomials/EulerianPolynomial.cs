@@ -7,7 +7,7 @@ public static class EulerianPolynomial
 {
 	public static T Evaluate<T>(int order, T x) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order <= 1 || x == T.Zero)
 			return T.One;
@@ -19,7 +19,7 @@ public static class EulerianPolynomial
 
 	public static BigInteger[] GetCoefficients(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order <= 1)
 			return [BigInteger.One];

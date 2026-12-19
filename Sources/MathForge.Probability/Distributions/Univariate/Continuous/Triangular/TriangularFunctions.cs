@@ -26,13 +26,13 @@ public sealed partial class TriangularFunctions<T> where T : IFloatingPointIeee7
 	/// <summary>Initializes the triangular functions.</summary>
 	public TriangularFunctions(T minimum, T maximum, T mode)
 	{
-		MathArgumentException.ThrowIfNotFinite(minimum);
+		MathGuard.ThrowIfNotFinite(minimum);
 
-		MathArgumentException.ThrowIfNotFinite(maximum);
-		MathArgumentException.ThrowIfLessThanOrEqual(maximum, minimum);
+		MathGuard.ThrowIfNotFinite(maximum);
+		MathGuard.ThrowIfLessThanOrEqual(maximum, minimum);
 
-		MathArgumentException.ThrowIfNotFinite(mode);
-		MathArgumentException.ThrowIfNotInRange(mode, Interval.Closed(minimum, maximum));
+		MathGuard.ThrowIfNotFinite(mode);
+		MathGuard.ThrowIfNotInRange(mode, Interval.Closed(minimum, maximum));
 
 		Minimum = minimum;
 		Maximum = maximum;

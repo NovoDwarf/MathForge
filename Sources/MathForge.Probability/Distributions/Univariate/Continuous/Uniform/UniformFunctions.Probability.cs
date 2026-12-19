@@ -86,8 +86,8 @@ public sealed partial class UniformFunctions<T> where T : IFloatingPointIeee754<
 	[Pure]
 	public T Quantile(T p)
 	{
-		MathArgumentException.ThrowIfNotFinite(p);
-		MathArgumentException.ThrowIfNotInRange(p, ProbabilityInterval);
+		MathGuard.ThrowIfNotFinite(p);
+		MathGuard.ThrowIfNotInRange(p, ProbabilityInterval);
 
 		if (p == T.Zero)
 			return Minimum;

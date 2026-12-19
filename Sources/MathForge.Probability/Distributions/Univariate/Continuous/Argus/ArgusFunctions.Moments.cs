@@ -38,7 +38,7 @@ public sealed partial class ArgusFunctions<T> where T : IFloatingPointIeee754<T>
 	[Pure]
 	public T RawMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		switch (order)
 		{
@@ -57,7 +57,7 @@ public sealed partial class ArgusFunctions<T> where T : IFloatingPointIeee754<T>
 	[Pure]
 	public T CentralMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		switch (order)
 		{
@@ -89,7 +89,7 @@ public sealed partial class ArgusFunctions<T> where T : IFloatingPointIeee754<T>
 	[Pure]
 	public T StandardizedMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		return order switch
 		{

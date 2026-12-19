@@ -16,8 +16,8 @@ public sealed class RasterMask<T> where T : IBinaryInteger<T>
 
 	public RasterMask(Size2<T> size)
 	{
-		MathArgumentException.ThrowIfNegative(size.Width);
-		MathArgumentException.ThrowIfNegative(size.Height);
+		MathGuard.ThrowIfNegative(size.Width);
+		MathGuard.ThrowIfNegative(size.Height);
 
 		Size = size;
 

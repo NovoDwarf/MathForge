@@ -38,10 +38,10 @@ public static class NormalMomentFunctions
 	[Pure]
 	public static T LogAbsoluteRawMoment<T>(T mean, T standardDeviation, int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(mean);
-		MathArgumentException.ThrowIfNotFinite(standardDeviation);
-		MathArgumentException.ThrowIfNegativeOrZero(standardDeviation);
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNotFinite(mean);
+		MathGuard.ThrowIfNotFinite(standardDeviation);
+		MathGuard.ThrowIfNegativeOrZero(standardDeviation);
+		MathGuard.ThrowIfNegative(order);
 
 		switch (order)
 		{
@@ -88,9 +88,9 @@ public static class NormalMomentFunctions
 	[Pure]
 	public static T CentralMoment<T>(T standardDeviation, int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(standardDeviation);
-		MathArgumentException.ThrowIfNegativeOrZero(standardDeviation);
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNotFinite(standardDeviation);
+		MathGuard.ThrowIfNegativeOrZero(standardDeviation);
+		MathGuard.ThrowIfNegative(order);
 
 		if ((order & 1) != 0)
 			return T.Zero;
@@ -107,9 +107,9 @@ public static class NormalMomentFunctions
 	[Pure]
 	public static T LogCentralMoment<T>(T standardDeviation, int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(standardDeviation);
-		MathArgumentException.ThrowIfNegativeOrZero(standardDeviation);
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNotFinite(standardDeviation);
+		MathGuard.ThrowIfNegativeOrZero(standardDeviation);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0)
 			return T.Zero;
@@ -140,10 +140,10 @@ public static class NormalMomentFunctions
 	[Pure]
 	public static T Cumulant<T>(T mean, T standardDeviation, int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(mean);
-		MathArgumentException.ThrowIfNotFinite(standardDeviation);
-		MathArgumentException.ThrowIfNegativeOrZero(standardDeviation);
-		MathArgumentException.ThrowIfNegativeOrZero(order);
+		MathGuard.ThrowIfNotFinite(mean);
+		MathGuard.ThrowIfNotFinite(standardDeviation);
+		MathGuard.ThrowIfNegativeOrZero(standardDeviation);
+		MathGuard.ThrowIfNegativeOrZero(order);
 
 		return order switch
 		{
@@ -164,10 +164,10 @@ public static class NormalMomentFunctions
 	[Pure]
 	public static T LogMomentGeneratingFunction<T>(T mean, T standardDeviation, T t) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(mean);
+		MathGuard.ThrowIfNotFinite(mean);
 
-		MathArgumentException.ThrowIfNotFinite(standardDeviation);
-		MathArgumentException.ThrowIfNegativeOrZero(standardDeviation);
+		MathGuard.ThrowIfNotFinite(standardDeviation);
+		MathGuard.ThrowIfNegativeOrZero(standardDeviation);
 		
 		if (T.IsNaN(t))
 			return T.NaN;

@@ -27,8 +27,8 @@ public sealed class ScanlineFiller<TInput, TCoordinate, TCoverage> :
 	{
 		ArgumentNullException.ThrowIfNull(polygon);
 
-		MathArgumentException.ThrowIfNegative(size.Width);
-		MathArgumentException.ThrowIfNegative(size.Height);
+		MathGuard.ThrowIfNegative(size.Width);
+		MathGuard.ThrowIfNegative(size.Height);
 
 		if (polygon.Count < 3)
 			yield break;
@@ -39,8 +39,8 @@ public sealed class ScanlineFiller<TInput, TCoordinate, TCoverage> :
 		var width = TInput.CreateChecked(size.Width);
 		var height = TInput.CreateChecked(size.Height);
 
-		MathArgumentException.ThrowIfNotFinite(width);
-		MathArgumentException.ThrowIfNotFinite(height);
+		MathGuard.ThrowIfNotFinite(width);
+		MathGuard.ThrowIfNotFinite(height);
 
 		var edgeTable = BuildEdgeTable(polygon, height);
 
@@ -109,8 +109,8 @@ public sealed class ScanlineFiller<TInput, TCoordinate, TCoverage> :
 
 		foreach (var point in polygon)
 		{
-			MathArgumentException.ThrowIfNotFinite(point.X);
-			MathArgumentException.ThrowIfNotFinite(point.Y);
+			MathGuard.ThrowIfNotFinite(point.X);
+			MathGuard.ThrowIfNotFinite(point.Y);
 		}
 
 		for (var i = 0; i < polygon.Count; i++)

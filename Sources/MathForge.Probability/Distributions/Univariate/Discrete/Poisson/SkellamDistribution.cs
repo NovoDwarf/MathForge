@@ -35,11 +35,11 @@ public sealed class SkellamDistribution<TInteger, TReal> : DiscreteDistribution<
 	/// <summary>Initializes the difference of two independent Poisson counts.</summary>
 	public SkellamDistribution(TReal mu1, TReal mu2)
 	{
-		MathArgumentException.ThrowIfNotFinite(mu1);
-		MathArgumentException.ThrowIfNegativeOrZero(mu1);
+		MathGuard.ThrowIfNotFinite(mu1);
+		MathGuard.ThrowIfNegativeOrZero(mu1);
 
-		MathArgumentException.ThrowIfNotFinite(mu2);
-		MathArgumentException.ThrowIfNegativeOrZero(mu2);
+		MathGuard.ThrowIfNotFinite(mu2);
+		MathGuard.ThrowIfNegativeOrZero(mu2);
 
 		Mu1 = mu1;
 		Mu2 = mu2;
@@ -210,7 +210,7 @@ public sealed class SkellamDistribution<TInteger, TReal> : DiscreteDistribution<
 	[Pure]
 	public TReal Cumulant(int order)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(order);
+		MathGuard.ThrowIfNegativeOrZero(order);
 
 		return (order & 1) == 0
 			? Mu1 + Mu2

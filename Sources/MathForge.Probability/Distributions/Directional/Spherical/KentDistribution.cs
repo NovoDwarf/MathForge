@@ -106,12 +106,12 @@ public partial class KentDistribution : MathEntity
         if (double.IsNaN(Kappa) || double.IsInfinity(Kappa))
             throw new ArgumentException("Kappa must be finite.", nameof(Kappa));
 
-        MathArgumentException.ThrowIfNegativeOrZero(Kappa, "Kappa must be greater than 0.");
+        MathGuard.ThrowIfNegativeOrZero(Kappa, "Kappa must be greater than 0.");
 
         if (double.IsNaN(Beta) || double.IsInfinity(Beta))
             throw new ArgumentException("Beta must be finite.", nameof(Beta));
 
-        MathArgumentException.ThrowIfNegative(Beta, "Beta must be greater than or equal to 0.");
+        MathGuard.ThrowIfNegative(Beta, "Beta must be greater than or equal to 0.");
 
         if (2.0 * Beta >= Kappa)
             throw new ArgumentOutOfRangeException(nameof(Beta), "Beta must satisfy 2 * Beta < Kappa.");

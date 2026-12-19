@@ -13,11 +13,11 @@ internal static class WeibullSampler<T> where T : IFloatingPointIeee754<T>
 	{
 		ArgumentNullException.ThrowIfNull(random);
 
-		MathArgumentException.ThrowIfNotFinite(shape);
-		MathArgumentException.ThrowIfNegativeOrZero(shape);
+		MathGuard.ThrowIfNotFinite(shape);
+		MathGuard.ThrowIfNegativeOrZero(shape);
 
-		MathArgumentException.ThrowIfNotFinite(scale);
-		MathArgumentException.ThrowIfNegativeOrZero(scale);
+		MathGuard.ThrowIfNotFinite(scale);
+		MathGuard.ThrowIfNegativeOrZero(scale);
 
 		var value = ExponentialSampler.Sample<T>(random);
 		var result = WeibullFunctions<T>.TransformExponential(value, shape, scale, T.Log(scale));

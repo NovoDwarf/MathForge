@@ -45,11 +45,11 @@ public sealed partial class GammaDistribution<T> : ContinuousDistribution<T>,
 	/// <summary>Initializes the gamma distribution parameterized by shape and scale.</summary>
 	public GammaDistribution(T shape, T scale)
 	{
-		MathArgumentException.ThrowIfNotFinite(shape);
-		MathArgumentException.ThrowIfNegativeOrZero(shape);
+		MathGuard.ThrowIfNotFinite(shape);
+		MathGuard.ThrowIfNegativeOrZero(shape);
 
-		MathArgumentException.ThrowIfNotFinite(scale);
-		MathArgumentException.ThrowIfNegativeOrZero(scale);
+		MathGuard.ThrowIfNotFinite(scale);
+		MathGuard.ThrowIfNegativeOrZero(scale);
 
 		Shape = shape;
 		Scale = scale;

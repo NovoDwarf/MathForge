@@ -10,7 +10,7 @@ internal static class RepeatingKey
 
 	public static byte[] Expand(ReadOnlySpan<byte> key)
 	{
-		MathArgumentException.ThrowIfTrue(key.IsEmpty, nameof(key), "Keyword must not be empty.");
+		MathGuard.ThrowIfTrue(key.IsEmpty, nameof(key), "Keyword must not be empty.");
 
 		var gcd = GreatestCommonDivisor.Calculate(key.Length, Bits.Bytes512);
 		var length = (long)key.Length / gcd * Bits.Bytes512;

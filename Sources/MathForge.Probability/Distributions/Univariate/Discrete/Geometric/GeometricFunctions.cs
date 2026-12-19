@@ -21,8 +21,8 @@ internal sealed class GeometricFunctions<TInteger, TReal>
 	/// <summary>Initializes the geometric functions.</summary>
 	public GeometricFunctions(TReal probability)
 	{
-		MathArgumentException.ThrowIfNotProbability(probability);
-		MathArgumentException.ThrowIfNegativeOrZero(probability);
+		MathGuard.ThrowIfNotProbability(probability);
+		MathGuard.ThrowIfNegativeOrZero(probability);
 
 		P = probability;
 		Q = TReal.One - probability;
@@ -124,7 +124,7 @@ internal sealed class GeometricFunctions<TInteger, TReal>
 	[Pure]
 	public TInteger Quantile(TReal p)
 	{
-		MathArgumentException.ThrowIfNotProbability(p);
+		MathGuard.ThrowIfNotProbability(p);
 
 		if (IsDegenerate || TReal.IsZero(p))
 			return TInteger.One;
@@ -196,7 +196,7 @@ internal sealed class GeometricFunctions<TInteger, TReal>
 	[Pure]
 	public TReal LogFactorialMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		switch (order)
 		{
@@ -220,7 +220,7 @@ internal sealed class GeometricFunctions<TInteger, TReal>
 	[Pure]
 	public TReal Cumulant(int order)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(order);
+		MathGuard.ThrowIfNegativeOrZero(order);
 
 		if (order == 1)
 			return Mean;
@@ -237,7 +237,7 @@ internal sealed class GeometricFunctions<TInteger, TReal>
 	[Pure]
 	public TReal ProbabilityGeneratingFunction(TReal z)
 	{
-		MathArgumentException.ThrowIfNotProbability(z);
+		MathGuard.ThrowIfNotProbability(z);
 
 		if (TReal.IsZero(z))
 			return TReal.Zero;

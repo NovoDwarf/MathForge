@@ -31,7 +31,7 @@ public abstract class ContinuousDistribution<T> : Distribution<T>, IContinuousDi
 
 	protected static void ValidateProbability(T p)
 	{
-		MathArgumentException.ThrowIfNotFinite(p);
-		MathArgumentException.ThrowIfNotInRange(p, Interval.Closed(T.Zero, T.One));
+		MathGuard.ThrowIfNotFinite(p);
+		MathGuard.ThrowIfNotInRange(p, Interval.Closed(T.Zero, T.One));
 	}
 }

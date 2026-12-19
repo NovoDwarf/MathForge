@@ -20,7 +20,7 @@ public sealed partial class IrwinHallFunctions<T> where T : IFloatingPointIeee75
 	/// <summary>Initializes the irwin hall functions.</summary>
 	public IrwinHallFunctions(int n)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(n);
+		MathGuard.ThrowIfNegativeOrZero(n);
 
 		N = n;
 		_n = T.CreateChecked(n);

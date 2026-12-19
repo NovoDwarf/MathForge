@@ -15,8 +15,8 @@ public static class ZetaSampler<TReal> where TReal : IFloatingPointIeee754<TReal
 	{
 		ArgumentNullException.ThrowIfNull(random);
 
-		MathArgumentException.ThrowIfNotFinite(s);
-		MathArgumentException.ThrowIfLessThanOrEqual(s, TReal.One);
+		MathGuard.ThrowIfNotFinite(s);
+		MathGuard.ThrowIfLessThanOrEqual(s, TReal.One);
 
 		var exponent = s - TReal.One;
 		var logB = exponent * Logs<TReal>.NaturalTwo;

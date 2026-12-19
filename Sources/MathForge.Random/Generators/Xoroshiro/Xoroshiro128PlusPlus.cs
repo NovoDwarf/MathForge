@@ -25,7 +25,7 @@ public sealed class Xoroshiro128PlusPlus : Random64
 
 	public Xoroshiro128PlusPlus(ulong s0, ulong s1)
 	{
-		MathArgumentException.ThrowIfZero(s0 | s1, message: "Random state must not be all zero.");
+		MathGuard.ThrowIfZero(s0 | s1, message: "Random state must not be all zero.");
 		
 		_s0 = s0;
 		_s1 = s1;

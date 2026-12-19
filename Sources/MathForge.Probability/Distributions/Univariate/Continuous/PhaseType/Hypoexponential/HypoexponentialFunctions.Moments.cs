@@ -38,7 +38,7 @@ public sealed partial class HypoexponentialFunctions<T> where T : IFloatingPoint
 	[Pure]
 	public T RawMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		return order switch
 		{
@@ -52,7 +52,7 @@ public sealed partial class HypoexponentialFunctions<T> where T : IFloatingPoint
 	[Pure]
 	public T LogRawMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		return order switch
 		{
@@ -79,7 +79,7 @@ public sealed partial class HypoexponentialFunctions<T> where T : IFloatingPoint
 	[Pure]
 	public T CentralMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		return order switch
 		{
@@ -94,7 +94,7 @@ public sealed partial class HypoexponentialFunctions<T> where T : IFloatingPoint
 	[Pure]
 	public T LogCentralMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		return order switch
 		{
@@ -124,7 +124,7 @@ public sealed partial class HypoexponentialFunctions<T> where T : IFloatingPoint
 	[Pure]
 	public T StandardizedMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		return order switch
 		{
@@ -140,7 +140,7 @@ public sealed partial class HypoexponentialFunctions<T> where T : IFloatingPoint
 	[Pure]
 	public T LogStandardizedMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		return order switch
 		{
@@ -160,7 +160,7 @@ public sealed partial class HypoexponentialFunctions<T> where T : IFloatingPoint
 	[Pure]
 	public T Cumulant(int order)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(order);
+		MathGuard.ThrowIfNegativeOrZero(order);
 
 		return order switch
 		{
@@ -174,7 +174,7 @@ public sealed partial class HypoexponentialFunctions<T> where T : IFloatingPoint
 	[Pure]
 	public T LogCumulant(int order)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(order);
+		MathGuard.ThrowIfNegativeOrZero(order);
 
 		return order switch
 		{
@@ -188,7 +188,7 @@ public sealed partial class HypoexponentialFunctions<T> where T : IFloatingPoint
 	[Pure]
 	public T StandardizedCumulant(int order)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(order);
+		MathGuard.ThrowIfNegativeOrZero(order);
 
 		return order switch
 		{
@@ -287,7 +287,7 @@ public sealed partial class HypoexponentialFunctions<T> where T : IFloatingPoint
 	[Pure]
 	public T LogLaplaceTransform(T s)
 	{
-		MathArgumentException.ThrowIfNegative(s);
+		MathGuard.ThrowIfNegative(s);
 		return LogMomentGeneratingFunction(-s);
 	}
 

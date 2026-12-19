@@ -21,7 +21,7 @@ public sealed partial class RademacherFunctions<T> where T : IFloatingPointIeee7
 	/// <summary>Initializes the distribution functions.</summary>
 	public RademacherFunctions(T probability)
 	{
-		MathArgumentException.ThrowIfNotProbability(probability);
+		MathGuard.ThrowIfNotProbability(probability);
 
 		P = probability;
 		Q = T.One - probability;

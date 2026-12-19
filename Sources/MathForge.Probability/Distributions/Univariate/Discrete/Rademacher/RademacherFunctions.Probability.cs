@@ -60,7 +60,7 @@ public sealed partial class RademacherFunctions<T>
 	[Pure]
 	public TInteger Quantile<TInteger>(T probability) where TInteger : IBinaryInteger<TInteger>, ISignedNumber<TInteger>
 	{
-		MathArgumentException.ThrowIfNotProbability(probability);
+		MathGuard.ThrowIfNotProbability(probability);
 
 		if (IsDegenerate || T.IsZero(probability))
 			return Minimum<TInteger>();

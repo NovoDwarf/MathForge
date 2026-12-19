@@ -32,8 +32,8 @@ public sealed partial class HyperexponentialFunctions<T> where T : IFloatingPoin
 		ArgumentNullException.ThrowIfNull(probabilities);
 		ArgumentNullException.ThrowIfNull(rates);
 
-		MathArgumentException.ThrowIfZero(probabilities.Count);
-		MathArgumentException.ThrowIfNotEquals(probabilities.Count, rates.Count);
+		MathGuard.ThrowIfZero(probabilities.Count);
+		MathGuard.ThrowIfNotEquals(probabilities.Count, rates.Count);
 
 		var count = probabilities.Count;
 
@@ -46,8 +46,8 @@ public sealed partial class HyperexponentialFunctions<T> where T : IFloatingPoin
 		{
 			var rate = rates[i];
 
-			MathArgumentException.ThrowIfNotFinite(rate);
-			MathArgumentException.ThrowIfNegativeOrZero(rate);
+			MathGuard.ThrowIfNotFinite(rate);
+			MathGuard.ThrowIfNegativeOrZero(rate);
 
 			weights[i] = probabilities[i];
 			_rates[i] = rate;

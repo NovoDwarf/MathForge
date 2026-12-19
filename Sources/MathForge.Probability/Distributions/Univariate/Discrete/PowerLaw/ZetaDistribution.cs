@@ -32,8 +32,8 @@ public sealed class ZetaDistribution<TInteger, TReal> : DiscreteDistribution<TIn
 	/// <summary>Initializes the zeta distribution on positive integers.</summary>
 	public ZetaDistribution(TReal s)
 	{
-		MathArgumentException.ThrowIfNotFinite(s);
-		MathArgumentException.ThrowIfLessThanOrEqual(s, TReal.One);
+		MathGuard.ThrowIfNotFinite(s);
+		MathGuard.ThrowIfLessThanOrEqual(s, TReal.One);
 
 		S = s;
 

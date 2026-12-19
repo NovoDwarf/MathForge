@@ -38,12 +38,12 @@ public sealed class IrwinHallDistribution<T> : ContinuousDistribution<T>,
 	/// <summary>Initializes the sum of independent standard uniform variables.</summary>
 	public IrwinHallDistribution(int n)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(n);
+		MathGuard.ThrowIfNegativeOrZero(n);
 
 		var maximum = T.CreateSaturating(n);
 
-		MathArgumentException.ThrowIfNotFinite(maximum);
-		MathArgumentException.ThrowIfNotEquals(maximum, T.CreateChecked(n));
+		MathGuard.ThrowIfNotFinite(maximum);
+		MathGuard.ThrowIfNotEquals(maximum, T.CreateChecked(n));
 
 		N = n;
 		Maximum = maximum;

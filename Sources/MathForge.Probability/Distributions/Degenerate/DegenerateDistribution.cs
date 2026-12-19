@@ -35,7 +35,7 @@ public sealed class DegenerateDistribution<T> : Distribution<T>,
 
     public DegenerateDistribution(T constant)
     {
-        MathArgumentException.ThrowIfNotFinite(constant);
+        MathGuard.ThrowIfNotFinite(constant);
         
         Constant = constant;
 
@@ -89,8 +89,8 @@ public sealed class DegenerateDistribution<T> : Distribution<T>,
 
     public T Quantile(T p)
     {
-        MathArgumentException.ThrowIfNotFinite(p);
-        MathArgumentException.ThrowIfNotInRange(p, Interval.Normalized<T>());
+        MathGuard.ThrowIfNotFinite(p);
+        MathGuard.ThrowIfNotInRange(p, Interval.Normalized<T>());
         
         return Constant;
     }
@@ -154,21 +154,21 @@ public sealed class DegenerateDistribution<T> : Distribution<T>,
 
     public T CentralMoment(int order)
     {
-        MathArgumentException.ThrowIfNegative(order);
+        MathGuard.ThrowIfNegative(order);
 
         return order == 0 ? T.One : T.Zero;
     }
 
     public T StandardizedMoment(int order)
     {
-        MathArgumentException.ThrowIfNegative(order);
+        MathGuard.ThrowIfNegative(order);
 
         return T.NaN;
     }
 
     public T Cumulant(int order)
     {
-        MathArgumentException.ThrowIfNegativeOrZero(order);
+        MathGuard.ThrowIfNegativeOrZero(order);
 
         return order == 1 ? Constant : T.Zero;
     }

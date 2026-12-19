@@ -13,12 +13,12 @@ public static class AdaptiveSimpsonIntegrator
 	{
 		ArgumentNullException.ThrowIfNull(function);
 
-		MathArgumentException.ThrowIfNotFinite(tolerance);
-		MathArgumentException.ThrowIfNegativeOrZero(tolerance);
-        MathArgumentException.ThrowIfNegative(maxDepth);
+		MathGuard.ThrowIfNotFinite(tolerance);
+		MathGuard.ThrowIfNegativeOrZero(tolerance);
+        MathGuard.ThrowIfNegative(maxDepth);
 
-        MathArgumentException.ThrowIfNotFinite(lower);
-        MathArgumentException.ThrowIfNotFinite(upper);
+        MathGuard.ThrowIfNotFinite(lower);
+        MathGuard.ThrowIfNotFinite(upper);
 
 		if (lower == upper)
 			return T.Zero;

@@ -23,8 +23,8 @@ public sealed partial class WignerSemicircleFunctions<T> where T : IFloatingPoin
 	/// <summary>Initializes the wigner semicircle distribution functions.</summary>
 	public WignerSemicircleFunctions(T radius)
 	{
-		MathArgumentException.ThrowIfNotFinite(radius);
-		MathArgumentException.ThrowIfNegativeOrZero(radius);
+		MathGuard.ThrowIfNotFinite(radius);
+		MathGuard.ThrowIfNegativeOrZero(radius);
 
 		Radius = radius;
 

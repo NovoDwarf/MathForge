@@ -195,10 +195,10 @@ public static class NegativeHypergeometricFunctions
 
 	private static void ValidateParameters(long successes, long failures, long requiredSuccesses)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(successes);
-		MathArgumentException.ThrowIfNegative(failures);
+		MathGuard.ThrowIfNegativeOrZero(successes);
+		MathGuard.ThrowIfNegative(failures);
 
-		MathArgumentException.ThrowIfNegativeOrZero(requiredSuccesses);
-		MathArgumentException.ThrowIfGreaterThan(requiredSuccesses, successes);
+		MathGuard.ThrowIfNegativeOrZero(requiredSuccesses);
+		MathGuard.ThrowIfGreaterThan(requiredSuccesses, successes);
 	}
 }

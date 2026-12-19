@@ -7,7 +7,7 @@ public static class LookupTableTransformer
 {
 	public static void Transform(ReadOnlySpan<byte> source, Span<byte> destination, ReadOnlySpan<byte> table)
 	{
-		MathArgumentException.ThrowIfLessThan(destination.Length, source.Length, nameof(destination), "Destination buffer is too small.");
+		MathGuard.ThrowIfLessThan(destination.Length, source.Length, nameof(destination), "Destination buffer is too small.");
 
 		destination = destination[..source.Length];
 
@@ -25,7 +25,7 @@ public static class LookupTableTransformer
 
 	public static byte[] CreateInverseMap(ReadOnlySpan<byte> map)
 	{
-		MathArgumentException.ThrowIfNotEquals(map.Length, Bits.Cardinality8, nameof(map), "Invalid substitution map length.");
+		MathGuard.ThrowIfNotEquals(map.Length, Bits.Cardinality8, nameof(map), "Invalid substitution map length.");
 		
 		var inverse = new byte[Bits.Cardinality8];
 
@@ -37,7 +37,7 @@ public static class LookupTableTransformer
 		{
 			var value = map[i];
 
-			MathArgumentException.ThrowIfTrue(!TrySetBit(bitmap, value), nameof(map), "The substitution map must be bijective.");
+			MathGuard.ThrowIfTrue(!TrySetBit(bitmap, value), nameof(map), "The substitution map must be bijective.");
 			
 			inverse[value] = (byte)i;
 		}

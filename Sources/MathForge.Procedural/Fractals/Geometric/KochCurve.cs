@@ -1,7 +1,10 @@
-﻿using MathForge.LinearAlgebra.Vectors;
+﻿using System.Numerics;
+using MathForge.Geometry.Primitives;
+using MathForge.LinearAlgebra.Vectors;
 
 namespace MathForge.Fractals.Geometric;
 
+[UsedImplicitly]
 public class KochCurve
 {
 	private KochCurve() { }
@@ -10,22 +13,25 @@ public class KochCurve
 
 	public float Angle { get; set; } = MathF.PI / 3f;
 
-	public List<(Float2 A, Float2 B)> Generate(Float2 start, Float2 end, int depth)
+	public List<(Point2<T> A, Point2<T> B)> Generate<T>(Point2<T> start, Point2<T> end, int depth) where T : INumber<T>
 	{
-		var segments = new List<(Float2, Float2)> { (start, end) };
+		ArgumentOutOfRangeException.ThrowIfNegative(depth);
+		var segments = new List<(Point2<T>, Point2<T>)> { (start, end) };
+		var (sin, cos) = Math.SinCos(Angle);
 
 		for (var level = 0; level < depth; level++)
 		{
-			var next = new List<(Float2, Float2)>(segments.Count * 4);
+			var next = new List<(Point2<T>, Point2<T>)>(checked(segments.Count * 4));
 
 			foreach (var (a, b) in segments)
 			{
-				var v = b - a;
-
-				var p1 = a + v / 3f;
-				var p3 = a + v * 2f / 3f;
-
-				var p2 = p1 + Float2.Rotate(v / 3f, Angle);
+				// Keep fractional offsets through rotation, even for integral coordinates.
+				var dx = (double.CreateChecked(b.X) - double.CreateChecked(a.X)) / 3;
+				var dy = (double.CreateChecked(b.Y) - double.CreateChecked(a.Y)) / 3;
+				var p1 = a.Offset(T.CreateChecked(dx), T.CreateChecked(dy));
+				var p2 = a.Offset(T.CreateChecked(dx + dx * cos - dy * sin),
+					T.CreateChecked(dy + dx * sin + dy * cos));
+				var p3 = a.Offset(T.CreateChecked(2 * dx), T.CreateChecked(2 * dy));
 
 				next.Add((a, p1));
 				next.Add((p1, p2));
@@ -39,9 +45,12 @@ public class KochCurve
 		return segments;
 	}
 
-	public IEnumerable<(Float2 A, Float2 B)> GenerateAdaptive(Float2 start, Float2 end,
-		Func<Float2, Float2> worldToScreen, float minPixelLength = 1.0f)
+	public IEnumerable<(Float2 A, Float2 B)> GenerateAdaptive(Float2 start, Float2 end, Func<Float2, Float2> worldToScreen, float minPixelLength = 1.0f)
 	{
+		ArgumentOutOfRangeException.ThrowIfNegativeOrZero(minPixelLength);
+		if (!float.IsFinite(minPixelLength))
+			throw new ArgumentOutOfRangeException(nameof(minPixelLength));
+
 		var stack = new Stack<(Float2 A, Float2 B)>();
 
 		stack.Push((start, end));
@@ -77,36 +86,8 @@ public class KochCurve
 	public void DrawAdaptive(Float2 start, Float2 end,
 		Func<Float2, Float2> worldToScreen, float minPixelLength, Action<Float2, Float2> drawLine)
 	{
-		const int MaxStackSize = 1 << 16;
-
-		Span<(Float2 A, Float2 B)> stack = stackalloc (Float2, Float2)[MaxStackSize];
-
-		var top = 0;
-		stack[top++] = (start, end);
-
-		while (top > 0)
-		{
-			var (a, b) = stack[--top];
-
-			var sa = worldToScreen(a);
-			var sb = worldToScreen(b);
-
-			if (Float2.Distance(sa, sb) <= minPixelLength)
-			{
-				drawLine(a, b);
-				continue;
-			}
-
-			var v = b - a;
-			var p1 = a + v / 3f;
-			var p3 = a + v * 2f / 3f;
-			var p2 = p1 + Float2.Rotate(v / 3f, Angle);
-
-			stack[top++] = (p3, b);
-			stack[top++] = (p2, p3);
-			stack[top++] = (p1, p2);
-			stack[top++] = (a, p1);
-		}
+		foreach (var (a, b) in GenerateAdaptive(start, end, worldToScreen, minPixelLength))
+			drawLine(a, b);
 	}
 
 	public IEnumerable<IReadOnlyList<(Float2 A, Float2 B)>> GenerateSteps(Float2 start, Float2 end, int depth)

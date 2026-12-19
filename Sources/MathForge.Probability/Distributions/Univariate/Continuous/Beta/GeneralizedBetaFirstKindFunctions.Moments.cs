@@ -19,7 +19,7 @@ public sealed partial class GeneralizedBetaFirstKindFunctions<T> where T : IFloa
 	[Pure]
 	public T LogRawMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0)
 			return T.Zero;
@@ -51,7 +51,7 @@ public sealed partial class GeneralizedBetaFirstKindFunctions<T> where T : IFloa
 	[Pure]
 	public T CentralMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		switch (order)
 		{
@@ -90,7 +90,7 @@ public sealed partial class GeneralizedBetaFirstKindFunctions<T> where T : IFloa
 	[Pure]
 	public T StandardizedMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		switch (order)
 		{

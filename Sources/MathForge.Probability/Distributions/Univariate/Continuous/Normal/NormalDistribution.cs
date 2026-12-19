@@ -45,10 +45,10 @@ public sealed partial class NormalDistribution<T> : ContinuousDistribution<T>,
 	/// </summary>
 	public NormalDistribution(T mean, T standardDeviation)
 	{
-		MathArgumentException.ThrowIfNotFinite(mean);
+		MathGuard.ThrowIfNotFinite(mean);
 
-		MathArgumentException.ThrowIfNotFinite(standardDeviation);
-		MathArgumentException.ThrowIfNegativeOrZero(standardDeviation);
+		MathGuard.ThrowIfNotFinite(standardDeviation);
+		MathGuard.ThrowIfNegativeOrZero(standardDeviation);
 
 		Mean = mean;
 		StandardDeviation = standardDeviation;

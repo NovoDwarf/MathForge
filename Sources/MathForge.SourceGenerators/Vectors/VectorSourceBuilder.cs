@@ -7,17 +7,13 @@ namespace MathForge.SourceGenerators.Vectors;
 
 internal static class VectorSourceBuilder
 {
-	public static void AddSource(
-		SourceProductionContext context,
-		VectorModel model,
-		string suffix,
-		string members)
+	public static void AddSource(SourceProductionContext context, VectorModel model, string suffix, string members)
 	{
 		if (string.IsNullOrWhiteSpace(members))
 			return;
 
 		var ns = model.Symbol.ContainingNamespace;
-
+		
 		var namespaceDeclaration = ns.IsGlobalNamespace
 			? string.Empty
 			: $"namespace {ns.ToDisplayString()};";
@@ -36,18 +32,13 @@ internal static class VectorSourceBuilder
 
 		var hintName = $"{SymbolHint(model.Symbol)}.{suffix}.g.cs";
 
-		context.AddSource(
-			hintName,
-			SourceText.From(source, Encoding.UTF8));
+		context.AddSource(hintName, SourceText.From(source, Encoding.UTF8));
 	}
 
 	private static string SymbolHint(INamedTypeSymbol symbol)
 	{
-		var fullName = symbol.ToDisplayString(
-			SymbolDisplayFormat.FullyQualifiedFormat);
+		var fullName = symbol.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
 
-		return string.Concat(
-			fullName.Select(static c =>
-				char.IsLetterOrDigit(c) ? c : '_'));
+		return string.Concat(fullName.Select(static c => char.IsLetterOrDigit(c) ? c : '_'));
 	}
 }

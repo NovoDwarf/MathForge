@@ -50,7 +50,7 @@ public static class GeneralizedBetaFunctions
 	{
 		ValidateParameters(alpha, beta, p);
 
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		return LogRawMomentCore(alpha, beta, p, order);
 	}
@@ -71,13 +71,13 @@ public static class GeneralizedBetaFunctions
 
 	private static void ValidateParameters<T>(T alpha, T beta, T p) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(alpha);
-		MathArgumentException.ThrowIfNotFinite(beta);
-		MathArgumentException.ThrowIfNotFinite(p);
+		MathGuard.ThrowIfNotFinite(alpha);
+		MathGuard.ThrowIfNotFinite(beta);
+		MathGuard.ThrowIfNotFinite(p);
 
-		MathArgumentException.ThrowIfNegativeOrZero(alpha);
-		MathArgumentException.ThrowIfNegativeOrZero(beta);
-		MathArgumentException.ThrowIfNegativeOrZero(p);
+		MathGuard.ThrowIfNegativeOrZero(alpha);
+		MathGuard.ThrowIfNegativeOrZero(beta);
+		MathGuard.ThrowIfNegativeOrZero(p);
 	}
 
 	private static class Constants<T> where T : IFloatingPointIeee754<T>

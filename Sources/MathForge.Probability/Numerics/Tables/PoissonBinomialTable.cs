@@ -17,9 +17,9 @@ public sealed class PoissonBinomialTable<T> where T : IFloatingPointIeee754<T>
 	{
 		foreach (var p in probabilities)
 		{
-			MathArgumentException.ThrowIfNotFinite(p, nameof(probabilities));
-			MathArgumentException.ThrowIfNegativeOrZero(p, nameof(probabilities));
-			MathArgumentException.ThrowIfGreaterThanOrEqual(p, T.One, nameof(probabilities));
+			MathGuard.ThrowIfNotFinite(p, nameof(probabilities));
+			MathGuard.ThrowIfNegativeOrZero(p, nameof(probabilities));
+			MathGuard.ThrowIfGreaterThanOrEqual(p, T.One, nameof(probabilities));
 		}
 
 		TrialCount = probabilities.Length;
@@ -119,7 +119,7 @@ public sealed class PoissonBinomialTable<T> where T : IFloatingPointIeee754<T>
 	[Pure]
 	public int Quantile(T p)
 	{
-		MathArgumentException.ThrowIfNotProbability(p);
+		MathGuard.ThrowIfNotProbability(p);
 
 		if (p == T.Zero || TrialCount == 0)
 			return 0;

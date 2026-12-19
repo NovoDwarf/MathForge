@@ -44,7 +44,7 @@ public sealed partial class BernoulliFunctions<T> where T : IFloatingPointIeee75
 	[Pure]
 	public T RawMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		// X^r = X for every positive integer r.
 		return order == 0 ? T.One : P;
@@ -54,7 +54,7 @@ public sealed partial class BernoulliFunctions<T> where T : IFloatingPointIeee75
 	[Pure]
 	public T LogRawMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 		return order == 0 ? T.Zero : _logP;
 	}
 
@@ -64,7 +64,7 @@ public sealed partial class BernoulliFunctions<T> where T : IFloatingPointIeee75
 	[Pure]
 	public T CentralMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0)
 			return T.One;
@@ -89,7 +89,7 @@ public sealed partial class BernoulliFunctions<T> where T : IFloatingPointIeee75
 	[Pure]
 	public T StandardizedMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0)
 			return T.One;
@@ -117,7 +117,7 @@ public sealed partial class BernoulliFunctions<T> where T : IFloatingPointIeee75
 	[Pure]
 	public T FactorialMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		// E[(X)_0] = 1
 		// E[(X)_1] = p
@@ -137,7 +137,7 @@ public sealed partial class BernoulliFunctions<T> where T : IFloatingPointIeee75
 	[Pure]
 	public T LogFactorialMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		return order switch
 		{
@@ -220,7 +220,7 @@ public sealed partial class BernoulliFunctions<T> where T : IFloatingPointIeee75
 	[Pure]
 	public T LogProbabilityGeneratingFunction(T z)
 	{
-		MathArgumentException.ThrowIfNotProbability(z);
+		MathGuard.ThrowIfNotProbability(z);
 
 		if (z == T.One || P == T.Zero)
 			return T.Zero;

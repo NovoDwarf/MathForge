@@ -38,17 +38,17 @@ public sealed class GeneralizedBetaFirstKindDistribution<T> : ContinuousDistribu
 	/// <summary>Initializes the generalized beta distribution of the first kind.</summary>
 	public GeneralizedBetaFirstKindDistribution(T alpha, T beta, T p, T scale)
 	{
-		MathArgumentException.ThrowIfNotFinite(alpha);
-		MathArgumentException.ThrowIfNegativeOrZero(alpha);
+		MathGuard.ThrowIfNotFinite(alpha);
+		MathGuard.ThrowIfNegativeOrZero(alpha);
 
-		MathArgumentException.ThrowIfNotFinite(beta);
-		MathArgumentException.ThrowIfNegativeOrZero(beta);
+		MathGuard.ThrowIfNotFinite(beta);
+		MathGuard.ThrowIfNegativeOrZero(beta);
 
-		MathArgumentException.ThrowIfNotFinite(p);
-		MathArgumentException.ThrowIfNegativeOrZero(p);
+		MathGuard.ThrowIfNotFinite(p);
+		MathGuard.ThrowIfNegativeOrZero(p);
 
-		MathArgumentException.ThrowIfNotFinite(scale);
-		MathArgumentException.ThrowIfNegativeOrZero(scale);
+		MathGuard.ThrowIfNotFinite(scale);
+		MathGuard.ThrowIfNegativeOrZero(scale);
 
 		Alpha = alpha;
 		Beta = beta;

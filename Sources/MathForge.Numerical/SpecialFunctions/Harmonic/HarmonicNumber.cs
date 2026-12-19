@@ -16,7 +16,7 @@ public static class HarmonicNumber<T> where T : IFloatingPointIeee754<T>
 	[Pure]
 	public static T Calculate(long n)
 	{
-		MathArgumentException.ThrowIfNegative(n);
+		MathGuard.ThrowIfNegative(n);
 
 		if (n <= TableSize)
 			return Table[(int)n];

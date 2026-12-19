@@ -50,7 +50,7 @@ public static class CategoricalFunctions
 	[Pure]
 	public static T RawMoment<T>(ReadOnlySpan<T> probabilities, int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0)
 			return T.One;
@@ -86,7 +86,7 @@ public static class CategoricalFunctions
 	[Pure]
 	public static T CentralMoment<T>(ReadOnlySpan<T> probabilities, T mean, int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		switch (order)
 		{
@@ -126,7 +126,7 @@ public static class CategoricalFunctions
 	[Pure]
 	public static T FactorialMoment<T>(ReadOnlySpan<T> probabilities, int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0)
 			return T.One;
@@ -164,7 +164,7 @@ public static class CategoricalFunctions
 	[Pure]
 	public static T ProbabilityGeneratingFunction<T>(ReadOnlySpan<T> probabilities, T z) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotProbability(z);
+		MathGuard.ThrowIfNotProbability(z);
 
 		if (probabilities.IsEmpty)
 			throw new ArgumentException("The probability span must not be empty.", nameof(probabilities));

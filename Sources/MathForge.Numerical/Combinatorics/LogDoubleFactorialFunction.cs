@@ -15,7 +15,7 @@ public static class LogDoubleFactorialFunction
 
 	public static double Calculate(int n)
 	{
-		MathArgumentException.ThrowIfNotInRange(n, Interval.Closed(-1, int.MaxValue));
+		MathGuard.ThrowIfNotInRange(n, Interval.Closed(-1, int.MaxValue));
 
 		if (n <= 1)
 			return 0.0;

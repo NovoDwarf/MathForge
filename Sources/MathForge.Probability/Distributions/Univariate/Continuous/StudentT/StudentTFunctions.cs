@@ -20,13 +20,13 @@ public sealed partial class StudentTFunctions<T> where T : IFloatingPointIeee754
 	/// <summary>Initializes the student tfunctions.</summary>
 	public StudentTFunctions(T degreesOfFreedom, T location, T scale)
 	{
-		MathArgumentException.ThrowIfNotFinite(degreesOfFreedom);
-		MathArgumentException.ThrowIfNegativeOrZero(degreesOfFreedom);
+		MathGuard.ThrowIfNotFinite(degreesOfFreedom);
+		MathGuard.ThrowIfNegativeOrZero(degreesOfFreedom);
 
-		MathArgumentException.ThrowIfNotFinite(location);
+		MathGuard.ThrowIfNotFinite(location);
 
-		MathArgumentException.ThrowIfNotFinite(scale);
-		MathArgumentException.ThrowIfNegativeOrZero(scale);
+		MathGuard.ThrowIfNotFinite(scale);
+		MathGuard.ThrowIfNegativeOrZero(scale);
 
 		DegreesOfFreedom = degreesOfFreedom;
 		Location = location;
@@ -153,7 +153,7 @@ public sealed partial class StudentTFunctions<T> where T : IFloatingPointIeee754
 
 	private static void ValidateDegreesOfFreedom(T nu)
 	{
-		MathArgumentException.ThrowIfNotFinite(nu);
-		MathArgumentException.ThrowIfNegativeOrZero(nu);
+		MathGuard.ThrowIfNotFinite(nu);
+		MathGuard.ThrowIfNegativeOrZero(nu);
 	}
 }

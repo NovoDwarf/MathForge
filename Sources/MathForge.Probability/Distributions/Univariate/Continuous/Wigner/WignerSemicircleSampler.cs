@@ -29,8 +29,8 @@ public static class WignerSemicircleSampler
 	/// <summary>Draws a sample using the supplied random source.</summary>
 	public static T Sample<T>(IRandom random, T radius) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(radius);
-		MathArgumentException.ThrowIfNegativeOrZero(radius);
+		MathGuard.ThrowIfNotFinite(radius);
+		MathGuard.ThrowIfNegativeOrZero(radius);
 
 		return radius * Sample<T>(random);
 	}
@@ -52,8 +52,8 @@ public static class WignerSemicircleSampler
 	/// <summary>Draws a sample using the polar method.</summary>
 	public static T SamplePolar<T>(IRandom random, T radius) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(radius);
-		MathArgumentException.ThrowIfNegativeOrZero(radius);
+		MathGuard.ThrowIfNotFinite(radius);
+		MathGuard.ThrowIfNegativeOrZero(radius);
 
 		return radius * SamplePolar<T>(random);
 	}

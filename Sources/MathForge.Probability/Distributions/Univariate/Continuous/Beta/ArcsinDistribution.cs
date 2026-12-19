@@ -259,7 +259,7 @@ public sealed class ArcsinDistribution<T> : ContinuousDistribution<T>,
 	[Pure]
 	public T RawMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		var result = T.One;
 
@@ -276,7 +276,7 @@ public sealed class ArcsinDistribution<T> : ContinuousDistribution<T>,
 	[Pure]
 	public T CentralMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		if ((order & 1) != 0)
 			return T.Zero;
@@ -288,7 +288,7 @@ public sealed class ArcsinDistribution<T> : ContinuousDistribution<T>,
 	[Pure]
 	public T StandardizedMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		if ((order & 1) != 0)
 			return T.Zero;

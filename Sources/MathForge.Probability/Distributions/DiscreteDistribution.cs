@@ -32,7 +32,7 @@ public abstract class DiscreteDistribution<TInteger, TReal> : Distribution<TInte
 	
 	protected static void ValidateProbability(TReal p)
 	{
-		MathArgumentException.ThrowIfNotFinite(p);
-		MathArgumentException.ThrowIfNotInRange(p, Interval.Closed(TReal.Zero, TReal.One));
+		MathGuard.ThrowIfNotFinite(p);
+		MathGuard.ThrowIfNotInRange(p, Interval.Closed(TReal.Zero, TReal.One));
 	}
 }

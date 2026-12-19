@@ -26,7 +26,7 @@ public static class RademacherSampler
 	{
 		ArgumentNullException.ThrowIfNull(random);
 
-		MathArgumentException.ThrowIfNotProbability(probability);
+		MathGuard.ThrowIfNotProbability(probability);
 
 		if (probability == TReal.Zero)
 			return TInteger.NegativeOne;

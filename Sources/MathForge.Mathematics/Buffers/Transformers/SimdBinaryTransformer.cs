@@ -11,13 +11,13 @@ internal static class SimdBinaryTransformer<TOperation>
 {
 	public static void Transform(ReadOnlySpan<byte> left, ReadOnlySpan<byte> right, Span<byte> destination)
 	{
-		MathArgumentException.ThrowIfNotEquals(left.Length, right.Length, nameof(left), "Operand lengths must be equal.");
-		MathArgumentException.ThrowIfLessThan(destination.Length, left.Length, nameof(destination), "Destination buffer is too small.");
+		MathGuard.ThrowIfNotEquals(left.Length, right.Length, nameof(left), "Operand lengths must be equal.");
+		MathGuard.ThrowIfLessThan(destination.Length, left.Length, nameof(destination), "Destination buffer is too small.");
 
 		destination = destination[..left.Length];
 
-		MathArgumentException.ThrowIfTrue(left.Overlaps(destination, out var lOffset) && lOffset != 0, message: "Partial buffer overlap is not supported.");
-		MathArgumentException.ThrowIfTrue(right.Overlaps(destination, out var rOffset) && rOffset != 0, message: "Partial buffer overlap is not supported.");
+		MathGuard.ThrowIfTrue(left.Overlaps(destination, out var lOffset) && lOffset != 0, message: "Partial buffer overlap is not supported.");
+		MathGuard.ThrowIfTrue(right.Overlaps(destination, out var rOffset) && rOffset != 0, message: "Partial buffer overlap is not supported.");
 		
 		var index = 0;
 

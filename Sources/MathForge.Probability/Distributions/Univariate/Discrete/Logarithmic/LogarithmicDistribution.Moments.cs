@@ -15,7 +15,7 @@ public sealed partial class LogarithmicDistribution<TInteger, TReal>
 	[Pure]
 	public TReal RawMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		return order switch
 		{
@@ -38,7 +38,7 @@ public sealed partial class LogarithmicDistribution<TInteger, TReal>
 	[Pure]
 	public TReal CentralMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		return order switch
 		{
@@ -71,7 +71,7 @@ public sealed partial class LogarithmicDistribution<TInteger, TReal>
 	[Pure]
 	public TReal StandardizedMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		return order switch
 		{
@@ -104,7 +104,7 @@ public sealed partial class LogarithmicDistribution<TInteger, TReal>
 	[Pure]
 	public TReal Cumulant(int order)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(order);
+		MathGuard.ThrowIfNegativeOrZero(order);
 
 		return order switch
 		{
@@ -120,7 +120,7 @@ public sealed partial class LogarithmicDistribution<TInteger, TReal>
 	[Pure]
 	public TReal StandardizedCumulant(int order)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(order);
+		MathGuard.ThrowIfNegativeOrZero(order);
 
 		return order switch
 		{

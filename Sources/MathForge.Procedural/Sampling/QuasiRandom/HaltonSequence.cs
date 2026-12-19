@@ -10,7 +10,7 @@ public sealed class HaltonSequence<T> : ISequence<T> where T : IFloatingPointIee
 
 	public HaltonSequence(uint @base = 2)
 	{
-		MathArgumentException.ThrowIfLessThan(@base, 2u);
+		MathGuard.ThrowIfLessThan(@base, 2u);
 
 		Base = @base;
         

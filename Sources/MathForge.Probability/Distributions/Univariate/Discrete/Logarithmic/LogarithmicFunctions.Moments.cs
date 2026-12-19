@@ -16,9 +16,9 @@ public static partial class LogarithmicFunctions
 	[Pure]
 	public static T Mean<T>(T p) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(p);
-		MathArgumentException.ThrowIfNegativeOrZero(p);
-		MathArgumentException.ThrowIfGreaterThanOrEqual(p, T.One);
+		MathGuard.ThrowIfNotFinite(p);
+		MathGuard.ThrowIfNegativeOrZero(p);
+		MathGuard.ThrowIfGreaterThanOrEqual(p, T.One);
 		
 		var q = T.One - p;
 		var normalization = -T.LogP1(-p);
@@ -30,9 +30,9 @@ public static partial class LogarithmicFunctions
 	[Pure]
 	public static UnivariateMoments<T> CalculateMoments<T>(T p) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(p);
-		MathArgumentException.ThrowIfNegativeOrZero(p);
-		MathArgumentException.ThrowIfGreaterThanOrEqual(p, T.One);
+		MathGuard.ThrowIfNotFinite(p);
+		MathGuard.ThrowIfNegativeOrZero(p);
+		MathGuard.ThrowIfGreaterThanOrEqual(p, T.One);
 		
 		if (p < Constants<T>.SmallParameterThreshold)
 			return CalculateSmallParameterMoments(p);
@@ -126,10 +126,10 @@ public static partial class LogarithmicFunctions
 	[Pure]
 	public static T RawMoment<T>(T p, int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(p);
-		MathArgumentException.ThrowIfNegativeOrZero(p);
-		MathArgumentException.ThrowIfGreaterThanOrEqual(p, T.One);
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNotFinite(p);
+		MathGuard.ThrowIfNegativeOrZero(p);
+		MathGuard.ThrowIfGreaterThanOrEqual(p, T.One);
+		MathGuard.ThrowIfNegative(order);
 
 		return order switch
 		{
@@ -143,10 +143,10 @@ public static partial class LogarithmicFunctions
 	[Pure]
 	public static T LogRawMoment<T>(T p, int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(p);
-		MathArgumentException.ThrowIfNegativeOrZero(p);
-		MathArgumentException.ThrowIfGreaterThanOrEqual(p, T.One);
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNotFinite(p);
+		MathGuard.ThrowIfNegativeOrZero(p);
+		MathGuard.ThrowIfGreaterThanOrEqual(p, T.One);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0)
 			return T.Zero;
@@ -162,10 +162,10 @@ public static partial class LogarithmicFunctions
 	[Pure]
 	public static T CentralMoment<T>(T p, int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(p);
-		MathArgumentException.ThrowIfNegativeOrZero(p);
-		MathArgumentException.ThrowIfGreaterThanOrEqual(p, T.One);
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNotFinite(p);
+		MathGuard.ThrowIfNegativeOrZero(p);
+		MathGuard.ThrowIfGreaterThanOrEqual(p, T.One);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0)
 			return T.One;
@@ -190,10 +190,10 @@ public static partial class LogarithmicFunctions
 	[Pure]
 	public static SignedLog<T> SignedLogCentralMoment<T>(T p, int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(p);
-		MathArgumentException.ThrowIfNegativeOrZero(p);
-		MathArgumentException.ThrowIfGreaterThanOrEqual(p, T.One);
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNotFinite(p);
+		MathGuard.ThrowIfNegativeOrZero(p);
+		MathGuard.ThrowIfGreaterThanOrEqual(p, T.One);
+		MathGuard.ThrowIfNegative(order);
 
 		return order switch
 		{
@@ -210,10 +210,10 @@ public static partial class LogarithmicFunctions
 	[Pure]
 	public static T StandardizedMoment<T>(T p, int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(p);
-		MathArgumentException.ThrowIfNegativeOrZero(p);
-		MathArgumentException.ThrowIfGreaterThanOrEqual(p, T.One);
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNotFinite(p);
+		MathGuard.ThrowIfNegativeOrZero(p);
+		MathGuard.ThrowIfGreaterThanOrEqual(p, T.One);
+		MathGuard.ThrowIfNegative(order);
 
 		switch (order)
 		{
@@ -245,10 +245,10 @@ public static partial class LogarithmicFunctions
 	[Pure]
 	public static T LogFactorialMoment<T>(T p, int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(p);
-		MathArgumentException.ThrowIfNegativeOrZero(p);
-		MathArgumentException.ThrowIfGreaterThanOrEqual(p, T.One);
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNotFinite(p);
+		MathGuard.ThrowIfNegativeOrZero(p);
+		MathGuard.ThrowIfGreaterThanOrEqual(p, T.One);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0)
 			return T.Zero;
@@ -270,10 +270,10 @@ public static partial class LogarithmicFunctions
 	[Pure]
 	public static T Cumulant<T>(T p, int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(p);
-		MathArgumentException.ThrowIfNegativeOrZero(p);
-		MathArgumentException.ThrowIfGreaterThanOrEqual(p, T.One);
-		MathArgumentException.ThrowIfNegativeOrZero(order);
+		MathGuard.ThrowIfNotFinite(p);
+		MathGuard.ThrowIfNegativeOrZero(p);
+		MathGuard.ThrowIfGreaterThanOrEqual(p, T.One);
+		MathGuard.ThrowIfNegativeOrZero(order);
 
 		var moments = CalculateMoments(p);
 
@@ -290,10 +290,10 @@ public static partial class LogarithmicFunctions
 	[Pure]
 	public static T StandardizedCumulant<T>(T p, int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(p);
-		MathArgumentException.ThrowIfNegativeOrZero(p);
-		MathArgumentException.ThrowIfGreaterThanOrEqual(p, T.One);
-		MathArgumentException.ThrowIfNegativeOrZero(order);
+		MathGuard.ThrowIfNotFinite(p);
+		MathGuard.ThrowIfNegativeOrZero(p);
+		MathGuard.ThrowIfGreaterThanOrEqual(p, T.One);
+		MathGuard.ThrowIfNegativeOrZero(order);
 
 		var moments = CalculateMoments(p);
 

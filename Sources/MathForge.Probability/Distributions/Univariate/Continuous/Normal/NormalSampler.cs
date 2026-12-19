@@ -19,9 +19,9 @@ public static class NormalSampler<T> where T : IFloatingPointIeee754<T>
 	{
 		ArgumentNullException.ThrowIfNull(random);
 
-		MathArgumentException.ThrowIfNotFinite(mean);
-		MathArgumentException.ThrowIfNotFinite(standardDeviation);
-		MathArgumentException.ThrowIfNegativeOrZero(standardDeviation);
+		MathGuard.ThrowIfNotFinite(mean);
+		MathGuard.ThrowIfNotFinite(standardDeviation);
+		MathGuard.ThrowIfNegativeOrZero(standardDeviation);
 
 		return SampleCore(random, mean, standardDeviation);
 	}
@@ -35,9 +35,9 @@ public static class NormalSampler<T> where T : IFloatingPointIeee754<T>
 	{
 		ArgumentNullException.ThrowIfNull(random);
 
-		MathArgumentException.ThrowIfNotFinite(mean);
-		MathArgumentException.ThrowIfNotFinite(standardDeviation);
-		MathArgumentException.ThrowIfNegativeOrZero(standardDeviation);
+		MathGuard.ThrowIfNotFinite(mean);
+		MathGuard.ThrowIfNotFinite(standardDeviation);
+		MathGuard.ThrowIfNegativeOrZero(standardDeviation);
 
 		var mu = mean;
 		var sigma = standardDeviation;

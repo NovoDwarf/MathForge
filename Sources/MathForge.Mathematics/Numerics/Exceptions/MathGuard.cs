@@ -1,14 +1,14 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using MathForge.Intervals;
-using MathForge.LinearAlgebra.Vectors;
 
 namespace MathForge.Numerics.Exceptions;
 
 /// <summary>Provides guards for numeric arguments.</summary>
-/// <remarks>Each guard throws <see cref="ArgumentOutOfRangeException"/> when its condition is met.
+/// <remarks>Numeric guards throw <see cref="ArgumentOutOfRangeException"/>. Use ThrowIfInvalidArgument for general argument errors.
 /// Comparison guards use the numeric type's comparison semantics; they do not reject NaN on their own.</remarks>
-public static class MathArgumentException
+public static class MathGuard
 {
     /// <summary>Throws when the value is NaN or infinite.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The value satisfies the guard condition.</exception>
@@ -73,7 +73,7 @@ public static class MathArgumentException
             throw new ArgumentOutOfRangeException(paramName, number, message);
     }
     
-    /// <summary>Throws when the value not equals zero.</summary>
+    /// <summary>Throws when the value is nonzero.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The value satisfies the guard condition.</exception>
     public static void ThrowIfNotZero<TNumber>(TNumber number, [CallerArgumentExpression(nameof(number))] string? paramName = null, string message = "Value must be zero.")
         where TNumber : INumber<TNumber>
@@ -209,5 +209,81 @@ public static class MathArgumentException
     {
         if (number != other)
             throw new ArgumentOutOfRangeException(paramName, number, message ?? $"Value must be equal {other}.");
+    }
+
+    /// <summary>Rejects values within the interval, respecting its endpoint rules.</summary>
+    public static void ThrowIfInRange<TNumber>(TNumber number, Interval<TNumber> interval,
+        [CallerArgumentExpression(nameof(number))] string? paramName = null, string? message = null)
+        where TNumber : INumber<TNumber>
+    {
+        if (interval.Contains(number))
+            throw new ArgumentOutOfRangeException(paramName, number, message ?? "Value must be outside the specified interval.");
+    }
+
+    /// <summary>Rejects a value outside the closed interval, including NaN and inverted bounds.</summary>
+    public static void ThrowIfNotInRange<TNumber>(TNumber number, TNumber minimum, TNumber maximum,
+        [CallerArgumentExpression(nameof(number))] string? paramName = null, string? message = null)
+        where TNumber : INumber<TNumber>
+    {
+        if (!(number >= minimum && number <= maximum))
+            throw new ArgumentOutOfRangeException(paramName, number, message ?? $"Value must be between {minimum} and {maximum}.");
+    }
+
+    /// <summary>Rejects a value unless it is finite and strictly positive.</summary>
+    public static void ThrowIfNotPositiveFinite<TNumber>(TNumber number,
+        [CallerArgumentExpression(nameof(number))] string? paramName = null, string? message = null)
+        where TNumber : INumber<TNumber>
+    {
+        if (!TNumber.IsFinite(number) || number <= TNumber.Zero)
+            throw new ArgumentOutOfRangeException(paramName, number, message ?? "Value must be finite and positive.");
+    }
+
+    /// <summary>Rejects a value unless it is finite and nonnegative.</summary>
+    public static void ThrowIfNotNonNegativeFinite<TNumber>(TNumber number,
+        [CallerArgumentExpression(nameof(number))] string? paramName = null, string? message = null)
+        where TNumber : INumber<TNumber>
+    {
+        if (!TNumber.IsFinite(number) || number < TNumber.Zero)
+            throw new ArgumentOutOfRangeException(paramName, number, message ?? "Value must be finite and nonnegative.");
+    }
+
+    /// <summary>Rejects zero and nonfinite scale factors.</summary>
+    public static void ThrowIfNotNonZeroFinite<TNumber>(TNumber number,
+        [CallerArgumentExpression(nameof(number))] string? paramName = null, string? message = null)
+        where TNumber : INumber<TNumber>
+    {
+        if (!TNumber.IsFinite(number) || TNumber.IsZero(number))
+            throw new ArgumentOutOfRangeException(paramName, number, message ?? "Value must be finite and nonzero.");
+    }
+
+    /// <summary>Rejects fractional and nonfinite values.</summary>
+    public static void ThrowIfNotInteger<TNumber>(TNumber number,
+        [CallerArgumentExpression(nameof(number))] string? paramName = null, string? message = null)
+        where TNumber : INumber<TNumber>
+    {
+        if (!TNumber.IsInteger(number))
+            throw new ArgumentOutOfRangeException(paramName, number, message ?? "Value must be an integer.");
+    }
+
+    /// <summary>Requires a probability strictly between zero and one.</summary>
+    public static void ThrowIfNotOpenProbability<T>(T value,
+        [CallerArgumentExpression(nameof(value))] string? parameterName = null) where T : IFloatingPoint<T>
+    {
+        if (!T.IsFinite(value) || value <= T.Zero || value >= T.One)
+            throw new ArgumentOutOfRangeException(parameterName);
+    }
+
+    /// <summary>Checks a compound range condition without attaching an actual value to the exception.</summary>
+    public static void ThrowIfOutOfRange([DoesNotReturnIf(true)] bool condition, string? paramName, string? message = null)
+    {
+        if (condition)
+            throw new ArgumentOutOfRangeException(paramName, message);
+    }
+
+    /// <summary>Checks an argument invariant that is not a numeric range violation.</summary>
+    public static void ThrowIfInvalidArgument([DoesNotReturnIf(true)] bool condition, string message, string? paramName = null)
+    {
+        if (condition)
+            throw new ArgumentException(message, paramName);
     }
 }

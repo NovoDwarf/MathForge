@@ -22,9 +22,9 @@ public sealed partial class UniformFunctions<T> where T : IFloatingPointIeee754<
 	/// <summary>Initializes the uniform functions.</summary>
 	public UniformFunctions(T minimum, T maximum)
 	{
-		MathArgumentException.ThrowIfNotFinite(minimum);
-		MathArgumentException.ThrowIfNotFinite(maximum);
-		MathArgumentException.ThrowIfLessThanOrEqual(maximum, minimum);
+		MathGuard.ThrowIfNotFinite(minimum);
+		MathGuard.ThrowIfNotFinite(maximum);
+		MathGuard.ThrowIfLessThanOrEqual(maximum, minimum);
 
 		Minimum = minimum;
 		Maximum = maximum;

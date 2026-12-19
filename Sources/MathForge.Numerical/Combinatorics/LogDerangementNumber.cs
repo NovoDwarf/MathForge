@@ -14,7 +14,7 @@ public static class LogDerangementNumber
 
 	public static double Calculate(int n)
 	{
-		MathArgumentException.ThrowIfNegative(n);
+		MathGuard.ThrowIfNegative(n);
 
 		switch (n)
 		{

@@ -18,7 +18,7 @@ public static class BernoulliSampler<TReal>
 	public static bool Sample(IRandom random, TReal probability)
 	{
 		ArgumentNullException.ThrowIfNull(random);
-		MathArgumentException.ThrowIfNotProbability(probability);
+		MathGuard.ThrowIfNotProbability(probability);
 
 		if (probability == TReal.Zero)
 			return false;

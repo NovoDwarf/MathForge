@@ -85,7 +85,7 @@ public sealed class CellularNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, IN
 
         for (var i = 0; i < dimensions; i++)
         {
-            MathArgumentException.ThrowIfNotFinite(coordinates[i]);
+            MathGuard.ThrowIfNotFinite(coordinates[i]);
 
             var floor = T.Floor(coordinates[i]);
 

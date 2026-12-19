@@ -87,7 +87,7 @@ public sealed partial class BetaFunctions<T> where T : IFloatingPointIeee754<T>
 	[Pure]
 	public T Quantile(T p)
 	{
-		MathArgumentException.ThrowIfNotProbability(p);
+		MathGuard.ThrowIfNotProbability(p);
 
 		if (p == T.Zero || p == T.One || IsUniform)
 			return p;

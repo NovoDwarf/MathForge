@@ -8,8 +8,8 @@ public static class Field
 {
     public static Field<TValue> Rent<TValue>(int width, int height, bool clear = true, ArrayPool<TValue>? pool = null)
     {
-        MathArgumentException.ThrowIfNegativeOrZero(width);
-        MathArgumentException.ThrowIfNegativeOrZero(height);
+        MathGuard.ThrowIfNegativeOrZero(width);
+        MathGuard.ThrowIfNegativeOrZero(height);
 
         var length = checked(width * height);
 
@@ -54,12 +54,12 @@ public sealed partial class Field<TValue> : IDisposable
 
     internal Field(int width, int height, TValue[] buffer, ArrayPool<TValue>? pool)
     {
-        MathArgumentException.ThrowIfNegativeOrZero(width);
-        MathArgumentException.ThrowIfNegativeOrZero(height);
+        MathGuard.ThrowIfNegativeOrZero(width);
+        MathGuard.ThrowIfNegativeOrZero(height);
 
         var length = checked(width * height);
 
-        MathArgumentException.ThrowIfGreaterThan(length, buffer.Length);
+        MathGuard.ThrowIfGreaterThan(length, buffer.Length);
         
         Width = width;
         Height = height;
@@ -107,8 +107,8 @@ public sealed partial class Field<TValue> : IDisposable
     
     private static TValue[] CreateBuffer(int width, int height)
     {
-        MathArgumentException.ThrowIfNegativeOrZero(width);
-        MathArgumentException.ThrowIfNegativeOrZero(height);
+        MathGuard.ThrowIfNegativeOrZero(width);
+        MathGuard.ThrowIfNegativeOrZero(height);
         
         return new TValue[checked(width * height)];
     }

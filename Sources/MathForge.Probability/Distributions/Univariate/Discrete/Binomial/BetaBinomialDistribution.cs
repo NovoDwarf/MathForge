@@ -46,13 +46,13 @@ public sealed partial class BetaBinomialDistribution<TInteger, TReal> : Discrete
 	/// </summary>
 	public BetaBinomialDistribution(TInteger trials, TReal alpha, TReal beta)
 	{
-		MathArgumentException.ThrowIfNegative(trials);
+		MathGuard.ThrowIfNegative(trials);
 
-		MathArgumentException.ThrowIfNotFinite(alpha);
-		MathArgumentException.ThrowIfNegativeOrZero(alpha);
+		MathGuard.ThrowIfNotFinite(alpha);
+		MathGuard.ThrowIfNegativeOrZero(alpha);
 
-		MathArgumentException.ThrowIfNotFinite(beta);
-		MathArgumentException.ThrowIfNegativeOrZero(beta);
+		MathGuard.ThrowIfNotFinite(beta);
+		MathGuard.ThrowIfNegativeOrZero(beta);
 
 		_trialCount = int.CreateChecked(trials);
 

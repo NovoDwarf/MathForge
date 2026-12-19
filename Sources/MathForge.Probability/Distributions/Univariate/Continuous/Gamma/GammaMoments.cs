@@ -11,7 +11,7 @@ internal static class GammaMoments
 	[Pure]
 	internal static T RawMoment<T>(T shape, T logScale, int order, T mean) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 		return order switch
 		{
 			0 => T.One,
@@ -24,7 +24,7 @@ internal static class GammaMoments
 	[Pure]
 	internal static T CentralMoment<T>(T shape, T logScale, int order, T variance) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 		return order switch
 		{
 			0 => T.One,
@@ -38,7 +38,7 @@ internal static class GammaMoments
 	[Pure]
 	internal static T Cumulant<T>(T shape, T logScale, int order, T mean, T variance) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(order);
+		MathGuard.ThrowIfNegativeOrZero(order);
 		return order switch
 		{
 			1 => mean,

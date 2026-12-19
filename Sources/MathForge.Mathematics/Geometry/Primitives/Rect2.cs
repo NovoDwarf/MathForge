@@ -21,14 +21,14 @@ public readonly record struct Rect2<T> where T : INumber<T>
 {
     public Rect2(Point2<T> position, Size2<T> size)
     {
-        MathArgumentException.ThrowIfNotFinite(position.X);
-        MathArgumentException.ThrowIfNotFinite(position.Y);
+        MathGuard.ThrowIfNotFinite(position.X);
+        MathGuard.ThrowIfNotFinite(position.Y);
         
         var maxX = checked(position.X + size.Width);
         var maxY = checked(position.Y + size.Height);
 
-        MathArgumentException.ThrowIfNotFinite(maxX);
-        MathArgumentException.ThrowIfNotFinite(maxY);
+        MathGuard.ThrowIfNotFinite(maxX);
+        MathGuard.ThrowIfNotFinite(maxY);
         
         if (size.Width > T.Zero && maxX <= position.X)
             throw new ArgumentOutOfRangeException(nameof(size));

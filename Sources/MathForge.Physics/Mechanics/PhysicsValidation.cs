@@ -14,13 +14,13 @@ internal static class PhysicsValidation
 
     public static void RequireFinite(double value, string parameterName)
     {
-        MathArgumentException.ThrowIfNotFinite(value, parameterName, "Value must be finite.");
+        MathGuard.ThrowIfNotFinite(value, parameterName, "Value must be finite.");
     }
 
     public static void RequireNonNegative(double value, string parameterName)
     {
         RequireFinite(value, parameterName);
-        MathArgumentException.ThrowIfNegative(value, parameterName);
+        MathGuard.ThrowIfNegative(value, parameterName);
     }
 
     public static void ValidateEvaluation(Mass mass, double time)
@@ -32,7 +32,7 @@ internal static class PhysicsValidation
     public static void RequirePositive(double value, string parameterName)
     {
         RequireFinite(value, parameterName);
-        MathArgumentException.ThrowIfNegativeOrZero(value, parameterName);
+        MathGuard.ThrowIfNegativeOrZero(value, parameterName);
     }
 
     public static Double3 RequireFiniteResult(Double3 value)

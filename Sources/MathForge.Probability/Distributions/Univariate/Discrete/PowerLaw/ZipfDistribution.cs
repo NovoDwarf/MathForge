@@ -44,15 +44,15 @@ public sealed class ZipfDistribution<TInteger, TReal> : DiscreteDistribution<TIn
 	/// <summary>Initializes a finite power law on ranks starting at one.</summary>
 	public ZipfDistribution(TInteger n, TReal s)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(n);
+		MathGuard.ThrowIfNegativeOrZero(n);
 
-		MathArgumentException.ThrowIfNotFinite(s);
-		MathArgumentException.ThrowIfNegativeOrZero(s);
+		MathGuard.ThrowIfNotFinite(s);
+		MathGuard.ThrowIfNegativeOrZero(s);
 
 		_n = long.CreateChecked(n);
 		_s = s;
 
-		MathArgumentException.ThrowIfGreaterThan(_n, long.CreateSaturating(Floats<TReal>.MaxSafeInteger), nameof(n), "N exceeds the numerical backend limit.");
+		MathGuard.ThrowIfGreaterThan(_n, long.CreateSaturating(Floats<TReal>.MaxSafeInteger), nameof(n), "N exceeds the numerical backend limit.");
 
 		N = n;
 		S = s;
@@ -230,7 +230,7 @@ public sealed class ZipfDistribution<TInteger, TReal> : DiscreteDistribution<TIn
 	[Pure]
 	public TReal ProbabilityGeneratingFunction(TReal z)
 	{
-		MathArgumentException.ThrowIfNotProbability(z);
+		MathGuard.ThrowIfNotProbability(z);
 		return ZipfFunctions<TReal>.ProbabilityGeneratingFunction(z, _n, _s, _normalization);
 	}
 

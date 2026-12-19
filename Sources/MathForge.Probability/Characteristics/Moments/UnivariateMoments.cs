@@ -19,7 +19,7 @@ public readonly record struct UnivariateMoments<T>(T Mean, T Variance, T Skewnes
 
 	public static UnivariateMoments<T> Degenerate(T value)
 	{
-		MathArgumentException.ThrowIfNotFinite(value);
+		MathGuard.ThrowIfNotFinite(value);
 		return new UnivariateMoments<T>(value, T.Zero, T.NaN, T.NaN);
 	}
 	

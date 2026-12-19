@@ -102,7 +102,7 @@ public static partial class StandardGammaFunctions
 		where T : IFloatingPointIeee754<T>, IMinMaxValue<T>
 	{
 		ValidateShape(shape);
-		MathArgumentException.ThrowIfNotProbability(p);
+		MathGuard.ThrowIfNotProbability(p);
 
 		if (T.IsZero(p))
 			return T.Zero;

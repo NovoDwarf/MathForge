@@ -59,12 +59,12 @@ public static class StandardCauchyFunctions
 	public static T Quantile<T>(T p, T location, T scale)
 		where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(p);
-		MathArgumentException.ThrowIfNotFinite(location);
-		MathArgumentException.ThrowIfNotFinite(scale);
+		MathGuard.ThrowIfNotFinite(p);
+		MathGuard.ThrowIfNotFinite(location);
+		MathGuard.ThrowIfNotFinite(scale);
 
-		MathArgumentException.ThrowIfNotInRange(p, Interval.Closed(T.Zero, T.One));
-		MathArgumentException.ThrowIfNegativeOrZero(scale);
+		MathGuard.ThrowIfNotInRange(p, Interval.Closed(T.Zero, T.One));
+		MathGuard.ThrowIfNegativeOrZero(scale);
 
 		if (p == T.Zero)
 			return T.NegativeInfinity;

@@ -14,9 +14,9 @@ public static class LogarithmicSampler<TReal> where TReal : IFloatingPointIeee75
 	{
 		ArgumentNullException.ThrowIfNull(random);
 
-		MathArgumentException.ThrowIfNotFinite(p);
-		MathArgumentException.ThrowIfNegativeOrZero(p);
-		MathArgumentException.ThrowIfGreaterThanOrEqual(p, TReal.One);
+		MathGuard.ThrowIfNotFinite(p);
+		MathGuard.ThrowIfNegativeOrZero(p);
+		MathGuard.ThrowIfGreaterThanOrEqual(p, TReal.One);
 
 		return TInteger.CreateChecked(SampleCore(random, p));
 	}
@@ -43,9 +43,9 @@ public static class LogarithmicSampler<TReal> where TReal : IFloatingPointIeee75
 	{
 		ArgumentNullException.ThrowIfNull(random);
 
-		MathArgumentException.ThrowIfNotFinite(p);
-		MathArgumentException.ThrowIfNegativeOrZero(p);
-		MathArgumentException.ThrowIfGreaterThanOrEqual(p, TReal.One);
+		MathGuard.ThrowIfNotFinite(p);
+		MathGuard.ThrowIfNegativeOrZero(p);
+		MathGuard.ThrowIfGreaterThanOrEqual(p, TReal.One);
 
 		var probability = p;
 

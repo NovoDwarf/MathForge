@@ -39,11 +39,11 @@ public sealed class BetaDistribution<T> : ContinuousDistribution<T>,
 	/// <summary>Initializes the beta distribution on the unit interval.</summary>
 	public BetaDistribution(T alpha, T beta)
 	{
-		MathArgumentException.ThrowIfNotFinite(alpha);
-		MathArgumentException.ThrowIfNegativeOrZero(alpha);
+		MathGuard.ThrowIfNotFinite(alpha);
+		MathGuard.ThrowIfNegativeOrZero(alpha);
 
-		MathArgumentException.ThrowIfNotFinite(beta);
-		MathArgumentException.ThrowIfNegativeOrZero(beta);
+		MathGuard.ThrowIfNotFinite(beta);
+		MathGuard.ThrowIfNegativeOrZero(beta);
 
 		Alpha = alpha;
 		Beta = beta;

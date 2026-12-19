@@ -7,10 +7,10 @@ public readonly record struct Segment2<T> where T : INumber<T>
 {
     public Segment2(Point2<T> start, Point2<T> end)
     {
-        MathArgumentException.ThrowIfNotFinite(start.X);
-        MathArgumentException.ThrowIfNotFinite(start.Y);
-        MathArgumentException.ThrowIfNotFinite(end.X);
-        MathArgumentException.ThrowIfNotFinite(end.Y);
+        MathGuard.ThrowIfNotFinite(start.X);
+        MathGuard.ThrowIfNotFinite(start.Y);
+        MathGuard.ThrowIfNotFinite(end.X);
+        MathGuard.ThrowIfNotFinite(end.Y);
 
         Start = start;
         End = end;
@@ -67,13 +67,13 @@ public readonly record struct Segment3<T> where T : INumber<T>
 {
     public Segment3(Point3<T> start, Point3<T> end)
     {
-        MathArgumentException.ThrowIfNotFinite(start.X);
-        MathArgumentException.ThrowIfNotFinite(start.Y);
-        MathArgumentException.ThrowIfNotFinite(start.Z);
+        MathGuard.ThrowIfNotFinite(start.X);
+        MathGuard.ThrowIfNotFinite(start.Y);
+        MathGuard.ThrowIfNotFinite(start.Z);
 
-        MathArgumentException.ThrowIfNotFinite(end.X);
-        MathArgumentException.ThrowIfNotFinite(end.Y);
-        MathArgumentException.ThrowIfNotFinite(end.Z);
+        MathGuard.ThrowIfNotFinite(end.X);
+        MathGuard.ThrowIfNotFinite(end.Y);
+        MathGuard.ThrowIfNotFinite(end.Z);
 
         Start = start;
         End = end;

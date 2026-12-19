@@ -38,7 +38,7 @@ public sealed partial class TruncatedNormalFunctions<T> where T : IFloatingPoint
 	[Pure]
 	public T RawMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		switch (order)
 		{
@@ -85,7 +85,7 @@ public sealed partial class TruncatedNormalFunctions<T> where T : IFloatingPoint
 	[Pure]
 	public T CentralMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		switch (order)
 		{
@@ -112,7 +112,7 @@ public sealed partial class TruncatedNormalFunctions<T> where T : IFloatingPoint
 	[Pure]
 	public T Cumulant(int order)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(order);
+		MathGuard.ThrowIfNegativeOrZero(order);
 
 		switch (order)
 		{

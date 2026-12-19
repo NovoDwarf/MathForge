@@ -12,8 +12,8 @@ public static class LogBetaRatioFunction
 	[Pure]
 	public static T Calculate<T>(T a, T b, T shift) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(b);
-		MathArgumentException.ThrowIfNegativeOrZero(b);
+		MathGuard.ThrowIfNotFinite(b);
+		MathGuard.ThrowIfNegativeOrZero(b);
 
 		return LogGammaRatioFunction.Calculate(a, shift) - LogGammaRatioFunction.Calculate(a + b, shift);
 	}

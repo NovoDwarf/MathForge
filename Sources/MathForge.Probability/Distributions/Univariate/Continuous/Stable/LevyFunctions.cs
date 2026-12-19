@@ -22,10 +22,10 @@ public sealed partial class LevyFunctions<T> where T : IFloatingPointIeee754<T>
 	/// <summary>Initializes the levy functions.</summary>
 	public LevyFunctions(T location, T scale)
 	{
-		MathArgumentException.ThrowIfNotFinite(location);
+		MathGuard.ThrowIfNotFinite(location);
 
-		MathArgumentException.ThrowIfNotFinite(scale);
-		MathArgumentException.ThrowIfNegativeOrZero(scale);
+		MathGuard.ThrowIfNotFinite(scale);
+		MathGuard.ThrowIfNegativeOrZero(scale);
 
 		Location = location;
 		Scale = scale;

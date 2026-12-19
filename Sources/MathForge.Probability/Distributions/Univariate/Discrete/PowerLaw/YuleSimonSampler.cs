@@ -14,8 +14,8 @@ public static class YuleSimonSampler<TReal> where TReal : IFloatingPointIeee754<
 	{
 		ArgumentNullException.ThrowIfNull(random);
 
-		MathArgumentException.ThrowIfNotFinite(rho);
-		MathArgumentException.ThrowIfNegativeOrZero(rho);
+		MathGuard.ThrowIfNotFinite(rho);
+		MathGuard.ThrowIfNegativeOrZero(rho);
 
 		var r = rho;
 

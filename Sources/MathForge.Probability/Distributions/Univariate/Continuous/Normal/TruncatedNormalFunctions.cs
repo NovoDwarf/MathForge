@@ -17,14 +17,14 @@ public sealed partial class TruncatedNormalFunctions<T> where T : IFloatingPoint
 	/// <summary>Initializes the truncated normal functions.</summary>
 	public TruncatedNormalFunctions(T location, T scale, T minimum, T maximum)
 	{
-		MathArgumentException.ThrowIfNotFinite(location);
+		MathGuard.ThrowIfNotFinite(location);
 
-		MathArgumentException.ThrowIfNotFinite(scale);
-		MathArgumentException.ThrowIfNegativeOrZero(scale);
+		MathGuard.ThrowIfNotFinite(scale);
+		MathGuard.ThrowIfNegativeOrZero(scale);
 
-		MathArgumentException.ThrowIfIsNaN(minimum);
-		MathArgumentException.ThrowIfIsNaN(maximum);
-		MathArgumentException.ThrowIfLessThanOrEqual(maximum, minimum);
+		MathGuard.ThrowIfIsNaN(minimum);
+		MathGuard.ThrowIfIsNaN(maximum);
+		MathGuard.ThrowIfLessThanOrEqual(maximum, minimum);
 
 		Location = location;
 		Scale = scale;
@@ -37,7 +37,7 @@ public sealed partial class TruncatedNormalFunctions<T> where T : IFloatingPoint
 		Alpha = Standardize(minimum);
 		Beta = Standardize(maximum);
 
-		MathArgumentException.ThrowIfLessThanOrEqual(Beta, Alpha, nameof(maximum));
+		MathGuard.ThrowIfLessThanOrEqual(Beta, Alpha, nameof(maximum));
 
 		_functions = new StandardTruncatedNormalFunctions<T>(Alpha, Beta);
 

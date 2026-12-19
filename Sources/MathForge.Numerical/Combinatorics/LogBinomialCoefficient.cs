@@ -15,7 +15,7 @@ public static class LogBinomialCoefficient
 
 	public static double Calculate(long n, long k)
 	{
-		MathArgumentException.ThrowIfNegative(n);
+		MathGuard.ThrowIfNegative(n);
 
 		if (k < 0 || k > n)
 			return double.NegativeInfinity;

@@ -23,7 +23,7 @@ public static class PowerSeriesSummation<T> where T : IFloatingPointIeee754<T>
 	[Pure]
 	public static T ScaledDerivative(T x, T anchor, T s, int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		var result = ScaledPower(x, anchor, s);
 

@@ -12,17 +12,17 @@ internal static class GeneralizedBetaFirstKindSampler<T> where T : IFloatingPoin
 	{
 		ArgumentNullException.ThrowIfNull(random);
 
-		MathArgumentException.ThrowIfNotFinite(alpha);
-		MathArgumentException.ThrowIfNegativeOrZero(alpha);
+		MathGuard.ThrowIfNotFinite(alpha);
+		MathGuard.ThrowIfNegativeOrZero(alpha);
 
-		MathArgumentException.ThrowIfNotFinite(beta);
-		MathArgumentException.ThrowIfNegativeOrZero(beta);
+		MathGuard.ThrowIfNotFinite(beta);
+		MathGuard.ThrowIfNegativeOrZero(beta);
 
-		MathArgumentException.ThrowIfNotFinite(p);
-		MathArgumentException.ThrowIfNegativeOrZero(p);
+		MathGuard.ThrowIfNotFinite(p);
+		MathGuard.ThrowIfNegativeOrZero(p);
 
-		MathArgumentException.ThrowIfNotFinite(scale);
-		MathArgumentException.ThrowIfNegativeOrZero(scale);
+		MathGuard.ThrowIfNotFinite(scale);
+		MathGuard.ThrowIfNegativeOrZero(scale);
 
 		if (alpha * p == T.One && beta == T.One)
 			return scale * random.NextFloatingPoint<T>();

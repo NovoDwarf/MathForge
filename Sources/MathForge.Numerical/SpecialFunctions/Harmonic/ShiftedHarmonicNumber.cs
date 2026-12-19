@@ -17,12 +17,12 @@ public static class ShiftedHarmonicNumber<T> where T : IFloatingPointIeee754<T>
 	[Pure]
 	public static T LogCalculate(int n, T s, T q)
 	{
-		MathArgumentException.ThrowIfNegative(n);
+		MathGuard.ThrowIfNegative(n);
 
-		MathArgumentException.ThrowIfNotFinite(s);
-		MathArgumentException.ThrowIfNotFinite(q);
+		MathGuard.ThrowIfNotFinite(s);
+		MathGuard.ThrowIfNotFinite(q);
 
-		MathArgumentException.ThrowIfNegativeOrZero(q);
+		MathGuard.ThrowIfNegativeOrZero(q);
 
 		if (n == 0)
 			return T.NegativeInfinity;

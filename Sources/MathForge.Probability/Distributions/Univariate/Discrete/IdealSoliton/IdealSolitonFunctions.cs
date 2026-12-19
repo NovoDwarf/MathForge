@@ -13,8 +13,8 @@ public static class IdealSolitonFunctions<TReal>
 {
 	internal static void ValidateK(long k)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(k);
-		MathArgumentException.ThrowIfGreaterThan(k, long.CreateSaturating(Floats<TReal>.MaxSafeInteger));
+		MathGuard.ThrowIfNegativeOrZero(k);
+		MathGuard.ThrowIfGreaterThan(k, long.CreateSaturating(Floats<TReal>.MaxSafeInteger));
 	}
 
 	#region Probability Functions
@@ -92,7 +92,7 @@ public static class IdealSolitonFunctions<TReal>
 	public static long Quantile(TReal p, long k)
 	{
 		ValidateK(k);
-		MathArgumentException.ThrowIfNotProbability(p);
+		MathGuard.ThrowIfNotProbability(p);
 
 		if (p == TReal.Zero || k == 1)
 			return 1;
@@ -245,7 +245,7 @@ public static class IdealSolitonFunctions<TReal>
 	public static TReal RawMoment(int order, long k)
 	{
 		ValidateK(k);
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0 || k == 1)
 			return TReal.One;

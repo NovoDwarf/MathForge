@@ -11,7 +11,7 @@ public static class DoubleFactorialFunction
 
 	public static BigInteger Calculate(int n)
 	{
-		MathArgumentException.ThrowIfNotInRange(n, Interval.Closed(-1, int.MaxValue));
+		MathGuard.ThrowIfNotInRange(n, Interval.Closed(-1, int.MaxValue));
 
 		if (n <= 1)
 			return BigInteger.One;

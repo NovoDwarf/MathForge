@@ -31,8 +31,8 @@ public static class PoissonFunctions
 	[Pure]
 	public static T LogProbabilityMass<T>(T k, T lambda) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(lambda);
-		MathArgumentException.ThrowIfNegative(lambda);
+		MathGuard.ThrowIfNotFinite(lambda);
+		MathGuard.ThrowIfNegative(lambda);
 		
 		if (T.IsNaN(k))
 			return T.NaN;
@@ -72,8 +72,8 @@ public static class PoissonFunctions
 	[Pure]
 	public static T LogCumulativeDistribution<T>(T k, T lambda) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(lambda);
-		MathArgumentException.ThrowIfNegative(lambda);
+		MathGuard.ThrowIfNotFinite(lambda);
+		MathGuard.ThrowIfNegative(lambda);
 
 		if (T.IsNaN(k))
 			return T.NaN;
@@ -103,9 +103,9 @@ public static class PoissonFunctions
 		where TInteger : IBinaryInteger<TInteger>
 		where TReal : IFloatingPointIeee754<TReal>
 	{
-		MathArgumentException.ThrowIfNotFinite(lambda);
-		MathArgumentException.ThrowIfNegative(lambda);
-		MathArgumentException.ThrowIfNotProbability(p);
+		MathGuard.ThrowIfNotFinite(lambda);
+		MathGuard.ThrowIfNegative(lambda);
+		MathGuard.ThrowIfNotProbability(p);
 
 		if (TReal.IsZero(lambda) || TReal.IsZero(p))
 			return TInteger.Zero;
@@ -156,8 +156,8 @@ public static class PoissonFunctions
 	[Pure]
 	public static T LogSurvivalFunction<T>(T k, T lambda) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(lambda);
-		MathArgumentException.ThrowIfNegative(lambda);
+		MathGuard.ThrowIfNotFinite(lambda);
+		MathGuard.ThrowIfNegative(lambda);
 		
 		if (T.IsNaN(k))
 			return T.NaN;
@@ -184,8 +184,8 @@ public static class PoissonFunctions
 	[Pure]
 	public static UnivariateMoments<T> CalculateMoments<T>(T lambda) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(lambda);
-		MathArgumentException.ThrowIfNegative(lambda);
+		MathGuard.ThrowIfNotFinite(lambda);
+		MathGuard.ThrowIfNegative(lambda);
 
 		if (T.IsZero(lambda))
 			return UnivariateMoments<T>.Zero;
@@ -201,9 +201,9 @@ public static class PoissonFunctions
 	[Pure]
 	public static T RawMoment<T>(T lambda, int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(lambda);
-		MathArgumentException.ThrowIfNegative(lambda);
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNotFinite(lambda);
+		MathGuard.ThrowIfNegative(lambda);
+		MathGuard.ThrowIfNegative(order);
 
 		return order switch
 		{
@@ -219,9 +219,9 @@ public static class PoissonFunctions
 	[Pure]
 	public static T CentralMoment<T>(T lambda, int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(lambda);
-		MathArgumentException.ThrowIfNegative(lambda);
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNotFinite(lambda);
+		MathGuard.ThrowIfNegative(lambda);
+		MathGuard.ThrowIfNegative(order);
 
 		return order switch
 		{
@@ -237,9 +237,9 @@ public static class PoissonFunctions
 	[Pure]
 	public static T StandardizedMoment<T>(T lambda, int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(lambda);
-		MathArgumentException.ThrowIfNegative(lambda);
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNotFinite(lambda);
+		MathGuard.ThrowIfNegative(lambda);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0)
 			return T.One;
@@ -265,9 +265,9 @@ public static class PoissonFunctions
 	[Pure]
 	public static T FactorialMoment<T>(T lambda, int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(lambda);
-		MathArgumentException.ThrowIfNegative(lambda);
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNotFinite(lambda);
+		MathGuard.ThrowIfNegative(lambda);
+		MathGuard.ThrowIfNegative(order);
 
 		return IntegerPower.Calculate(lambda, order);
 	}
@@ -278,9 +278,9 @@ public static class PoissonFunctions
 	[Pure]
 	public static T LogFactorialMoment<T>(T lambda, int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(lambda);
-		MathArgumentException.ThrowIfNegative(lambda);
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNotFinite(lambda);
+		MathGuard.ThrowIfNegative(lambda);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0)
 			return T.Zero;
@@ -296,9 +296,9 @@ public static class PoissonFunctions
 	[Pure]
 	public static T Cumulant<T>(T lambda, int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(lambda);
-		MathArgumentException.ThrowIfNegative(lambda);
-		MathArgumentException.ThrowIfNegativeOrZero(order);
+		MathGuard.ThrowIfNotFinite(lambda);
+		MathGuard.ThrowIfNegative(lambda);
+		MathGuard.ThrowIfNegativeOrZero(order);
 
 		return lambda;
 	}
@@ -319,9 +319,9 @@ public static class PoissonFunctions
 	[Pure]
 	public static T LogProbabilityGeneratingFunction<T>(T lambda, T z) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(lambda);
-		MathArgumentException.ThrowIfNegative(lambda);
-		MathArgumentException.ThrowIfNotProbability(z);
+		MathGuard.ThrowIfNotFinite(lambda);
+		MathGuard.ThrowIfNegative(lambda);
+		MathGuard.ThrowIfNotProbability(z);
 
 		return lambda * (z - T.One);
 	}

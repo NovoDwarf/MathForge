@@ -53,7 +53,7 @@ public readonly struct DiscreteInterval<TInteger> : IEquatable<DiscreteInterval<
 
     public DiscreteInterval(TInteger start, TInteger end, BoundType startType = BoundType.Exclusive, BoundType endType = BoundType.Exclusive)
     {
-        MathArgumentException.ThrowIfGreaterThan(start, end);
+        MathGuard.ThrowIfGreaterThan(start, end);
 
         if (!Enum.IsDefined(startType))
             throw new ArgumentException(nameof(startType));
@@ -295,8 +295,8 @@ public readonly struct DiscreteInterval<TInteger> : IEquatable<DiscreteInterval<
     {
         get
         {
-            MathArgumentException.ThrowIfNegative(index);
-            MathArgumentException.ThrowIfGreaterThanOrEqual(index, Count);
+            MathGuard.ThrowIfNegative(index);
+            MathGuard.ThrowIfGreaterThanOrEqual(index, Count);
 
             return TInteger.CreateChecked(BigInteger.CreateChecked(_start) + index);
         }

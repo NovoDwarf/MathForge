@@ -39,7 +39,7 @@ public sealed class IdealSolitonDistribution<TInteger, TReal> :
 	/// <summary>Initializes the ideal soliton degree distribution.</summary>
 	public IdealSolitonDistribution(TInteger k)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(k);
+		MathGuard.ThrowIfNegativeOrZero(k);
 
 		_k = long.CreateChecked(k);
 

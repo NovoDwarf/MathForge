@@ -26,9 +26,9 @@ public static class CauchySampler
 	public static void Fill<T>(IRandom random, Span<T> destination, T location, T scale) where T : IFloatingPointIeee754<T>
 	{
 		ArgumentNullException.ThrowIfNull(random);
-		MathArgumentException.ThrowIfNotFinite(location);
-		MathArgumentException.ThrowIfNotFinite(scale);
-		MathArgumentException.ThrowIfNegativeOrZero(scale);
+		MathGuard.ThrowIfNotFinite(location);
+		MathGuard.ThrowIfNotFinite(scale);
+		MathGuard.ThrowIfNegativeOrZero(scale);
 
 		for (var i = 0; i < destination.Length; i++)
 		{

@@ -44,9 +44,9 @@ public sealed class UniformDistribution<T> :
 	/// <summary>Initializes a continuous uniform distribution on a bounded interval.</summary>
 	public UniformDistribution(T minimum, T maximum)
 	{
-		MathArgumentException.ThrowIfNotFinite(minimum);
-		MathArgumentException.ThrowIfNotFinite(maximum);
-		MathArgumentException.ThrowIfLessThanOrEqual(maximum, minimum);
+		MathGuard.ThrowIfNotFinite(minimum);
+		MathGuard.ThrowIfNotFinite(maximum);
+		MathGuard.ThrowIfLessThanOrEqual(maximum, minimum);
 
 		Minimum = minimum;
 		Maximum = maximum;

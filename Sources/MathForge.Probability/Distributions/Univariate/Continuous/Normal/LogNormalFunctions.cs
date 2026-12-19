@@ -26,9 +26,9 @@ public sealed partial class LogNormalFunctions<T> where T : IFloatingPointIeee75
 	/// <param name="scale">The standard deviation of the underlying normal distribution.</param>
 	public LogNormalFunctions(T location, T scale)
 	{
-		MathArgumentException.ThrowIfNotFinite(location);
-		MathArgumentException.ThrowIfNotFinite(scale);
-		MathArgumentException.ThrowIfNegativeOrZero(scale);
+		MathGuard.ThrowIfNotFinite(location);
+		MathGuard.ThrowIfNotFinite(scale);
+		MathGuard.ThrowIfNegativeOrZero(scale);
 
 		Location = location;
 		Scale = scale;

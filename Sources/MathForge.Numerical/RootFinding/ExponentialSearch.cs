@@ -19,8 +19,8 @@ public static class ExponentialSearch
 	{
 		ArgumentNullException.ThrowIfNull(predicate);
 
-		MathArgumentException.ThrowIfNotFinite(initialUpper);
-		MathArgumentException.ThrowIfNegativeOrZero(initialUpper);
+		MathGuard.ThrowIfNotFinite(initialUpper);
+		MathGuard.ThrowIfNegativeOrZero(initialUpper);
 
 		if (predicate(T.Zero))
 			return (T.Zero, T.Zero);

@@ -7,7 +7,7 @@ public static class IntegerPower
 {
 	public static T Calculate<T>(T value, int exponent) where T : INumber<T>
 	{
-		MathArgumentException.ThrowIfNegative(exponent);
+		MathGuard.ThrowIfNegative(exponent);
 
 		var result = T.One;
 

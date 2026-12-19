@@ -10,8 +10,8 @@ internal static class RiemannZetaDirichletEta
 	[Pure]
 	public static double Calculate(double s)
 	{
-		MathArgumentException.ThrowIfIsNaN(s);
-		MathArgumentException.ThrowIfNegative(s);
+		MathGuard.ThrowIfIsNaN(s);
+		MathGuard.ThrowIfNegative(s);
 
 		switch (s)
 		{

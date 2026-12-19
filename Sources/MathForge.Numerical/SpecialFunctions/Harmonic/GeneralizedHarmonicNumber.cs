@@ -15,8 +15,8 @@ public static class GeneralizedHarmonicNumber<T> where T : IFloatingPointIeee754
 	[Pure]
 	public static T Calculate(long n, T s)
 	{
-		MathArgumentException.ThrowIfNegative(n);
-		MathArgumentException.ThrowIfNotFinite(s);
+		MathGuard.ThrowIfNegative(n);
+		MathGuard.ThrowIfNotFinite(s);
 
 		if (n <= 1 || s == T.Zero)
 			return T.CreateChecked(n);
@@ -33,8 +33,8 @@ public static class GeneralizedHarmonicNumber<T> where T : IFloatingPointIeee754
 	[Pure]
 	public static T LogSumRange(long first, long last, T s)
 	{
-		MathArgumentException.ThrowIfLessThan(first, 1);
-		MathArgumentException.ThrowIfNotFinite(s);
+		MathGuard.ThrowIfLessThan(first, 1);
+		MathGuard.ThrowIfNotFinite(s);
 
 		if (last < first)
 			return T.NegativeInfinity;

@@ -15,8 +15,8 @@ public static class StudentTSampler<T> where T : IFloatingPointIeee754<T>
 	{
 		ArgumentNullException.ThrowIfNull(random);
 
-		MathArgumentException.ThrowIfNotFinite(degreesOfFreedom);
-		MathArgumentException.ThrowIfNegativeOrZero(degreesOfFreedom);
+		MathGuard.ThrowIfNotFinite(degreesOfFreedom);
+		MathGuard.ThrowIfNegativeOrZero(degreesOfFreedom);
 
 		var nu = degreesOfFreedom;
 		var z = StandardNormalSampler<T>.Sample(random);
@@ -34,10 +34,10 @@ public static class StudentTSampler<T> where T : IFloatingPointIeee754<T>
 	/// <summary>Draws a sample using the supplied random source.</summary>
 	public static T Sample(IRandom random, T degreesOfFreedom, T location, T scale)
 	{
-		MathArgumentException.ThrowIfNotFinite(location);
+		MathGuard.ThrowIfNotFinite(location);
 
-		MathArgumentException.ThrowIfNotFinite(scale);
-		MathArgumentException.ThrowIfNegativeOrZero(scale);
+		MathGuard.ThrowIfNotFinite(scale);
+		MathGuard.ThrowIfNegativeOrZero(scale);
 
 		var sample = Sample(random, degreesOfFreedom);
 

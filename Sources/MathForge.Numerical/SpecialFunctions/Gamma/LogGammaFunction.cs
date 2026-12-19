@@ -19,7 +19,7 @@ public static class LogGammaFunction
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		MathArgumentException.ThrowIfNegativeOrZero(x);
+		MathGuard.ThrowIfNegativeOrZero(x);
 
 		if (T.IsPositiveInfinity(x))
 			return T.PositiveInfinity;

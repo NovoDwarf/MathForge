@@ -145,7 +145,7 @@ public static class StandardWignerSemicircleFunctions<T>
 	[Pure]
 	public static T Quantile(T p)
 	{
-		MathArgumentException.ThrowIfNotProbability(p);
+		MathGuard.ThrowIfNotProbability(p);
 
 		if (p == T.Zero)
 			return -T.One;

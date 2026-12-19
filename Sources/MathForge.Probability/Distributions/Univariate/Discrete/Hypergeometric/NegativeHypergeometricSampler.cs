@@ -23,11 +23,11 @@ public static class NegativeHypergeometricSampler
 	public static long Sample(IRandom random, long successes, long failures, long requiredSuccesses)
 	{
 		ArgumentNullException.ThrowIfNull(random);
-		MathArgumentException.ThrowIfNegativeOrZero(successes);
-		MathArgumentException.ThrowIfNegative(failures);
+		MathGuard.ThrowIfNegativeOrZero(successes);
+		MathGuard.ThrowIfNegative(failures);
 
-		MathArgumentException.ThrowIfNegativeOrZero(requiredSuccesses);
-		MathArgumentException.ThrowIfGreaterThan(requiredSuccesses, successes);
+		MathGuard.ThrowIfNegativeOrZero(requiredSuccesses);
+		MathGuard.ThrowIfGreaterThan(requiredSuccesses, successes);
 
 		_ = checked(successes + failures);
 

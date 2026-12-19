@@ -11,10 +11,10 @@ public static class GeometricCumulants
 	[Pure]
 	public static T Calculate<T>(T probability, int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotProbability(probability);
-		MathArgumentException.ThrowIfNegativeOrZero(probability);
+		MathGuard.ThrowIfNotProbability(probability);
+		MathGuard.ThrowIfNegativeOrZero(probability);
 
-		MathArgumentException.ThrowIfNegativeOrZero(order);
+		MathGuard.ThrowIfNegativeOrZero(order);
 
 		if (order == 1)
 			return T.One / probability;

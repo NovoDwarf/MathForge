@@ -18,11 +18,11 @@ public sealed partial class BetaFunctions<T> where T : IFloatingPointIeee754<T>
 	/// <summary>Initializes the beta functions.</summary>
 	public BetaFunctions(T alpha, T beta)
 	{
-		MathArgumentException.ThrowIfNotFinite(alpha);
-		MathArgumentException.ThrowIfNegativeOrZero(alpha);
+		MathGuard.ThrowIfNotFinite(alpha);
+		MathGuard.ThrowIfNegativeOrZero(alpha);
 
-		MathArgumentException.ThrowIfNotFinite(beta);
-		MathArgumentException.ThrowIfNegativeOrZero(beta);
+		MathGuard.ThrowIfNotFinite(beta);
+		MathGuard.ThrowIfNegativeOrZero(beta);
 
 		Alpha = alpha;
 		Beta = beta;

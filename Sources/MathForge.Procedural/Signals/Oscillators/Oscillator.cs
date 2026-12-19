@@ -21,8 +21,8 @@ public abstract class Oscillator<T> : IOscillator<T> where T : IFloatingPointIee
 	{
 		options ??= new OscillatorOptions<T>();
 
-		MathArgumentException.ThrowIfNotFinite(options.Frequency);
-		MathArgumentException.ThrowIfLessThan(options.Amplitude, T.Zero);
+		MathGuard.ThrowIfNotFinite(options.Frequency);
+		MathGuard.ThrowIfLessThan(options.Amplitude, T.Zero);
 		
 		Frequency = options.Frequency;
 		Amplitude = options.Amplitude;

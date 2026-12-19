@@ -7,7 +7,7 @@ public static class IntegerProbability
 {
 	public static BigInteger CeilingProduct<T>(BigInteger size, T probability) where T : IFloatingPointIeee754<T>
 	{
-        MathArgumentException.ThrowIfLessThan(size, BigInteger.Zero);
+        MathGuard.ThrowIfLessThan(size, BigInteger.Zero);
 
         if (!T.IsFinite(probability) || probability < T.Zero || probability > T.One)
 	        throw new ArgumentOutOfRangeException(nameof(probability));

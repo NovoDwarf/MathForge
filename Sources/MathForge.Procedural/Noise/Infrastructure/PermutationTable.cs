@@ -18,7 +18,7 @@ public sealed class PermutationTable
 	public PermutationTable(IRandom generator, int size = 256)
 	{
 		ArgumentNullException.ThrowIfNull(generator);
-		MathArgumentException.ThrowIfNotPowerOfTwo(size);
+		MathGuard.ThrowIfNotPowerOfTwo(size);
 
 		Size = size;
 

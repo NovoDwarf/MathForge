@@ -19,10 +19,10 @@ public sealed class DdaCircleRasterizer<TInput, TCoordinate, TCoverage> : ICircl
 	/// <inheritdoc />
 	public IEnumerable<RasterPixel<TCoordinate, TCoverage>> Rasterize(Point2<TInput> center, TInput radius)
 	{
-		MathArgumentException.ThrowIfNotFinite(center.X);
-		MathArgumentException.ThrowIfNotFinite(center.Y);
-		MathArgumentException.ThrowIfNotFinite(radius);
-		MathArgumentException.ThrowIfNegative(radius);
+		MathGuard.ThrowIfNotFinite(center.X);
+		MathGuard.ThrowIfNotFinite(center.Y);
+		MathGuard.ThrowIfNotFinite(radius);
+		MathGuard.ThrowIfNegative(radius);
 
 		if (TInput.IsZero(radius))
 		{

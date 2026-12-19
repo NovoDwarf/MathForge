@@ -8,7 +8,7 @@ public sealed class DiscreteIntervalModalSet<T> : IModalSet<T>, IEnumerable<T> w
 {
 	public DiscreteIntervalModalSet(T minimum, T maximum)
 	{
-        MathArgumentException.ThrowIfLessThan(maximum, minimum);
+        MathGuard.ThrowIfLessThan(maximum, minimum);
 
         Minimum = minimum;
 		Maximum = maximum;

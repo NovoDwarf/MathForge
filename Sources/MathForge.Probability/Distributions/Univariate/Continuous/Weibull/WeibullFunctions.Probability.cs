@@ -82,7 +82,7 @@ public sealed partial class WeibullFunctions<T>
 	[Pure]
 	public T Quantile(T p)
 	{
-		MathArgumentException.ThrowIfNotProbability(p);
+		MathGuard.ThrowIfNotProbability(p);
 
 		if (T.IsZero(p))
 			return Minimum;

@@ -18,8 +18,8 @@ public static class YuleSimonFunctions<TReal> where TReal : IFloatingPointIeee75
 	[Pure]
 	public static TReal LogProbabilityMass(TReal k, TReal rho)
 	{
-		MathArgumentException.ThrowIfNotFinite(rho);
-		MathArgumentException.ThrowIfNegativeOrZero(rho);
+		MathGuard.ThrowIfNotFinite(rho);
+		MathGuard.ThrowIfNegativeOrZero(rho);
 
 		if (TReal.IsNaN(k))
 			return TReal.NaN;
@@ -48,8 +48,8 @@ public static class YuleSimonFunctions<TReal> where TReal : IFloatingPointIeee75
 	[Pure]
 	public static TReal LogSurvival(TReal k, TReal rho)
 	{
-		MathArgumentException.ThrowIfNotFinite(rho);
-		MathArgumentException.ThrowIfNegativeOrZero(rho);
+		MathGuard.ThrowIfNotFinite(rho);
+		MathGuard.ThrowIfNegativeOrZero(rho);
 
 		if (TReal.IsNaN(k))
 			return TReal.NaN;

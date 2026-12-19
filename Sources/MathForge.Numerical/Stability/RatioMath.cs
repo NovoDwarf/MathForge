@@ -31,11 +31,11 @@ public static class RatioMath
 	[Pure]
 	public static T LogFractionOfSum<T>(T a, T b) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(a);
-		MathArgumentException.ThrowIfNotFinite(b);
+		MathGuard.ThrowIfNotFinite(a);
+		MathGuard.ThrowIfNotFinite(b);
 
-		MathArgumentException.ThrowIfNegative(a);
-		MathArgumentException.ThrowIfNegative(b);
+		MathGuard.ThrowIfNegative(a);
+		MathGuard.ThrowIfNegative(b);
 
 		if (a == T.Zero)
 			return b == T.Zero ? T.NaN : T.NegativeInfinity;

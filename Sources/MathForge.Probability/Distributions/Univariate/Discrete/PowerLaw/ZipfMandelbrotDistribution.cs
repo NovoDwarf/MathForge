@@ -37,13 +37,13 @@ public sealed class ZipfMandelbrotDistribution<TInteger, TReal> : DiscreteDistri
 	/// <summary>Initializes a finite power law on shifted positive ranks.</summary>
 	public ZipfMandelbrotDistribution(TInteger n, TReal s, TReal q)
 	{
-		MathArgumentException.ThrowIfLessThanOrEqual(n, TInteger.Zero);
+		MathGuard.ThrowIfLessThanOrEqual(n, TInteger.Zero);
 
-		MathArgumentException.ThrowIfNotFinite(s);
-		MathArgumentException.ThrowIfNegativeOrZero(s);
+		MathGuard.ThrowIfNotFinite(s);
+		MathGuard.ThrowIfNegativeOrZero(s);
 
-		MathArgumentException.ThrowIfNotFinite(q);
-		MathArgumentException.ThrowIfLessThanOrEqual(q, -TReal.One);
+		MathGuard.ThrowIfNotFinite(q);
+		MathGuard.ThrowIfLessThanOrEqual(q, -TReal.One);
 
 		N = n;
 		S = s;

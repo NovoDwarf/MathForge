@@ -16,10 +16,10 @@ public readonly record struct Size2<T> where T : INumber<T>
 {
 	public Size2(T width, T height)
 	{
-		MathArgumentException.ThrowIfNegative(width);
-		MathArgumentException.ThrowIfNegative(height);
-		MathArgumentException.ThrowIfNotFinite(width);
-		MathArgumentException.ThrowIfNotFinite(height);
+		MathGuard.ThrowIfNegative(width);
+		MathGuard.ThrowIfNegative(height);
+		MathGuard.ThrowIfNotFinite(width);
+		MathGuard.ThrowIfNotFinite(height);
 
 		Width = width;
 		Height = height;

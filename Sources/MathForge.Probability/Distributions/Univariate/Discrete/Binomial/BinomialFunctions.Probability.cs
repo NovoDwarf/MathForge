@@ -26,8 +26,8 @@ public static partial class BinomialFunctions
 	[Pure]
 	public static T LogProbabilityMass<T>(int n, int k, T p) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(n);
-		MathArgumentException.ThrowIfNotProbability(p);
+		MathGuard.ThrowIfNegative(n);
+		MathGuard.ThrowIfNotProbability(p);
 		
 		if (k < 0 || k > n)
 			return T.NegativeInfinity;
@@ -81,8 +81,8 @@ public static partial class BinomialFunctions
 	[Pure]
 	public static T LogCumulativeDistribution<T>(int n, int k, T p) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(n);
-		MathArgumentException.ThrowIfNotProbability(p);
+		MathGuard.ThrowIfNegative(n);
+		MathGuard.ThrowIfNotProbability(p);
 
 		if (k < 0)
 			return T.NegativeInfinity;
@@ -108,9 +108,9 @@ public static partial class BinomialFunctions
 	[Pure]
 	public static int Quantile<T>(int n, T p, T probability) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(n);
-		MathArgumentException.ThrowIfNotProbability(p);
-		MathArgumentException.ThrowIfNotProbability(probability);
+		MathGuard.ThrowIfNegative(n);
+		MathGuard.ThrowIfNotProbability(p);
+		MathGuard.ThrowIfNotProbability(probability);
 
 		if (n == 0 || T.IsZero(p))
 			return 0;
@@ -151,8 +151,8 @@ public static partial class BinomialFunctions
 	[Pure]
 	public static T LogSurvivalFunction<T>(int n, int k, T p) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(n);
-		MathArgumentException.ThrowIfNotProbability(p);
+		MathGuard.ThrowIfNegative(n);
+		MathGuard.ThrowIfNotProbability(p);
 
 		if (k < 0)
 			return T.Zero;

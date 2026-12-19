@@ -54,7 +54,7 @@ public sealed partial class PoissonBinomialDistribution<TInteger, TReal> :
 		var values = probabilities.ToArray();
 
 		foreach (var probability in values)
-			MathArgumentException.ThrowIfNotProbability(probability, nameof(probabilities));
+			MathGuard.ThrowIfNotProbability(probability, nameof(probabilities));
 
 		// Canonical representation:
 		// the order of independent trials is irrelevant.
@@ -163,7 +163,7 @@ public sealed partial class PoissonBinomialDistribution<TInteger, TReal> :
 	[Pure]
 	public TReal Cumulant(int order)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(order);
+		MathGuard.ThrowIfNegativeOrZero(order);
 
 		return order switch
 		{

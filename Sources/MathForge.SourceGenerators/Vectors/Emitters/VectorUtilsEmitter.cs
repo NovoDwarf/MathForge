@@ -11,23 +11,14 @@ internal sealed class VectorUtilityEmitter
     {
         var members = new[]
         {
-            EmitEquals(model),
             EmitDeconstruct(model),
             EmitNearlyEquals(model),
-            EmitGetHashCode(model),
             EmitToString(model)
         };
 
         return string.Join("\n\n", members);
     }
 
-    private static string EmitEquals(VectorModel model)
-    {
-        var typeName = GeneratorUtils.GetTypeName(model.Symbol);
-        var conditions = string.Join(" && ", model.Coordinates.Select(coordinate => $"{coordinate.Name} == other.{coordinate.Name}"));
-
-        return $"public bool Equals({typeName} other) => {conditions};";
-    }
 
     private static string EmitDeconstruct(VectorModel model)
     {
@@ -55,7 +46,7 @@ internal sealed class VectorUtilityEmitter
         var conditions = string.Join(" && ", model.Coordinates.Select(coordinate =>
             kind is NumericTypeKind.Byte or NumericTypeKind.Int32 or NumericTypeKind.Int64
                 ? $"global::System.Math.Abs((decimal){coordinate.Name} - other.{coordinate.Name}) <= epsilon"
-                : $"global::MathForge.Utilities.NumericUtils<{scalarType}>.Approximately({coordinate.Name}, other.{coordinate.Name}, epsilon)"));
+                : $"global::MathForge.Numerics.NumericUtils.Approximately<{scalarType}>({coordinate.Name}, other.{coordinate.Name}, epsilon)"));
 
         return $$"""
             public bool NearlyEquals({{typeName}} other, {{scalarType}} epsilon = default)
@@ -68,13 +59,6 @@ internal sealed class VectorUtilityEmitter
                 return {{conditions}};
             }
             """;
-    }
-
-    private static string EmitGetHashCode(VectorModel model)
-    {
-        var arguments = string.Join(", ", model.Coordinates.Select(coordinate => coordinate.Name));
-
-        return $"public override int GetHashCode() => global::System.HashCode.Combine({arguments});";
     }
 
     private static string EmitToString(VectorModel model)

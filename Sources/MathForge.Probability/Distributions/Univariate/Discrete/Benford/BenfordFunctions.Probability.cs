@@ -14,7 +14,7 @@ public static partial class BenfordFunctions<TReal>
 	[Pure]
 	public static TReal ProbabilityMass(int digit, int radix)
 	{
-		MathArgumentException.ThrowIfLessThan(radix, 2);
+		MathGuard.ThrowIfLessThan(radix, 2);
 
 		if (digit < 1 || digit >= radix)
 			return TReal.Zero;
@@ -26,7 +26,7 @@ public static partial class BenfordFunctions<TReal>
 	[Pure]
 	public static TReal LogProbabilityMass(int digit, int radix)
 	{
-		MathArgumentException.ThrowIfLessThan(radix, 2);
+		MathGuard.ThrowIfLessThan(radix, 2);
 
 		if (digit < 1 || digit >= radix)
 			return TReal.NegativeInfinity;
@@ -38,7 +38,7 @@ public static partial class BenfordFunctions<TReal>
 	[Pure]
 	public static TReal CumulativeDistribution(int digit, int radix)
 	{
-		MathArgumentException.ThrowIfLessThan(radix, 2);
+		MathGuard.ThrowIfLessThan(radix, 2);
 
 		if (digit < 1)
 			return TReal.Zero;
@@ -53,7 +53,7 @@ public static partial class BenfordFunctions<TReal>
 	[Pure]
 	public static TReal LogCumulativeDistribution(int digit, int radix)
 	{
-		MathArgumentException.ThrowIfLessThan(radix, 2);
+		MathGuard.ThrowIfLessThan(radix, 2);
 
 		if (digit < 1)
 			return TReal.NegativeInfinity;
@@ -79,10 +79,10 @@ public static partial class BenfordFunctions<TReal>
 	[Pure]
 	public static int Quantile(TReal p, int radix)
 	{
-		MathArgumentException.ThrowIfLessThan(radix, 2);
+		MathGuard.ThrowIfLessThan(radix, 2);
 
-		MathArgumentException.ThrowIfNotFinite(p);
-		MathArgumentException.ThrowIfNotInRange(p, Interval.Normalized<TReal>());
+		MathGuard.ThrowIfNotFinite(p);
+		MathGuard.ThrowIfNotInRange(p, Interval.Normalized<TReal>());
 
 		if (p == TReal.Zero || radix == 2)
 			return 1;
@@ -112,7 +112,7 @@ public static partial class BenfordFunctions<TReal>
 	[Pure]
 	public static TReal SurvivalFunction(int digit, int radix)
 	{
-		MathArgumentException.ThrowIfLessThan(radix, 2);
+		MathGuard.ThrowIfLessThan(radix, 2);
 
 		if (digit < 1)
 			return TReal.One;
@@ -127,7 +127,7 @@ public static partial class BenfordFunctions<TReal>
 	[Pure]
 	public static TReal LogSurvivalFunction(int digit, int radix)
 	{
-		MathArgumentException.ThrowIfLessThan(radix, 2);
+		MathGuard.ThrowIfLessThan(radix, 2);
 
 		if (digit < 1)
 			return TReal.Zero;
@@ -150,7 +150,7 @@ public static partial class BenfordFunctions<TReal>
 	[Pure]
 	public static TReal HazardFunction(int digit, int radix)
 	{
-		MathArgumentException.ThrowIfLessThan(radix, 2);
+		MathGuard.ThrowIfLessThan(radix, 2);
 
 		if (digit < 1)
 			return TReal.Zero;
@@ -171,7 +171,7 @@ public static partial class BenfordFunctions<TReal>
 	[Pure]
 	public static TReal LogHazardFunction(int digit, int radix)
 	{
-		MathArgumentException.ThrowIfLessThan(radix, 2);
+		MathGuard.ThrowIfLessThan(radix, 2);
 
 		if (digit < 1)
 			return TReal.NegativeInfinity;

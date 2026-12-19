@@ -39,8 +39,8 @@ public sealed class PoissonDistribution<TInteger, TReal> : DiscreteDistribution<
 	/// <summary>Initializes a Poisson count with the specified expected value.</summary>
 	public PoissonDistribution(TReal lambda)
 	{
-		MathArgumentException.ThrowIfNotFinite(lambda);
-		MathArgumentException.ThrowIfNegative(lambda);
+		MathGuard.ThrowIfNotFinite(lambda);
+		MathGuard.ThrowIfNegative(lambda);
 
 		Lambda = lambda;
 

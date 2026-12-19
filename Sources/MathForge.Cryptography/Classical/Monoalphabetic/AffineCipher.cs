@@ -15,7 +15,7 @@ public sealed class AffineCipher : Cipher
 
 	public AffineCipher(int a, int b)
 	{
-		MathArgumentException.ThrowIfZero(a & 1, nameof(a), "Multiplier must be odd.");
+		MathGuard.ThrowIfZero(a & 1, nameof(a), "Multiplier must be odd.");
 
 		_a = (byte)(a & Bits.Mask8);
 		_b = (byte)(b & Bits.Mask8);

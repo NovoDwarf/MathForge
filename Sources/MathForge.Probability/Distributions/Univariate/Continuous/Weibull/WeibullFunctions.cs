@@ -23,11 +23,11 @@ public sealed partial class WeibullFunctions<T> where T : IFloatingPointIeee754<
 	/// </summary>
 	public WeibullFunctions(T shape, T scale)
 	{
-		MathArgumentException.ThrowIfNotFinite(shape);
-		MathArgumentException.ThrowIfNegativeOrZero(shape);
+		MathGuard.ThrowIfNotFinite(shape);
+		MathGuard.ThrowIfNegativeOrZero(shape);
 
-		MathArgumentException.ThrowIfNotFinite(scale);
-		MathArgumentException.ThrowIfNegativeOrZero(scale);
+		MathGuard.ThrowIfNotFinite(scale);
+		MathGuard.ThrowIfNegativeOrZero(scale);
 
 		Shape = shape;
 		Scale = scale;

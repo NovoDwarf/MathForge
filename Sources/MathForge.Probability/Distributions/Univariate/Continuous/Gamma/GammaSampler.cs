@@ -19,8 +19,8 @@ public static class GammaSampler<T> where T : IFloatingPointIeee754<T>
 	/// <summary>Draws a sample using the supplied random source.</summary>
 	public static T Sample(IRandom random, T shape, T scale)
 	{
-		MathArgumentException.ThrowIfNotFinite(scale);
-		MathArgumentException.ThrowIfNegativeOrZero(scale);
+		MathGuard.ThrowIfNotFinite(scale);
+		MathGuard.ThrowIfNegativeOrZero(scale);
 
 		return T.Exp(SampleLog(random, shape) + T.Log(scale));
 	}
@@ -29,8 +29,8 @@ public static class GammaSampler<T> where T : IFloatingPointIeee754<T>
 	public static T SampleLog(IRandom random, T shape)
 	{
 		ArgumentNullException.ThrowIfNull(random);
-		MathArgumentException.ThrowIfNotFinite(shape);
-		MathArgumentException.ThrowIfNegativeOrZero(shape);
+		MathGuard.ThrowIfNotFinite(shape);
+		MathGuard.ThrowIfNegativeOrZero(shape);
 
 		return SampleLogCore(random, shape);
 	}

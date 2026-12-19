@@ -55,7 +55,7 @@ public sealed partial class ZipfMandelbrotFunctions<TReal>
 	[Pure]
 	public int Quantile(TReal p)
 	{
-		MathArgumentException.ThrowIfNotProbability(p);
+		MathGuard.ThrowIfNotProbability(p);
 
 		if (p == TReal.Zero || N == 1)
 			return 1;

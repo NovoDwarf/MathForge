@@ -10,7 +10,7 @@ public static class LagrangeInterpolation
 	[Pure]
 	public static T Interpolate<T>(ReadOnlySpan<Point2<T>> points, T x) where T : INumber<T>
 	{
-		MathArgumentException.ThrowIfZero(points.Length);
+		MathGuard.ThrowIfZero(points.Length);
 		
 		var result = T.Zero;
 

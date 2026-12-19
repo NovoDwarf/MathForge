@@ -115,7 +115,7 @@ public sealed partial class GeneralizedBetaFirstKindFunctions<T> where T : IFloa
 	[Pure]
 	public T Quantile(T p)
 	{
-		MathArgumentException.ThrowIfNotProbability(p);
+		MathGuard.ThrowIfNotProbability(p);
 
 		if (p == T.Zero)
 			return Minimum;

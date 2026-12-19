@@ -12,7 +12,7 @@ public static class Pleccative
 		where T : INumber<T> => new(value, PleccativeSign.Negative);
 	
 	public static Pleccative<T> Plecative<T>(T value) 
-		where T : INumber<T> => new(value, PleccativeSign.Positive);
+		where T : INumber<T> => new(value, PleccativeSign.Pleccative);
 	
 	public static Pleccative<T> New<T>(T value, PleccativeSign sign) 
 		where T : INumber<T> => new(value, sign);

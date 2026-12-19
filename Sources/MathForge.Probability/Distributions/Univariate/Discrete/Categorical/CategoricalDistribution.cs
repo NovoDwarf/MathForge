@@ -232,7 +232,7 @@ public sealed class CategoricalDistribution<TInteger, TReal> : DiscreteDistribut
 	[Pure]
 	public TReal ProbabilityGeneratingFunction(TReal z)
 	{
-		MathArgumentException.ThrowIfNotProbability(z);
+		MathGuard.ThrowIfNotProbability(z);
 		return CategoricalFunctions.ProbabilityGeneratingFunction(_table.Probabilities, z);
 	}
 

@@ -40,7 +40,7 @@ public sealed class HypoexponentialDistribution<T> : ContinuousDistribution<T>,
 	public HypoexponentialDistribution(IReadOnlyList<T> rates)
 	{
 		ArgumentNullException.ThrowIfNull(rates);
-		MathArgumentException.ThrowIfZero(rates.Count);
+		MathGuard.ThrowIfZero(rates.Count);
 
 		_functions = new HypoexponentialFunctions<T>(rates);
 

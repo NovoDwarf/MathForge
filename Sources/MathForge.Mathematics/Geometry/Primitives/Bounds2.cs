@@ -18,13 +18,13 @@ public readonly record struct Bounds2<T> where T : INumber<T>
 {
 	public Bounds2(Point2<T> min, Point2<T> max)
 	{
-		MathArgumentException.ThrowIfNotFinite(min.X);
-		MathArgumentException.ThrowIfNotFinite(min.Y);
-		MathArgumentException.ThrowIfNotFinite(max.X);
-		MathArgumentException.ThrowIfNotFinite(max.Y);
+		MathGuard.ThrowIfNotFinite(min.X);
+		MathGuard.ThrowIfNotFinite(min.Y);
+		MathGuard.ThrowIfNotFinite(max.X);
+		MathGuard.ThrowIfNotFinite(max.Y);
 		
-		MathArgumentException.ThrowIfGreaterThan(min.X, max.X);
-		MathArgumentException.ThrowIfGreaterThan(min.Y, max.Y);
+		MathGuard.ThrowIfGreaterThan(min.X, max.X);
+		MathGuard.ThrowIfGreaterThan(min.Y, max.Y);
 		
 		Min = min;
 		Max = max;

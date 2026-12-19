@@ -12,10 +12,10 @@ internal static class LogNormalSampler<T> where T : IFloatingPointIeee754<T>
 	{
 		ArgumentNullException.ThrowIfNull(random);
 
-		MathArgumentException.ThrowIfNotFinite(location);
+		MathGuard.ThrowIfNotFinite(location);
 
-		MathArgumentException.ThrowIfNotFinite(scale);
-		MathArgumentException.ThrowIfNegativeOrZero(scale);
+		MathGuard.ThrowIfNotFinite(scale);
+		MathGuard.ThrowIfNegativeOrZero(scale);
 
 		var z = StandardNormalSampler<T>.Sample(random);
 		var result = LogNormalFunctions<T>.TransformNormal(location, scale, z);

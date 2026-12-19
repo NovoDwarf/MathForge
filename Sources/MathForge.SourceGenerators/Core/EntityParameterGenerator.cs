@@ -89,10 +89,8 @@ public sealed class EntityParameterGenerator : IIncrementalGenerator
         };
     }
 
-    private static bool HasAttribute(ISymbol symbol)
-    {
-        return symbol.GetAttributes().Any(static attribute => attribute.AttributeClass?.ToDisplayString() == AttributeMetadataName);
-    }
+    private static bool HasAttribute(ISymbol symbol) 
+        => symbol.GetAttributes().Any(static attribute => string.Equals(attribute.AttributeClass?.ToDisplayString(), AttributeMetadataName, StringComparison.Ordinal));
 
     private static bool IsPartial(INamedTypeSymbol type)
     {

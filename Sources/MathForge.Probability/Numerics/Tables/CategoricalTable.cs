@@ -159,7 +159,7 @@ public sealed class CategoricalTable<T> where T : IFloatingPointIeee754<T>
 	[Pure]
 	public int Quantile(T p)
 	{
-		MathArgumentException.ThrowIfNotProbability(p);
+		MathGuard.ThrowIfNotProbability(p);
 
 		if (p == T.Zero || Minimum == Maximum)
 			return Minimum;

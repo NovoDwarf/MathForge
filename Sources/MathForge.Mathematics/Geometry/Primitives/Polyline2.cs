@@ -17,8 +17,8 @@ public sealed class Polyline2<T> : IReadOnlyList<Point2<T>>
 
 		foreach (var point in _points)
 		{
-			MathArgumentException.ThrowIfNotFinite(point.X);
-			MathArgumentException.ThrowIfNotFinite(point.Y);
+			MathGuard.ThrowIfNotFinite(point.X);
+			MathGuard.ThrowIfNotFinite(point.Y);
 		}
 	}
 	
@@ -53,8 +53,8 @@ public sealed class Polyline2<T> : IReadOnlyList<Point2<T>>
 	
 	public Segment2<T> GetSegment(int index)
 	{
-		MathArgumentException.ThrowIfNegative(index);
-		MathArgumentException.ThrowIfGreaterThanOrEqual(index, SegmentCount);
+		MathGuard.ThrowIfNegative(index);
+		MathGuard.ThrowIfGreaterThanOrEqual(index, SegmentCount);
 
 		return new Segment2<T>(_points[index], _points[index + 1]);
 	}
@@ -142,8 +142,8 @@ public sealed class Polyline2<T> : IReadOnlyList<Point2<T>>
 		{
 			var point = _points[i].OffsetChecked(dx, dy);
 
-			MathArgumentException.ThrowIfNotFinite(point.X);
-			MathArgumentException.ThrowIfNotFinite(point.Y);
+			MathGuard.ThrowIfNotFinite(point.X);
+			MathGuard.ThrowIfNotFinite(point.Y);
 
 			points[i] = point;
 		}
@@ -159,8 +159,8 @@ public sealed class Polyline2<T> : IReadOnlyList<Point2<T>>
 		{
 			var point = _points[i].ConvertChecked<TResult>();
 
-			MathArgumentException.ThrowIfNotFinite(point.X);
-			MathArgumentException.ThrowIfNotFinite(point.Y);
+			MathGuard.ThrowIfNotFinite(point.X);
+			MathGuard.ThrowIfNotFinite(point.Y);
 
 			points[i] = point;
 		}

@@ -38,10 +38,10 @@ public sealed class LogNormalDistribution<T> : ContinuousDistribution<T>,
 	/// <summary>Initializes a positive variable whose natural logarithm is normally distributed.</summary>
 	public LogNormalDistribution(T location, T scale)
 	{
-		MathArgumentException.ThrowIfNotFinite(location);
+		MathGuard.ThrowIfNotFinite(location);
 
-		MathArgumentException.ThrowIfNotFinite(scale);
-		MathArgumentException.ThrowIfNegativeOrZero(scale);
+		MathGuard.ThrowIfNotFinite(scale);
+		MathGuard.ThrowIfNegativeOrZero(scale);
 
 		Location = location;
 		Scale = scale;

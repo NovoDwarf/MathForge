@@ -45,6 +45,40 @@ public sealed class VectorGenerator : IIncrementalGenerator
         if (models.Count == 0)
             return;
 
+        if (compilation.Assembly.GetTypeByMetadataName("MathForge.LinearAlgebra.Vectors.Internal.VectorNorm") is null)
+        {
+            using var stream = typeof(VectorGenerator).Assembly.GetManifestResourceStream("MathForge.VectorNorm.cs") ?? throw new InvalidOperationException("Vector norm source is missing.");
+            using var reader = new StreamReader(stream);
+           
+            context.AddSource("MathForge.VectorNorm.g.cs", reader.ReadToEnd());
+        }
+
+        if (models.Exists(model => NumericTypeRules.GetKind(model.ScalarType) == NumericTypeKind.Int64 && model.Dimension > 1))
+        {
+            if (compilation.Assembly.GetTypeByMetadataName("MathForge.LinearAlgebra.Vectors.Internal.VectorDot") is null)
+            {
+                using var stream = typeof(VectorGenerator).Assembly.GetManifestResourceStream("MathForge.VectorDot.cs") ?? throw new InvalidOperationException("Vector dot source is missing.");
+                using var reader = new StreamReader(stream);
+           
+                context.AddSource("MathForge.VectorDot.g.cs", reader.ReadToEnd());
+            }
+        }
+
+        if (compilation.Assembly.GetTypeByMetadataName("MathForge.LinearAlgebra.Vectors.Internal.VectorNormalization") is null)
+        {
+            using var stream = typeof(VectorGenerator).Assembly.GetManifestResourceStream("MathForge.VectorNormalization.cs") ?? throw new InvalidOperationException("Vector normalization source is missing.");
+            using var reader = new StreamReader(stream);
+            context.AddSource("MathForge.VectorNormalization.g.cs", reader.ReadToEnd());
+        }
+
+        if (models.Exists(model => NumericTypeRules.GetKind(model.ScalarType) is NumericTypeKind.Float32 or NumericTypeKind.Float64)
+            && compilation.Assembly.GetTypeByMetadataName("MathForge.LinearAlgebra.Vectors.Internal.VectorInterpolation") is null)
+        {
+            using var stream = typeof(VectorGenerator).Assembly.GetManifestResourceStream("MathForge.VectorInterpolation.cs") ?? throw new InvalidOperationException("Vector interpolation source is missing.");
+            using var reader = new StreamReader(stream);
+            context.AddSource("MathForge.VectorInterpolation.g.cs", reader.ReadToEnd());
+        }
+
         var registry = new VectorTypeRegistry(models);
 
         var mathEmitter = new VectorMathEmitter();
@@ -57,6 +91,10 @@ public sealed class VectorGenerator : IIncrementalGenerator
 
         foreach (var model in models)
         {
+            var resultKind = NumericTypeRules.GetNormalizeKind(model);
+            if (!registry.TryGet(model.Dimension, resultKind, out _))
+                context.ReportDiagnostic(Diagnostic.Create(VectorDiagnostics.MissingNormalizeResult, model.Symbol.Locations.FirstOrDefault(), model.Symbol.Name, model.Dimension, NumericTypeRules.GetTypeName(resultKind)));
+
             var math = mathEmitter.Emit(model, registry);
             var constants = constantsEmitter.Emit(model);
             var operators = operatorEmitter.Emit(model, models, scalarTypes);
@@ -95,11 +133,11 @@ public sealed class VectorGenerator : IIncrementalGenerator
             if (!seenSymbols.Add(symbolKey))
                 continue;
 
-            var attribute = symbol.GetAttributes().FirstOrDefault(static attribute => attribute.AttributeClass?.ToDisplayString() == AttributeName);
+            var attribute = symbol.GetAttributes().FirstOrDefault(static attribute => string.Equals(attribute.AttributeClass?.ToDisplayString(), AttributeName, StringComparison.Ordinal));
 
             if (attribute is null)
             {
-                var hasVectorAttribute = symbol.GetAttributes().Any(static attribute => attribute.AttributeClass?.Name == "VectorAttribute");
+                var hasVectorAttribute = symbol.GetAttributes().Any(static attribute => string.Equals(attribute.AttributeClass?.Name, "VectorAttribute", StringComparison.Ordinal));
 
                 if (hasVectorAttribute)
                     context.ReportDiagnostic(Diagnostic.Create(VectorDiagnostics.InvalidAttribute, symbol.Locations.FirstOrDefault(), symbol.Name));

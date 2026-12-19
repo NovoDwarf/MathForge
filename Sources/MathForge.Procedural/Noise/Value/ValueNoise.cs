@@ -27,7 +27,7 @@ public sealed partial class ValueNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T
 	{
 		coordinate = NoiseTransform<T>.Coordinate(coordinate, _options.Scale, offset);
 
-		MathArgumentException.ThrowIfNotFinite(coordinate);
+		MathGuard.ThrowIfNotFinite(coordinate);
 
 		var floor = T.Floor(coordinate);
 

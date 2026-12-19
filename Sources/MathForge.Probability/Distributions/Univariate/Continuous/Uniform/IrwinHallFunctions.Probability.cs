@@ -153,8 +153,8 @@ public sealed partial class IrwinHallFunctions<T>
 	[Pure]
 	public T Quantile(T p)
 	{
-		MathArgumentException.ThrowIfNotFinite(p);
-		MathArgumentException.ThrowIfNotInRange(p, ProbabilityInterval);
+		MathGuard.ThrowIfNotFinite(p);
+		MathGuard.ThrowIfNotInRange(p, ProbabilityInterval);
 
 		if (p == T.Zero)
 			return T.Zero;

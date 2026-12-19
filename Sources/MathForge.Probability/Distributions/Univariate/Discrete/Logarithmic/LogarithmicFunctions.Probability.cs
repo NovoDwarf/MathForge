@@ -20,9 +20,9 @@ public static partial class LogarithmicFunctions
 	[Pure]
 	public static T LogProbabilityMass<T>(T k, T p) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(p);
-		MathArgumentException.ThrowIfNegativeOrZero(p);
-		MathArgumentException.ThrowIfGreaterThanOrEqual(p, T.One);
+		MathGuard.ThrowIfNotFinite(p);
+		MathGuard.ThrowIfNegativeOrZero(p);
+		MathGuard.ThrowIfGreaterThanOrEqual(p, T.One);
 		
 		if (T.IsNaN(k))
 			return T.NaN;
@@ -48,9 +48,9 @@ public static partial class LogarithmicFunctions
 	[Pure]
 	public static T LogCumulativeDistribution<T>(T k, T p) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(p);
-		MathArgumentException.ThrowIfNegativeOrZero(p);
-		MathArgumentException.ThrowIfGreaterThanOrEqual(p, T.One);
+		MathGuard.ThrowIfNotFinite(p);
+		MathGuard.ThrowIfNegativeOrZero(p);
+		MathGuard.ThrowIfGreaterThanOrEqual(p, T.One);
 		
 		if (T.IsNaN(k))
 			return T.NaN;
@@ -101,10 +101,10 @@ public static partial class LogarithmicFunctions
 		where TInteger : IBinaryInteger<TInteger>
 		where TReal : IFloatingPointIeee754<TReal>
 	{
-		MathArgumentException.ThrowIfNotFinite(p);
-		MathArgumentException.ThrowIfNegativeOrZero(p);
-		MathArgumentException.ThrowIfGreaterThanOrEqual(p, TReal.One);
-		MathArgumentException.ThrowIfNotProbability(probability);
+		MathGuard.ThrowIfNotFinite(p);
+		MathGuard.ThrowIfNegativeOrZero(p);
+		MathGuard.ThrowIfGreaterThanOrEqual(p, TReal.One);
+		MathGuard.ThrowIfNotProbability(probability);
 
 		if (TReal.IsZero(probability))
 			return TInteger.One;
@@ -148,9 +148,9 @@ public static partial class LogarithmicFunctions
 	[Pure]
 	public static T LogSurvivalFunction<T>(T k, T p) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(p);
-		MathArgumentException.ThrowIfNegativeOrZero(p);
-		MathArgumentException.ThrowIfGreaterThanOrEqual(p, T.One);
+		MathGuard.ThrowIfNotFinite(p);
+		MathGuard.ThrowIfNegativeOrZero(p);
+		MathGuard.ThrowIfGreaterThanOrEqual(p, T.One);
 		
 		if (T.IsNaN(k))
 			return T.NaN;
@@ -211,9 +211,9 @@ public static partial class LogarithmicFunctions
 	[Pure]
 	public static T LogHazardFunction<T>(T k, T p) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(p);
-		MathArgumentException.ThrowIfNegativeOrZero(p);
-		MathArgumentException.ThrowIfGreaterThanOrEqual(p, T.One);
+		MathGuard.ThrowIfNotFinite(p);
+		MathGuard.ThrowIfNegativeOrZero(p);
+		MathGuard.ThrowIfGreaterThanOrEqual(p, T.One);
 		
 		if (!IsSupported(k))
 			return T.NaN;

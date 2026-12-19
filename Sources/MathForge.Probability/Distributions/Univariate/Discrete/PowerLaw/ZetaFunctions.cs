@@ -229,7 +229,7 @@ internal sealed class ZetaFunctions<TInteger, TReal>
 	[Pure]
 	public TReal RawMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 		return RawMomentCore(order);
 	}
 

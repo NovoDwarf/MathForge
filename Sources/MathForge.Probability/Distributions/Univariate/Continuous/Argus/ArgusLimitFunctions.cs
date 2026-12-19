@@ -42,7 +42,7 @@ public static class ArgusLimitFunctions
 	public static T RawMoment<T>(T scale, int order) where T : IFloatingPointIeee754<T>
 	{
 		ValidateScale(scale);
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		return order switch
 		{
@@ -59,7 +59,7 @@ public static class ArgusLimitFunctions
 	public static T NormalizedRawMoment<T>(int order)
 		where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		return order switch
 		{
@@ -78,7 +78,7 @@ public static class ArgusLimitFunctions
 	[Pure]
 	public static T LogNormalizedRawMoment<T>(int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0)
 			return T.Zero;
@@ -101,7 +101,7 @@ public static class ArgusLimitFunctions
 		where T : IFloatingPointIeee754<T>
 	{
 		ValidateScale(scale);
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		return order switch
 		{
@@ -118,7 +118,7 @@ public static class ArgusLimitFunctions
 	[Pure]
 	public static T NormalizedCentralMoment<T>(int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		return order switch
 		{
@@ -139,7 +139,7 @@ public static class ArgusLimitFunctions
 	[Pure]
 	public static T StandardizedMoment<T>(int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		return order switch
 		{
@@ -167,8 +167,8 @@ public static class ArgusLimitFunctions
 
 	private static void ValidateScale<T>(T scale) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(scale);
-		MathArgumentException.ThrowIfNegativeOrZero(scale);
+		MathGuard.ThrowIfNotFinite(scale);
+		MathGuard.ThrowIfNegativeOrZero(scale);
 	}
 
 	/// <summary>

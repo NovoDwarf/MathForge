@@ -20,7 +20,7 @@ internal static class ErrorInverseWinitzki
 		if (T.IsNaN(y))
 			return T.NaN;
 
-		MathArgumentException.ThrowIfNotInRange(y, Interval.Closed(-T.One, T.One));
+		MathGuard.ThrowIfNotInRange(y, Interval.Closed(-T.One, T.One));
 
 		if (T.IsZero(y))
 			return y;

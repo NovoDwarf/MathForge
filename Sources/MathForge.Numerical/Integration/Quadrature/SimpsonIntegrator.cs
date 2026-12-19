@@ -12,10 +12,10 @@ public static class SimpsonIntegrator
 	{
 		ArgumentNullException.ThrowIfNull(function);
 
-		MathArgumentException.ThrowIfNegativeOrZero(intervals);
-		MathArgumentException.ThrowIfOdd(intervals);
-		MathArgumentException.ThrowIfNotFinite(lower);
-		MathArgumentException.ThrowIfNotFinite(upper);
+		MathGuard.ThrowIfNegativeOrZero(intervals);
+		MathGuard.ThrowIfOdd(intervals);
+		MathGuard.ThrowIfNotFinite(lower);
+		MathGuard.ThrowIfNotFinite(upper);
 		
 		if (lower == upper)
 			return T.Zero;

@@ -42,10 +42,10 @@ public class NegativeBinomialDistribution<TInteger, TReal> : DiscreteDistributio
 	/// <summary>Creates a distribution with positive shape and success probability in (0, 1].</summary>
 	public NegativeBinomialDistribution(TReal shape, TReal probability)
 	{
-		MathArgumentException.ThrowIfNotFinite(shape);
-		MathArgumentException.ThrowIfNegativeOrZero(shape);
-		MathArgumentException.ThrowIfNotProbability(probability);
-		MathArgumentException.ThrowIfNegativeOrZero(probability);
+		MathGuard.ThrowIfNotFinite(shape);
+		MathGuard.ThrowIfNegativeOrZero(shape);
+		MathGuard.ThrowIfNotProbability(probability);
+		MathGuard.ThrowIfNegativeOrZero(probability);
 
 		Shape = shape;
 		Probability = probability;
@@ -160,7 +160,7 @@ public class NegativeBinomialDistribution<TInteger, TReal> : DiscreteDistributio
 	[Pure]
 	public override TInteger Quantile(TReal p)
 	{
-		MathArgumentException.ThrowIfNotProbability(p);
+		MathGuard.ThrowIfNotProbability(p);
 
 		if (IsDegenerate || TReal.IsZero(p))
 			return Minimum;
@@ -222,7 +222,7 @@ public class NegativeBinomialDistribution<TInteger, TReal> : DiscreteDistributio
 	[Pure]
 	public TReal LogProbabilityGeneratingFunction(TReal z)
 	{
-		MathArgumentException.ThrowIfNotProbability(z);
+		MathGuard.ThrowIfNotProbability(z);
 		if (z == TReal.One || IsDegenerate)
 			return TReal.Zero;
 

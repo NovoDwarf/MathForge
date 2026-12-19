@@ -21,17 +21,17 @@ public readonly record struct Box3<T> where T : INumber<T>
 {
 	public Box3(Point3<T> position, Size3<T> size)
 	{
-		MathArgumentException.ThrowIfNotFinite(position.X);
-		MathArgumentException.ThrowIfNotFinite(position.Y);
-		MathArgumentException.ThrowIfNotFinite(position.Z);
+		MathGuard.ThrowIfNotFinite(position.X);
+		MathGuard.ThrowIfNotFinite(position.Y);
+		MathGuard.ThrowIfNotFinite(position.Z);
 
 		var maxX = checked(position.X + size.Width);
 		var maxY = checked(position.Y + size.Height);
 		var maxZ = checked(position.Z + size.Depth);
 
-		MathArgumentException.ThrowIfNotFinite(maxX);
-		MathArgumentException.ThrowIfNotFinite(maxY);
-		MathArgumentException.ThrowIfNotFinite(maxZ);
+		MathGuard.ThrowIfNotFinite(maxX);
+		MathGuard.ThrowIfNotFinite(maxY);
+		MathGuard.ThrowIfNotFinite(maxZ);
 
 		if (size.Width > T.Zero && maxX <= position.X)
 			throw new ArgumentOutOfRangeException(nameof(size));

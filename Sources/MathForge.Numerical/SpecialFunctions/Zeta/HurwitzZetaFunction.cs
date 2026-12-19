@@ -18,14 +18,14 @@ public static class HurwitzZetaFunction<T> where T : IFloatingPointIeee754<T>
 	[Pure]
 	public static T LogCalculate(T s, T q)
 	{
-		MathArgumentException.ThrowIfNotFinite(s);
-		MathArgumentException.ThrowIfLessThanOrEqual(s, T.One);
+		MathGuard.ThrowIfNotFinite(s);
+		MathGuard.ThrowIfLessThanOrEqual(s, T.One);
 
 		if (T.IsPositiveInfinity(q))
 			return T.NegativeInfinity;
 
-		MathArgumentException.ThrowIfNotFinite(q);
-		MathArgumentException.ThrowIfNegativeOrZero(q);
+		MathGuard.ThrowIfNotFinite(q);
+		MathGuard.ThrowIfNegativeOrZero(q);
 
 		var logQ = T.Log(q);
 		var a = q;

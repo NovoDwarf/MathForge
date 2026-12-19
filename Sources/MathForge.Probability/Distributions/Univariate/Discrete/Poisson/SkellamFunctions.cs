@@ -30,11 +30,11 @@ public static class SkellamFunctions
 	[Pure]
 	public static T LogProbabilityMass<T>(T k, T mu1, T mu2) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(mu1);
-		MathArgumentException.ThrowIfNotFinite(mu2);
+		MathGuard.ThrowIfNotFinite(mu1);
+		MathGuard.ThrowIfNotFinite(mu2);
 
-		MathArgumentException.ThrowIfNegativeOrZero(mu1);
-		MathArgumentException.ThrowIfNegativeOrZero(mu2);
+		MathGuard.ThrowIfNegativeOrZero(mu1);
+		MathGuard.ThrowIfNegativeOrZero(mu2);
 
 		if (T.IsNaN(k))
 			return T.NaN;
@@ -88,11 +88,11 @@ public static class SkellamFunctions
 	[Pure]
 	public static T LogCumulativeDistribution<T>(T k, T mu1, T mu2) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(mu1);
-		MathArgumentException.ThrowIfNotFinite(mu2);
+		MathGuard.ThrowIfNotFinite(mu1);
+		MathGuard.ThrowIfNotFinite(mu2);
 
-		MathArgumentException.ThrowIfNegativeOrZero(mu1);
-		MathArgumentException.ThrowIfNegativeOrZero(mu2);
+		MathGuard.ThrowIfNegativeOrZero(mu1);
+		MathGuard.ThrowIfNegativeOrZero(mu2);
 
 		if (T.IsNaN(k))
 			return T.NaN;
@@ -132,11 +132,11 @@ public static class SkellamFunctions
 	[Pure]
 	public static UnivariateMoments<T> CalculateMoments<T>(T mu1, T mu2) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(mu1);
-		MathArgumentException.ThrowIfNotFinite(mu2);
+		MathGuard.ThrowIfNotFinite(mu1);
+		MathGuard.ThrowIfNotFinite(mu2);
 
-		MathArgumentException.ThrowIfNegativeOrZero(mu1);
-		MathArgumentException.ThrowIfNegativeOrZero(mu2);
+		MathGuard.ThrowIfNegativeOrZero(mu1);
+		MathGuard.ThrowIfNegativeOrZero(mu2);
 
 		var mean = mu1 - mu2;
 		var variance = mu1 + mu2;
@@ -150,13 +150,13 @@ public static class SkellamFunctions
 	[Pure]
 	public static T Cumulant<T>(T mu1, T mu2, int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(mu1);
-		MathArgumentException.ThrowIfNotFinite(mu2);
+		MathGuard.ThrowIfNotFinite(mu1);
+		MathGuard.ThrowIfNotFinite(mu2);
 
-		MathArgumentException.ThrowIfNegativeOrZero(mu1);
-		MathArgumentException.ThrowIfNegativeOrZero(mu2);
+		MathGuard.ThrowIfNegativeOrZero(mu1);
+		MathGuard.ThrowIfNegativeOrZero(mu2);
 		
-		MathArgumentException.ThrowIfNegativeOrZero(order);
+		MathGuard.ThrowIfNegativeOrZero(order);
 
 		return (order & 1) == 0
 			? mu1 + mu2
@@ -179,14 +179,14 @@ public static class SkellamFunctions
 	[Pure]
 	public static T LogProbabilityGeneratingFunction<T>(T mu1, T mu2, T z) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(mu1);
-		MathArgumentException.ThrowIfNotFinite(mu2);
+		MathGuard.ThrowIfNotFinite(mu1);
+		MathGuard.ThrowIfNotFinite(mu2);
 
-		MathArgumentException.ThrowIfNegativeOrZero(mu1);
-		MathArgumentException.ThrowIfNegativeOrZero(mu2);
+		MathGuard.ThrowIfNegativeOrZero(mu1);
+		MathGuard.ThrowIfNegativeOrZero(mu2);
 		
-		MathArgumentException.ThrowIfNotFinite(z);
-		MathArgumentException.ThrowIfNegativeOrZero(z);
+		MathGuard.ThrowIfNotFinite(z);
+		MathGuard.ThrowIfNegativeOrZero(z);
 
 		if (z == T.One)
 			return T.Zero;

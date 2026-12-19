@@ -58,8 +58,8 @@ public sealed partial class BernoulliFunctions<T> where T : IFloatingPointIeee75
 	[Pure]
 	public int Quantile(T p)
 	{
-		MathArgumentException.ThrowIfNotFinite(p);
-		MathArgumentException.ThrowIfNotInRange(p, Interval.Normalized<T>());
+		MathGuard.ThrowIfNotFinite(p);
+		MathGuard.ThrowIfNotInRange(p, Interval.Normalized<T>());
 
 		if (IsDegenerate || p == T.Zero)
 			return Minimum;

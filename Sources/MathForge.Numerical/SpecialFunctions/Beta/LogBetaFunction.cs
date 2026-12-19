@@ -16,11 +16,11 @@ public static class LogBetaFunction
 	[Pure]
 	public static T Calculate<T>(T a, T b) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(a);
-		MathArgumentException.ThrowIfNotFinite(b);
+		MathGuard.ThrowIfNotFinite(a);
+		MathGuard.ThrowIfNotFinite(b);
 
-		MathArgumentException.ThrowIfNegativeOrZero(a);
-		MathArgumentException.ThrowIfNegativeOrZero(b);
+		MathGuard.ThrowIfNegativeOrZero(a);
+		MathGuard.ThrowIfNegativeOrZero(b);
 
 		var minimum = T.Min(a, b);
 		var maximum = T.Max(a, b);

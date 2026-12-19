@@ -12,7 +12,7 @@ public static partial class BenfordFunctions<TReal> where TReal : IFloatingPoint
 	[Pure]
 	public static TReal ShannonEntropy(int radix)
 	{
-		MathArgumentException.ThrowIfLessThan(radix, 2);
+		MathGuard.ThrowIfLessThan(radix, 2);
 
 		if (radix == 2)
 			return TReal.Zero;

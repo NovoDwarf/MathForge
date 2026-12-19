@@ -72,11 +72,11 @@ public static partial class HypergeometricFunctions
 
 	private static void ValidateParameters(long population, long successes, long draws)
 	{
-		MathArgumentException.ThrowIfNegative(population);
-		MathArgumentException.ThrowIfNegative(successes);
-		MathArgumentException.ThrowIfNegative(draws);
+		MathGuard.ThrowIfNegative(population);
+		MathGuard.ThrowIfNegative(successes);
+		MathGuard.ThrowIfNegative(draws);
 
-		MathArgumentException.ThrowIfGreaterThan(successes, population);
-		MathArgumentException.ThrowIfGreaterThan(draws, population);
+		MathGuard.ThrowIfGreaterThan(successes, population);
+		MathGuard.ThrowIfGreaterThan(draws, population);
 	}
 }

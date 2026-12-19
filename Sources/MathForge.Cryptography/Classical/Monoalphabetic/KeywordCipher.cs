@@ -14,7 +14,7 @@ public sealed class KeywordCipher : Cipher
 
     public KeywordCipher(ReadOnlySpan<byte> keyword)
     {
-        MathArgumentException.ThrowIfTrue(keyword.IsEmpty, nameof(keyword), "Keyword must not be empty.");
+        MathGuard.ThrowIfTrue(keyword.IsEmpty, nameof(keyword), "Keyword must not be empty.");
         
         _encryptionMap = CreateMap(keyword);
         _decryptionMap = LookupTableTransformer.CreateInverseMap(_encryptionMap);

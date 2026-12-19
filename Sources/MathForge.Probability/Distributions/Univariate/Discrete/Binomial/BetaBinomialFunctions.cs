@@ -19,13 +19,13 @@ public static partial class BetaBinomialFunctions
 	[Pure]
 	public static int[] GetModes<T>(int n, T alpha, T beta) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(n);
+		MathGuard.ThrowIfNegative(n);
 
-		MathArgumentException.ThrowIfNotFinite(alpha);
-		MathArgumentException.ThrowIfNotFinite(beta);
+		MathGuard.ThrowIfNotFinite(alpha);
+		MathGuard.ThrowIfNotFinite(beta);
 
-		MathArgumentException.ThrowIfNegativeOrZero(alpha);
-		MathArgumentException.ThrowIfNegativeOrZero(beta);
+		MathGuard.ThrowIfNegativeOrZero(alpha);
+		MathGuard.ThrowIfNegativeOrZero(beta);
 		
 		switch (n)
 		{

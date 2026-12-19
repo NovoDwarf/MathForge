@@ -48,7 +48,7 @@ public sealed partial class BetaBinomialDistribution<TInteger, TReal>
 	[Pure]
 	public override TInteger Quantile(TReal p)
 	{
-		MathArgumentException.ThrowIfNotProbability(p);
+		MathGuard.ThrowIfNotProbability(p);
 
 		if (TReal.IsZero(p) || IsDegenerate)
 			return Minimum;

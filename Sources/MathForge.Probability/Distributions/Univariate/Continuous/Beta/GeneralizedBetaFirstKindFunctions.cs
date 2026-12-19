@@ -25,15 +25,15 @@ public sealed partial class GeneralizedBetaFirstKindFunctions<T> where T : IFloa
 	/// <summary>Initializes the generalized beta first kind functions.</summary>
 	public GeneralizedBetaFirstKindFunctions(T alpha, T beta, T p, T scale)
 	{
-		MathArgumentException.ThrowIfNotFinite(alpha);
-		MathArgumentException.ThrowIfNotFinite(beta);
-		MathArgumentException.ThrowIfNotFinite(p);
-		MathArgumentException.ThrowIfNotFinite(scale);
+		MathGuard.ThrowIfNotFinite(alpha);
+		MathGuard.ThrowIfNotFinite(beta);
+		MathGuard.ThrowIfNotFinite(p);
+		MathGuard.ThrowIfNotFinite(scale);
 
-		MathArgumentException.ThrowIfNegativeOrZero(alpha);
-		MathArgumentException.ThrowIfNegativeOrZero(beta);
-		MathArgumentException.ThrowIfNegativeOrZero(p);
-		MathArgumentException.ThrowIfNegativeOrZero(scale);
+		MathGuard.ThrowIfNegativeOrZero(alpha);
+		MathGuard.ThrowIfNegativeOrZero(beta);
+		MathGuard.ThrowIfNegativeOrZero(p);
+		MathGuard.ThrowIfNegativeOrZero(scale);
 
 		Alpha = alpha;
 		Beta = beta;

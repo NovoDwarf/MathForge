@@ -219,8 +219,8 @@ public static class CenteredSeriesSummation
 
 	private static void ValidateParameters<T>(T center, T minimum, T tolerance, int maxIterations) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(center);
-		MathArgumentException.ThrowIfNotFinite(minimum);
+		MathGuard.ThrowIfNotFinite(center);
+		MathGuard.ThrowIfNotFinite(minimum);
 
 		if (center < minimum || !T.IsInteger(center) || !T.IsInteger(minimum))
 			throw new ArgumentOutOfRangeException(nameof(center));

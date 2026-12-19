@@ -15,8 +15,8 @@ public static class StirlingFunctions
 	[Pure]
 	public static T Error<T>(T x) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(x);
-		MathArgumentException.ThrowIfNegativeOrZero(x);
+		MathGuard.ThrowIfNotFinite(x);
+		MathGuard.ThrowIfNegativeOrZero(x);
 
 		if (x < Constants<T>.AsymptoticThreshold)
 		{

@@ -42,8 +42,8 @@ public sealed class ArgusLimitDistribution<T> : ContinuousDistribution<T>,
 	/// <summary>Initializes the limiting ARGUS law at zero shape.</summary>
 	public ArgusLimitDistribution(T scale)
 	{
-		MathArgumentException.ThrowIfNotFinite(scale);
-		MathArgumentException.ThrowIfNegativeOrZero(scale);
+		MathGuard.ThrowIfNotFinite(scale);
+		MathGuard.ThrowIfNegativeOrZero(scale);
 
 		Scale = scale;
 

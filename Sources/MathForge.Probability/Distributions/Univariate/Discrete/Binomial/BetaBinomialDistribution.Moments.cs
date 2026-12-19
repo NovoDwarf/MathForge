@@ -14,7 +14,7 @@ public sealed partial class BetaBinomialDistribution<TInteger, TReal>
 	[Pure]
 	public TReal RawMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		return order switch
 		{
@@ -28,7 +28,7 @@ public sealed partial class BetaBinomialDistribution<TInteger, TReal>
 	[Pure]
 	public TReal LogRawMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		return order switch
 		{
@@ -44,7 +44,7 @@ public sealed partial class BetaBinomialDistribution<TInteger, TReal>
 	[Pure]
 	public TReal CentralMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		switch (order)
 		{
@@ -66,7 +66,7 @@ public sealed partial class BetaBinomialDistribution<TInteger, TReal>
 	[Pure]
 	public TReal StandardizedMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0)
 			return TReal.One;
@@ -108,7 +108,7 @@ public sealed partial class BetaBinomialDistribution<TInteger, TReal>
 	[Pure]
 	public TReal Cumulant(int order)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(order);
+		MathGuard.ThrowIfNegativeOrZero(order);
 
 		switch (order)
 		{
@@ -126,7 +126,7 @@ public sealed partial class BetaBinomialDistribution<TInteger, TReal>
 	[Pure]
 	public TReal StandardizedCumulant(int order)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(order);
+		MathGuard.ThrowIfNegativeOrZero(order);
 
 		if (!(Variance > TReal.Zero))
 			return TReal.NaN;

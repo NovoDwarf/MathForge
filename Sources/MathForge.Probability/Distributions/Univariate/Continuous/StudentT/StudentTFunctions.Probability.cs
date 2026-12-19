@@ -157,8 +157,8 @@ public sealed partial class StudentTFunctions<T>
 	[Pure]
 	public T Quantile(T p)
 	{
-		MathArgumentException.ThrowIfNotFinite(p);
-		MathArgumentException.ThrowIfNotInRange(p, Interval.Closed(T.Zero, T.One));
+		MathGuard.ThrowIfNotFinite(p);
+		MathGuard.ThrowIfNotInRange(p, Interval.Closed(T.Zero, T.One));
 
 		if (p == T.Zero)
 			return T.NegativeInfinity;
@@ -178,7 +178,7 @@ public sealed partial class StudentTFunctions<T>
 	{
 		ValidateDegreesOfFreedom(nu);
 
-		MathArgumentException.ThrowIfNotProbability(p);
+		MathGuard.ThrowIfNotProbability(p);
 
 		if (p == T.Zero)
 			return T.NegativeInfinity;

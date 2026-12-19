@@ -58,7 +58,7 @@ public sealed class HashNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, INoise
     {
         coordinate = NoiseTransform<T>.Coordinate(coordinate, _options.Scale, offset);
 
-        MathArgumentException.ThrowIfNotFinite(coordinate);
+        MathGuard.ThrowIfNotFinite(coordinate);
 
         var value = double.CreateChecked(coordinate);
 

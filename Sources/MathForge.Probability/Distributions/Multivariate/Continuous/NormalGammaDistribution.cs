@@ -91,11 +91,11 @@ public partial class NormalGammaDistribution : MathEntity
         if (double.IsNaN(Beta) || double.IsInfinity(Beta))
             throw new ArgumentException("Beta must be finite.", nameof(Beta));
 
-        MathArgumentException.ThrowIfNegativeOrZero(Kappa, nameof(Kappa), "Kappa must be greater than 0.");
+        MathGuard.ThrowIfNegativeOrZero(Kappa, nameof(Kappa), "Kappa must be greater than 0.");
 
-        MathArgumentException.ThrowIfNegativeOrZero(Alpha, nameof(Alpha), "Alpha must be greater than 0.");
+        MathGuard.ThrowIfNegativeOrZero(Alpha, nameof(Alpha), "Alpha must be greater than 0.");
 
-        MathArgumentException.ThrowIfNegativeOrZero(Beta, nameof(Beta), "Beta must be greater than 0.");
+        MathGuard.ThrowIfNegativeOrZero(Beta, nameof(Beta), "Beta must be greater than 0.");
     }
 
     private double GetLogProbabilityDensity(double mu, double tau)

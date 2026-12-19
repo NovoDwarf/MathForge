@@ -83,8 +83,8 @@ public sealed partial class TriangularFunctions<T> where T : IFloatingPointIeee7
 	[Pure]
 	public T Quantile(T p)
 	{
-		MathArgumentException.ThrowIfNotFinite(p);
-		MathArgumentException.ThrowIfNotInRange(p, ProbabilityInterval);
+		MathGuard.ThrowIfNotFinite(p);
+		MathGuard.ThrowIfNotInRange(p, ProbabilityInterval);
 
 		if (p == T.Zero)
 			return Minimum;

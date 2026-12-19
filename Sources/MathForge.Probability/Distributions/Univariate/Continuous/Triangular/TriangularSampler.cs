@@ -28,7 +28,7 @@ public static class TriangularSampler
 	{
 		ArgumentNullException.ThrowIfNull(random);
 
-		MathArgumentException.ThrowIfNotProbability(mode);
+		MathGuard.ThrowIfNotProbability(mode);
 
 		var u = random.NextFloatingPoint<T>();
 		return u < mode
@@ -40,14 +40,14 @@ public static class TriangularSampler
 	public static T Sample<T>(IRandom random, T minimum, T maximum, T mode)
 		where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(minimum);
+		MathGuard.ThrowIfNotFinite(minimum);
 
-		MathArgumentException.ThrowIfNotFinite(maximum);
-		MathArgumentException.ThrowIfLessThanOrEqual(maximum, minimum);
+		MathGuard.ThrowIfNotFinite(maximum);
+		MathGuard.ThrowIfLessThanOrEqual(maximum, minimum);
 
-		MathArgumentException.ThrowIfNotFinite(mode);
-		MathArgumentException.ThrowIfLessThan(mode, minimum);
-		MathArgumentException.ThrowIfGreaterThan(mode, maximum);
+		MathGuard.ThrowIfNotFinite(mode);
+		MathGuard.ThrowIfLessThan(mode, minimum);
+		MathGuard.ThrowIfGreaterThan(mode, maximum);
 
 		var width = maximum - minimum;
 		var normalizedMode = T.IsFinite(width)

@@ -21,7 +21,7 @@ public sealed partial class BernoulliFunctions<T> where T : IFloatingPointIeee75
 	/// <summary>Initializes the bernoulli functions.</summary>
 	public BernoulliFunctions(T probability)
 	{
-		MathArgumentException.ThrowIfNotProbability(probability);
+		MathGuard.ThrowIfNotProbability(probability);
 
 		P = probability;
 		Q = T.One - probability;

@@ -44,8 +44,8 @@ public sealed partial class ExponentialDistribution<T> : ContinuousDistribution<
 	/// <summary>Initializes an exponential waiting time parameterized by rate.</summary>
 	public ExponentialDistribution(T rate)
 	{
-		MathArgumentException.ThrowIfNotFinite(rate);
-		MathArgumentException.ThrowIfNegativeOrZero(rate);
+		MathGuard.ThrowIfNotFinite(rate);
+		MathGuard.ThrowIfNegativeOrZero(rate);
 
 		Rate = rate;
 		Scale = T.One / rate;

@@ -21,14 +21,14 @@ public sealed partial class ZipfMandelbrotFunctions<TReal> where TReal : IFloati
 	/// <summary>Initializes the zipf mandelbrot functions.</summary>
 	public ZipfMandelbrotFunctions(int n, TReal s, TReal q)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(n);
-		MathArgumentException.ThrowIfGreaterThan(n, Array.MaxLength - 2);
+		MathGuard.ThrowIfNegativeOrZero(n);
+		MathGuard.ThrowIfGreaterThan(n, Array.MaxLength - 2);
 
-		MathArgumentException.ThrowIfNotFinite(s);
-		MathArgumentException.ThrowIfNegativeOrZero(s);
+		MathGuard.ThrowIfNotFinite(s);
+		MathGuard.ThrowIfNegativeOrZero(s);
 
-		MathArgumentException.ThrowIfNotFinite(q);
-		MathArgumentException.ThrowIfLessThanOrEqual(q, -TReal.One);
+		MathGuard.ThrowIfNotFinite(q);
+		MathGuard.ThrowIfLessThanOrEqual(q, -TReal.One);
 
 		N = n;
 		S = s;

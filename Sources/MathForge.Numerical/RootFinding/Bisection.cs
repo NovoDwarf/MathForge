@@ -33,11 +33,11 @@ public static class Bisection
 	{
 		ArgumentNullException.ThrowIfNull(function);
 
-		MathArgumentException.ThrowIfNotFinite(lower);
-		MathArgumentException.ThrowIfNotFinite(upper);
-		MathArgumentException.ThrowIfNotFinite(target);
-		MathArgumentException.ThrowIfGreaterThan(lower, upper);
-		MathArgumentException.ThrowIfNegativeOrZero(maxIterations);
+		MathGuard.ThrowIfNotFinite(lower);
+		MathGuard.ThrowIfNotFinite(upper);
+		MathGuard.ThrowIfNotFinite(target);
+		MathGuard.ThrowIfGreaterThan(lower, upper);
+		MathGuard.ThrowIfNegativeOrZero(maxIterations);
 
 		var lowerValue = function(lower);
 		var upperValue = function(upper);
@@ -90,7 +90,7 @@ public static class Bisection
 	public static T LowerBound<T>(Func<T, bool> predicate, T lower, T upper) where T : IBinaryInteger<T>
 	{
 		ArgumentNullException.ThrowIfNull(predicate);
-		MathArgumentException.ThrowIfGreaterThan(lower, upper);
+		MathGuard.ThrowIfGreaterThan(lower, upper);
 
 		if (!predicate(upper))
 			throw new ArgumentException("The upper bound must satisfy the predicate.", nameof(upper));
@@ -107,11 +107,11 @@ public static class Bisection
 	{
 		ArgumentNullException.ThrowIfNull(predicate);
 
-		MathArgumentException.ThrowIfNotFinite(lower);
-		MathArgumentException.ThrowIfNotFinite(upper);
+		MathGuard.ThrowIfNotFinite(lower);
+		MathGuard.ThrowIfNotFinite(upper);
 
-		MathArgumentException.ThrowIfNegativeOrZero(maxIterations);
-        MathArgumentException.ThrowIfGreaterThan(lower, upper);
+		MathGuard.ThrowIfNegativeOrZero(maxIterations);
+        MathGuard.ThrowIfGreaterThan(lower, upper);
 
         if (!predicate(upper))
 			throw new ArgumentException("The upper bound must satisfy the predicate.", nameof(upper));
@@ -143,11 +143,11 @@ public static class Bisection
 	{
 		ArgumentNullException.ThrowIfNull(function);
 
-		MathArgumentException.ThrowIfNotFinite(lower);
-		MathArgumentException.ThrowIfNotFinite(upper);
-		MathArgumentException.ThrowIfNotFinite(target);
-		MathArgumentException.ThrowIfGreaterThan(lower, upper);
-		MathArgumentException.ThrowIfNegativeOrZero(maxIterations);
+		MathGuard.ThrowIfNotFinite(lower);
+		MathGuard.ThrowIfNotFinite(upper);
+		MathGuard.ThrowIfNotFinite(target);
+		MathGuard.ThrowIfGreaterThan(lower, upper);
+		MathGuard.ThrowIfNegativeOrZero(maxIterations);
 
 		var lowerValue = function(lower);
 		var upperValue = function(upper);
@@ -195,11 +195,11 @@ public static class Bisection
 	{
 		ArgumentNullException.ThrowIfNull(predicate);
 
-		MathArgumentException.ThrowIfNotFinite(lower);
-		MathArgumentException.ThrowIfNotFinite(upper);
-		MathArgumentException.ThrowIfNegative(lower);
-		MathArgumentException.ThrowIfNegative(upper);
-		MathArgumentException.ThrowIfGreaterThan(lower, upper);
+		MathGuard.ThrowIfNotFinite(lower);
+		MathGuard.ThrowIfNotFinite(upper);
+		MathGuard.ThrowIfNegative(lower);
+		MathGuard.ThrowIfNegative(upper);
+		MathGuard.ThrowIfGreaterThan(lower, upper);
 
 		lower = T.Abs(lower);
 		upper = T.Abs(upper);

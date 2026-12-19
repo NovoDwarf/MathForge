@@ -34,7 +34,7 @@ public sealed class DiscreteUniformDistribution<TInteger, TReal> :
 	/// <summary>Initializes a uniform law on consecutive integers.</summary>
 	public DiscreteUniformDistribution(TInteger minimum, TInteger maximum)
 	{
-		MathArgumentException.ThrowIfLessThan(maximum, minimum);
+		MathGuard.ThrowIfLessThan(maximum, minimum);
 
 		Minimum = minimum;
 		Maximum = maximum;

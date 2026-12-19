@@ -28,7 +28,7 @@ public sealed partial class UniformFunctions<T> where T : IFloatingPointIeee754<
 	[Pure]
 	public T RawMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		switch (order)
 		{
@@ -47,7 +47,7 @@ public sealed partial class UniformFunctions<T> where T : IFloatingPointIeee754<
 	[Pure]
 	public T LogAbsoluteRawMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		switch (order)
 		{
@@ -103,7 +103,7 @@ public sealed partial class UniformFunctions<T> where T : IFloatingPointIeee754<
 	[Pure]
 	public T CentralMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		return order switch
 		{
@@ -118,7 +118,7 @@ public sealed partial class UniformFunctions<T> where T : IFloatingPointIeee754<
 	[Pure]
 	public T LogCentralMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0)
 			return T.Zero;
@@ -139,7 +139,7 @@ public sealed partial class UniformFunctions<T> where T : IFloatingPointIeee754<
 	[Pure]
 	public T StandardizedMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		return order switch
 		{
@@ -156,7 +156,7 @@ public sealed partial class UniformFunctions<T> where T : IFloatingPointIeee754<
 	[Pure]
 	public T LogStandardizedMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0 || order == 2)
 			return T.Zero;
@@ -176,7 +176,7 @@ public sealed partial class UniformFunctions<T> where T : IFloatingPointIeee754<
 	[Pure]
 	public T Cumulant(int order)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(order);
+		MathGuard.ThrowIfNegativeOrZero(order);
 
 		switch (order)
 		{

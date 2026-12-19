@@ -113,7 +113,7 @@ public static partial class HypergeometricFunctions
 	public static T LogFactorialMoment<T>(int order, long population, long successes, long draws) where T : IFloatingPointIeee754<T>
 	{
 		ValidateParameters(population, successes, draws);
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0)
 			return T.Zero;

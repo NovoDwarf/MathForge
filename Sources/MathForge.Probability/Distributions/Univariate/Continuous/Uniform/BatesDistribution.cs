@@ -40,7 +40,7 @@ public sealed class BatesDistribution<T> : ContinuousDistribution<T>,
 	/// <summary>Initializes the arithmetic mean of independent standard uniform variables.</summary>
 	public BatesDistribution(int n)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(n);
+		MathGuard.ThrowIfNegativeOrZero(n);
 
 		N = n;
 

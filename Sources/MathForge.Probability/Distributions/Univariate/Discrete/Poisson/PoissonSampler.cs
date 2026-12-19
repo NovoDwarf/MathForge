@@ -14,8 +14,8 @@ public static class PoissonSampler<TReal> where TReal : IFloatingPointIeee754<TR
 	{
 		ArgumentNullException.ThrowIfNull(random);
 
-		MathArgumentException.ThrowIfNotFinite(lambda);
-		MathArgumentException.ThrowIfNegative(lambda);
+		MathGuard.ThrowIfNotFinite(lambda);
+		MathGuard.ThrowIfNegative(lambda);
 
 		if (lambda == TReal.Zero)
 			return TInteger.Zero;

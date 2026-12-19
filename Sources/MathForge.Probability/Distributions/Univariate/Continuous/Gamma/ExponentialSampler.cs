@@ -20,8 +20,8 @@ public static class ExponentialSampler
 	{
 		ArgumentNullException.ThrowIfNull(random);
 
-		MathArgumentException.ThrowIfNotFinite(rate);
-		MathArgumentException.ThrowIfNegativeOrZero(rate);
+		MathGuard.ThrowIfNotFinite(rate);
+		MathGuard.ThrowIfNegativeOrZero(rate);
 
 		return SampleCore<T>(random) / rate;
 	}
@@ -40,8 +40,8 @@ public static class ExponentialSampler
 	{
 		ArgumentNullException.ThrowIfNull(random);
 
-		MathArgumentException.ThrowIfNotFinite(rate);
-		MathArgumentException.ThrowIfNegativeOrZero(rate);
+		MathGuard.ThrowIfNotFinite(rate);
+		MathGuard.ThrowIfNegativeOrZero(rate);
 
 		for (var i = 0; i < destination.Length; i++)
 			destination[i] = SampleCore<T>(random) / rate;

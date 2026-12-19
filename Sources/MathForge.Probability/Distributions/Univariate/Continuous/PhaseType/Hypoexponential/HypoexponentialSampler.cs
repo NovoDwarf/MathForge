@@ -15,15 +15,15 @@ internal static class HypoexponentialSampler<T> where T : IFloatingPointIeee754<
 		ArgumentNullException.ThrowIfNull(random);
 		ArgumentNullException.ThrowIfNull(rates);
 
-		MathArgumentException.ThrowIfZero(rates.Count);
+		MathGuard.ThrowIfZero(rates.Count);
 
 		var firstRate = rates[0];
 		var isErlang = true;
 
 		foreach (var rate in rates)
 		{
-			MathArgumentException.ThrowIfNotFinite(rate);
-			MathArgumentException.ThrowIfNegativeOrZero(rate);
+			MathGuard.ThrowIfNotFinite(rate);
+			MathGuard.ThrowIfNegativeOrZero(rate);
 
 			isErlang &= rate == firstRate;
 		}

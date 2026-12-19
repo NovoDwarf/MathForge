@@ -8,7 +8,7 @@ public static class RiemannZetaFunction
 	[Pure]
 	public static double Calculate(double s, RiemannZetaAlgorithm algorithm = RiemannZetaAlgorithm.Auto)
 	{
-		MathArgumentException.ThrowIfIsNaN(s);
+		MathGuard.ThrowIfIsNaN(s);
 
 		if (double.IsPositiveInfinity(s))
 			return 1.0;

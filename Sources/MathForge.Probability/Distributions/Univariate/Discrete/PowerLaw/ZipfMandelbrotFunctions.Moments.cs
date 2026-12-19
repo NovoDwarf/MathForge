@@ -68,7 +68,7 @@ public sealed partial class ZipfMandelbrotFunctions<TReal>
 	[Pure]
 	public TReal RawMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0 || N == 1)
 			return TReal.One;
@@ -90,7 +90,7 @@ public sealed partial class ZipfMandelbrotFunctions<TReal>
 	[Pure]
 	public TReal ProbabilityGeneratingFunction(TReal z)
 	{
-		MathArgumentException.ThrowIfNotProbability(z);
+		MathGuard.ThrowIfNotProbability(z);
 
 		if (z == TReal.Zero)
 			return TReal.Zero;

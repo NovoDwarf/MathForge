@@ -81,7 +81,7 @@ public static partial class StandardNormalFunctions
 	[Pure]
 	public static T Quantile<T>(T p) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotProbability(p);
+		MathGuard.ThrowIfNotProbability(p);
 
 		if (T.IsZero(p))
 			return T.NegativeInfinity;

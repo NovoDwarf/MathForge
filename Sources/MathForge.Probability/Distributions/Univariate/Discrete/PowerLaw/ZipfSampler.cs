@@ -25,11 +25,11 @@ public sealed class ZipfSampler<TReal> where TReal : IFloatingPointIeee754<TReal
 	/// <summary>Initializes the zipf sampler.</summary>
 	public ZipfSampler(long n, TReal s)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(n);
-		MathArgumentException.ThrowIfGreaterThan(n, long.CreateSaturating(Floats<TReal>.MaxSafeInteger));
+		MathGuard.ThrowIfNegativeOrZero(n);
+		MathGuard.ThrowIfGreaterThan(n, long.CreateSaturating(Floats<TReal>.MaxSafeInteger));
 
-		MathArgumentException.ThrowIfNotFinite(s);
-		MathArgumentException.ThrowIfNegativeOrZero(s);
+		MathGuard.ThrowIfNotFinite(s);
+		MathGuard.ThrowIfNegativeOrZero(s);
 
 		_n = n;
 		_s = s;

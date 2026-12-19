@@ -43,7 +43,7 @@ public sealed partial class BenfordDistribution<TInteger, TReal> : DiscreteDistr
 	/// <summary>Initializes the leading nonzero digit in a given radix under Benford’s law.</summary>
 	public BenfordDistribution(int radix)
 	{
-		MathArgumentException.ThrowIfLessThan(radix, 2);
+		MathGuard.ThrowIfLessThan(radix, 2);
 
 		Radix = radix;
 		Maximum = TInteger.CreateChecked(radix - 1);
@@ -127,7 +127,7 @@ public sealed partial class BenfordDistribution<TInteger, TReal> : DiscreteDistr
 	[Pure]
 	public TReal RawMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		return order == 1 
 			? Mean 
@@ -157,7 +157,7 @@ public sealed partial class BenfordDistribution<TInteger, TReal> : DiscreteDistr
 	[Pure]
 	public TReal FactorialMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		return order == 1 
 			? Mean 

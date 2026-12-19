@@ -30,8 +30,8 @@ public static class IntegerRatio
     [Pure]
     public static T Log<T>(BigInteger numerator, BigInteger denominator) where T : IFloatingPointIeee754<T>
     {
-        MathArgumentException.ThrowIfNegative(numerator.Sign);
-        MathArgumentException.ThrowIfNegativeOrZero(denominator.Sign);
+        MathGuard.ThrowIfNegative(numerator.Sign);
+        MathGuard.ThrowIfNegativeOrZero(denominator.Sign);
 
         if (numerator.IsZero)
             return T.NegativeInfinity;

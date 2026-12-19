@@ -40,11 +40,11 @@ public sealed class WeibullDistribution<T> :
 	/// <summary>Initializes the Weibull distribution parameterized by shape and scale.</summary>
 	public WeibullDistribution(T shape, T scale)
 	{
-		MathArgumentException.ThrowIfNotFinite(shape);
-		MathArgumentException.ThrowIfNegativeOrZero(shape);
+		MathGuard.ThrowIfNotFinite(shape);
+		MathGuard.ThrowIfNegativeOrZero(shape);
 
-		MathArgumentException.ThrowIfNotFinite(scale);
-		MathArgumentException.ThrowIfNegativeOrZero(scale);
+		MathGuard.ThrowIfNotFinite(scale);
+		MathGuard.ThrowIfNegativeOrZero(scale);
 
 		Shape = shape;
 		Scale = scale;

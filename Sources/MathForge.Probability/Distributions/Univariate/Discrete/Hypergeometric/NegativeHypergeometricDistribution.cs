@@ -41,11 +41,11 @@ public sealed class NegativeHypergeometricDistribution<TInteger, TReal> :
 	/// <summary>Initializes the number of failures before a target success count when sampling without replacement.</summary>
 	public NegativeHypergeometricDistribution(TInteger successes, TInteger failures, TInteger requiredSuccesses)
 	{
-		MathArgumentException.ThrowIfLessThanOrEqual(successes, TInteger.Zero);
-		MathArgumentException.ThrowIfLessThan(failures, TInteger.Zero);
+		MathGuard.ThrowIfLessThanOrEqual(successes, TInteger.Zero);
+		MathGuard.ThrowIfLessThan(failures, TInteger.Zero);
 
-		MathArgumentException.ThrowIfNegativeOrZero(requiredSuccesses);
-		MathArgumentException.ThrowIfGreaterThan(requiredSuccesses, successes);
+		MathGuard.ThrowIfNegativeOrZero(requiredSuccesses);
+		MathGuard.ThrowIfGreaterThan(requiredSuccesses, successes);
 
 		Successes = successes;
 		Failures = failures;
@@ -59,7 +59,7 @@ public sealed class NegativeHypergeometricDistribution<TInteger, TReal> :
 
 		var population = checked(_successes + _failures);
 
-		MathArgumentException.ThrowIfGreaterThan(population, long.CreateSaturating(Floats<TReal>.MaxSafeInteger), nameof(failures), "Population exceeds the numerical backend limit.");
+		MathGuard.ThrowIfGreaterThan(population, long.CreateSaturating(Floats<TReal>.MaxSafeInteger), nameof(failures), "Population exceeds the numerical backend limit.");
 
 		_moments = NegativeHypergeometricFunctions.CalculateMoments<TReal>(_successes, _failures, _requiredSuccesses);
 		_modes = Array.AsReadOnly(Array.ConvertAll(NegativeHypergeometricFunctions.GetModes(_successes, _failures, _requiredSuccesses), static k => TInteger.CreateChecked(k)));

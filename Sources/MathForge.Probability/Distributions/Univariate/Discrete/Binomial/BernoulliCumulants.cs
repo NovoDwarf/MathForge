@@ -17,7 +17,7 @@ public static class BernoulliCumulants
 	[Pure]
 	public static (T First, T Second, T Third, T Fourth) CalculateFirstFour<T>(T probability) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotProbability(probability);
+		MathGuard.ThrowIfNotProbability(probability);
 		return CalculateFirstFourCore(probability);
 	}
 
@@ -27,7 +27,7 @@ public static class BernoulliCumulants
 	[Pure]
 	public static BigInteger[] GetCoefficients(int order)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(order);
+		MathGuard.ThrowIfNegativeOrZero(order);
 
 		var coefficients = new BigInteger[checked(order + 1)];
 
@@ -50,8 +50,8 @@ public static class BernoulliCumulants
 	[Pure]
 	public static T Calculate<T>(T probability, int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotProbability(probability);
-		MathArgumentException.ThrowIfNegativeOrZero(order);
+		MathGuard.ThrowIfNotProbability(probability);
+		MathGuard.ThrowIfNegativeOrZero(order);
 
 		if (order == 1)
 			return probability;

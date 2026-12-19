@@ -49,8 +49,8 @@ public sealed partial class BernoulliDistribution<TInteger, TReal> :
 	/// <summary>Initializes the outcome of one trial encoded as zero or one.</summary>
 	public BernoulliDistribution(TReal probability)
 	{
-		MathArgumentException.ThrowIfNotFinite(probability);
-		MathArgumentException.ThrowIfNotInRange(probability, Interval.Normalized<TReal>());
+		MathGuard.ThrowIfNotFinite(probability);
+		MathGuard.ThrowIfNotInRange(probability, Interval.Normalized<TReal>());
 
 		Probability = probability;
 

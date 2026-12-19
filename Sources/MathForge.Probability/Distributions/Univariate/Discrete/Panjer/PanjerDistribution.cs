@@ -37,10 +37,10 @@ public sealed class PanjerDistribution<TInteger, TReal> : DiscreteDistribution<T
 	/// <summary>Initializes a counting law selected by the Panjer recurrence coefficients.</summary>
 	public PanjerDistribution(TReal a, TReal b)
 	{
-		MathArgumentException.ThrowIfNotFinite(a);
-		MathArgumentException.ThrowIfGreaterThanOrEqual(a, TReal.One);
+		MathGuard.ThrowIfNotFinite(a);
+		MathGuard.ThrowIfGreaterThanOrEqual(a, TReal.One);
 
-		MathArgumentException.ThrowIfNotFinite(b);
+		MathGuard.ThrowIfNotFinite(b);
 
 		A = a;
 		B = b;

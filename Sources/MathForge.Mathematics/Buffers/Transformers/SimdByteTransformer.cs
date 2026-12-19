@@ -10,7 +10,7 @@ public static class SimdByteTransformer<TOperation> where TOperation : struct, I
 {
     public static void Transform(ReadOnlySpan<byte> source, Span<byte> destination, byte a = 0, byte b = 0)
     {
-        MathArgumentException.ThrowIfLessThan(destination.Length, source.Length, nameof(destination), "Destination buffer is too small.");
+        MathGuard.ThrowIfLessThan(destination.Length, source.Length, nameof(destination), "Destination buffer is too small.");
 
         if (source.IsEmpty)
             return;

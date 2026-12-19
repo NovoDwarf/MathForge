@@ -66,7 +66,7 @@ public static partial class StandardGammaFunctions
 	public static T LogRawMoment<T>(T shape, int order) where T : IFloatingPointIeee754<T>
 	{
 		ValidateShape(shape);
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		return order switch
 		{
@@ -87,7 +87,7 @@ public static partial class StandardGammaFunctions
 	public static T CentralMoment<T>(T shape, int order) where T : IFloatingPointIeee754<T>
 	{
 		ValidateShape(shape);
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		return order switch
 		{
@@ -106,7 +106,7 @@ public static partial class StandardGammaFunctions
 	public static T LogCentralMoment<T>(T shape, int order) where T : IFloatingPointIeee754<T>
 	{
 		ValidateShape(shape);
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		var logShape = T.Log(shape);
 
@@ -124,7 +124,7 @@ public static partial class StandardGammaFunctions
 	public static T StandardizedMoment<T>(T shape, int order) where T : IFloatingPointIeee754<T>
 	{
 		ValidateShape(shape);
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		return order switch
 		{
@@ -144,7 +144,7 @@ public static partial class StandardGammaFunctions
 	public static T LogStandardizedMoment<T>(T shape, int order) where T : IFloatingPointIeee754<T>
 	{
 		ValidateShape(shape);
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		return LogMomentRecurrence(order, T.Zero, -Fractions<T>.Half * T.Log(shape), T.Zero);
 	}

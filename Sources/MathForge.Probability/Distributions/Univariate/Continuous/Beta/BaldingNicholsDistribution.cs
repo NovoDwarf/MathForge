@@ -37,11 +37,11 @@ public sealed class BaldingNicholsDistribution<T> : ContinuousDistribution<T>,
 	/// <summary>Initializes the Balding–Nichols law parameterized by frequency and population differentiation.</summary>
 	public BaldingNicholsDistribution(T p, T fst)
 	{
-		MathArgumentException.ThrowIfNotFinite(p);
-		MathArgumentException.ThrowIfNotFinite(fst);
+		MathGuard.ThrowIfNotFinite(p);
+		MathGuard.ThrowIfNotFinite(fst);
 
-		MathArgumentException.ThrowIfNotInRange(p, Interval.Open(T.Zero, T.One));
-		MathArgumentException.ThrowIfNotInRange(fst, Interval.Open(T.Zero, T.One));
+		MathGuard.ThrowIfNotInRange(p, Interval.Open(T.Zero, T.One));
+		MathGuard.ThrowIfNotInRange(fst, Interval.Open(T.Zero, T.One));
 
 		P = p;
 		Fst = fst;

@@ -12,15 +12,15 @@ public sealed class ColumnarTranspositionCipher : Cipher
 
     public ColumnarTranspositionCipher(ReadOnlySpan<byte> key)
     {
-        MathArgumentException.ThrowIfTrue(key.IsEmpty, nameof(key), "Keyword must not be empty.");
+        MathGuard.ThrowIfTrue(key.IsEmpty, nameof(key), "Keyword must not be empty.");
 
         _columnOrder = CreateColumnOrder(key);
     }
 
     public override void Encrypt(ReadOnlySpan<byte> source, Span<byte> destination)
     {
-        MathArgumentException.ThrowIfLessThan(destination.Length, source.Length, nameof(destination), "Destination buffer is too small.");
-        MathArgumentException.ThrowIfTrue(source.Overlaps(destination[..source.Length]), nameof(destination), "Buffer overlap is not supported.");
+        MathGuard.ThrowIfLessThan(destination.Length, source.Length, nameof(destination), "Destination buffer is too small.");
+        MathGuard.ThrowIfTrue(source.Overlaps(destination[..source.Length]), nameof(destination), "Buffer overlap is not supported.");
         
         var width = _columnOrder.Length;
         var offset = 0;
@@ -40,8 +40,8 @@ public sealed class ColumnarTranspositionCipher : Cipher
 
     public override void Decrypt(ReadOnlySpan<byte> source, Span<byte> destination)
     {
-        MathArgumentException.ThrowIfLessThan(destination.Length, source.Length, nameof(destination), "Destination buffer is too small.");
-        MathArgumentException.ThrowIfTrue(source.Overlaps(destination[..source.Length]), nameof(destination), "Buffer overlap is not supported.");
+        MathGuard.ThrowIfLessThan(destination.Length, source.Length, nameof(destination), "Destination buffer is too small.");
+        MathGuard.ThrowIfTrue(source.Overlaps(destination[..source.Length]), nameof(destination), "Buffer overlap is not supported.");
 
         var width = _columnOrder.Length;
         var offset = 0;

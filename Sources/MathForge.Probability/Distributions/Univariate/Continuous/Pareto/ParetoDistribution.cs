@@ -41,11 +41,11 @@ public sealed class ParetoDistribution<T> :
 	/// <summary>Initializes the Pareto distribution with a positive lower bound.</summary>
 	public ParetoDistribution(T shape, T scale)
 	{
-		MathArgumentException.ThrowIfNotFinite(shape);
-		MathArgumentException.ThrowIfNegativeOrZero(shape);
+		MathGuard.ThrowIfNotFinite(shape);
+		MathGuard.ThrowIfNegativeOrZero(shape);
 
-		MathArgumentException.ThrowIfNotFinite(scale);
-		MathArgumentException.ThrowIfNegativeOrZero(scale);
+		MathGuard.ThrowIfNotFinite(scale);
+		MathGuard.ThrowIfNegativeOrZero(scale);
 
 		Shape = shape;
 		Scale = scale;

@@ -33,7 +33,7 @@ public static partial class StandardNormalFunctions
 	[Pure]
 	public static T CentralMoment<T>(int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		if ((order & 1) != 0)
 			return T.Zero;
@@ -51,7 +51,7 @@ public static partial class StandardNormalFunctions
 	[Pure]
 	public static T LogCentralMoment<T>(int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		if ((order & 1) != 0)
 			return T.NegativeInfinity;
@@ -84,7 +84,7 @@ public static partial class StandardNormalFunctions
 	[Pure]
 	public static T Cumulant<T>(int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(order);
+		MathGuard.ThrowIfNegativeOrZero(order);
 		return order == 2 ? T.One : T.Zero;
 	}
 

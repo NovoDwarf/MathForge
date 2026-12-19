@@ -169,15 +169,15 @@ public static class GoldenSectionSearch
 
 	private static void ValidateParameters<T>(Interval<T> bound, T tolerance, int maxIterations) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(bound.Start);
-		MathArgumentException.ThrowIfNotFinite(bound.End);
+		MathGuard.ThrowIfNotFinite(bound.Start);
+		MathGuard.ThrowIfNotFinite(bound.End);
 
 		if (bound.Start > bound.End)
 			throw new ArgumentOutOfRangeException(nameof(bound));
 
-		MathArgumentException.ThrowIfNotFinite(tolerance);
-		MathArgumentException.ThrowIfNegative(tolerance);
-		MathArgumentException.ThrowIfNegativeOrZero(maxIterations);
+		MathGuard.ThrowIfNotFinite(tolerance);
+		MathGuard.ThrowIfNegative(tolerance);
+		MathGuard.ThrowIfNegativeOrZero(maxIterations);
 	}
 
 	private static class Constants<T> where T : IFloatingPointIeee754<T>

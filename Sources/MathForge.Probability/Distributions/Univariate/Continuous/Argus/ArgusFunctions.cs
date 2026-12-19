@@ -29,11 +29,11 @@ public sealed partial class ArgusFunctions<T> where T : IFloatingPointIeee754<T>
 	/// <summary>Initializes the argus functions.</summary>
 	public ArgusFunctions(T chi, T scale)
 	{
-		MathArgumentException.ThrowIfNotFinite(chi);
-		MathArgumentException.ThrowIfNegative(chi);
+		MathGuard.ThrowIfNotFinite(chi);
+		MathGuard.ThrowIfNegative(chi);
 
-		MathArgumentException.ThrowIfNotFinite(scale);
-		MathArgumentException.ThrowIfNegativeOrZero(scale);
+		MathGuard.ThrowIfNotFinite(scale);
+		MathGuard.ThrowIfNegativeOrZero(scale);
 
 		Chi = chi;
 		Scale = scale;

@@ -12,15 +12,15 @@ public sealed class AutokeyCipher : Cipher
 
     public AutokeyCipher(ReadOnlySpan<byte> key)
     {
-        MathArgumentException.ThrowIfTrue(key.IsEmpty, nameof(key), "Keyword must not be empty.");
+        MathGuard.ThrowIfTrue(key.IsEmpty, nameof(key), "Keyword must not be empty.");
         
         _key = [.. key];
     }
 
     public override void Encrypt(ReadOnlySpan<byte> source, Span<byte> destination)
     {
-        MathArgumentException.ThrowIfLessThan(destination.Length, source.Length, nameof(destination), "Destination buffer is too small.");
-        MathArgumentException.ThrowIfTrue(source.Overlaps(destination[..source.Length], out var offset) && offset != 0, nameof(destination), "Partial buffer overlap is not supported.");
+        MathGuard.ThrowIfLessThan(destination.Length, source.Length, nameof(destination), "Destination buffer is too small.");
+        MathGuard.ThrowIfTrue(source.Overlaps(destination[..source.Length], out var offset) && offset != 0, nameof(destination), "Partial buffer overlap is not supported.");
 
         destination = destination[..source.Length];
 
@@ -39,8 +39,8 @@ public sealed class AutokeyCipher : Cipher
 
     public override void Decrypt(ReadOnlySpan<byte> source, Span<byte> destination)
     {
-        MathArgumentException.ThrowIfLessThan(destination.Length, source.Length, nameof(destination), "Destination buffer is too small.");
-        MathArgumentException.ThrowIfTrue(source.Overlaps(destination[..source.Length], out var offset) && offset != 0, nameof(destination), "Partial buffer overlap is not supported.");
+        MathGuard.ThrowIfLessThan(destination.Length, source.Length, nameof(destination), "Destination buffer is too small.");
+        MathGuard.ThrowIfTrue(source.Overlaps(destination[..source.Length], out var offset) && offset != 0, nameof(destination), "Partial buffer overlap is not supported.");
 
         destination = destination[..source.Length];
 

@@ -21,9 +21,9 @@ public static class BinomialSampler<TReal> where TReal : IFloatingPointIeee754<T
 	public static int Sample(IRandom random, int trials, TReal probability)
 	{
 		ArgumentNullException.ThrowIfNull(random);
-		MathArgumentException.ThrowIfNegative(trials);
+		MathGuard.ThrowIfNegative(trials);
 
-		MathArgumentException.ThrowIfNotProbability(probability);
+		MathGuard.ThrowIfNotProbability(probability);
 
 		if (trials == 0 || probability == TReal.Zero)
 			return 0;

@@ -14,8 +14,8 @@ public static partial class BinomialFunctions
 	[Pure]
 	public static int[] GetModes<T>(int n, T p) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(n);
-		MathArgumentException.ThrowIfNotProbability(p);
+		MathGuard.ThrowIfNegative(n);
+		MathGuard.ThrowIfNotProbability(p);
 		
 		if (n == 0 || T.IsZero(p))
 			return [0];

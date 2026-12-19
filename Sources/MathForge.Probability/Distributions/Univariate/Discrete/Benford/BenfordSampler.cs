@@ -13,7 +13,7 @@ public static class BenfordSampler
 		where T : IFloatingPointIeee754<T>
 	{
 		ArgumentNullException.ThrowIfNull(random);
-		MathArgumentException.ThrowIfLessThan(radix, 2);
+		MathGuard.ThrowIfLessThan(radix, 2);
 
 		if (radix == 2)
 			return TInteger.One;

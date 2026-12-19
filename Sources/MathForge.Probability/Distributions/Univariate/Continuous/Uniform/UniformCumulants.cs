@@ -21,7 +21,7 @@ public static class UniformCumulants<T> where T : IFloatingPointIeee754<T>
 	[Pure]
 	internal static T CalculateScaled(int order, T logScale)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(order);
+		MathGuard.ThrowIfNegativeOrZero(order);
 
 		if (order == 1)
 			return Fractions<T>.Half * T.Exp(logScale);

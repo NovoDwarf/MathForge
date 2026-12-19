@@ -14,8 +14,8 @@ public static partial class StandardGammaFunctions
 
 	private static void ValidateShape<T>(T shape) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNotFinite(shape);
-		MathArgumentException.ThrowIfNegativeOrZero(shape);
+		MathGuard.ThrowIfNotFinite(shape);
+		MathGuard.ThrowIfNegativeOrZero(shape);
 	}
 
 	private static class Constants<T> where T : IFloatingPointIeee754<T>

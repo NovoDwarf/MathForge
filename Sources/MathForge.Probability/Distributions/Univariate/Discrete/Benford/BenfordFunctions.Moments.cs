@@ -17,7 +17,7 @@ public static partial class BenfordFunctions<TReal> where TReal : IFloatingPoint
 	[Pure]
 	public static UnivariateMoments<TReal> CalculateMoments(int radix)
 	{
-		MathArgumentException.ThrowIfLessThan(radix, 2);
+		MathGuard.ThrowIfLessThan(radix, 2);
 
 		if (radix == 2)
 			return new UnivariateMoments<TReal>(
@@ -107,8 +107,8 @@ public static partial class BenfordFunctions<TReal> where TReal : IFloatingPoint
 	[Pure]
 	public static TReal RawMoment(int radix, int order)
 	{
-		MathArgumentException.ThrowIfLessThan(radix, 2);
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfLessThan(radix, 2);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0 || radix == 2)
 			return TReal.One;
@@ -138,8 +138,8 @@ public static partial class BenfordFunctions<TReal> where TReal : IFloatingPoint
 	[Pure]
 	public static TReal LogRawMoment(int radix, int order)
 	{
-		MathArgumentException.ThrowIfLessThan(radix, 2);
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfLessThan(radix, 2);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0 || radix == 2)
 			return TReal.Zero;
@@ -167,8 +167,8 @@ public static partial class BenfordFunctions<TReal> where TReal : IFloatingPoint
 	[Pure]
 	public static TReal CentralMoment(int radix, int order)
 	{
-		MathArgumentException.ThrowIfLessThan(radix, 2);
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfLessThan(radix, 2);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0)
 			return TReal.One;
@@ -183,8 +183,8 @@ public static partial class BenfordFunctions<TReal> where TReal : IFloatingPoint
 	[Pure]
 	public static TReal CentralMoment(int radix, int order, UnivariateMoments<TReal> moments)
 	{
-		MathArgumentException.ThrowIfLessThan(radix, 2);
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfLessThan(radix, 2);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0)
 			return TReal.One;
@@ -219,8 +219,8 @@ public static partial class BenfordFunctions<TReal> where TReal : IFloatingPoint
 	[Pure]
 	public static TReal StandardizedMoment(int radix, int order)
 	{
-		MathArgumentException.ThrowIfLessThan(radix, 2);
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfLessThan(radix, 2);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0)
 			return TReal.One;
@@ -241,8 +241,8 @@ public static partial class BenfordFunctions<TReal> where TReal : IFloatingPoint
 	[Pure]
 	public static TReal StandardizedMoment(int radix, int order, UnivariateMoments<TReal> moments)
 	{
-		MathArgumentException.ThrowIfLessThan(radix, 2);
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfLessThan(radix, 2);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0)
 			return TReal.One;
@@ -281,8 +281,8 @@ public static partial class BenfordFunctions<TReal> where TReal : IFloatingPoint
 	[Pure]
 	public static TReal LogFactorialMoment(int radix, int order)
 	{
-		MathArgumentException.ThrowIfLessThan(radix, 2);
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfLessThan(radix, 2);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0)
 			return TReal.Zero;
@@ -322,8 +322,8 @@ public static partial class BenfordFunctions<TReal> where TReal : IFloatingPoint
 	[Pure]
 	public static TReal Cumulant(int radix, int order)
 	{
-		MathArgumentException.ThrowIfLessThan(radix, 2);
-		MathArgumentException.ThrowIfNegativeOrZero(order);
+		MathGuard.ThrowIfLessThan(radix, 2);
+		MathGuard.ThrowIfNegativeOrZero(order);
 
 		if (radix == 2)
 			return order == 1 ? TReal.One : TReal.Zero;
@@ -335,8 +335,8 @@ public static partial class BenfordFunctions<TReal> where TReal : IFloatingPoint
 	[Pure]
 	public static TReal Cumulant(int radix, int order, UnivariateMoments<TReal> moments)
 	{
-		MathArgumentException.ThrowIfLessThan(radix, 2);
-		MathArgumentException.ThrowIfNegativeOrZero(order);
+		MathGuard.ThrowIfLessThan(radix, 2);
+		MathGuard.ThrowIfNegativeOrZero(order);
 
 		if (order == 1)
 			return moments.Mean;

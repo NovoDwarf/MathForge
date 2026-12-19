@@ -17,9 +17,9 @@ public static class ErlangSampler<T> where T : IFloatingPointIeee754<T>
 	{
 		ArgumentNullException.ThrowIfNull(random);
 
-		MathArgumentException.ThrowIfNegativeOrZero(shape);
-		MathArgumentException.ThrowIfNotFinite(rate);
-		MathArgumentException.ThrowIfNegativeOrZero(rate);
+		MathGuard.ThrowIfNegativeOrZero(shape);
+		MathGuard.ThrowIfNotFinite(rate);
+		MathGuard.ThrowIfNegativeOrZero(rate);
 
 		if (shape == 1)
 			return ExponentialSampler.Sample(random, rate);
@@ -38,9 +38,9 @@ public static class ErlangSampler<T> where T : IFloatingPointIeee754<T>
 	{
 		ArgumentNullException.ThrowIfNull(random);
 
-		MathArgumentException.ThrowIfNegativeOrZero(shape);
-		MathArgumentException.ThrowIfNotFinite(rate);
-		MathArgumentException.ThrowIfNegativeOrZero(rate);
+		MathGuard.ThrowIfNegativeOrZero(shape);
+		MathGuard.ThrowIfNotFinite(rate);
+		MathGuard.ThrowIfNegativeOrZero(rate);
 
 		if (shape == 1)
 		{
@@ -59,9 +59,9 @@ public static class ErlangSampler<T> where T : IFloatingPointIeee754<T>
 	{
 		ArgumentNullException.ThrowIfNull(random);
 
-		MathArgumentException.ThrowIfNegativeOrZero(shape);
-		MathArgumentException.ThrowIfNotFinite(rate);
-		MathArgumentException.ThrowIfNegativeOrZero(rate);
+		MathGuard.ThrowIfNegativeOrZero(shape);
+		MathGuard.ThrowIfNotFinite(rate);
+		MathGuard.ThrowIfNegativeOrZero(rate);
 
 		var sum = new CompensatedSum<T>();
 

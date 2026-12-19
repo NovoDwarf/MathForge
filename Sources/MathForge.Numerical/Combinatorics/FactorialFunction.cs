@@ -16,7 +16,7 @@ public class FactorialFunction
 	[Pure]
 	public static double Calculate(int n, FactorialAlgorithm algorithm = FactorialAlgorithm.Iterative)
 	{
-		MathArgumentException.ThrowIfNegative(n);
+		MathGuard.ThrowIfNegative(n);
 
 		return algorithm switch
 		{

@@ -65,7 +65,7 @@ public sealed partial class WignerSemicircleFunctions<T>
 	[Pure]
 	public T CentralMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		switch (order)
 		{
@@ -84,7 +84,7 @@ public sealed partial class WignerSemicircleFunctions<T>
 	[Pure]
 	public T LogCentralMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0)
 			return T.Zero;
@@ -107,7 +107,7 @@ public sealed partial class WignerSemicircleFunctions<T>
 	[Pure]
 	public T StandardizedMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		switch (order)
 		{
@@ -132,7 +132,7 @@ public sealed partial class WignerSemicircleFunctions<T>
 	[Pure]
 	public T LogStandardizedMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		if ((order & 1) != 0)
 			return T.NegativeInfinity;
@@ -148,7 +148,7 @@ public sealed partial class WignerSemicircleFunctions<T>
 	[Pure]
 	public T Cumulant(int order)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(order);
+		MathGuard.ThrowIfNegativeOrZero(order);
 
 		switch (order)
 		{

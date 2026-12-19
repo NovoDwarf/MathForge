@@ -17,8 +17,8 @@ public static class GeometricSampler<TReal> where TReal : IFloatingPointIeee754<
 	{
 		ArgumentNullException.ThrowIfNull(random);
 
-		MathArgumentException.ThrowIfNotProbability(probability);
-		MathArgumentException.ThrowIfNegativeOrZero(probability);
+		MathGuard.ThrowIfNotProbability(probability);
+		MathGuard.ThrowIfNegativeOrZero(probability);
 
 		if (probability == TReal.One)
 			return TInteger.One;
@@ -34,8 +34,8 @@ public static class GeometricSampler<TReal> where TReal : IFloatingPointIeee754<
 	{
 		ArgumentNullException.ThrowIfNull(random);
 
-		MathArgumentException.ThrowIfNotProbability(probability);
-		MathArgumentException.ThrowIfNegativeOrZero(probability);
+		MathGuard.ThrowIfNotProbability(probability);
+		MathGuard.ThrowIfNegativeOrZero(probability);
 
 		if (probability == TReal.One)
 			return TInteger.Zero;

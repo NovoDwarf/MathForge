@@ -57,7 +57,7 @@ public sealed partial class TriangularFunctions<T> where T : IFloatingPointIeee7
 	[Pure]
 	public T RawMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		switch (order)
 		{
@@ -78,7 +78,7 @@ public sealed partial class TriangularFunctions<T> where T : IFloatingPointIeee7
 	[Pure]
 	public T CentralMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		switch (order)
 		{
@@ -99,7 +99,7 @@ public sealed partial class TriangularFunctions<T> where T : IFloatingPointIeee7
 	[Pure]
 	public T StandardizedMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		switch (order)
 		{
@@ -122,7 +122,7 @@ public sealed partial class TriangularFunctions<T> where T : IFloatingPointIeee7
 	[Pure]
 	public T Cumulant(int order)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(order);
+		MathGuard.ThrowIfNegativeOrZero(order);
 
 		switch (order)
 		{

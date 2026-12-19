@@ -75,7 +75,7 @@ public static class NumericUtils
     {
         const string message = "Tolerance must be finite and non-negative.";
         
-        MathArgumentException.ThrowIfNotFinite(tolerance, parameterName, message);
-        MathArgumentException.ThrowIfNegative(tolerance, parameterName, message);
+        MathGuard.ThrowIfNotFinite(tolerance, parameterName, message);
+        MathGuard.ThrowIfNegative(tolerance, parameterName, message);
     }
 }

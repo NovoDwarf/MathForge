@@ -18,7 +18,7 @@ public sealed class BatesFunctions<T>
 	/// <summary>Initializes the bates functions.</summary>
 	public BatesFunctions(int n)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(n);
+		MathGuard.ThrowIfNegativeOrZero(n);
 
 		N = n;
 		_n = T.CreateChecked(n);
@@ -133,8 +133,8 @@ public sealed class BatesFunctions<T>
 	[Pure]
 	public T Quantile(T p)
 	{
-		MathArgumentException.ThrowIfNotFinite(p);
-		MathArgumentException.ThrowIfNotInRange(p, ProbabilityInterval);
+		MathGuard.ThrowIfNotFinite(p);
+		MathGuard.ThrowIfNotInRange(p, ProbabilityInterval);
 
 		if (p == T.Zero || p == T.One || IsUniform)
 			return p;
@@ -232,7 +232,7 @@ public sealed class BatesFunctions<T>
 	[Pure]
 	public T RawMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		switch (order)
 		{
@@ -251,7 +251,7 @@ public sealed class BatesFunctions<T>
 	[Pure]
 	public T CentralMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		switch (order)
 		{
@@ -275,7 +275,7 @@ public sealed class BatesFunctions<T>
 	[Pure]
 	public T Cumulant(int order)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(order);
+		MathGuard.ThrowIfNegativeOrZero(order);
 		return UniformCumulants<T>.CalculateScaled(order, -(T.CreateChecked(order) - T.One) * _logN);
 	}
 

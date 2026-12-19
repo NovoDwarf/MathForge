@@ -40,13 +40,13 @@ public sealed class TriangularDistribution<T> :
 	/// <summary>Initializes the triangular distribution specified by two endpoints and a mode.</summary>
 	public TriangularDistribution(T minimum, T maximum, T mode)
 	{
-		MathArgumentException.ThrowIfNotFinite(minimum);
+		MathGuard.ThrowIfNotFinite(minimum);
 
-		MathArgumentException.ThrowIfNotFinite(maximum);
-		MathArgumentException.ThrowIfLessThanOrEqual(maximum, minimum);
+		MathGuard.ThrowIfNotFinite(maximum);
+		MathGuard.ThrowIfLessThanOrEqual(maximum, minimum);
 
-		MathArgumentException.ThrowIfNotFinite(mode);
-		MathArgumentException.ThrowIfNotInRange(mode, Interval.Closed(minimum, maximum));
+		MathGuard.ThrowIfNotFinite(mode);
+		MathGuard.ThrowIfNotInRange(mode, Interval.Closed(minimum, maximum));
 
 		Minimum = minimum;
 		Maximum = maximum;

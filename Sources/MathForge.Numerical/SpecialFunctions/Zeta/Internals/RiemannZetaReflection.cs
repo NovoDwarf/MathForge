@@ -12,8 +12,8 @@ internal static class RiemannZetaReflection
 	[Pure]
 	public static double Calculate(double s)
 	{
-		MathArgumentException.ThrowIfIsNaN(s);
-		MathArgumentException.ThrowIfPositive(s);
+		MathGuard.ThrowIfIsNaN(s);
+		MathGuard.ThrowIfPositive(s);
 
 		if (double.IsNegativeInfinity(s))
 			return double.NaN;

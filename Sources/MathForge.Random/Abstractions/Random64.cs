@@ -24,14 +24,14 @@ public abstract class Random64 : IRandom
 
 	public int Next(int max)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(max);
+		MathGuard.ThrowIfNegativeOrZero(max);
 
 		return (int)NextBounded((uint)max);
 	}
 
 	public int Next(int min, int max)
 	{
-		MathArgumentException.ThrowIfGreaterThanOrEqual(min, max);
+		MathGuard.ThrowIfGreaterThanOrEqual(min, max);
 
 		var range = (uint)((long)max - min);
 		var offset = NextBounded(range);
@@ -87,9 +87,9 @@ public abstract class Random64 : IRandom
 
 	public double NextDouble(double min, double max)
 	{
-		MathArgumentException.ThrowIfNotFinite(min);
-		MathArgumentException.ThrowIfNotFinite(max);
-		MathArgumentException.ThrowIfGreaterThanOrEqual(min, max);
+		MathGuard.ThrowIfNotFinite(min);
+		MathGuard.ThrowIfNotFinite(max);
+		MathGuard.ThrowIfGreaterThanOrEqual(min, max);
 
 		var value = NextDouble();
 		var result = min * (1.0 - value) + max * value;

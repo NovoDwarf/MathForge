@@ -15,7 +15,7 @@ public sealed partial class RademacherFunctions<T>
 	[Pure]
 	public T RawMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 		return (order & 1) == 0 ? T.One : Mean;
 	}
 
@@ -32,7 +32,7 @@ public sealed partial class RademacherFunctions<T>
 	[Pure]
 	public T CentralMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		return order switch
 		{
@@ -47,7 +47,7 @@ public sealed partial class RademacherFunctions<T>
 	[Pure]
 	public SignedLog<T> LogCentralMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0)
 			return SignedLog<T>.One;
@@ -86,7 +86,7 @@ public sealed partial class RademacherFunctions<T>
 	[Pure]
 	public SignedLog<T> LogStandardizedMoment(int order)
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0)
 			return SignedLog<T>.One;
@@ -113,7 +113,7 @@ public sealed partial class RademacherFunctions<T>
 	[Pure]
 	public T Cumulant(int order)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(order);
+		MathGuard.ThrowIfNegativeOrZero(order);
 
 		return order switch
 		{
@@ -127,7 +127,7 @@ public sealed partial class RademacherFunctions<T>
 	[Pure]
 	public SignedLog<T> LogCumulant(int order)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(order);
+		MathGuard.ThrowIfNegativeOrZero(order);
 
 		if (order == 1)
 			return SignedLog<T>.FromValue(Mean);
@@ -145,7 +145,7 @@ public sealed partial class RademacherFunctions<T>
 	[Pure]
 	public T StandardizedCumulant(int order)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(order);
+		MathGuard.ThrowIfNegativeOrZero(order);
 
 		if (IsDegenerate)
 			return T.NaN;

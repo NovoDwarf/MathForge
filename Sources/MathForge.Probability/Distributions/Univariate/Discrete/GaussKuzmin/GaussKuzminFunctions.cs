@@ -79,7 +79,7 @@ public static class GaussKuzminFunctions
 		where TInteger : IBinaryInteger<TInteger>
 		where TReal : IFloatingPointIeee754<TReal>
 	{
-		MathArgumentException.ThrowIfNotProbability(p);
+		MathGuard.ThrowIfNotProbability(p);
 		return QuantileFromSurvival<TInteger, TReal>(TReal.One - p);
 	}
 
@@ -91,7 +91,7 @@ public static class GaussKuzminFunctions
 		where TInteger : IBinaryInteger<TInteger>
 		where TReal : IFloatingPointIeee754<TReal>
 	{
-		MathArgumentException.ThrowIfNotProbability(probability);
+		MathGuard.ThrowIfNotProbability(probability);
 
 		if (TReal.IsZero(probability))
 			throw new OverflowException("The quantile is infinite.");
@@ -212,7 +212,7 @@ public static class GaussKuzminFunctions
 	[Pure]
 	public static T RawMoment<T>(int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 		return order == 0 ? T.One : T.PositiveInfinity;
 	}
 
@@ -220,7 +220,7 @@ public static class GaussKuzminFunctions
 	[Pure]
 	public static T LogRawMoment<T>(int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 		return order == 0 ? T.Zero : T.PositiveInfinity;
 	}
 
@@ -230,7 +230,7 @@ public static class GaussKuzminFunctions
 	[Pure]
 	public static T CentralMoment<T>(int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 		return order == 0 ? T.One : T.NaN;
 	}
 
@@ -238,7 +238,7 @@ public static class GaussKuzminFunctions
 	[Pure]
 	public static T StandardizedMoment<T>(int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 		return order == 0 ? T.One : T.NaN;
 	}
 
@@ -260,7 +260,7 @@ public static class GaussKuzminFunctions
 	[Pure]
 	public static T Cumulant<T>(int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(order);
+		MathGuard.ThrowIfNegativeOrZero(order);
 		return order == 1 ? T.PositiveInfinity : T.NaN;
 	}
 

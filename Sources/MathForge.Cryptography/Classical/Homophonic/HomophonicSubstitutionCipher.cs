@@ -30,15 +30,15 @@ public sealed class HomophonicSubstitutionCipher : Cipher
 
     public override int GetEncryptedLength(int length)
     {
-        MathArgumentException.ThrowIfNegative(length);
+        MathGuard.ThrowIfNegative(length);
 
         return checked(length * Bits.Bytes16);
     }
 
     public override int GetDecryptedLength(int length)
     {
-        MathArgumentException.ThrowIfNegative(length);
-        MathArgumentException.ThrowIfNotZero(length & 1, nameof(length), "Invalid ciphertext length.");
+        MathGuard.ThrowIfNegative(length);
+        MathGuard.ThrowIfNotZero(length & 1, nameof(length), "Invalid ciphertext length.");
         
         return length >> 1;
     }
@@ -47,11 +47,11 @@ public sealed class HomophonicSubstitutionCipher : Cipher
     {
         var length = GetEncryptedLength(source.Length);
 
-        MathArgumentException.ThrowIfLessThan(destination.Length, length, nameof(destination), "Destination buffer is too small.");
+        MathGuard.ThrowIfLessThan(destination.Length, length, nameof(destination), "Destination buffer is too small.");
 
         destination = destination[..length];
 
-        MathArgumentException.ThrowIfTrue(source.Overlaps(destination), nameof(destination), "Overlapping buffers are not supported.");
+        MathGuard.ThrowIfTrue(source.Overlaps(destination), nameof(destination), "Overlapping buffers are not supported.");
 
         Span<byte> random = stackalloc byte[Bits.Cardinality8];
 
@@ -80,11 +80,11 @@ public sealed class HomophonicSubstitutionCipher : Cipher
     {
         var length = GetDecryptedLength(source.Length);
 
-        MathArgumentException.ThrowIfLessThan(destination.Length, length, nameof(destination), "Destination buffer is too small.");
+        MathGuard.ThrowIfLessThan(destination.Length, length, nameof(destination), "Destination buffer is too small.");
 
         destination = destination[..length];
 
-        MathArgumentException.ThrowIfTrue(source.Overlaps(destination), nameof(destination), "Overlapping buffers are not supported.");
+        MathGuard.ThrowIfTrue(source.Overlaps(destination), nameof(destination), "Overlapping buffers are not supported.");
 
         for (var i = 0; i < length; i++)
         {

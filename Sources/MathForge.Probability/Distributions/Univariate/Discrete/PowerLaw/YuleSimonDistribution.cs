@@ -37,8 +37,8 @@ public sealed class YuleSimonDistribution<TInteger, TReal> : DiscreteDistributio
 	/// <summary>Initializes the Yule–Simon distribution on positive integers.</summary>
 	public YuleSimonDistribution(TReal rho)
 	{
-		MathArgumentException.ThrowIfNotFinite(rho);
-		MathArgumentException.ThrowIfNegativeOrZero(rho);
+		MathGuard.ThrowIfNotFinite(rho);
+		MathGuard.ThrowIfNegativeOrZero(rho);
 
 		Rho = rho;
 

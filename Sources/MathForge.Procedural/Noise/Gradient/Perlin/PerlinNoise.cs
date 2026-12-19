@@ -18,8 +18,8 @@ public sealed partial class PerlinNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<
     {
         _options = options ?? new();
 
-        MathArgumentException.ThrowIfNotPowerOfTwo(_options.Size);
-        MathArgumentException.ThrowIfLessThan(_options.Size, 16);
+        MathGuard.ThrowIfNotPowerOfTwo(_options.Size);
+        MathGuard.ThrowIfLessThan(_options.Size, 16);
 
         var random = new SplitMix64(_options.ResolveSeed());
 
@@ -47,7 +47,7 @@ public sealed partial class PerlinNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private int GetCell(ref T coordinate)
     {
-        MathArgumentException.ThrowIfNotFinite(coordinate);
+        MathGuard.ThrowIfNotFinite(coordinate);
 
         var floor = T.Floor(coordinate);
         coordinate -= floor;

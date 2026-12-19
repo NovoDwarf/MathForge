@@ -16,8 +16,8 @@ public static partial class BinomialFunctions
 	[Pure]
 	public static UnivariateMoments<T> CalculateMoments<T>(int n, T p) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(n);
-		MathArgumentException.ThrowIfNotProbability(p);
+		MathGuard.ThrowIfNegative(n);
+		MathGuard.ThrowIfNotProbability(p);
 		
 		var trials = T.CreateChecked(n);
 		var q = T.One - p;
@@ -39,9 +39,9 @@ public static partial class BinomialFunctions
 	[Pure]
 	public static T RawMoment<T>(int n, T p, int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(n);
-		MathArgumentException.ThrowIfNotProbability(p);
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(n);
+		MathGuard.ThrowIfNotProbability(p);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0)
 			return T.One;
@@ -67,9 +67,9 @@ public static partial class BinomialFunctions
 	[Pure]
 	public static T CentralMoment<T>(int n, T p, int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(n);
-		MathArgumentException.ThrowIfNotProbability(p);
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(n);
+		MathGuard.ThrowIfNotProbability(p);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0)
 			return T.One;
@@ -95,9 +95,9 @@ public static partial class BinomialFunctions
 	[Pure]
 	public static T StandardizedMoment<T>(int n, T p, int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(n);
-		MathArgumentException.ThrowIfNotProbability(p);
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(n);
+		MathGuard.ThrowIfNotProbability(p);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0)
 			return T.One;
@@ -132,9 +132,9 @@ public static partial class BinomialFunctions
 	[Pure]
 	public static T FactorialMoment<T>(int n, T p, int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(n);
-		MathArgumentException.ThrowIfNotProbability(p);
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(n);
+		MathGuard.ThrowIfNotProbability(p);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0)
 			return T.One;
@@ -156,9 +156,9 @@ public static partial class BinomialFunctions
 	[Pure]
 	public static T LogFactorialMoment<T>(int n, T p, int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(n);
-		MathArgumentException.ThrowIfNotProbability(p);
-		MathArgumentException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(n);
+		MathGuard.ThrowIfNotProbability(p);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0)
 			return T.Zero;
@@ -181,9 +181,9 @@ public static partial class BinomialFunctions
 	[Pure]
 	public static T Cumulant<T>(int n, T p, int order) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(n);
-		MathArgumentException.ThrowIfNotProbability(p);
-		MathArgumentException.ThrowIfNegativeOrZero(order);
+		MathGuard.ThrowIfNegative(n);
+		MathGuard.ThrowIfNotProbability(p);
+		MathGuard.ThrowIfNegativeOrZero(order);
 
 		if (n == 0)
 			return T.Zero;
@@ -203,9 +203,9 @@ public static partial class BinomialFunctions
 	[Pure]
 	public static T LogProbabilityGeneratingFunction<T>(int n, T p, T z) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(n);
-		MathArgumentException.ThrowIfNotProbability(p);	
-		MathArgumentException.ThrowIfNotProbability(z);
+		MathGuard.ThrowIfNegative(n);
+		MathGuard.ThrowIfNotProbability(p);	
+		MathGuard.ThrowIfNotProbability(z);
 
 		if (n == 0 || p == T.Zero || z == T.One)
 			return T.Zero;
@@ -232,8 +232,8 @@ public static partial class BinomialFunctions
 	[Pure]
 	public static T LogMomentGeneratingFunction<T>(int n, T p, T t) where T : IFloatingPointIeee754<T>
 	{
-		MathArgumentException.ThrowIfNegative(n);
-		MathArgumentException.ThrowIfNotProbability(p);
+		MathGuard.ThrowIfNegative(n);
+		MathGuard.ThrowIfNotProbability(p);
 		
 		if (T.IsNaN(t))
 			return T.NaN;
