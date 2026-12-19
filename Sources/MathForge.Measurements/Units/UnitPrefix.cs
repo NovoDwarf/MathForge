@@ -1,0 +1,44 @@
+using System.Numerics;
+
+namespace MathForge.Measurements.Units;
+
+public static class UnitPrefix
+{
+    public static Unit<T> Apply<T>(Unit<T> unit, Prefix prefix) where T : INumber<T>
+    {
+        ArgumentNullException.ThrowIfNull(unit);
+        ArgumentNullException.ThrowIfNull(prefix);
+        if (!unit.AllowPrefixes || unit.Offset != T.Zero)
+        {
+            throw new InvalidOperationException("This unit does not allow prefixes.");
+        }
+
+        var scale = Math.Pow(10, prefix.Power);
+        if (!double.IsFinite(scale) || scale == 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(prefix), "Prefix factor cannot be represented.");
+        }
+
+        var convertedScale = T.CreateChecked(scale);
+        if (T.IsZero(convertedScale) || double.CreateChecked(convertedScale) != scale)
+        {
+            throw new InvalidOperationException("Prefix factor cannot be represented by the numeric type.");
+        }
+
+        var factor = unit.Factor * convertedScale;
+        if (!T.IsFinite(factor) || T.IsZero(factor))
+        {
+            throw new InvalidOperationException("The prefixed unit factor cannot be represented.");
+        }
+
+        return new Unit<T>
+        {
+            Id = prefix.Id + unit.Id,
+            DisplayName = prefix.DisplayName + unit.DisplayName,
+            QuantityId = unit.QuantityId,
+            SystemId = unit.SystemId,
+            Dimension = unit.Dimension,
+            Factor = factor
+        };
+    }
+}
