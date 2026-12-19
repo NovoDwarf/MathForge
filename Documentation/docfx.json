@@ -1,0 +1,44 @@
+{
+  "metadata": [
+    {
+      "src": [
+        {
+          "files": [
+            "assemblies/MathForge.*.dll"
+          ]
+        }
+      ],
+      "dest": "api",
+      "disableGitFeatures": true,
+      "references": [
+        "references/*.dll"
+      ]
+    }
+  ],
+  "build": {
+    "content": [
+      {
+        "files": [
+          "index.md",
+          "toc.yml",
+          "Architecture/**/*.md",
+          "api/**/*.yml",
+          "modules/toc.yml",
+          "modules/*/README.md"
+        ]
+      }
+    ],
+    "output": "_site",
+    "template": [
+      "default",
+      "modern"
+    ],
+    "globalMetadata": {
+      "_appTitle": "MathForge",
+      "_appName": "MathForge",
+      "_enableSearch": true,
+      "_disableContribution": true,
+      "_appFooter": "MathForge | MIT"
+    }
+  }
+}

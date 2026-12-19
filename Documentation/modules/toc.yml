@@ -1,0 +1,56 @@
+- name: Foundations
+  items:
+  - name: Core
+    href: MathForge.Core/README.md
+  - name: Mathematics
+    href: MathForge.Mathematics/README.md
+  - name: Hashing
+    href: MathForge.Hashing/README.md
+  - name: Measurements
+    href: MathForge.Measurements/README.md
+- name: Numerical methods and data
+  items:
+  - name: Numerical
+    href: MathForge.Numerical/README.md
+  - name: Optimization
+    href: MathForge.Optimization/README.md
+  - name: Statistics
+    href: MathForge.Statistics/README.md
+- name: Probability and simulation
+  items:
+  - name: Probability
+    href: MathForge.Probability/README.md
+  - name: Random
+    href: MathForge.Random/README.md
+  - name: StochasticProcesses
+    href: MathForge.StochasticProcesses/README.md
+  - name: Physics
+    href: MathForge.Physics/README.md
+- name: Algorithms and graphics
+  items:
+  - name: Algorithms
+    href: MathForge.Algorithms/README.md
+  - name: Graphs
+    href: MathForge.Graphs/README.md
+  - name: Graphics
+    href: MathForge.Graphics/README.md
+  - name: Cryptography
+    href: MathForge.Cryptography/README.md
+  - name: Procedural
+    href: MathForge.Procedural/README.md
+  - name: Nonsense
+    href: MathForge.Nonsense/README.md
+- name: Developer tools
+  items:
+  - name: Analyzers
+    href: MathForge.Analyzers/README.md
+  - name: Analyzers.CodeFixes
+    href: MathForge.Analyzers.CodeFixes/README.md
+  - name: SourceGenerators
+    href: MathForge.SourceGenerators/README.md
+- name: Reserved projects
+  items:
+  - name: MachineLearning
+    href: MathForge.MachineLearning/README.md
+  - name: SignalProcessing
+    href: MathForge.SignalProcessing/README.md
