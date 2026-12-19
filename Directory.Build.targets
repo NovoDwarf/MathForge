@@ -1,5 +1,10 @@
 <Project>
 
+    <!-- Use the Visual Studio test adapters for both xUnit generations. -->
+    <PropertyGroup Condition="'$(XunitTestProject)' == 'true'">
+        <IsTestingPlatformApplication>false</IsTestingPlatformApplication>
+    </PropertyGroup>
+
     <PropertyGroup>
         <LocalNugetRepository>F:\nugets</LocalNugetRepository>
         <NugetArtifacts>$(MSBuildProjectDirectory)\bin\$(Configuration)</NugetArtifacts>

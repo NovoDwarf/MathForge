@@ -1,9 +1,18 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
-        <IsPackable>false</IsPackable>
+        <IsPackable>true</IsPackable>
+        <PackageId>MathForge.Analyzers.CSharp</PackageId>
+        <Description>Roslyn diagnostics and code fixes for numeric argument guards in MathForge.Mathematics.</Description>
+        <PackageTags>mathforge;roslyn;analyzers;codefix;csharp</PackageTags>
+        <IncludeBuildOutput>false</IncludeBuildOutput>
+        <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+        <DevelopmentDependency>true</DevelopmentDependency>
     </PropertyGroup>
     <ItemGroup>
-        <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="5.13.0" PrivateAssets="all" />
-        <ProjectReference Include="../MathForge.Analyzers/MathForge.Analyzers.csproj" />
+        <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="5.0.0" PrivateAssets="all" />
+    </ItemGroup>
+    <ItemGroup>
+        <None Include="$(OutputPath)MathForge.Analyzers.dll;$(OutputPath)$(AssemblyName).dll"
+              Pack="true" PackagePath="analyzers/dotnet/cs" />
     </ItemGroup>
 </Project>

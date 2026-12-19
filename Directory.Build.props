@@ -19,8 +19,8 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Meziantou.Analyzer" Version="3.0.354" PrivateAssets="all" />
-        <PackageReference Include="Roslynator.Analyzers" Version="5.0.1" PrivateAssets="all" />
+        <PackageReference Include="Meziantou.Analyzer" Version="3.0.358" PrivateAssets="all" />
+        <PackageReference Include="Roslynator.Analyzers" Version="5.1.0" PrivateAssets="all" />
     </ItemGroup>
 
     <ItemGroup Condition="'$(MSBuildProjectName)' == 'MathForge.Mathematics' Or '$(MSBuildProjectName)' == 'MathForge.Numerical' Or '$(MSBuildProjectName)' == 'MathForge.Physics'">
@@ -46,15 +46,19 @@
         <None Include="$(MSBuildProjectDirectory)/README.md" Pack="true" PackagePath="/" />
     </ItemGroup>
 
-    <ItemGroup Condition="'$(IsRoslynProject)' != 'true' And '$(MSBuildProjectName)' != 'MathForge.Tests.Analyzers'">
-        <ProjectReference
-                Include="$(MSBuildThisFileDirectory)Sources/MathForge.Analyzers/MathForge.Analyzers.csproj"
-                OutputItemType="Analyzer"
-                ReferenceOutputAssembly="false" />
+    <!-- Code fixes and analyzer tests also use the Roslyn types directly. -->
+    <ItemGroup Condition="'$(MSBuildProjectName)' != 'MathForge.Analyzers'">
+        <ProjectReference Include="$(MSBuildThisFileDirectory)Sources/MathForge.Analyzers/MathForge.Analyzers.csproj"
+                          OutputItemType="Analyzer" PrivateAssets="all"
+                          ReferenceOutputAssembly="false">
+            <ReferenceOutputAssembly Condition="'$(MSBuildProjectName)' == 'MathForge.Analyzers.CodeFixes' Or '$(MSBuildProjectName)' == 'MathForge.Tests.Analyzers'">true</ReferenceOutputAssembly>
+        </ProjectReference>
 
-        <ProjectReference
-                Include="$(MSBuildThisFileDirectory)Sources/MathForge.Analyzers.CodeFixes/MathForge.Analyzers.CodeFixes.csproj"
-                OutputItemType="Analyzer"
-                ReferenceOutputAssembly="false" />
+        <ProjectReference Include="$(MSBuildThisFileDirectory)Sources/MathForge.Analyzers.CodeFixes/MathForge.Analyzers.CodeFixes.csproj"
+                          Condition="'$(MSBuildProjectName)' != 'MathForge.Analyzers.CodeFixes'"
+                          OutputItemType="Analyzer" PrivateAssets="all"
+                          ReferenceOutputAssembly="false">
+            <ReferenceOutputAssembly Condition="'$(MSBuildProjectName)' == 'MathForge.Tests.Analyzers'">true</ReferenceOutputAssembly>
+        </ProjectReference>
     </ItemGroup>
 </Project>

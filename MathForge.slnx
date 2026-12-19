@@ -38,6 +38,10 @@
     <Project Path="Sources/MathForge.SourceGenerators/MathForge.SourceGenerators.csproj" />
   </Folder>
   <Folder Name="/Tests/">
+    <Project Path="Tests/MathForge.Tests.Hashing/MathForge.Tests.Hashing.csproj" />
+    <Project Path="Tests/MathForge.Tests.Measurements/MathForge.Tests.Measurements.csproj" />
+    <Project Path="Tests/MathForge.Tests.Numerical/MathForge.Tests.Numerical.csproj" />
+    <Project Path="Tests/MathForge.Tests.Procedural/MathForge.Tests.Procedural.csproj" />
     <Project Path="Tests/MathForge.Tests.Analyzers/MathForge.Tests.Analyzers.csproj" />
     <Project Path="Tests/MathForge.Tests.Nonsense/MathForge.Tests.Nonsense.csproj" />
     <Project Path="Tests/MathForge.Tests.Physics/MathForge.Tests.Physics.csproj" />

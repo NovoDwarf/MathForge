@@ -2,22 +2,27 @@
 
 ## Overview
 
-Numerical optimization for scalar functions.
+MathForge.Optimization focuses on finding the best solution among a set of possible choices. An objective describes what to minimize or maximize, decision variables describe what can change, and constraints determine which solutions are feasible.
 
-## Features
+The field spans continuous and discrete decisions, local and global optima, and problems with one or several competing objectives. The structure of a problem determines which search strategies make sense.
 
-- `GoldenSectionSearch` minimizes an objective over a bounded interval.
-- `OptimizationResult` reports the point, value, iterations, and convergence.
+## API
 
-## Usage
+- **Scalar optimization** — `GoldenSectionSearch`
+- **Objective functions** — `SpanObjective<T>`
+- **Results** — `OptimizationResult<T>`
+
+## Find the minimum of a quadratic
 
 ```csharp
-using MathForge.LinearAlgebra.Vectors;
+using MathForge.Intervals;
 using MathForge.Optimization;
 
-var bounds = new Range<double>(-5, 5);
+var bounds = new Interval<double>(-5, 5);
 var result = GoldenSectionSearch.Minimize(x => (x - 2) * (x - 2), bounds);
-var minimum = result.Point;
+
+if (result.Converged)
+    System.Console.WriteLine(result.Point); // Approximately 2
 ```
 
 Part of [MathForge](https://github.com/NovoDwarf/MathForge).

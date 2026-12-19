@@ -2,22 +2,30 @@
 
 ## Overview
 
-Classical byte-oriented ciphers for learning and experimentation.
+MathForge.Cryptography explores the mathematics of protecting information and establishing trust between communicating parties. Central questions include how to keep a message private, detect changes to it and verify who produced it.
 
-## Features
+The field connects individual primitives, such as ciphers and signatures, with the ways keys and messages are used in a protocol.
 
-- `Cipher` defines encryption and decryption.
-- `CaesarCipher` shifts bytes; `SimpleSubstitutionCipher` uses a bijective byte mapping.
-- Classical ciphers are not suitable for protecting sensitive data.
+## API
 
-## Usage
+- **Cipher contracts** — `Cipher`
+- **Monoalphabetic substitution** — `CaesarCipher`, `AtbashCipher`, `AffineCipher`, ...
+- **Polyalphabetic substitution** — `VigenereCipher`, `BeaufortCipher`, `AutokeyCipher`, ...
+- **Transposition** — `ColumnarTranspositionCipher`
+
+## Round-trip three bytes
 
 ```csharp
 using MathForge.Cryptography.Classical.Monoalphabetic;
 
 var cipher = new CaesarCipher(3);
-byte[] encrypted = cipher.Encrypt(new byte[] { 1, 2, 3 });
-byte[] original = cipher.Decrypt(encrypted);
+byte[] source = [1, 2, 3];
+
+var encrypted = new byte[source.Length];
+var restored = new byte[source.Length];
+
+cipher.Encrypt(source, encrypted);
+cipher.Decrypt(encrypted, restored);
 ```
 
 Part of [MathForge](https://github.com/NovoDwarf/MathForge).

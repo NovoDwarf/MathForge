@@ -23,8 +23,9 @@ jobs:
         run: dotnet restore MathForge.CI.slnx
       - name: Build
         run: dotnet build MathForge.CI.slnx -c Release --no-restore -p:GeneratePackageOnBuild=false
+      # Both xUnit generations use their Visual Studio adapters in this solution.
       - name: Test
-        run: dotnet test MathForge.CI.slnx -c Release --no-build --logger trx --results-directory "$GITHUB_WORKSPACE/TestResults"
+        run: dotnet test MathForge.CI.slnx -c Release --no-build -p:IsTestingPlatformApplication=false --logger trx --results-directory "$GITHUB_WORKSPACE/TestResults"
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v4

@@ -2,20 +2,27 @@
 
 ## Overview
 
-Numerical functions and interpolation methods.
+MathForge.Numerical focuses on numerical analysis and scientific computing. Its domain is the translation of mathematical problems into computations that can be carried out with finite precision, especially when an exact solution is unavailable or impractical.
 
-## Features
+Accuracy, stability and convergence shape the choice of method. The right approach depends on how the problem is specified, what information is available about the input and how much approximation error the result can tolerate.
 
-- Linear, bilinear, nearest-neighbor and polynomial interpolation.
-- Gamma, beta, factorial, and error functions.
-- Some algorithms and interpolation types remain incomplete. For example, the Numerical Recipes gamma implementation returns its input, and the zeta function does not implement analytic continuation.
+## API
 
-## Usage
+- **Interpolation** — `LinearInterpolation`, `BilinearInterpolation`, `HermiteInterpolation`, `BarycentricInterpolation`, ...
+- **Differentiation** — `SurfaceDerivatives`, `SurfaceSlope`, `SurfaceCurvature`, ...
+- **Integration** — `SimpsonIntegrator`, `AdaptiveSimpsonIntegrator`, ...
+- **Root finding** — `Bisection`, `ExponentialSearch`, ...
+- **Polynomials and series** — `HornerPolynomial`, `PowerSeriesSummation<T>`, ...
+- **Combinatorics** — `FactorialFunction`, `LogBinomialCoefficient`, ...
+- **Special functions** — `GammaFunction`, `BetaFunction`, `ErrorFunction`, ...
+- **Number theory** — `GreatestCommonDivisor`, `LeastCommonMultiple`, ...
+
+## Interpolate between two samples
 
 ```csharp
-using MathForge.Interpolations.Linear;
+using MathForge.Numerical.Interpolation.Linear;
 
-var midpoint = LinearInterpolation.Interpolate(0.0, 10.0, 0.5);
+var value = LinearInterpolation.Interpolate(10.0, 30.0, 0.25); // 15
 ```
 
 Part of [MathForge](https://github.com/NovoDwarf/MathForge).

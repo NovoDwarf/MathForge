@@ -1,6 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
-        <TargetFramework>net11.0</TargetFramework>
         <IsPackable>false</IsPackable>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
@@ -11,5 +10,6 @@
         <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1" PrivateAssets="all" />
         <ProjectReference Include="..\..\Sources\MathForge.Measurements\MathForge.Measurements.csproj" />
         <Using Include="Xunit" />
+        <Using Include="MathForge.Measurements.Schemas.DTOs" />
     </ItemGroup>
 </Project>

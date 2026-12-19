@@ -1,25 +1,30 @@
 # MathForge.Probability
 
-## Source layout
+## Overview
 
-- [Distributions](Distributions) groups each distribution with its functions, sampler and family-specific numerical code.
-- [Abstractions](Abstractions) defines the distribution contracts. [Characteristics](Characteristics) holds optional capabilities such as moments, entropy, quantiles and support.
-- [Sampling](Sampling) contains shared sampling algorithms, transforms and tables.
-- [Numerics](Numerics) contains shared probability arithmetic.
+MathForge.Probability focuses on the mathematical description of uncertainty. Events and random variables describe possible outcomes, while probability laws describe how likely those outcomes are and how they depend on one another.
 
-For example, the [binomial family](Distributions/Univariate/Discrete/Binomial) contains the Bernoulli distribution, functions, cumulants and sampler. Public namespaces remain independent of these folders.
+The module connects analytical reasoning about a model with the generation of observations from it. These two perspectives support questions about likelihood, expected behavior, variability and the frequency of extreme outcomes.
 
-## Usage
+## API
+
+- **Continuous distributions** — `NormalDistribution<T>`, `ExponentialDistribution<T>`, `GammaDistribution<T>`, ...
+- **Discrete distributions** — `BernoulliDistribution<TInteger, TReal>`, `BinomialDistribution<TInteger, TReal>`, `PoissonDistribution<TInteger, TReal>`, ...
+- **Samplers** — `UniformSampler`, `GammaSampler<T>`, `CategoricalSampler<TReal>`, `GeometricSampler<TReal>`, ...
+- **Distribution functions** — `BetaFunctions<T>`, `PoissonBinomialFunctions`, `NormalMomentFunctions`, ...
+- **Characteristics** — `ICentralMoments<T>`, `ICumulants<T>`, `IDifferentialEntropy<T>`, ...
+- **Weighted sampling** — `ProbabilityWeights`, `CategoricalTable<T>`, `AliasTable<T>`
+
+## Evaluate and sample a standard normal distribution
 
 ```csharp
 using MathForge.Distributions.Univariate.Continuous.Normal;
-using MathForge.Random.Generators;
+using MathForge.Random.Generators.SplitMix;
 
-var distribution = new NormalDistribution<double>(0.0, 1.0);
-var density = distribution.ProbabilityDensity(0.0);
-var sample = distribution.Sample(new SplitMix64(42));
+var normal = new NormalDistribution<double>(0.0, 1.0);
+var density = normal.ProbabilityDensity(0.0); // About 0.39894
+var random = new SplitMix64(42);
+var sample = normal.Sample(random);
 ```
-
-This module is experimental. Some distribution types are incomplete, including continuous Bernoulli, logit-normal and mixed Poisson.
 
 Part of [MathForge](https://github.com/NovoDwarf/MathForge).
