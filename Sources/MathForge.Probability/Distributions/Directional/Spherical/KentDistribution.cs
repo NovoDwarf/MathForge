@@ -103,26 +103,30 @@ public partial class KentDistribution : MathEntity
 
     private void ValidateParameters()
     {
-        if (double.IsNaN(Kappa) || double.IsInfinity(Kappa))
+        if (double.IsNaN(Kappa))
+            throw new ArgumentException("Kappa must be finite.", nameof(Kappa));
+       
+        if (double.IsInfinity(Kappa))
             throw new ArgumentException("Kappa must be finite.", nameof(Kappa));
 
         MathGuard.ThrowIfNegativeOrZero(Kappa, "Kappa must be greater than 0.");
 
-        if (double.IsNaN(Beta) || double.IsInfinity(Beta))
+        if (double.IsNaN(Beta))
+            throw new ArgumentException("Beta must be finite.", nameof(Beta));
+     
+        if (double.IsInfinity(Beta))
             throw new ArgumentException("Beta must be finite.", nameof(Beta));
 
         MathGuard.ThrowIfNegative(Beta, "Beta must be greater than or equal to 0.");
 
-        if (2.0 * Beta >= Kappa)
-            throw new ArgumentOutOfRangeException(nameof(Beta), "Beta must satisfy 2 * Beta < Kappa.");
+        MathGuard.ThrowIfOutOfRange(2.0 * Beta >= Kappa, nameof(Beta), "Beta must satisfy 2 * Beta < Kappa.");
 
         ValidateDirection(MeanDirection, nameof(MeanDirection));
         ValidateDirection(MajorAxis, nameof(MajorAxis));
 
         var dot = Dot(MeanDirection, MajorAxis);
 
-        if (Math.Abs(dot) > 1e-10)
-            throw new ArgumentException("MajorAxis must be orthogonal to MeanDirection.", nameof(MajorAxis));
+        MathGuard.ThrowIfInvalidArgument(Math.Abs(dot) > 1e-10, "MajorAxis must be orthogonal to MeanDirection.", nameof(MajorAxis));
     }
 
     private void BuildCoordinateSystem()
@@ -277,27 +281,17 @@ public partial class KentDistribution : MathEntity
         }
 
         if (Dot(vector, vector) <= 1e-20)
-        {
-            throw new ArgumentException(
-                "Direction cannot have zero length.",
-                parameterName);
-        }
+            throw new ArgumentException("Direction cannot have zero length.", parameterName);
     }
 
     private static void ValidateVector(double[] vector, string parameterName)
     {
         if (vector is null || vector.Length != 3)
-            throw new ArgumentException(
-                "Point must contain exactly 3 components.",
-                parameterName);
+            throw new ArgumentException("Point must contain exactly 3 components.", parameterName);
 
         var lengthSquared = Dot(vector, vector);
 
         if (Math.Abs(lengthSquared - 1.0) > 1e-8)
-        {
-            throw new ArgumentException(
-                "Point must be a unit vector.",
-                parameterName);
-        }
+            throw new ArgumentException("Point must be a unit vector.", parameterName);
     }
 }
