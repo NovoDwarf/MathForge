@@ -23,12 +23,11 @@ public class ThemeService : IThemeService
     {
         var savedTheme = Preferences.Get(PreferenceKeys.Theme, nameof(AppTheme.Unspecified));
 
-        Set(Enum.TryParse(savedTheme, out AppTheme theme) ? theme : AppTheme.Unspecified);
+        Set(Enum.TryParse(savedTheme, out AppTheme theme) 
+            ? theme
+            : AppTheme.Unspecified);
 
-        Microsoft.Maui.Controls.Application.Current!.RequestedThemeChanged += (sender, args) =>
-        {
-            ThemeChanged?.Invoke(this, args.RequestedTheme);
-        };
+        Microsoft.Maui.Controls.Application.Current!.RequestedThemeChanged += (sender, args) => ThemeChanged?.Invoke(this, args.RequestedTheme);
     }
 
     public AppTheme Current => Microsoft.Maui.Controls.Application.Current!.RequestedTheme;

@@ -1,8 +1,6 @@
-﻿using System.Numerics;
+using System.Numerics;
 using MathForge.Geometry.Primitives;
-using MathForge.Graphics.Drawings.Abstractions.Clippers;
-using MathForge.Graphics.Drawings.Clippers;
-using MathForge.LinearAlgebra.Vectors;
+using MathForge.Geometry.Clipping.Lines;
 using MathForge.Maui.Views.Graphics;
 using SkiaSharp;
 using SkiaSharp.Views.Maui;
@@ -12,7 +10,7 @@ namespace MathForge.Maui.Views.Modules.Graphics.Drawings;
 public partial class TruncationDrawPage : DrawPageBase
 {
     private readonly GridStyle _gridStyle = new();
-    private readonly Rect2 _clipRect = new(new Float2(150, 100), new Size2(150, 150));
+    private readonly Rect2<float> _clipRect = new(new Point2<float>(150, 100), new Size2<float>(150, 150));
     private readonly List<(Vector2 A, Vector2 B)> _lines =
     [
         (new Vector2(50, 50),   new Vector2(500, 400)),
@@ -84,7 +82,7 @@ public partial class TruncationDrawPage : DrawPageBase
     private int _cachedCellsX = -1;
     private int _cachedCellsY = -1;
 
-    private ILineClipper _clipper = null!;
+    private ILineClipper<float> _clipper = null!;
 
     private void OnAlgorithmChanged(object sender, EventArgs e)
     {
@@ -114,10 +112,10 @@ public partial class TruncationDrawPage : DrawPageBase
     {
         _clipper = index switch
         {
-            0 => new CohenSutherlandClipper(_clipRect),
-            1 => new CyrusBeckClipper(_clipRect),
-            2 => new LiangBarskyClipper(_clipRect),
-            _ => new CohenSutherlandClipper(_clipRect)
+            0 => new CohenSutherlandClipper<float>(_clipRect),
+            1 => new CyrusBeckClipper<float>(_clipRect),
+            2 => new LiangBarskyClipper<float>(_clipRect),
+            _ => new CohenSutherlandClipper<float>(_clipRect)
         };
 
     }
@@ -194,7 +192,7 @@ public partial class TruncationDrawPage : DrawPageBase
                 1
             );
 
-            var line = new Segment2(new Point2(a.X, a.Y), new Point2(b.X, b.Y));
+            var line = new Segment2<float>(new Point2<float>(a.X, a.Y), new Point2<float>(b.X, b.Y));
             if (_clipper.TryClip(line, out var clipped))
             {
                 DrawLine(

@@ -1,142 +1,88 @@
-﻿<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:common="using:MathForge.Maui.Views.Common"
-             xmlns:services="using:MathForge.Maui.ViewModels.Common"
+             xmlns:parameters="using:MathForge.Maui.ViewModels.Common"
              xmlns:distributions="using:MathForge.Maui.Views.Modules.Probability.Distributions"
-             xmlns:components="clr-namespace:MathForge.Maui.Resources.Localizations"
              x:Class="MathForge.Maui.Views.Modules.Probability.Distributions.DistributionPage"
              Title="{Binding Name}">
-    <ContentPage.Content>
-        <ScrollView>
-            <VerticalStackLayout Spacing="20" Padding="16">
-                
-                <!-- Header -->
-                <Border StrokeShape="RoundRectangle 12"
-                        Padding="16">
-                    <VerticalStackLayout Spacing="8">
-                        <Label Text="{Binding Name}" 
-                               FontSize="24" 
-                               FontAttributes="Bold" 
-                               TextColor="White" 
-                               HorizontalTextAlignment="Center"/>
-                        <Label Text="{Binding Description}" 
-                               FontSize="14" 
-                               TextColor="White" 
-                               HorizontalTextAlignment="Center"
-                               LineBreakMode="WordWrap"/>
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="20" MaximumWidthRequest="1400" HorizontalOptions="Fill">
+            <VerticalStackLayout Spacing="6">
+                <Label Text="РАСПРЕДЕЛЕНИЕ" FontSize="12" FontAttributes="Bold"
+                       TextColor="{toolkit:AppThemeResource Color.Text.Accent}" />
+                <Label Text="{Binding Name}" FontSize="30" FontAttributes="Bold" />
+                <Label Text="{Binding Description}" FontSize="15"
+                       TextColor="{toolkit:AppThemeResource Color.Text.Secondary}" />
+            </VerticalStackLayout>
+
+            <Grid x:Name="WorkspaceGrid" ColumnDefinitions="*" RowDefinitions="Auto,Auto" ColumnSpacing="20" RowSpacing="20">
+                <Border x:Name="ParametersPanel" StrokeShape="RoundRectangle 16" Padding="20" VerticalOptions="Start">
+                    <VerticalStackLayout Spacing="16">
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Параметры" FontSize="20" FontAttributes="Bold" />
+                            <Label Text="Настройте распределение перед вычислением."
+                                   TextColor="{toolkit:AppThemeResource Color.Text.Secondary}" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Spacing="12" BindableLayout.ItemsSource="{Binding Parameters}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="parameters:ParameterViewModel">
+                                    <common:ParameterView />
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                        <Button Text="Применить параметры" Command="{Binding ApplyParametersCommand}" />
+                        <BoxView HeightRequest="1" BackgroundColor="{toolkit:AppThemeResource Color.Separator}" />
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Случайное значение" FontSize="16" FontAttributes="Bold" />
+                            <Label Text="{Binding Value, StringFormat='{0:F4}'}" FontSize="24" />
+                        </VerticalStackLayout>
+                        <Button Text="Сгенерировать" Command="{Binding SampleCommand}" />
                     </VerticalStackLayout>
                 </Border>
 
-                <!-- Distribution Type -->
-                <Border  StrokeShape="RoundRectangle 12"
-                         Padding="16">
-                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="10">
-                        <Label Text="Тип распределения:" FontAttributes="Bold" />
-                        <Label Text="{Binding Type}" Grid.Column="1"/>
-                        
-                        <Label Text="Подтип:" Grid.Row="1" FontAttributes="Bold" />
-                        <Label Text="{Binding SubType}" Grid.Row="1" Grid.Column="1"/>
-                    </Grid>
-                </Border>
-
-                <Border StrokeShape="RoundRectangle 12" Padding="16">
-                    <VerticalStackLayout Spacing="12">
-                        
-                        <!-- Main Parameters -->
-                        <common:HeaderView Text="Основные параметры"/>
-                        
-                        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="8">
-                            <!-- Row 0 -->
-                            <Label Text="{x:Static components:Components_Resources.Label_Expected}" FontAttributes="Bold"/>
-                            <Label Text="{Binding Expected, StringFormat='{0:F4}'}" Grid.Column="1"/>
-                            
-                            <!-- Row 1 -->
-                            <Label Text="{x:Static components:Components_Resources.Label_Mean}" Grid.Row="1" FontAttributes="Bold"/>
-                            <Label Text="{Binding Mean, StringFormat='{0:F4}'}" Grid.Row="1" Grid.Column="1"/>
-                            
-                            <!-- Row 2 -->
-                            <Label Text="{x:Static components:Components_Resources.Label_Median}" Grid.Row="2" FontAttributes="Bold"/>
-                            <Label Text="{Binding Median, StringFormat='{0:F4}'}" Grid.Row="2" Grid.Column="1"/>
-                        </Grid>
-                        
-                        <!-- Меры распределения -->
-                        <common:HeaderView Text="Меры распределения"/>
-                        
-                        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="8">
-                            <!-- Row 0 -->
-                            <Label Text="{x:Static components:Components_Resources.Label_Mode}" FontAttributes="Bold"/>
-                            <Label Text="{Binding Mode, StringFormat='{0:F4}'}" Grid.Column="1"/>
-                            
-                            <!-- Row 1 -->
-                            <Label Text="{x:Static components:Components_Resources.Label_Variance}" Grid.Row="1" FontAttributes="Bold"/>
-                            <Label Text="{Binding Variance, StringFormat='{0:F4}'}" Grid.Row="1" Grid.Column="1"/>
-                            
-                            <!-- Row 2 -->
-                            <Label Text="{x:Static components:Components_Resources.Label_StandardDeviation}" Grid.Row="2" FontAttributes="Bold"/>
-                            <Label Text="{Binding StandardDeviation, StringFormat='{0:F4}'}" Grid.Row="2" Grid.Column="1"/>
-                            
-                            <!-- Row 3 -->
-                            <Label Text="{x:Static components:Components_Resources.Label_Skewness}" Grid.Row="3" FontAttributes="Bold"/>
-                            <Label Text="{Binding Skewness, StringFormat='{0:F4}'}" Grid.Row="3" Grid.Column="1"/>
-                            
-                            <!-- Row 4 -->
-                            <Label Text="{x:Static components:Components_Resources.Label_Kurtosis}" Grid.Row="4" FontAttributes="Bold"/>
-                            <Label Text="{Binding Kurtosis, StringFormat='{0:F4}'}" Grid.Row="4" Grid.Column="1"/>
-                        </Grid>
-                        
-                        <common:HeaderView Text="Диапазон значений"/>
-                        
-                        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="8">
-                            <!-- Row 0 -->
-                            <Label Text="{x:Static components:Components_Resources.Label_Minimum}" FontAttributes="Bold"/>
-                            <Label Text="{Binding Minimum, StringFormat='{0:F4}'}" Grid.Column="1"/>
-                            
-                            <!-- Row 1 -->
-                            <Label Text="{x:Static components:Components_Resources.Label_Maximum}" Grid.Row="1" FontAttributes="Bold"/>
-                            <Label Text="{Binding Maximum, StringFormat='{0:F4}'}" Grid.Row="1" Grid.Column="1"/>
-                        </Grid>
-                    </VerticalStackLayout>
-                </Border>
-                
-                <!-- Parameters -->
-                <Border  StrokeShape="RoundRectangle 12"
-                         Padding="16">
-                       <VerticalStackLayout Spacing="12">
-                           <common:HeaderView Text="Параметры распределения"/>
-                           
-                              <CollectionView ItemsSource="{Binding Parameters}" VerticalOptions="Start">
-                                  <CollectionView.ItemsLayout>
-                                      <LinearItemsLayout ItemSpacing="10" Orientation="Vertical" />
-                                  </CollectionView.ItemsLayout>
-                                  <CollectionView.ItemTemplate>
-                                            <DataTemplate x:DataType="services:ParameterViewModel">
-                                                   <common:ParameterView/>
-                                            </DataTemplate>
-                                     </CollectionView.ItemTemplate>
-                              </CollectionView>
-                       </VerticalStackLayout>
-                </Border>
-                
-                <!-- Parameters -->
-                <Border  StrokeShape="RoundRectangle 12"
-                         Padding="16">
-                       <VerticalStackLayout Spacing="12">
-                           <common:HeaderView Text="{x:Static components:Components_Resources.Label_Results}"/>
-                           
-                           <Grid ColumnDefinitions="*,*" ColumnSpacing="10" RowSpacing="8">
-                                     <Label Text="{x:Static components:Components_Resources.Label_Value}" FontAttributes="Bold"/>
-                                     <Label Text="{Binding Value, StringFormat='{0:F4}'}" Grid.Column="1" />
-                              </Grid>
-                              
-                              <Button Command="{Binding DistributeCommand}" Text="{x:Static components:Components_Resources.Button_Calculate}"/> 
-                       </VerticalStackLayout>
-                </Border>
-                
-                <Border StrokeShape="RoundRectangle 12"
-                        Padding="16">
+                <Border x:Name="GraphsPanel" Grid.Row="1" StrokeShape="RoundRectangle 16" Padding="20">
                     <distributions:DistributionPlotView x:Name="PlotView" />
                 </Border>
-            </VerticalStackLayout>
-        </ScrollView>
-    </ContentPage.Content>
+            </Grid>
+
+            <Border StrokeShape="RoundRectangle 16" Padding="20">
+                <VerticalStackLayout Spacing="14">
+                    <Label Text="Вычисление в точке" FontSize="20" FontAttributes="Bold" />
+                    <Label Text="Введите x для плотности и функции распределения или p для квантиля."
+                           TextColor="{toolkit:AppThemeResource Color.Text.Secondary}" />
+                    <Entry Text="{Binding Input}" Keyboard="Numeric" Placeholder="x или p" />
+                    <FlexLayout Direction="Row" Wrap="Wrap" AlignItems="Start">
+                        <Button Text="Плотность / масса" Command="{Binding CalculateDensityCommand}" Margin="0,0,8,8" />
+                        <Button Text="Функция распределения" Command="{Binding CalculateCumulativeCommand}" Margin="0,0,8,8" />
+                        <Button Text="Квантиль" Command="{Binding CalculateQuantileCommand}" Margin="0,0,8,8" />
+                    </FlexLayout>
+                    <Label Text="{Binding CalculationResult}" FontSize="18" FontAttributes="Bold" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border StrokeShape="RoundRectangle 16" Padding="20">
+                <toolkit:Expander>
+                    <toolkit:Expander.Header>
+                        <Grid ColumnDefinitions="*,Auto" MinimumHeightRequest="44">
+                            <Label Text="Характеристики" FontSize="20" FontAttributes="Bold" VerticalOptions="Center" />
+                            <Label Grid.Column="1" Text="⌄" FontSize="20" Opacity="0.65" VerticalOptions="Center" />
+                        </Grid>
+                    </toolkit:Expander.Header>
+                    <Grid Padding="0,16,0,0" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="10" ColumnSpacing="20">
+                        <Label Text="Математическое ожидание" /><Label Grid.Column="1" Text="{Binding Expected, StringFormat='{0:F4}'}" />
+                        <Label Grid.Row="1" Text="Среднее" /><Label Grid.Row="1" Grid.Column="1" Text="{Binding Mean, StringFormat='{0:F4}'}" />
+                        <Label Grid.Row="2" Text="Медиана" /><Label Grid.Row="2" Grid.Column="1" Text="{Binding Median, StringFormat='{0:F4}'}" />
+                        <Label Grid.Row="3" Text="Мода" /><Label Grid.Row="3" Grid.Column="1" Text="{Binding Mode, StringFormat='{0:F4}'}" />
+                        <Label Grid.Row="4" Text="Дисперсия" /><Label Grid.Row="4" Grid.Column="1" Text="{Binding Variance, StringFormat='{0:F4}'}" />
+                        <Label Grid.Row="5" Text="Стандартное отклонение" /><Label Grid.Row="5" Grid.Column="1" Text="{Binding StandardDeviation, StringFormat='{0:F4}'}" />
+                        <Label Grid.Row="6" Text="Асимметрия" /><Label Grid.Row="6" Grid.Column="1" Text="{Binding Skewness, StringFormat='{0:F4}'}" />
+                        <Label Grid.Row="7" Text="Эксцесс" /><Label Grid.Row="7" Grid.Column="1" Text="{Binding Kurtosis, StringFormat='{0:F4}'}" />
+                        <Label Grid.Row="8" Text="Минимум" /><Label Grid.Row="8" Grid.Column="1" Text="{Binding Minimum, StringFormat='{0:F4}'}" />
+                        <Label Grid.Row="9" Text="Максимум" /><Label Grid.Row="9" Grid.Column="1" Text="{Binding Maximum, StringFormat='{0:F4}'}" />
+                    </Grid>
+                </toolkit:Expander>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
 </ContentPage>

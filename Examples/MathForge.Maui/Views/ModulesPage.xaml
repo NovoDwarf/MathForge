@@ -1,4 +1,4 @@
-﻿<ContentPage 
+<ContentPage
 	xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
 	xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
 	xmlns:common1="using:MathForge.Maui.Views.Common"
@@ -25,14 +25,9 @@
 	            </Border>
 	            
 	            <common1:PreviewTableView
-		            Title="{x:Static loc:Components_Resources.Title_Distributions}" 
+		            Title="Probability"
 		            Description="{x:Static loc:Components_Resources.Desc_Distributions}" 
 		            View="{x:Type modules1:ProbabilityPage }" />
-                
-                <common1:PreviewTableView
-	                Title="{Static loc:Components_Resources.Title_Compressions}" 
-	                Description="{Static loc:Components_Resources.Desc_Compressions}" 
-	                View="{Type modules1:CompressionsPage }" />
                 
                 <common1:PreviewTableView
 	                Title="{x:Static loc:Components_Resources.Title_Cryptography}" 
@@ -50,10 +45,17 @@
 	                View="{x:Type modules1:GraphicsPage }" />
                 
                 <common1:PreviewTableView 
-	                Title="{x:Static loc:Components_Resources.Title_Sortings}"
+	                Title="Algorithms"
 	                Description="{x:Static loc:Components_Resources.Desc_Sortings}" 
 	                View="{x:Type modules1:ProccessingPage }" />
                 
+                <common1:PreviewTableView Title="Graphs" Description="Топологическая сортировка" View="{x:Type modules1:GraphsPage}" />
+                <common1:PreviewTableView Title="Optimization" Description="Поиск минимума" View="{x:Type modules1:OptimizationPage}" />
+                <common1:PreviewTableView Title="Physics" Description="Движение с ускорением" View="{x:Type modules1:PhysicsPage}" />
+                <common1:PreviewTableView Title="Mathematics" Description="Числовые интервалы" View="{x:Type modules1:MathematicsPage}" />
+                <common1:PreviewTableView Title="Random" Description="Генератор случайных чисел" View="{x:Type modules1:RandomPage}" />
+                <common1:PreviewTableView Title="Statistics" Description="Характеристики выборки" View="{x:Type modules1:StatisticsPage}" />
+
                 <common1:PreviewTableView
 	                Title="{x:Static loc:Components_Resources.Title_Utilities}"
 	                Description="{x:Static loc:Components_Resources.Desc_Utilities}" 

@@ -19,9 +19,10 @@ public class ParameterService
         _manager = manager;
     }
 
-    public List<ParameterViewModel> GetParameters(Type entityType)
+    public List<ParameterViewModel> GetParameters(object entity)
     {
         var parameters = new List<ParameterViewModel>();
+        var entityType = entity.GetType();
 
         var props = entityType
             .GetProperties(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
@@ -43,7 +44,12 @@ public class ParameterService
                 Name = Parameters_Resources.ResourceManager.GetString(attr.NameKey) ?? attr.NameKey,
                 Description = Parameters_Resources.ResourceManager.GetString(attr.DescKey) ?? attr.DescKey,
                 DataType = dataType,
-                Value = GetDefaultValue(dataType)
+                Value = member switch
+                {
+                    PropertyInfo valueProperty => FormatValue(valueProperty.GetValue(entity)),
+                    FieldInfo field => FormatValue(field.GetValue(entity)),
+                    _ => null
+                }
             };
 
             var range = member.GetCustomAttribute<RangeAttribute>();
@@ -60,12 +66,10 @@ public class ParameterService
         return parameters;
     }
 
-    private static object GetDefaultValue(Type type)
+    private static string FormatValue(object? value)
     {
-        if (type == typeof(int)) return 0;
-        if (type == typeof(double)) return 0.0;
-        if (type == typeof(bool)) return false;
-        if (type == typeof(DateTime)) return DateTime.Now;
-        return string.Empty;
+        return value is double[] values
+            ? string.Join("; ", values)
+            : Convert.ToString(value, System.Globalization.CultureInfo.CurrentCulture) ?? string.Empty;
     }
 }

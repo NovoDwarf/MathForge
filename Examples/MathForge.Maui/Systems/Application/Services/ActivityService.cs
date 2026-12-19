@@ -6,10 +6,11 @@ namespace MathForge.Maui.Systems.Application.Services;
 public class ActivityEntry
 {
     public string Route { get; set; } = string.Empty;
+   
     public Dictionary<string, object?> Parameters { get; set; } = new();
+   
     public DateTime LastAccessUtc { get; set; } = DateTime.UtcNow;
-
-    // Новое поле: список категорий/типов активности
+   
     public HashSet<ActivityType> Types { get; set; } = new();
 }
 
@@ -51,7 +52,8 @@ public class ActivityService
 
         if (type is not null)
             query = query.Where(x => x.Types.Contains((ActivityType)type));
-        return query.OrderByDescending(x => x.LastAccessUtc).ToList();
+       
+        return [.. query.OrderByDescending(x => x.LastAccessUtc)];
     }
 
     public void SaveState(string key, IDictionary<string, object?> state)
@@ -69,7 +71,7 @@ public class ActivityService
                 Route = key,
                 Parameters = new Dictionary<string, object?>(state),
                 LastAccessUtc = DateTime.UtcNow,
-                Types = new HashSet<ActivityType>()
+                Types = []
             });
         }
 
@@ -130,12 +132,15 @@ public class ActivityService
 
     private void LoadFromPreferences()
     {
-        if (!Preferences.ContainsKey(PreferenceKeys.RecentActivities)) return;
+        if (!Preferences.ContainsKey(PreferenceKeys.RecentActivities)) 
+            return;
 
         var json = Preferences.Get(PreferenceKeys.RecentActivities, string.Empty);
         var items = JsonSerializer.Deserialize<List<ActivityEntry>>(json);
 
-        if (items == null) return;
+        if (items == null) 
+            return;
+       
         _items.Clear();
         _items.AddRange(items);
     }

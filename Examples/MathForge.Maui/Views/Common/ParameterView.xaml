@@ -1,31 +1,13 @@
-﻿
-
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:common="using:MathForge.Maui.ViewModels.Common"
              x:Class="MathForge.Maui.Views.Common.ParameterView" x:DataType="common:ParameterViewModel">
-    <ContentView.Content>
-        <Border StrokeShape="RoundRectangle 12"
-                Padding="16">
-            
-            <Grid ColumnDefinitions="1*, 2*">
-                <VerticalStackLayout Grid.Column="0" Padding="16">
-                    <Label Text="{Binding Name}" FontAttributes="Bold" HorizontalOptions="Start" />
-                    <Label Text="{Binding Description}" FontSize="14" HorizontalOptions="Start" />
-                </VerticalStackLayout>
-                
-                <VerticalStackLayout Grid.Column="1">
-                    <Entry Text="{Binding Value}"/>
-                    <Label>
-                        <Label.Text>
-                            <MultiBinding StringFormat="{}Минимум: {0}, Максимум: {1}">
-                                <Binding Path="Min"/>
-                                <Binding Path="Max"/>
-                            </MultiBinding>
-                        </Label.Text>
-                    </Label>
-                </VerticalStackLayout>
-            </Grid>
-        </Border>
-    </ContentView.Content>
+    <VerticalStackLayout Spacing="3">
+        <Label Text="{Binding Name}" FontAttributes="Bold" />
+        <Label Text="{Binding Description}" FontSize="12" TextColor="{toolkit:AppThemeResource Color.Text.Secondary}" />
+        <Entry Text="{Binding Value}" />
+        <Label Text="Для нескольких значений используйте ;" IsVisible="{Binding IsArray}"
+               FontSize="12" TextColor="{toolkit:AppThemeResource Color.Text.Secondary}" />
+    </VerticalStackLayout>
 </ContentView>

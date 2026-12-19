@@ -1,6 +1,7 @@
 using System.Text.Json;
 using MathForge.Measurements;
 using MathForge.Measurements.Schemas;
+using MathForge.Measurements.Schemas.DTOs;
 
 namespace MathForge.Maui.Systems.Algorithms.Services;
 
@@ -13,7 +14,6 @@ internal static class MeasurementResources
             Quantities = Read<QuantityDto>("Quantities"),
             Units = Read<UnitDto>("Units"),
             Systems = Read<UnitSystemDto>("Systems"),
-            // The unprefixed unit already appears in Units.
             Prefixes = Read<PrefixDto>("Prefixes").Where(p => p.Id != string.Empty || p.Power != 0).ToList()
         });
     }

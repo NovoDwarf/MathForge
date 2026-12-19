@@ -1,4 +1,5 @@
 
+using Distribution = MathForge.Core.MathEntity;
 using MathForge.Maui.ViewModels.Probability.Distributions;
 
 namespace MathForge.Maui.Views.Modules.Probability.Distributions;

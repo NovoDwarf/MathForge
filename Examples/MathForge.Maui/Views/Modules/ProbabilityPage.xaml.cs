@@ -1,14 +1,12 @@
-﻿using MathForge.Maui.Systems.Hosting.Interfaces;
+using MathForge.Maui.Systems.Hosting.Interfaces;
 using MathForge.Maui.ViewModels.Probability;
 
 namespace MathForge.Maui.Views.Modules;
 
 public partial class ProbabilityPage : ContentPage, ILightPage
 {
-	public ProbabilityPage(DistributionsViewModel viewModel)
+	public ProbabilityPage()
 	{
-		BindingContext = viewModel;
-
 		InitializeComponent();
 	}
 

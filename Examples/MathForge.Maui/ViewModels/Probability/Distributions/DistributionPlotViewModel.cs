@@ -4,7 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using LiveChartsCore;
 using LiveChartsCore.Defaults;
 using LiveChartsCore.SkiaSharpView;
-
+using Distribution = MathForge.Core.MathEntity;
 using MathForge.Maui.Core.ViewModels;
 using MathForge.Maui.Systems.Hosting.Services;
 using MathForge.Maui.Views.Modules.Probability.Distributions;
@@ -50,16 +50,25 @@ public partial class DistributionPlotViewModel : BaseViewModel
 
 		try
 		{
+            if (!double.IsFinite(Start) || !double.IsFinite(End) || !double.IsFinite(Step) ||
+                Step <= 0 || End <= Start || (End - Start) / Step > 10000 || Start + Step == Start)
+            {
+                throw new ArgumentException("Укажите конечные границы и положительный шаг: не более 10000 точек.");
+            }
+
 			PDFValues.Clear();
 			CDFValues.Clear();
 
-			for (var x = Start; x < End; x += Step)
+			for (var i = 0; i < 10000; i++)
 			{
+                var x = Start + i * Step;
+                if (x >= End)
+                    break;
 				var pdf = Distribution.ProbabilityDensity(x);
 				var cdf = Distribution.CumulativeDistribution(x);
 
-				PDFValues.Add(pdf is double.NaN ? null : new ObservablePoint(x, pdf));
-				CDFValues.Add(cdf is double.NaN ? null : new ObservablePoint(x, cdf));
+				PDFValues.Add(!double.IsFinite(pdf) ? null : new ObservablePoint(x, pdf));
+				CDFValues.Add(!double.IsFinite(cdf) ? null : new ObservablePoint(x, cdf));
 			}
 		}
 		catch (Exception ex)
