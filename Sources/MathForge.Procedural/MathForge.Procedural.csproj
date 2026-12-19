@@ -1,13 +1,29 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFrameworks>$(ProjectTargetFrameworks)</TargetFrameworks>
         <RootNamespace>MathForge</RootNamespace>
     </PropertyGroup>
     
     <ItemGroup>
       <ProjectReference Include="..\MathForge.Core\MathForge.Core.csproj" />
+      <ProjectReference Include="..\MathForge.Hashing\MathForge.Hashing.csproj" />
+      <ProjectReference Include="..\MathForge.Mathematics\MathForge.Mathematics.csproj" />
+      <ProjectReference Include="..\MathForge.Numerical\MathForge.Numerical.csproj" />
       <ProjectReference Include="..\MathForge.Random\MathForge.Random.csproj" />
+    </ItemGroup>
+    
+    <ItemGroup>
+      <Folder Include="Abstractions\" />
+      <Folder Include="Automata\" />
+      <Folder Include="Dynamics\" />
+      <Folder Include="Fields\" />
+      <Folder Include="Fractals\Algebraic\" />
+      <Folder Include="Fractals\Stochastic\" />
+      <Folder Include="Grammars\" />
+      <Folder Include="Patterns\" />
+      <Folder Include="Sampling\Spherical\" />
+      <Folder Include="Sampling\Stratified\" />
+      <Folder Include="Structures\" />
     </ItemGroup>
 
 </Project>

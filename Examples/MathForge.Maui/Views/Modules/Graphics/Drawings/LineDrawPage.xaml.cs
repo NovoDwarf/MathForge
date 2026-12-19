@@ -1,7 +1,7 @@
 ﻿using MathForge.Maui.Views.Graphics;
 using SkiaSharp;
-using MathForge.Graphics.Drawings.Lines;
-using MathForge.LinearAlgebra.Vectors;
+using MathForge.Graphics.Rasterization.Lines;
+using MathForge.Geometry.Primitives;
 
 namespace MathForge.Maui.Views.Modules.Graphics.Drawings;
 
@@ -61,15 +61,15 @@ public partial class LineDrawPage : DrawPageBase
         var y1 = (int)((SKPoint)_endPoint).Y;
 
         var algorithm = AlgorithmPicker.SelectedItem?.ToString() ?? "DDA";
-        var start = new Float2(x0, y0);
-        var end = new Float2(x1, y1);
+        var start = new Point2<float>(x0, y0);
+        var end = new Point2<float>(x1, y1);
 
         var linePoints = algorithm switch
         {
-            "Простейший пошаговый" => SimpleLineRasterizer.Default.Rasterize(start, end),
-            "DDA" => DdaLineRasterizer.Default.Rasterize(start, end),
-            "Брезенхем" => BresenhamLineRasterizer.Default.Rasterize(start, end),
-            "Ву" => WuLineRasterizer.Default.Rasterize(start, end),
+            "Простейший пошаговый" => new SimpleLineRasterizer<float, int, float>().Rasterize(start, end),
+            "DDA" => new DdaLineRasterizer<float, int, float>().Rasterize(start, end),
+            "Брезенхем" => new BresenhamLineRasterizer<float, int, float>().Rasterize(start, end),
+            "Ву" => new WuLineRasterizer<float, int, float>().Rasterize(start, end),
             _ => []
         };
 
@@ -77,7 +77,7 @@ public partial class LineDrawPage : DrawPageBase
 
         foreach (var p in linePoints)
         {
-            GridCanvas.AddPoint(new SKPoint(p.X, p.Y), p.Z);
+            GridCanvas.AddPoint(new SKPoint(p.X, p.Y), p.Coverage);
         }
 
         GridCanvas.InvalidateSurface();

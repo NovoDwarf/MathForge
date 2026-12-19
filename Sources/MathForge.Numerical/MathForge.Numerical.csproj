@@ -1,15 +1,11 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-    <PropertyGroup>
-        <TargetFrameworks>$(ProjectTargetFrameworks)</TargetFrameworks>
-        <RootNamespace>MathForge</RootNamespace>
-    </PropertyGroup>
-    
-    <ItemGroup>
-      <Folder Include="Curves\" />
-    </ItemGroup>
-    
     <ItemGroup>
       <ProjectReference Include="..\MathForge.Mathematics\MathForge.Mathematics.csproj" />
+      <ProjectReference Include="..\MathForge.Random\MathForge.Random.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Compile Remove="Stability\StableMath.cs" />
     </ItemGroup>
 </Project>

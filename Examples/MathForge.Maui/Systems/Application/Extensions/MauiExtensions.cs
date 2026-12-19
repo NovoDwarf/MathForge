@@ -1,3 +1,4 @@
+using MathForge.Measurements;
 using System.Diagnostics;
 using System.Reflection;
 using LocalizationResourceManager.Maui;
@@ -7,8 +8,6 @@ using MathForge.Maui.Systems.Algorithms.Services;
 using MathForge.Maui.Systems.Application.Handlers;
 using MathForge.Maui.Systems.Application.Services;
 using MathForge.Maui.Systems.Hosting.Interfaces;
-using MathForge.Maui.Systems.Measurements.Interfaces;
-using MathForge.Maui.Systems.Measurements.Services;
 using MathForge.Maui.Systems.Sensors.Processing;
 using MathForge.Maui.Systems.Sensors.Services;
 using MathForge.Maui.ViewModels.Pages;
@@ -28,6 +27,7 @@ using MathForge.Maui.Views.Modules.Probability.Distributions;
 using MathForge.Maui.Views.Modules.Utilities.Organizers;
 using MathForge.Maui.Views.Modules.Utilities.Sensors;
 using MathForge.Maui.Views.Modules.Utilities.Tools;
+using MathForge.Resources;
 using Microsoft.Extensions.Logging;
 using Serilog;
 using Serilog.Debugging;
@@ -58,7 +58,7 @@ public static class MauiExtensions
             });
 
 
-            builder.Services.AddSingleton<IMeasurementRegistry>(provider => provider.GetRequiredService<InMemoryMeasurementRegistry>());
+            builder.Services.AddSingleton(_ => MeasurementResources.Load());
 
             builder.Services.AddSingleton<IThemeService, ThemeService>();
             builder.Services.AddSingleton<ILocaleService, LocaleService>();
@@ -160,6 +160,13 @@ public static class MauiExtensions
                 builder.Services.AddSingleton(type);
 
             // Heavy
+            builder.Services.AddTransient<CryptographyPage>();
+            builder.Services.AddTransient<RandomPage>();
+            builder.Services.AddTransient<StatisticsPage>();
+            builder.Services.AddTransient<GraphsPage>();
+            builder.Services.AddTransient<OptimizationPage>();
+            builder.Services.AddTransient<PhysicsPage>();
+            builder.Services.AddTransient<MathematicsPage>();
             builder.Services.AddTransient<LineDrawPage>();
             builder.Services.AddTransient<CirclesDrawPage>();
             builder.Services.AddTransient<FillDrawPage>();
@@ -169,6 +176,7 @@ public static class MauiExtensions
 
             // Conditional
             builder.Services.AddTransient<DistributionPage>();
+            builder.Services.AddTransient<DistributionsPage>();
 
             return builder;
         }

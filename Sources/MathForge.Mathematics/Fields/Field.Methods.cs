@@ -1,64 +1,130 @@
-using System.Buffers;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
-using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Fields;
 
-public sealed partial class Field<T>
+public sealed partial class Field<TValue>
 {
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public T GetUnchecked(int x, int y) => GetUnchecked(y * Width + x);
+    public ref TValue GetUnchecked(int index)
+        => ref Values[index];
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void SetUnchecked(int x, int y, T value) => SetUnchecked(y * Width + x, value);
+    public ref TValue GetUnchecked(int x, int y)
+        => ref GetUnchecked(GetIndexUnchecked(x, y));
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public T GetUnchecked(int index)
+    public void SetUnchecked(int index, TValue value)
+        => GetUnchecked(index) = value;
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public void SetUnchecked(int x, int y, TValue value)
+        => GetUnchecked(x, y) = value;
+    
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public ref TValue GetClamped(int x, int y)
+        => ref GetUnchecked(FieldBoundary.Clamp(x, Width), FieldBoundary.Clamp(y, Height));
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public ref TValue GetWrapped(int x, int y)
+        => ref GetUnchecked(FieldBoundary.Wrap(x, Width), FieldBoundary.Wrap(y, Height));
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public ref TValue GetMirrored(int x, int y)
+        => ref GetUnchecked(FieldBoundary.Mirror(x, Width), FieldBoundary.Mirror(y, Height));
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public ref TValue GetReflected(int x, int y)
+        => ref GetUnchecked(FieldBoundary.Reflect(x, Width), FieldBoundary.Reflect(y, Height));
+    
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public int GetIndexUnchecked(int x, int y) 
+        => y * Width + x;
+    
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public int GetIndex(int x, int y)
     {
-        ObjectDisposedException.ThrowIf(_disposed, this);
-        return _values[index];
+        ArgumentOutOfRangeException.ThrowIfNegative(x);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(x, Width);
+
+        ArgumentOutOfRangeException.ThrowIfNegative(y);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(y, Height);
+
+        return GetIndexUnchecked(x, y);
     }
+    
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public bool Contains(int x, int y) => (uint)x < (uint)Width && (uint)y < (uint)Height;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void SetUnchecked(int index, T value)
+    public bool Contains(int index) => (uint)index < (uint)Length;
+    
+    public Span<TValue> GetRowSpan(int y)
     {
-        ObjectDisposedException.ThrowIf(_disposed, this);
-        _values[index] = value;
+        ArgumentOutOfRangeException.ThrowIfNegative(y);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(y, Height);
+
+        return Values.Slice(y * Width, Width);
     }
-
+    
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private int Index(int x, int y) => y * Width + x;
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private int ClampX(int x) => Math.Clamp(x, 0, Width - 1);
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private int ClampY(int y) => Math.Clamp(y, 0, Height - 1);
-
-    public static Field<T> Rent(int width, int height)
+    public TValue GetOrDefault(int x, int y, TValue defaultValue = default!)
     {
-        MathArgumentException.ThrowIfNegativeOrZero(width);
-        MathArgumentException.ThrowIfNegativeOrZero(height);
+        var values = Values;
 
-        var length = checked(width * height);
-        var buffer = ArrayPool<T>.Shared.Rent(length);
-        Array.Clear(buffer, 0, length);
-
-        return new Field<T>(width, height, buffer, isPooled: true);
+        return Contains(x, y)
+            ? values[GetIndexUnchecked(x, y)]
+            : defaultValue;
     }
+    
+    public bool TryGet(int x, int y, [MaybeNullWhen(false)] out TValue value)
+    {
+        var values = Values;
 
+        if (!Contains(x, y))
+        {
+            value = default;
+            return false;
+        }
+
+        value = values[GetIndexUnchecked(x, y)];
+        return true;
+    }
+    
+    public bool TrySet(int x, int y, TValue value)
+    {
+        var values = Values;
+
+        if (!Contains(x, y))
+            return false;
+
+        values[GetIndexUnchecked(x, y)] = value;
+        return true;
+    }
+    
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public TValue Sample(int x, int y, FieldBoundaryMode mode = FieldBoundaryMode.Throw, TValue constant = default!)
+    {
+        return mode switch
+        {
+            FieldBoundaryMode.Throw => this[x, y],
+            FieldBoundaryMode.Clamp => GetClamped(x, y),
+            FieldBoundaryMode.Wrap => GetWrapped(x, y),
+            FieldBoundaryMode.Mirror => GetMirrored(x, y),
+            FieldBoundaryMode.Reflect => GetReflected(x, y),
+            FieldBoundaryMode.Constant => GetOrDefault(x, y, constant),
+
+            _ => throw new ArgumentOutOfRangeException(nameof(mode))
+        };
+    }
+    
     public void Dispose()
     {
-        if (_disposed)
-        {
+        var buffer = Interlocked.Exchange(ref _values, value: null);
+
+        if (buffer is null)
             return;
-        }
 
-        _disposed = true;
-
-        if (_isPooled)
-        {
-            ArrayPool<T>.Shared.Return(_values, clearArray: RuntimeHelpers.IsReferenceOrContainsReferences<T>());
-        }
+        _pool?.Return(buffer,clearArray: RuntimeHelpers.IsReferenceOrContainsReferences<TValue>());
     }
 }

@@ -13,10 +13,8 @@ internal sealed class VectorTypeRegistry
 			Add(vector);
 	}
 
-	public bool TryGet(int dimension, NumericTypeKind kind, out VectorModel model)
-	{
-		return _vectors.TryGetValue((dimension, kind), out model!);
-	}
+	public bool TryGet(int dimension, NumericTypeKind kind, out VectorModel model) 
+		=> _vectors.TryGetValue((dimension, kind), out model!);
 
 	private void Add(VectorModel vector)
 	{

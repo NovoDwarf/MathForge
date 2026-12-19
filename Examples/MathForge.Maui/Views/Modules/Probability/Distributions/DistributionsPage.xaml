@@ -1,0 +1,30 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:common="using:MathForge.Maui.Views.Common"
+             xmlns:probability="using:MathForge.Maui.ViewModels.Probability"
+             x:Class="MathForge.Maui.Views.Modules.Probability.Distributions.DistributionsPage"
+             x:DataType="probability:DistributionsViewModel" Title="Распределения">
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="20" MaximumWidthRequest="960" HorizontalOptions="Fill">
+            <VerticalStackLayout Spacing="6">
+                <Label Text="PROBABILITY" FontSize="12" FontAttributes="Bold" TextColor="{toolkit:AppThemeResource Color.Text.Accent}" />
+                <Label Text="Распределения" FontSize="30" FontAttributes="Bold" />
+                <Label Text="Выберите распределение, чтобы изучить его свойства и построить графики."
+                       FontSize="15" TextColor="{toolkit:AppThemeResource Color.Text.Secondary}" />
+            </VerticalStackLayout>
+            <SearchBar Placeholder="Поиск по названию" Text="{Binding SearchText}" />
+            <Label Text="Распределения не найдены. Попробуйте другое название."
+                   IsVisible="{Binding NoResults}" TextColor="{toolkit:AppThemeResource Color.Text.Secondary}" />
+            <Border StrokeShape="RoundRectangle 16" Padding="8">
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding DistributionGroups}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="common:TreeNodeViewModel">
+                            <common:TreeNodeView />
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

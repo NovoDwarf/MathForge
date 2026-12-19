@@ -10,11 +10,7 @@ internal sealed class VectorConstantsEmitter
 
     public string Emit(VectorModel model)
     {
-        var members = new List<string>
-        {
-            EmitZero(model),
-            EmitOne(model)
-        };
+        var members = new List<string> { EmitZero(model), EmitOne(model) };
 
         members.AddRange(EmitUnitVectors(model));
 

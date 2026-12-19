@@ -1,8 +1,4 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-
-    <PropertyGroup>
-        <TargetFrameworks>$(ProjectTargetFrameworks)</TargetFrameworks>
-    </PropertyGroup>
     
     <ItemGroup>
       <Folder Include="Asymmetric\" />
@@ -12,6 +8,9 @@
     
     <ItemGroup>
       <ProjectReference Include="..\MathForge.Core\MathForge.Core.csproj" />
+      <ProjectReference Include="..\MathForge.Mathematics\MathForge.Mathematics.csproj" />
+      <ProjectReference Include="..\MathForge.Numerical\MathForge.Numerical.csproj" />
+      <ProjectReference Include="..\MathForge.Random\MathForge.Random.csproj" />
     </ItemGroup>
 
 </Project>

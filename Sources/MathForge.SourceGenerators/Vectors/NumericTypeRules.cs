@@ -20,15 +20,37 @@ internal static class NumericTypeRules
         };
     }
 
-    internal static bool TryGetResultType(ITypeSymbol left, ITypeSymbol right, out NumericTypeKind result)
-    {
-        return TryGetResultType(GetKind(left), GetKind(right), out result);
-    }
+    internal static bool TryGetResultType(ITypeSymbol left, ITypeSymbol right, out NumericTypeKind result) 
+        => TryGetResultType(GetKind(left), GetKind(right), out result);
 
     internal static string GetLengthType(VectorModel model)
     {
         var kind = GetLengthKind(GetKind(model.ScalarType));
         return GetTypeName(kind);
+    }
+
+    internal static NumericTypeKind GetNormalizeKind(VectorModel model)
+    {
+        return GetKind(model.ScalarType) switch
+        {
+            NumericTypeKind.Byte or NumericTypeKind.Int32 or NumericTypeKind.Float32 => NumericTypeKind.Float32,
+            NumericTypeKind.Int64 or NumericTypeKind.Float64 or NumericTypeKind.Decimal => NumericTypeKind.Float64,
+            _ => NumericTypeKind.Unknown
+        };
+    }
+
+    internal static string GetDotType(VectorModel model)
+    {
+        return GetKind(model.ScalarType) switch
+        {
+            NumericTypeKind.Byte => "global::System.Int32",
+            NumericTypeKind.Int32 => "global::System.Int64",
+            NumericTypeKind.Int64 => "global::System.Int128",
+            NumericTypeKind.Float32 => "global::System.Single",
+            NumericTypeKind.Float64 => "global::System.Double",
+            NumericTypeKind.Decimal => "global::System.Decimal",
+            _ => throw new ArgumentOutOfRangeException(nameof(model))
+        };
     }
 
     internal static string GetMathType(VectorModel model)
@@ -58,9 +80,8 @@ internal static class NumericTypeRules
         {
             NumericTypeKind.Byte or
             NumericTypeKind.Int32 or
-            NumericTypeKind.Int64 or
+            NumericTypeKind.Int64 => NumericTypeKind.Float64,
             NumericTypeKind.Float32 => NumericTypeKind.Float32,
-
             NumericTypeKind.Float64 => NumericTypeKind.Float64,
             NumericTypeKind.Decimal => NumericTypeKind.Decimal,
 
@@ -76,7 +97,6 @@ internal static class NumericTypeRules
             NumericTypeKind.Int32 or
             NumericTypeKind.Int64 or
             NumericTypeKind.Float32 => NumericTypeKind.Float32,
-
             NumericTypeKind.Float64 or
             NumericTypeKind.Decimal => NumericTypeKind.Float64,
 
@@ -128,7 +148,9 @@ internal static class NumericTypeRules
         return true;
     }
 
-    private static bool IsDecimal(NumericTypeKind kind) => kind == NumericTypeKind.Decimal;
+    private static bool IsDecimal(NumericTypeKind kind) 
+        => kind == NumericTypeKind.Decimal;
 
-    private static bool IsFloatingPoint(NumericTypeKind kind) => kind is NumericTypeKind.Float32 or NumericTypeKind.Float64;
+    private static bool IsFloatingPoint(NumericTypeKind kind) 
+        => kind is NumericTypeKind.Float32 or NumericTypeKind.Float64;
 }

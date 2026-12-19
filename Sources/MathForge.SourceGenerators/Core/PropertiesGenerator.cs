@@ -12,9 +12,7 @@ public class PropertiesGenerator : IIncrementalGenerator
 	public void Initialize(IncrementalGeneratorInitializationContext context)
 	{
 		var classDeclarations = context.SyntaxProvider
-			.CreateSyntaxProvider(
-				static (node, _) => IsSyntaxTargetForGeneration(node),
-				static (ctx, _) => GetSemanticTargetForGeneration(ctx))
+			.CreateSyntaxProvider(static (node, _) => IsSyntaxTargetForGeneration(node), static (ctx, _) => GetSemanticTargetForGeneration(ctx))
 			.Where(static m => m is not null);
 
 		var compilationAndClasses = context.CompilationProvider.Combine(classDeclarations.Collect());
@@ -41,8 +39,7 @@ public class PropertiesGenerator : IIncrementalGenerator
 		return classSymbol;
 	}
 
-	private static void Execute(Compilation compilation, ImmutableArray<INamedTypeSymbol?> classes,
-		SourceProductionContext context)
+	private static void Execute(Compilation compilation, ImmutableArray<INamedTypeSymbol?> classes, SourceProductionContext context)
 	{
 		foreach (var classSymbol in Enumerable.OfType<INamedTypeSymbol>(classes))
 		{

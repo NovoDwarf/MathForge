@@ -1,4 +1,4 @@
-﻿
+
 
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
@@ -47,12 +47,6 @@
 	                Title="Отсечение геометрии" 
 	                Description="{x:Static loc:Components_Resources.Desc_Distributions}" 
 	                View="{Type graphics:TruncationDrawPage }" />
-                
-                <common1:PreviewTableView 
-	                Icon="{DynamicResource Distributions}"
-	                Title="Шумы" 
-	                Description="{x:Static loc:Components_Resources.Desc_Distributions}" 
-	                View="{Type graphics2:NoisesPage }" />
 		         
                 <common1:PreviewTableView 
 	                Icon="{DynamicResource Distributions}"

@@ -6,10 +6,7 @@ public static class GlobalExceptionHandler
 
     static GlobalExceptionHandler()
     {
-        AppDomain.CurrentDomain.UnhandledException += (sender, args) =>
-        {
-            UnhandledException?.Invoke(sender, args);
-        };
+        AppDomain.CurrentDomain.UnhandledException += (sender, args) => UnhandledException?.Invoke(sender, args);
 
 #if Windows
 

@@ -1,3 +1,4 @@
+using MathForge.Physics.Abstractions;
 using MathForge.Physics.Quantities;
 
 namespace MathForge.Physics.Mechanics.Integration;

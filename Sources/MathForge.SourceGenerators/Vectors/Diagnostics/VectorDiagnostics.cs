@@ -6,6 +6,14 @@ internal static class VectorDiagnostics
 {
     private const string Category = "MathForge.VectorGenerator";
 
+    public static readonly DiagnosticDescriptor MissingNormalizeResult = new(
+        id: "MFV010",
+        title: "Normalization result vector is missing",
+        messageFormat: "Normalization for vector '{0}' is omitted: dimension {1} requires a '{2}' vector in this compilation",
+        category: Category,
+        defaultSeverity: DiagnosticSeverity.Warning,
+        isEnabledByDefault: true);
+
     public static readonly DiagnosticDescriptor InvalidAttribute = new(
         id: "MFV001",
         title: "Invalid vector attribute",

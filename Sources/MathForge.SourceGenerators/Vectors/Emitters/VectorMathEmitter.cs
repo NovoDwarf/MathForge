@@ -20,10 +20,10 @@ internal sealed class VectorMathEmitter
             EmitNormalize(model, registry)
         };
 
-        if (model.Dimension == 3)
-            members.Add(EmitCross(model));
-
         var kind = NumericTypeRules.GetKind(model.ScalarType);
+
+        if (model.Dimension == 3 && kind != NumericTypeKind.Byte)
+            members.Add(EmitCross(model));
 
         if (kind is NumericTypeKind.Float32 or NumericTypeKind.Float64)
             members.Add(EmitLerp(model));
@@ -34,11 +34,27 @@ internal sealed class VectorMathEmitter
     private static string EmitDot(VectorModel model)
     {
         var typeName = GeneratorUtils.GetTypeName(model.Symbol);
-        var scalarType = GeneratorUtils.GetTypeName(model.ScalarType);
-
-        var expression = string.Join(" + ", Enumerable.Range(0, model.Dimension).Select(i => $"a.{model.Coordinates[i].Name} * b.{model.Coordinates[i].Name}"));
-
-        return $"public static {scalarType} Dot({typeName} a, {typeName} b) => {expression};";
+        var resultType = NumericTypeRules.GetDotType(model);
+        var kind = NumericTypeRules.GetKind(model.ScalarType);
+        
+        var products = model.Coordinates.Select(coordinate => kind switch
+        {
+            NumericTypeKind.Int32 or NumericTypeKind.Int64 => $"((global::System.Int128)a.{coordinate.Name} * b.{coordinate.Name})",
+            NumericTypeKind.Float32 => $"((double)a.{coordinate.Name} * b.{coordinate.Name})",
+            _ => $"(a.{coordinate.Name} * b.{coordinate.Name})"
+        }).ToArray();
+       
+        var sum = string.Join(" + ", products);
+        
+        var expression = kind switch
+        {
+            NumericTypeKind.Int32 => $"checked((long)({sum}))",
+            NumericTypeKind.Int64 when model.Dimension > 1 => $"global::MathForge.LinearAlgebra.Vectors.Internal.VectorDot.Sum({string.Join(", ", products)})",
+            NumericTypeKind.Float32 => $"(float)({sum})",
+            _ => sum
+        };
+        
+        return $"public static {resultType} Dot({typeName} a, {typeName} b) => {expression};";
     }
 
     private static string EmitLengthSquared(VectorModel model)
@@ -53,13 +69,15 @@ internal sealed class VectorMathEmitter
     {
         var lengthType = NumericTypeRules.GetLengthType(model);
 
-        return lengthType switch
-        {
-            "global::System.Single" => $"public {lengthType} Length => global::System.MathF.Sqrt(LengthSquared);",
-            "global::System.Double" => $"public {lengthType} Length => global::System.Math.Sqrt(LengthSquared);",
-            "global::System.Decimal" => $"public {lengthType} Length => (global::System.Decimal)global::System.Math.Sqrt((double)LengthSquared);",
-            _ => throw new InvalidOperationException($"Unsupported length type: {lengthType}")
-        };
+        if (NumericTypeRules.GetKind(model.ScalarType) == NumericTypeKind.Decimal)
+            return $"public {lengthType} Length => (global::System.Decimal)global::System.Math.Sqrt((double)LengthSquared);";
+
+        var coordinates = string.Join(", ", model.Coordinates.Select(coordinate => $"({lengthType}){coordinate.Name}"));
+        var expression = model.Dimension == 1
+            ? $"global::System.Math.Abs({coordinates})"
+            : $"global::MathForge.LinearAlgebra.Vectors.Internal.VectorNorm.Length({coordinates})";
+       
+        return $"public {lengthType} Length => {expression};";
     }
 
     private static string EmitDistance(VectorModel model, bool squared)
@@ -74,7 +92,15 @@ internal sealed class VectorMathEmitter
         var sum = string.Join(" + ", Enumerable.Range(0, model.Dimension)
             .Select(index => $"delta{index} * delta{index}"));
 
-        var result = squared ? sum : $"global::System.Math.Sqrt((double)({sum}))";
+        var coordinates = string.Join(", ", Enumerable.Range(0, model.Dimension).Select(index => $"delta{index}"));
+      
+        var result = squared
+            ? sum
+            : NumericTypeRules.GetKind(model.ScalarType) == NumericTypeKind.Decimal
+                ? $"global::System.Math.Sqrt((double)({sum}))"
+                : model.Dimension == 1
+                    ? $"global::System.Math.Abs({coordinates})"
+                    : $"global::MathForge.LinearAlgebra.Vectors.Internal.VectorNorm.Length({coordinates})";
 
         return $$"""
             public static {{lengthType}} {{name}}({{typeName}} a, {{typeName}} b)
@@ -97,9 +123,11 @@ internal sealed class VectorMathEmitter
         });
     }
 
-    private static string EmitMin(VectorModel model) => EmitComponentwise(model, "Min");
+    private static string EmitMin(VectorModel model) 
+        => EmitComponentwise(model, "Min");
 
-    private static string EmitMax(VectorModel model) => EmitComponentwise(model, "Max");
+    private static string EmitMax(VectorModel model) 
+        => EmitComponentwise(model, "Max");
 
     private static string EmitComponentwise(VectorModel model, string operation)
     {
@@ -113,68 +141,98 @@ internal sealed class VectorMathEmitter
     {
         var typeName = GeneratorUtils.GetTypeName(model.Symbol);
         var scalarType = GeneratorUtils.GetTypeName(model.ScalarType);
+        var kind = NumericTypeRules.GetKind(model.ScalarType);
+        var x = EmitCrossComponent(kind, scalarType, "Y", "Z");
+        var y = EmitCrossComponent(kind, scalarType, "Z", "X");
+        var z = EmitCrossComponent(kind, scalarType, "X", "Y");
 
         return $"""
             public static {typeName} Cross({typeName} a, {typeName} b)
                 => new(
-                    ({scalarType})(a.Y * b.Z - a.Z * b.Y),
-                    ({scalarType})(a.Z * b.X - a.X * b.Z),
-                    ({scalarType})(a.X * b.Y - a.Y * b.X));
+                    {x},
+                    {y},
+                    {z});
             """;
+    }
+
+    private static string EmitCrossComponent(NumericTypeKind kind, string scalarType, string first, string second)
+    {
+        return kind switch
+        {
+            NumericTypeKind.Int32 or NumericTypeKind.Int64 => $"checked(({scalarType})((global::System.Int128)a.{first} * b.{second} - (global::System.Int128)a.{second} * b.{first}))",
+            NumericTypeKind.Float32 => $"(float)((double)a.{first} * b.{second} - (double)a.{second} * b.{first})",
+            _ => $"a.{first} * b.{second} - a.{second} * b.{first}"
+        };
     }
 
     private static string EmitNormalize(VectorModel model, VectorTypeRegistry registry)
     {
-        var kind = NumericTypeRules.GetKind(model.ScalarType);
-        var resultKind = kind is NumericTypeKind.Float64 or NumericTypeKind.Decimal
-            ? NumericTypeKind.Float64
-            : NumericTypeKind.Float32;
-
+        var resultKind = NumericTypeRules.GetNormalizeKind(model);
         if (!registry.TryGet(model.Dimension, resultKind, out var resultVector))
-        {
-            throw new InvalidOperationException($"{resultKind} vector with dimension {model.Dimension} is required for Normalize.");
-        }
+            return string.Empty;
 
+        var sourceType = GeneratorUtils.GetTypeName(model.Symbol);
         var resultType = GeneratorUtils.GetTypeName(resultVector.Symbol);
         var scalarType = NumericTypeRules.GetTypeName(resultKind);
+        var coordinates = model.Coordinates.Select(coordinate => $"(double)value.{coordinate.Name}").ToList();
+        while (coordinates.Count < 4)
+            coordinates.Add("0d");
 
-        var scale = model.Coordinates.Select(coordinate => $"global::System.Math.Abs((double){coordinate.Name})")
-            .Aggregate((left, right) => $"global::System.Math.Max({left}, {right})");
-
-        var scaledCoordinates = string.Join("\n", model.Coordinates.Select((coordinate, index) =>
-            $"    var component{index} = (double){coordinate.Name} / scale;"));
-
-        var lengthSquared = string.Join(" + ", Enumerable.Range(0, model.Dimension)
-            .Select(index => $"component{index} * component{index}"));
-
-        var arguments = string.Join(", ", Enumerable.Range(0, model.Dimension)
-            .Select(index => $"({scalarType})(component{index} / length)"));
+        var arguments = string.Join(", ", coordinates);
+        var components = string.Join(", ", model.Coordinates.Select(coordinate => $"({scalarType})normalized.{coordinate.Name}"));
+        var invalid = string.Join(" || ", model.Coordinates.Select(coordinate => $"!global::System.Double.IsFinite((double)value.{coordinate.Name})"));
+        var nan = string.Join(", ", model.Coordinates.Select(_ => $"{scalarType}.NaN"));
 
         return $$"""
-                 public {{resultType}} Normalize()
-                 {
-                     var scale = {{scale}};
+            public {{resultType}} Normalize() => Normalize(this);
 
-                     if (scale == 0.0)
-                     {
-                         return default;
-                     }
+            public static {{resultType}} Normalize({{sourceType}} value)
+            {
+                if (TryNormalize(value, out var result))
+                    return result;
 
-                 {{scaledCoordinates}}
-                     var length = global::System.Math.Sqrt({{lengthSquared}});
+                return {{invalid}} ? new {{resultType}}({{nan}}) : default;
+            }
 
-                     return new {{resultType}}({{arguments}});
-                 }
-                 """;
+            public static bool TryNormalize({{sourceType}} value, out {{resultType}} result)
+            {
+                if (!global::MathForge.LinearAlgebra.Vectors.Internal.VectorNormalization.TryNormalize({{arguments}}, out var normalized))
+                {
+                    result = default;
+                    return false;
+                }
+
+                result = new {{resultType}}({{components}});
+                return true;
+            }
+            """;
     }
 
     private static string EmitLerp(VectorModel model)
     {
         var typeName = GeneratorUtils.GetTypeName(model.Symbol);
         var scalarType = GeneratorUtils.GetTypeName(model.ScalarType);
+        var coordinates = string.Join(",\n        ", model.Coordinates.Select(coordinate =>
+            $"global::MathForge.LinearAlgebra.Vectors.Internal.VectorInterpolation.Lerp(a.{coordinate.Name}, b.{coordinate.Name}, t)"));
 
-        return $"public static {typeName} Lerp({typeName} a,{typeName} b,{scalarType} t) => a + (b - a) * t;";
+        return $$"""
+            /// <summary>Interpolates or extrapolates without clamping the parameter.</summary>
+            /// <remarks>
+            /// At zero and one the corresponding input is returned unchanged. For other
+            /// non-finite inputs, each coordinate uses IEEE arithmetic for a + (b - a) * t.
+            /// Finite results are subject to floating-point rounding and range limits.
+            /// </remarks>
+            public static {{typeName}} Lerp({{typeName}} a, {{typeName}} b, {{scalarType}} t)
+            {
+                if (t == 0)
+                    return a;
+                if (t == 1)
+                    return b;
+
+                return new {{typeName}}(
+                    {{coordinates}});
+            }
+            """;
     }
-
 
 }

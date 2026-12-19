@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using MathForge.Maui.Core.ViewModels;
@@ -202,6 +202,9 @@ public sealed partial class TreeNodeViewModel : BaseViewModel
 
 	[ObservableProperty]
 	public partial ICommand? TapCommand { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsExpanded { get; set; }
 
 	public ObservableCollection<TreeNodeViewModel> Children { get; }
 

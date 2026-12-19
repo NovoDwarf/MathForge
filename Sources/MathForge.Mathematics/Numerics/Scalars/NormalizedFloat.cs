@@ -1,6 +1,5 @@
+using MathForge.Intervals;
 using MathForge.Numerics.Exceptions;
-using MathForge.LinearAlgebra.Vectors;
-using Range = MathForge.LinearAlgebra.Vectors.Range;
 
 namespace MathForge.Numerics.Scalars;
 
@@ -14,8 +13,8 @@ public readonly record struct NormalizedFloat
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is not finite or is outside [0, 1].</exception>
 	public NormalizedFloat(float value)
 	{
-		MathArgumentException.ThrowIfNotFinite(value);
-		MathArgumentException.ThrowIfNotInRange(value, Range.New(0f, 1f, BoundType.Inclusive, BoundType.Inclusive));
+		MathGuard.ThrowIfNotFinite(value);
+		MathGuard.ThrowIfNotInRange(value, Interval.New(0f, 1f, BoundType.Inclusive, BoundType.Inclusive));
 
 		Value = value;
 	}

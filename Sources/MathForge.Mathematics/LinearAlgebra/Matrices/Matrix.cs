@@ -13,8 +13,8 @@ public sealed class Matrix<T>
 
 	public Matrix(int rows, int columns)
 	{
-		MathArgumentException.ThrowIfNegativeOrZero(rows);
-		MathArgumentException.ThrowIfNegativeOrZero(columns);
+		MathGuard.ThrowIfNegativeOrZero(rows);
+		MathGuard.ThrowIfNegativeOrZero(columns);
 
 		Rows = rows;
 		Columns = columns;
@@ -32,11 +32,11 @@ public sealed class Matrix<T>
 
 	private int GetIndex(int row, int column)
 	{
-		MathArgumentException.ThrowIfNegative(row);
-		MathArgumentException.ThrowIfNegative(column);
+		MathGuard.ThrowIfNegative(row);
+		MathGuard.ThrowIfNegative(column);
 
-		MathArgumentException.ThrowIfGreaterThanOrEqual(row, Rows);
-		MathArgumentException.ThrowIfGreaterThanOrEqual(column, Columns);
+		MathGuard.ThrowIfGreaterThanOrEqual(row, Rows);
+		MathGuard.ThrowIfGreaterThanOrEqual(column, Columns);
 
 		return row * Columns + column;
 	}

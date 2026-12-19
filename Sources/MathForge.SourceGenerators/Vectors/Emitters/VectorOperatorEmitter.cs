@@ -7,9 +7,7 @@ namespace MathForge.SourceGenerators.Vectors.Emitters;
 internal sealed class VectorOperatorEmitter
 {
     private static readonly string[] CoordinateNames = ["X", "Y", "Z", "W"];
-
     private static readonly string[] VectorOperators = ["+", "-", "*", "/"];
-
     private static readonly string[] ScalarOperators = ["*", "/"];
 
     private readonly VectorTypeRegistry _typeRegistry;

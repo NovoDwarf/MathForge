@@ -2,7 +2,6 @@ using Camera.MAUI;
 using CommunityToolkit.Maui;
 using LiveChartsCore.SkiaSharpView.Maui;
 using MathForge.Maui.Systems.Application.Extensions;
-using MathForge.Maui.Systems.Measurements.Services;
 using MemoryToolkit.Maui;
 using Plugin.Maui.Audio;
 using SkiaSharp.Views.Maui.Controls.Hosting;
@@ -30,11 +29,7 @@ public static class MauiProgram
 	        .UseMemoryToolkit()
 	        .ConfigureExceptions()
 	        .ConfigureFonts(ConfigureFonts);
-
-        var registry = Task.Run(MeasurementLoader.LoadFromRawAsync).GetAwaiter().GetResult();
-
-        builder.Services.AddSingleton(registry);
-
+        
         builder
 	        .RegisterServices()
 	        .RegisterViewModels()

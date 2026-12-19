@@ -1,7 +1,7 @@
-﻿using System.Numerics;
+using MathForge.Fractals.Geometric;
+using System.Numerics;
 using SkiaSharp;
 using SkiaSharp.Views.Maui;
-using MathForge.Graphics.Fractals.Geometric;
 using MathForge.LinearAlgebra.Vectors;
 
 namespace MathForge.Maui.Views.Modules.Graphics.Fractals;

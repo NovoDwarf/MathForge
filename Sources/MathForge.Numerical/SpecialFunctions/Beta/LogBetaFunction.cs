@@ -1,0 +1,30 @@
+using System.Numerics;
+using MathForge.Numerical.SpecialFunctions.Gamma;
+using MathForge.Numerics.Exceptions;
+
+namespace MathForge.Numerical.SpecialFunctions.Beta;
+
+/// <summary>
+/// Evaluates the natural logarithm of the beta function.
+/// </summary>
+public static class LogBetaFunction
+{
+	/// <summary>
+	/// Calculates the natural logarithm of the beta function
+	/// for two positive shape parameters.
+	/// </summary>
+	[Pure]
+	public static T Calculate<T>(T a, T b) where T : IFloatingPointIeee754<T>
+	{
+		MathGuard.ThrowIfNotFinite(a);
+		MathGuard.ThrowIfNotFinite(b);
+
+		MathGuard.ThrowIfNegativeOrZero(a);
+		MathGuard.ThrowIfNegativeOrZero(b);
+
+		var minimum = T.Min(a, b);
+		var maximum = T.Max(a, b);
+
+		return LogGammaFunction.Calculate(minimum) - LogGammaRatioFunction.Calculate(maximum, minimum);
+	}
+}

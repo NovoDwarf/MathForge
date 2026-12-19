@@ -3,29 +3,14 @@ using Microsoft.CodeAnalysis;
 
 namespace MathForge.SourceGenerators.Vectors.Entities;
 
-internal sealed record VectorModel
+internal sealed record VectorModel(
+	INamedTypeSymbol Symbol,
+	int Dimension,
+	ITypeSymbol ScalarType,
+	ImmutableArray<IPropertySymbol> Coordinates)
 {
-	public VectorModel(INamedTypeSymbol Symbol,
-		int Dimension,
-		ITypeSymbol ScalarType,
-		ImmutableArray<IPropertySymbol> Coordinates)
-	{
-		this.Symbol = Symbol;
-		this.Dimension = Dimension;
-		this.ScalarType = ScalarType;
-		this.Coordinates = Coordinates;
-	}
-
-	public INamedTypeSymbol Symbol { get; }
-	public int Dimension { get; }
-	public ITypeSymbol ScalarType { get; }
-	public ImmutableArray<IPropertySymbol> Coordinates { get; }
-
-	public void Deconstruct(out INamedTypeSymbol symbol, out int dimension, out ITypeSymbol scalarType, out ImmutableArray<IPropertySymbol> coordinates)
-	{
-		symbol = Symbol;
-		dimension = Dimension;
-		scalarType = ScalarType;
-		coordinates = Coordinates;
-	}
+	public INamedTypeSymbol Symbol { get; } = Symbol;
+	public int Dimension { get; } = Dimension;
+	public ITypeSymbol ScalarType { get; } = ScalarType;
+	public ImmutableArray<IPropertySymbol> Coordinates { get; } = Coordinates;
 }

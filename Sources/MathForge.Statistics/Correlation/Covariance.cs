@@ -1,0 +1,21 @@
+namespace MathForge.Statistics.Correlation;
+
+public static class Covariance
+{
+	public static double Calculate(IList<double> samplesX, IList<double> samplesY)
+	{
+		ArgumentNullException.ThrowIfNull(samplesX);
+		ArgumentNullException.ThrowIfNull(samplesY);
+
+		if (samplesX.Count != samplesY.Count)
+			throw new ArgumentException("Sample lists cannot be null and must have same length");
+
+		if (samplesX.Count < 2)
+			return 0;
+
+		var meanX = samplesX.Average();
+		var meanY = samplesY.Average();
+
+		return samplesX.Zip(samplesY, (x, y) => (x - meanX) * (y - meanY)).Average();
+	}
+}

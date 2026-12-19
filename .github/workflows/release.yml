@@ -43,7 +43,14 @@ jobs:
           VERSION: ${{ steps.version.outputs.value }}
         shell: bash
         run: |
-          for project in MathForge.Core MathForge.Cryptography MathForge.Graphs MathForge.Mathematics MathForge.Optimization MathForge.Physics MathForge.Processing MathForge.Random MathForge.Statistics; do
+          projects=(
+            MathForge.Core MathForge.Hashing MathForge.Mathematics MathForge.Measurements
+            MathForge.Random MathForge.Numerical MathForge.Optimization MathForge.Statistics
+            MathForge.Algorithms MathForge.Cryptography MathForge.Graphics MathForge.Graphs
+            MathForge.Physics MathForge.Probability MathForge.StochasticProcesses
+            MathForge.Procedural MathForge.Nonsense MathForge.Analyzers.CodeFixes
+          )
+          for project in "${projects[@]}"; do
             dotnet pack "Sources/$project/$project.csproj" -c Release -o "$GITHUB_WORKSPACE/packages" -p:Version="$VERSION" -p:GeneratePackageOnBuild=false -p:ContinuousIntegrationBuild=true -warnaserror:NU5104
           done
       - uses: actions/upload-artifact@v4
@@ -83,3 +90,41 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPOSITORY_OWNER: ${{ github.repository_owner }}
         run: dotnet nuget push 'packages/*.nupkg' --source "https://nuget.pkg.github.com/$REPOSITORY_OWNER/index.json" --api-key "$GH_TOKEN" --skip-duplicate
+
+  documentation:
+    needs: publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - name: Restore DocFX
+        working-directory: Documentation
+        run: dotnet tool restore
+      - name: Build assemblies with XML comments
+        run: dotnet build MathForge.CI.slnx -c Release -p:GenerateDocumentationFile=true -p:Version="${GITHUB_REF_NAME#v}"
+      - name: Generate the release documentation
+        run: python3 Documentation/build.py "$GITHUB_REF_NAME"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: Documentation/_site
+
+  deploy-pages:
+    needs: documentation
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    steps:
+      - name: Deploy GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

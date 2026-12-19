@@ -2,20 +2,22 @@
 
 ## Overview
 
-Shared abstractions and metadata for mathematical entities.
+MathForge.Core defines the concepts that libraries across MathForge share. Its role is to give mathematical objects and algorithms a consistent way to describe themselves, expose their parameters and participate in applications that combine several modules.
 
-## Features
+Domain libraries own the meaning and behavior of each object. Core provides the common vocabulary that lets tools and applications work with those objects across domains.
 
-- `MathEntity` is the base class for configurable entities.
-- `EntityParameterAttribute` and `CategoriesAttribute` describe parameters and categories.
+## API
 
-## Usage
+- **Entities** — `MathEntity`
+- **Metadata** — `CategoriesAttribute`, `EntityParameterAttribute`
+
+## Describe a category hierarchy
 
 ```csharp
 using MathForge.Core.Attributes;
 
 var categories = new CategoriesAttribute("Distributions", "Continuous");
-var path = categories.Path;
+var path = string.Join(" / ", categories.Path);
 ```
 
 Part of [MathForge](https://github.com/NovoDwarf/MathForge).

@@ -1,58 +1,27 @@
-﻿<ContentView
-	xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-	xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-	xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-	xmlns:common="using:MathForge.Maui.Views.Common"
-	x:Class="MathForge.Maui.Views.Common.TreeNodeView"
-	x:DataType="common:TreeNodeViewModel">
-	
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:common="using:MathForge.Maui.Views.Common"
+             x:Class="MathForge.Maui.Views.Common.TreeNodeView"
+             x:DataType="common:TreeNodeViewModel">
     <Grid>
-        <!-- Group -->
-        <toolkit:Expander IsVisible="{Binding IsGroup}">
-            
+        <toolkit:Expander IsVisible="{Binding IsGroup}" IsExpanded="{Binding IsExpanded}">
             <toolkit:Expander.Header>
-                <HorizontalStackLayout Spacing="6" Padding="8,6">
-                    
-                    <Label Text="{Binding Title}" FontAttributes="Bold" />
-                    <Label Text="{Binding Description}"
-                           IsVisible="{Binding HasDescription}"
-                           Opacity="0.75"
-                           FontSize="13" />
-                </HorizontalStackLayout>
+                <Grid Padding="12,12" ColumnDefinitions="*,Auto" MinimumHeightRequest="48">
+                    <Label Text="{Binding Title}" FontSize="15" FontAttributes="Bold" VerticalOptions="Center" />
+                    <Label Grid.Column="1" Text="⌄" FontSize="20" Opacity="0.65" VerticalOptions="Center" />
+                </Grid>
             </toolkit:Expander.Header>
-
-            <VerticalStackLayout Padding="12,4">
-                <CollectionView ItemsSource="{Binding Children}" SelectionMode="None">
-                    <CollectionView.ItemTemplate>
-                        <DataTemplate x:DataType="common:TreeNodeViewModel">
-                            <common:TreeNodeView />
-                        </DataTemplate>
-                    </CollectionView.ItemTemplate>
-                </CollectionView>
+            <VerticalStackLayout Padding="14,0,0,6" BindableLayout.ItemsSource="{Binding Children}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="common:TreeNodeViewModel">
+                        <common:TreeNodeView />
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
             </VerticalStackLayout>
-
         </toolkit:Expander>
-
-        <!-- List -->
-        <HorizontalStackLayout IsVisible="{Binding IsLeaf}" Padding="12,6">
-
-            <HorizontalStackLayout.GestureRecognizers>
-                <TapGestureRecognizer
-                    Command="{Binding TapCommand}"
-                    CommandParameter="{Binding .}" />
-            </HorizontalStackLayout.GestureRecognizers>
-
-            <Grid ColumnDefinitions="Auto, *">
-                <Label Grid.Column="0"
-                    Text="{Binding Title}"
-                    FontSize="14" />
-
-                <Label Grid.Column="1"
-                    Text="{Binding Description}"
-                    IsVisible="{Binding HasDescription}"
-                    FontSize="14"
-                    Opacity="0.8" HorizontalOptions="End" />
-            </Grid>
-        </HorizontalStackLayout>
+        <Button IsVisible="{Binding IsLeaf}" Text="{Binding Title}" Command="{Binding TapCommand}"
+                BackgroundColor="Transparent" TextColor="{toolkit:AppThemeResource Color.Text.Primary}"
+                HorizontalOptions="Fill" ContentLayout="Left,8" MinimumHeightRequest="44" />
     </Grid>
 </ContentView>

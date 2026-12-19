@@ -1,4 +1,6 @@
-﻿using System.Collections.ObjectModel;
+using MathForge.Measurements;
+using UnitItem = MathForge.Maui.Systems.Algorithms.Entities.CategoryItem;
+using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -7,17 +9,14 @@ using LocalizationResourceManager.Maui;
 using MathForge.Maui.Core.ViewModels;
 using MathForge.Maui.Resources.Localizations;
 using MathForge.Maui.Systems.Algorithms.Entities;
-using MathForge.Maui.Systems.Measurements.Entities;
-using MathForge.Maui.Systems.Measurements.Services;
-
 namespace MathForge.Maui.ViewModels.Utilities.Organizers;
 
 public partial class ConverterViewModel : BaseViewModel
 {
-    private readonly InMemoryMeasurementRegistry _registry;
+    private readonly MeasurementCatalog<double> _registry;
     private readonly ILocalizationResourceManager _manager;
 
-    public ConverterViewModel(InMemoryMeasurementRegistry registry, ILocalizationResourceManager manager)
+    public ConverterViewModel(MeasurementCatalog<double> registry, ILocalizationResourceManager manager)
     {
         _registry = registry;
         _manager = manager;
@@ -109,9 +108,8 @@ public partial class ConverterViewModel : BaseViewModel
         if (SelectedGroup == "Величины")
         {
             foreach (var u in _registry
-                         .GetUnitsByQuantity(SelectedCategory.Id)
-                         .OrderBy(u => u.DisplayName)
-                         .ThenBy(u => u.Prefix?.Power ?? 0))
+                         .Units.Where(unit => unit.QuantityId == SelectedCategory.Id)
+                         .OrderBy(u => u.DisplayName))
             {
                 var name = u.DisplayName;
                 var parts = name.Split('-');
@@ -120,7 +118,7 @@ public partial class ConverterViewModel : BaseViewModel
 
                 foreach (var part in parts)
                 {
-                    var localizedPart = Measurement_Resources.ResourceManager.GetString(part) ?? string.Empty;
+                    var localizedPart = Measurement_Resources.ResourceManager.GetString(part) ?? part;
                     finalName.Append(localizedPart);
                 }
 
@@ -149,10 +147,9 @@ public partial class ConverterViewModel : BaseViewModel
         if (!double.TryParse(InputValue, NumberStyles.Any, CultureInfo.InvariantCulture, out var value))
             return;
 
-        var result = _registry.Convert(
-            value,
-            SelectedFromUnit.Id,
-            SelectedToUnit.Id);
+        var result = new MeasurementConverter<double>().Convert(
+            new Measurement<double>(value, _registry.GetUnit(SelectedFromUnit.Id)),
+            _registry.GetUnit(SelectedToUnit.Id)).Value;
 
         var left = FormatByMagnitude(value);
         var right = FormatByMagnitude(result);

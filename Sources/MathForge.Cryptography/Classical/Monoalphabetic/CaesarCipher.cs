@@ -1,37 +1,23 @@
-﻿
+﻿using MathForge.Buffers.Transformers;
+using MathForge.Cryptography.Classical.Monoalphabetic.Operations;
+using MathForge.Numerics.Constants;
+
 namespace MathForge.Cryptography.Classical.Monoalphabetic;
 
 public sealed class CaesarCipher : Cipher
 {
-	private readonly int _shift;
+    private readonly byte _shift;
+    private readonly byte _inverseShift;
 
-	public CaesarCipher(int shift)
-	{
-		_shift = shift;
-	}
+    public CaesarCipher(int shift)
+    {
+        _shift = (byte)(shift & Bits.Mask8);
+        _inverseShift = (byte)(-_shift & Bits.Mask8);
+    }
 
-	public override byte[] Encrypt(ReadOnlySpan<byte> bytes)
-	{
-		var result = new byte[bytes.Length];
+    public override void Encrypt(ReadOnlySpan<byte> source, Span<byte> destination)
+        => SimdByteTransformer<CaesarOperation>.Transform(source, destination, _shift);
 
-		for (var i = 0; i < bytes.Length; i++)
-			result[i] = Transform(bytes[i], _shift);
-
-		return result;
-	}
-
-	public override byte[] Decrypt(ReadOnlySpan<byte> bytes)
-	{
-		var result = new byte[bytes.Length];
-
-		for (var i = 0; i < bytes.Length; i++)
-			result[i] = Transform(bytes[i], -_shift);
-
-		return result;
-	}
-
-	private static byte Transform(byte value, int shift)
-	{
-		return (byte)((value + shift % 256 + 256) % 256);
-	}
+    public override void Decrypt(ReadOnlySpan<byte> source, Span<byte> destination) 
+        => SimdByteTransformer<CaesarOperation>.Transform(source, destination, _inverseShift);
 }

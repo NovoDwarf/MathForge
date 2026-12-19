@@ -1,4 +1,4 @@
-﻿
+
 
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
@@ -20,8 +20,11 @@
 					           HorizontalOptions="Center"/>
 				    </VerticalStackLayout>
 			    </Border>
-			    
-			    
+			    <Label Text="Наибольший общий делитель" FontAttributes="Bold" />
+			    <Entry x:Name="FirstNumber" Placeholder="Первое неотрицательное целое число" Keyboard="Numeric" Text="48" />
+			    <Entry x:Name="SecondNumber" Placeholder="Второе неотрицательное целое число" Keyboard="Numeric" Text="18" />
+			    <Button Text="Вычислить" Clicked="OnCalculateClicked" />
+			    <Label x:Name="Result" />
 		    </VerticalStackLayout>
 	    </ScrollView>
     </ContentPage.Content>
