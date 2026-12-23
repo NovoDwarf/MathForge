@@ -16,6 +16,8 @@
         <LangVersion>latest</LangVersion>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
+        <NuGetAudit>true</NuGetAudit>
+        <NuGetAuditMode>all</NuGetAuditMode>
     </PropertyGroup>
 
     <ItemGroup>
@@ -39,6 +41,10 @@
         <PackageTags>mathematics;dotnet;mathforge</PackageTags>
         <Description>$(MSBuildProjectName) library for MathForge.</Description>
         <DebugType>portable</DebugType>
+        <PublishRepositoryUrl>true</PublishRepositoryUrl>
+        <IncludeSymbols Condition="'$(IsRoslynProject)' != 'true'">true</IncludeSymbols>
+        <SymbolPackageFormat Condition="'$(IsRoslynProject)' != 'true'">snupkg</SymbolPackageFormat>
+        <EnablePackageValidation Condition="'$(IsRoslynProject)' != 'true'">true</EnablePackageValidation>
         <!--GenerateDocumentationFile>true</GenerateDocumentationFile-->
         <AllowedOutputExtensionsInPackageBuildOutputFolder>$(AllowedOutputExtensionsInPackageBuildOutputFolder);.pdb</AllowedOutputExtensionsInPackageBuildOutputFolder>
     </PropertyGroup>
