@@ -7,103 +7,39 @@ using MathForge.Random.Conversion;
 
 namespace MathForge.Random.Abstractions;
 
-public abstract class Random64 : IRandom
+public abstract class Random64 : RandomBase
 {
-	public abstract ulong NextUInt64();
-
-	public T NextFloatingPoint<T>() where T : IFloatingPointIeee754<T>
-	    => RandomFloatingPoint.Next<T>(this);
-
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public uint NextUInt32() 
+	public override uint NextUInt32()
 		=> (uint)(NextUInt64() >> 32);
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public int Next() 
-		=> Next(int.MaxValue);
-
-	public int Next(int max)
-	{
-		MathGuard.ThrowIfNegativeOrZero(max);
-
-		return (int)NextBounded((uint)max);
-	}
-
-	public int Next(int min, int max)
-	{
-		MathGuard.ThrowIfGreaterThanOrEqual(min, max);
-
-		var range = (uint)((long)max - min);
-		var offset = NextBounded(range);
-
-		return (int)(min + offset);
-	}
+	public override float NextSingle()
+		=> RandomConvert.ToSingle(NextUInt64());
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private uint NextBounded(uint range)
+	public override bool NextBoolean()
+		=> (NextUInt64() >> 63) != 0;
+
+	public override void NextBytes(Span<byte> buffer)
 	{
-		var product = (ulong)NextUInt32() * range;
-		var low = unchecked((uint)product);
-
-		if (low >= range) 
-			return (uint)(product >> 32);
-        
-		var threshold = unchecked(0U - range) % range;
-
-		while (low < threshold)
+		while (buffer.Length >= sizeof(ulong))
 		{
-			product = (ulong)NextUInt32() * range;
-			low = unchecked((uint)product);
+			BinaryPrimitives.WriteUInt64LittleEndian(
+				buffer, NextUInt64());
+
+			buffer = buffer[sizeof(ulong)..];
 		}
 
-		return (uint)(product >> 32);
-	}
-
-	public void NextBytes(Span<byte> buffer)
-	{
-		var offset = 0;
-
-		while (buffer.Length - offset >= sizeof(ulong))
-		{
-			BinaryPrimitives.WriteUInt64LittleEndian(buffer[offset..], NextUInt64());
-			offset += sizeof(ulong);
-		}
-
-		if (offset == buffer.Length)
+		if (buffer.IsEmpty)
 			return;
 
 		var value = NextUInt64();
 
-		for (var i = offset; i < buffer.Length; i++)
+		for (var index = 0; index < buffer.Length; index++)
 		{
-			buffer[i] = unchecked((byte)value);
+			buffer[index] = unchecked((byte)value);
 			value >>= Bits.Bits8;
 		}
 	}
-
-	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public double NextDouble() 
-		=> RandomConvert.ToDouble(NextUInt64());
-
-	public double NextDouble(double min, double max)
-	{
-		MathGuard.ThrowIfNotFinite(min);
-		MathGuard.ThrowIfNotFinite(max);
-		MathGuard.ThrowIfGreaterThanOrEqual(min, max);
-
-		var value = NextDouble();
-		var result = min * (1.0 - value) + max * value;
-
-		return result >= max 
-			? Math.BitDecrement(max)
-			: Math.Max(min, result);
-	}
-
-	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public float NextSingle()
-		=> RandomConvert.ToSingle(NextUInt64());
-
-	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public bool NextBoolean() 
-		=> NextUInt64() >> 63 != 0;
 }
