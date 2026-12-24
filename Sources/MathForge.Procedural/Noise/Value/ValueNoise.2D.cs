@@ -25,10 +25,10 @@ public sealed partial class ValueNoise<T> where T : IFloatingPointIeee754<T>
 		var c01 = Value(Hash(a, iy1));
 		var c11 = Value(Hash(b, iy1));
 
-		var x0 = LinearInterpolation.Interpolate(u, c00, c10);
-		var x1 = LinearInterpolation.Interpolate(u, c01, c11);
+		var x0 = LinearInterpolation.Interpolate(c00, c10, u);
+		var x1 = LinearInterpolation.Interpolate(c01, c11, u);
 
-		var value = LinearInterpolation.Interpolate(v, x0, x1);
+		var value = LinearInterpolation.Interpolate(x0, x1, v);
 
 		return Output(value);
 	}

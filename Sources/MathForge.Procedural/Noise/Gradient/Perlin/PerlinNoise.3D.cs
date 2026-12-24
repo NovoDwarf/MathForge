@@ -46,15 +46,15 @@ public sealed partial class PerlinNoise<T> where T : IFloatingPointIeee754<T>
 		var c011 = Grad(_permutation[ab + 1], x, y1, z1);
 		var c111 = Grad(_permutation[bb + 1], x1, y1, z1);
 
-		var x00 = LinearInterpolation.Interpolate(u, c000, c100);
-		var x10 = LinearInterpolation.Interpolate(u, c010, c110);
-		var x01 = LinearInterpolation.Interpolate(u, c001, c101);
-		var x11 = LinearInterpolation.Interpolate(u, c011, c111);
+		var x00 = LinearInterpolation.Interpolate(c000, c100, u);
+		var x10 = LinearInterpolation.Interpolate(c010, c110, u);
+		var x01 = LinearInterpolation.Interpolate(c001, c101, u);
+		var x11 = LinearInterpolation.Interpolate(c011, c111, u);
 
-		var y0 = LinearInterpolation.Interpolate(v, x00, x10);
-		var y2 = LinearInterpolation.Interpolate(v, x01, x11);
+		var y0 = LinearInterpolation.Interpolate(x00, x10, v);
+		var y2 = LinearInterpolation.Interpolate(x01, x11, v);
 
-		var value = LinearInterpolation.Interpolate(uv, y0, y2);
+		var value = LinearInterpolation.Interpolate(y0, y2, uv);
 
 		return ApplyOutput(value, T.CreateChecked(2f));
 	}

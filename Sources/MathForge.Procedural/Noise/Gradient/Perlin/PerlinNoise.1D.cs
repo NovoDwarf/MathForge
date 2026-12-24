@@ -22,7 +22,7 @@ public sealed partial class PerlinNoise<T> where T : IFloatingPointIeee754<T>
 		var a = _permutation.Hash(ix);
 		var b = _permutation.Hash(ix + 1);
 
-		var value = LinearInterpolation.Interpolate(u, Grad(a, x), Grad(b, x - T.One));
+		var value = LinearInterpolation.Interpolate(Grad(a, x), Grad(b, x - T.One), u);
 
 		return ApplyOutput(value, T.CreateChecked(0.5f));
 	}

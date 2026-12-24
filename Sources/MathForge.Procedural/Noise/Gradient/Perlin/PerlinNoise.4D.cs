@@ -70,25 +70,25 @@ public sealed partial class PerlinNoise<T>
         var c0111 = Grad(_permutation[abb + 1], x, y1, z1, w1);
         var c1111 = Grad(_permutation[bbb + 1], x1, y1, z1, w1);
         
-        var x000 = LinearInterpolation.Interpolate(u, c0000, c1000);
-        var x100 = LinearInterpolation.Interpolate(u, c0100, c1100);
-        var x010 = LinearInterpolation.Interpolate(u, c0010, c1010);
-        var x110 = LinearInterpolation.Interpolate(u, c0110, c1110);
+        var x000 = LinearInterpolation.Interpolate(c0000, c1000, u);
+        var x100 = LinearInterpolation.Interpolate(c0100, c1100, u);
+        var x010 = LinearInterpolation.Interpolate(c0010, c1010, u);
+        var x110 = LinearInterpolation.Interpolate(c0110, c1110, u);
 
-        var x001 = LinearInterpolation.Interpolate(u, c0001, c1001);
-        var x101 = LinearInterpolation.Interpolate(u, c0101, c1101);
-        var x011 = LinearInterpolation.Interpolate(u, c0011, c1011);
-        var x111 = LinearInterpolation.Interpolate(u, c0111, c1111);
+        var x001 = LinearInterpolation.Interpolate(c0001, c1001, u);
+        var x101 = LinearInterpolation.Interpolate(c0101, c1101, u);
+        var x011 = LinearInterpolation.Interpolate(c0011, c1011, u);
+        var x111 = LinearInterpolation.Interpolate(c0111, c1111, u);
         
-        var y00 = LinearInterpolation.Interpolate(v, x000, x100);
-        var y10 = LinearInterpolation.Interpolate(v, x010, x110);
-        var y01 = LinearInterpolation.Interpolate(v, x001, x101);
-        var y11 = LinearInterpolation.Interpolate(v, x011, x111);
+        var y00 = LinearInterpolation.Interpolate(x000, x100, v);
+        var y10 = LinearInterpolation.Interpolate(x010, x110, v);
+        var y01 = LinearInterpolation.Interpolate(x001, x101, v);
+        var y11 = LinearInterpolation.Interpolate(x011, x111, v);
         
-        var z0 = LinearInterpolation.Interpolate(s, y00, y10);
-        var z1Value = LinearInterpolation.Interpolate(s, y01, y11);
+        var z0 = LinearInterpolation.Interpolate(y00, y10, s);
+        var z1Value = LinearInterpolation.Interpolate(y01, y11, s);
         
-        var value = LinearInterpolation.Interpolate(t, z0, z1Value);
+        var value = LinearInterpolation.Interpolate(z0, z1Value, t);
 
         return ApplyOutput(value, Numbers<T>.Three);
     }

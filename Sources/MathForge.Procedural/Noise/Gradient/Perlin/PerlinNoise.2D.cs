@@ -29,10 +29,10 @@ public sealed partial class PerlinNoise<T> where T : IFloatingPointIeee754<T>
 		var ba = _permutation[b + iy];
 		var bb = _permutation[b + iy + 1];
 
-		var lower = LinearInterpolation.Interpolate(u, Grad(aa, x, y), Grad(ba, x - T.One, y));
-		var upper = LinearInterpolation.Interpolate(u, Grad(ab, x, y - T.One), Grad(bb, x - T.One, y - T.One));
+		var lower = LinearInterpolation.Interpolate(Grad(aa, x, y), Grad(ba, x - T.One, y), u);
+		var upper = LinearInterpolation.Interpolate(Grad(ab, x, y - T.One), Grad(bb, x - T.One, y - T.One), u);
 
-		return ApplyOutput(LinearInterpolation.Interpolate(v, lower, upper), T.CreateChecked(2f));
+		return ApplyOutput(LinearInterpolation.Interpolate(lower, upper, v), T.CreateChecked(2f));
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
