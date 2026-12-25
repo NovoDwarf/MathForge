@@ -1,36 +1,19 @@
+using MathForge.Graphs.Abstractions;
 using MathForge.Graphs.Edges;
 
 namespace MathForge.Graphs.Representations;
 
-public sealed class UndirectedGraph<TVertex>
-	: Graph<TVertex, Edge<TVertex>>
-	where TVertex : notnull
+public sealed class UndirectedGraph<TVertex> : Graph<TVertex, Edge<TVertex>>
+    where TVertex : notnull
 {
-	public override void AddEdge(Edge<TVertex> edge)
-	{
-		AddVertex(edge.Source);
-		AddVertex(edge.Target);
+    public override void AddEdge(Edge<TVertex> edge) => AddEdgeCore(edge);
 
-		if (!EdgeSet.Add(edge))
-			return;
+    public void AddEdge(TVertex first, TVertex second)
+        => AddEdge(new Edge<TVertex>(first, second));
 
-		Adjacency[edge.Source].Add(edge.Target);
-		Adjacency[edge.Target].Add(edge.Source);
-	}
-
-	public void AddEdge(TVertex first, TVertex second)
-	{
-		AddEdge(new Edge<TVertex>(first, second));
-	}
-
-	public override bool RemoveEdge(Edge<TVertex> edge)
-	{
-		if (!EdgeSet.Remove(edge))
-			return false;
-
-		Adjacency[edge.Source].Remove(edge.Target);
-		Adjacency[edge.Target].Remove(edge.Source);
-
-		return true;
-	}
+    protected override bool TryReverseEdge(Edge<TVertex> edge, out Edge<TVertex> reverse)
+    {
+        reverse = new Edge<TVertex>(edge.Target, edge.Source);
+        return true;
+    }
 }
