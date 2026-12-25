@@ -233,7 +233,31 @@ public readonly struct UInt256(UInt128 low, UInt128 high = default) : IBinaryInt
 
     public static UInt256 operator -(UInt256 value) => Zero - value;
     
-    public static UInt256 operator *(UInt256 left, UInt256 right) => (UInt256)(left * (BigInteger)right);
+    public static UInt256 operator *(UInt256 left, UInt256 right)
+    {
+        unchecked
+        {
+            var leftLow = (ulong)left.Low;
+            var leftHigh = (ulong)(left.Low >> 64);
+           
+            var rightLow = (ulong)right.Low;
+            var rightHigh = (ulong)(right.Low >> 64);
+
+            var lowProduct = (UInt128)leftLow * rightLow;
+           
+            var crossLeft = (UInt128)leftLow * rightHigh;
+            var crossRight = (UInt128)leftHigh * rightLow;
+            
+            var carry = (lowProduct >> 64) + (ulong)crossLeft + (ulong)crossRight;
+            
+            var low = (carry << 64) | (ulong)lowProduct;
+            var high = (UInt128)leftHigh * rightHigh + (crossLeft >> 64) + (crossRight >> 64) + (carry >> 64);
+           
+            high += left.High * right.Low + left.Low * right.High;
+           
+            return new UInt256(low, high);
+        }
+    }
 
     public static UInt256 operator /(UInt256 left, UInt256 right) => DivRem(left, right).Quotient;
     
@@ -244,6 +268,15 @@ public readonly struct UInt256(UInt128 low, UInt128 high = default) : IBinaryInt
         if (right.IsZero)
             throw new DivideByZeroException();
        
+        if (left < right)
+            return (Zero, left);
+
+        if (left.High == 0)
+        {
+            var (smallQuotient, smallRemainder) = UInt128.DivRem(left.Low, right.Low);
+            return (new UInt256(smallQuotient), new UInt256(smallRemainder));
+        }
+
         if (right.High == 0 && right.Low <= ulong.MaxValue)
         {
             var divisor = right.Low;
@@ -280,17 +313,19 @@ public readonly struct UInt256(UInt128 low, UInt128 high = default) : IBinaryInt
     
     public static UInt256 operator checked --(UInt256 value) => checked(value - One);
 
-    public static explicit operator checked byte(UInt256 value) => (byte)(BigInteger)value;
+    public static explicit operator checked byte(UInt256 value) => checked((byte)CheckedLow(value));
     
-    public static explicit operator checked ushort(UInt256 value) => (ushort)(BigInteger)value;
+    public static explicit operator checked ushort(UInt256 value) => checked((ushort)CheckedLow(value));
     
-    public static explicit operator checked uint(UInt256 value) => (uint)(BigInteger)value;
+    public static explicit operator checked uint(UInt256 value) => checked((uint)CheckedLow(value));
     
-    public static explicit operator checked ulong(UInt256 value) => (ulong)(BigInteger)value;
+    public static explicit operator checked ulong(UInt256 value) => checked((ulong)CheckedLow(value));
     
-    public static explicit operator checked UInt128(UInt256 value) => (UInt128)(BigInteger)value;
+    public static explicit operator checked UInt128(UInt256 value) => CheckedLow(value);
     
     public static explicit operator checked UInt256(BigInteger value) => FromChecked(value);
+
+    private static UInt128 CheckedLow(UInt256 value) => value.High == 0 ? value.Low : throw new OverflowException();
 
     private static UInt256 FromChecked(BigInteger value) => value.Sign < 0 || value > MaxValue ? throw new OverflowException() : (UInt256)value;
     
@@ -421,6 +456,7 @@ public readonly struct UInt256(UInt128 low, UInt128 high = default) : IBinaryInt
 
     private static BigInteger ParseNumber(ReadOnlySpan<char> s, NumberStyles style, IFormatProvider? provider)
     {
+        s = s.TrimEnd('\0');
         var value = BigInteger.Parse(s, style, provider);
         return UnsignedParsedValue(value, s, style);
     }
@@ -450,6 +486,7 @@ public readonly struct UInt256(UInt128 low, UInt128 high = default) : IBinaryInt
     
     public static bool TryParse(ReadOnlySpan<char> s, NumberStyles style, IFormatProvider? provider, out UInt256 result)
     {
+        s = s.TrimEnd('\0');
         if (BigInteger.TryParse(s, style, provider, out var value))
             return TryFromBigInteger(UnsignedParsedValue(value, s, style), out result);
       
@@ -527,5 +564,13 @@ public readonly struct UInt256(UInt128 low, UInt128 high = default) : IBinaryInt
     }
 
     public static UInt256 CreateTruncating<TOther>(TOther value) where TOther : INumberBase<TOther>
-        => value is UInt256 number ? number : (UInt256)BigInteger.CreateTruncating(value);
+    {
+        if (value is UInt256 number)
+            return number;
+        
+        if (typeof(TOther) == typeof(double) || typeof(TOther) == typeof(float) || typeof(TOther) == typeof(Half) || typeof(TOther) == typeof(decimal) || TOther.IsNaN(value) || TOther.IsInfinity(value))
+            return CreateSaturating(value);
+
+        return (UInt256)BigInteger.CreateTruncating(value);
+    }
 }
