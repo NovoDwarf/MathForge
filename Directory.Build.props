@@ -39,7 +39,7 @@
         <PackageTags>mathematics;dotnet;mathforge</PackageTags>
         <Description>$(MSBuildProjectName) library for MathForge.</Description>
         <DebugType>portable</DebugType>
-        <!--GenerateDocumentationFile>true</GenerateDocumentationFile-->
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
         <AllowedOutputExtensionsInPackageBuildOutputFolder>$(AllowedOutputExtensionsInPackageBuildOutputFolder);.pdb</AllowedOutputExtensionsInPackageBuildOutputFolder>
     </PropertyGroup>
 
