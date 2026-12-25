@@ -7,9 +7,11 @@ namespace MathForge.Random.Abstractions;
 
 public abstract class RandomBase : IRandom
 {
+    public abstract ulong NextUInt64();
+    
     public abstract uint NextUInt32();
     
-    public abstract ulong NextUInt64();
+    public abstract ushort NextUInt16();
 
     public abstract void NextBytes(Span<byte> buffer);
     

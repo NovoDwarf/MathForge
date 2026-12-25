@@ -9,9 +9,15 @@ namespace MathForge.Random.Abstractions;
 
 public abstract class Random64 : RandomBase
 {
+	public abstract override ulong NextUInt64();
+
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public override uint NextUInt32()
 		=> (uint)(NextUInt64() >> 32);
+	
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public override ushort NextUInt16()
+		=> (ushort)(NextUInt64() >> 48);
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public override float NextSingle()

@@ -8,6 +8,8 @@ public interface IRandom
 
 	public uint NextUInt32();
 
+	public ushort NextUInt16();
+	
 	public int Next();
 
 	public int Next(int max);

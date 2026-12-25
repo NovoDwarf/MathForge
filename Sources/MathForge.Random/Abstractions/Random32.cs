@@ -11,6 +11,12 @@ public abstract class Random32 : RandomBase
     public override ulong NextUInt64()
         => ((ulong)NextUInt32() << 32) | NextUInt32();
 
+    public abstract override uint NextUInt32();
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public override ushort NextUInt16()
+        => (ushort)(NextUInt32() >> 16);
+    
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override float NextSingle()
         => RandomConvert.ToSingle(NextUInt32());
@@ -23,9 +29,7 @@ public abstract class Random32 : RandomBase
     {
         while (buffer.Length >= sizeof(uint))
         {
-            BinaryPrimitives.WriteUInt32LittleEndian(
-                buffer, NextUInt32());
-
+            BinaryPrimitives.WriteUInt32LittleEndian(buffer, NextUInt32());
             buffer = buffer[sizeof(uint)..];
         }
 
