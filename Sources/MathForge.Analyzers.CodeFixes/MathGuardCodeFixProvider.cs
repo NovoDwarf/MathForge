@@ -10,8 +10,8 @@ using Microsoft.CodeAnalysis.Simplification;
 
 namespace MathForge.Analyzers.CodeFixes;
 
-[ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(MathArgumentExceptionCodeFixProvider)), Shared]
-public sealed class MathArgumentExceptionCodeFixProvider : CodeFixProvider
+[ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(MathGuardCodeFixProvider)), Shared]
+public sealed class MathGuardCodeFixProvider : CodeFixProvider
 {
     public override ImmutableArray<string> FixableDiagnosticIds => [MathGuardAnalyzer.DiagnosticId];
 
@@ -38,16 +38,23 @@ public sealed class MathArgumentExceptionCodeFixProvider : CodeFixProvider
             return null;
 
         var root = await model.SyntaxTree.GetRootAsync(cancellationToken).ConfigureAwait(false);
-        var replacements = new Dictionary<IfStatementSyntax, ExpressionStatementSyntax>();
+        var replacements = new Dictionary<StatementSyntax, ExpressionStatementSyntax>();
         foreach (var diagnostic in diagnostics)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var span = diagnostic.Location.SourceSpan;
-            var statement = root.FindToken(span.Start).Parent as IfStatementSyntax;
-            if (statement is null || statement.IfKeyword.Span != span)
+            var keyword = root.FindToken(span.Start);
+            if (keyword.Span != span || keyword.Parent is not StatementSyntax statement)
                 continue;
 
-            var replacement = MathGuardReplacement.TryCreate(statement, model, helper, cancellationToken);
+            var replacement = statement switch
+            {
+                IfStatementSyntax conditional when conditional.IfKeyword == keyword =>
+                    MathGuardReplacement.TryCreate(conditional, model, helper, cancellationToken),
+                ForEachStatementSyntax loop when loop.ForEachKeyword == keyword =>
+                    MathGuardForEachReplacement.TryCreate(loop, model, helper, cancellationToken),
+                _ => null
+            };
             if (replacement is not null)
                 replacements[statement] = replacement.WithAdditionalAnnotations(Formatter.Annotation, Simplifier.Annotation);
         }
