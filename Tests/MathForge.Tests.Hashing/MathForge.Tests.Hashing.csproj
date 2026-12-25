@@ -9,4 +9,7 @@
         <ProjectReference Include="../../Sources/MathForge.Hashing/MathForge.Hashing.csproj" />
         <Using Include="Xunit" />
     </ItemGroup>
+    <ItemGroup>
+      <Folder Include="Functions\" />
+    </ItemGroup>
 </Project>
