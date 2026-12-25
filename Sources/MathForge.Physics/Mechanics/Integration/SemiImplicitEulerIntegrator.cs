@@ -1,5 +1,6 @@
 using MathForge.Physics.Abstractions;
 using MathForge.Physics.Quantities;
+using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Physics.Mechanics.Integration;
 
@@ -21,8 +22,7 @@ public sealed class SemiImplicitEulerIntegrator : IIntegrator<KinematicState>
 
         var endTime = time + step.Seconds;
 
-        if (!double.IsFinite(endTime) || endTime <= time)
-            throw new ArgumentOutOfRangeException(nameof(step), "The step must advance finite simulation time.");
+        MathGuard.ThrowIfOutOfRange(!double.IsFinite(endTime) || endTime <= time, nameof(step), "The step must advance finite simulation time.");
 
         var acceleration = _particle.CalculateAcceleration(time, state);
         var velocity = PhysicsValidation.RequireFiniteResult(state.Velocity + acceleration * step.Seconds);

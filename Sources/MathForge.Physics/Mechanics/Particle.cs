@@ -2,6 +2,7 @@ using MathForge.LinearAlgebra.Vectors;
 using MathForge.Physics.Abstractions;
 using MathForge.Physics.Mechanics.Forces;
 using MathForge.Physics.Quantities;
+using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Physics.Mechanics;
 
@@ -19,8 +20,7 @@ public sealed class Particle
 
         foreach (var force in _forces)
         {
-            if (force is null)
-                throw new ArgumentException("Force models cannot contain null elements.", nameof(forces));
+            MathGuard.ThrowIfArgumentInvalid(force is null, nameof(forces), "Force models cannot contain null elements.");
         }
 
         Mass = mass;
@@ -31,6 +31,7 @@ public sealed class Particle
     public Double3 CalculateForce(double time, KinematicState state)
     {
         PhysicsValidation.RequireFinite(time, nameof(time));
+        
         var total = Double3.Zero;
 
         foreach (var force in _forces)

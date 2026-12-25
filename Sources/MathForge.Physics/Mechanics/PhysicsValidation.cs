@@ -8,8 +8,7 @@ internal static class PhysicsValidation
 {
     public static void RequireFinite(Double3 value, string parameterName)
     {
-        if (!IsFinite(value))
-            throw new ArgumentOutOfRangeException(parameterName, "All vector components must be finite.");
+        MathGuard.ThrowIfOutOfRange(!IsFinite(value), parameterName, "All vector components must be finite.");
     }
 
     public static void RequireFinite(double value, string parameterName)
