@@ -5,6 +5,19 @@ using MathForge.Random.Seeding;
 
 namespace MathForge.Random.Generators;
 
+/// <summary>
+/// An AES-based counter-mode pseudo-random number generator with a 128-bit counter.
+/// </summary>
+/// <remarks>
+/// Based on the Advanced Encryption Standard (AES) defined in <see href="https://doi.org/10.6028/NIST.FIPS.197-upd1">FIPS 197</see>.
+/// Each counter value is encrypted to produce a 128-bit output block.
+/// The counter and output values use big-endian byte order.
+/// When initialized with a seed, the AES-256 key is derived using SHA-256.
+/// The counter has a period of 2^128 blocks.
+/// This implementation is intended for pseudo-random number generation
+/// rather than cryptographic applications.
+/// </remarks>
+/// <seealso href="https://bashtage.github.io/randomgen/bit_generators/aesctr.html"/>
 public sealed class AesCounter : Random64, IDisposable
 {
 	private const int BlockSize = 16;
@@ -35,20 +48,20 @@ public sealed class AesCounter : Random64, IDisposable
 	{
 		if (_bufferOffset >= _buffer.Length)
 		{
-			Span<byte> tempBuffer = stackalloc byte[16];
-			
-			BinaryPrimitives.WriteUInt128BigEndian(tempBuffer, _counter);
-			
-			_aes.EncryptEcb(tempBuffer, _buffer, PaddingMode.None);
-			_counter++;
+			Span<byte> counterBuffer = stackalloc byte[BlockSize];
+
+			BinaryPrimitives.WriteUInt128BigEndian(counterBuffer, _counter);
+
+			_aes.EncryptEcb(counterBuffer, _buffer, PaddingMode.None);
+			_counter = unchecked(_counter + 1);
 			_bufferOffset = 0;
 		}
-		
-		var random = BinaryPrimitives.ReadUInt64BigEndian(_buffer.AsSpan(_bufferOffset));
-		
+
+		var result = BinaryPrimitives.ReadUInt64BigEndian(_buffer.AsSpan(_bufferOffset));
+
 		_bufferOffset += sizeof(ulong);
-		
-		return random;
+
+		return result;
 	}
 
 	public void Dispose()

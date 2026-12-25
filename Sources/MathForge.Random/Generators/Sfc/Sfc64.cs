@@ -7,15 +7,23 @@ using MathForge.Random.Seeding;
 namespace MathForge.Random.Generators.Sfc;
 
 /// <summary>
-/// Chris Doty-Humphrey’s Small Fast Chaotic pseudo random number generator
+/// Chris Doty-Humphrey's 64-bit Small Fast Chaotic (SFC) pseudo-random number generator.
 /// </summary>
+/// <remarks>
+/// Based on the implementation provided by <see href="https://github.com/bashtage/randomgen/tree/main/randomgen/src/sfc">RandomGen</see>.
+/// The initial state is generated using <see cref="SplitMix64"/>.
+/// </remarks>
+/// <seealso href="https://pracrand.sourceforge.net/">
+/// PractRand
+/// </seealso>
 public sealed class Sfc64 : Random64
 {
-	private ulong _a;
-	private ulong _b;
-	private ulong _c;
-	private ulong _counter;
-
+	private const int WarmupRounds = 12;
+	
+	private const int Rotation = 24;
+	private const int RightShift = 11;
+	private const int LeftShift = 3;
+	
 	public Sfc64() : this(RandomSeed.Create64()) { }
 	
 	public Sfc64(ulong seed)
@@ -28,9 +36,14 @@ public sealed class Sfc64 : Random64
 
 		_counter = 1;
 
-		for (var i = 0; i < 12; i++)
+		for (var i = 0; i < WarmupRounds; i++)
 			NextUInt64();
 	}
+	
+	private ulong _a;
+	private ulong _b;
+	private ulong _c;
+	private ulong _counter;
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public override ulong NextUInt64()
@@ -39,9 +52,9 @@ public sealed class Sfc64 : Random64
 		{
 			var result = _a + _b + _counter++;
 
-			_a = _b ^ (_b >> 11);
-			_b = _c + (_c << 3);
-			_c = BitOperations.RotateLeft(_c, 24) + result;
+			_a = _b ^ (_b >> RightShift);
+			_b = _c + (_c << LeftShift);
+			_c = BitOperations.RotateLeft(_c, Rotation) + result;
 
 			return result;
 		}

@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 using MathForge.Random.Generators.SplitMix;
@@ -7,26 +8,57 @@ using MathForge.Random.Seeding;
 namespace MathForge.Random.Generators;
 
 /// <summary>
-/// Implements the ChaCha pseudorandom number generator.
+/// Daniel J. Bernstein's ChaCha counter-based pseudo-random number generator with a 512-bit block and a 256-bit key.
 /// </summary>
 /// <remarks>
-/// Based on <see href="https://datatracker.ietf.org/doc/html/rfc8439">RFC 8439</see>.
+/// Based on the ChaCha20 block function defined in <see href="https://datatracker.ietf.org/doc/html/rfc8439">RFC 8439</see>.
+/// Uses an addition-rotation-XOR (ARX) construction.
+/// This implementation supports a configurable even number of rounds, with 20 rounds by default.
+/// Uses a 32-bit counter and a 96-bit nonce.
+/// When initialized with a seed, the key is generated using <see cref="SplitMix64"/>.
+/// This implementation is intended for pseudo-random number generation
+/// rather than cryptographic applications.
 /// </remarks>
+/// <seealso href="https://cr.yp.to/chacha.html"/>
 public sealed class ChaCha : Random32
 {
-	private const uint Constant0 = 0x61707865;
-	private const uint Constant1 = 0x3320646E;
-	private const uint Constant2 = 0x79622D32;
-	private const uint Constant3 = 0x6B206574;
+	[InlineArray(KeySize)]
+	private struct KeyBuffer
+	{
+		private uint _element0;
+	}
+
+	[InlineArray(NonceSize)]
+	private struct NonceBuffer
+	{
+		private uint _element0;
+	}
+
+	[InlineArray(BlockSize)]
+	private struct BlockBuffer
+	{
+		private uint _element0;
+	}
 	
 	private const int BlockSize = 16;
 	private const int KeySize = 8;
 	private const int NonceSize = 3;
 	private const int DefaultRounds = 20;
+
+	private const int Rotation1 = 16;
+	private const int Rotation2 = 12;
+	private const int Rotation3 = 8;
+	private const int Rotation4 = 7;
+
+	private const uint Constant0 = 0x61707865U;
+	private const uint Constant1 = 0x3320646EU;
+	private const uint Constant2 = 0x79622D32U;
+	private const uint Constant3 = 0x6B206574U;
 	
-	private readonly uint[] _key;
-	private readonly uint[] _nonce;
-	private readonly uint[] _buffer;
+	private const int KeyOffset = 4;
+	private const int CounterOffset = 12;
+	private const int NonceOffset = 13;
+	
 	private readonly int _rounds;
 
 	public ChaCha() : this(RandomSeed.Create64()) { }
@@ -37,18 +69,23 @@ public sealed class ChaCha : Random32
 	{
 		MathGuard.ThrowIfNegativeOrZero(rounds);
 		MathGuard.ThrowIfOdd(rounds);
-		MathGuard.ThrowIfNotEquals(key.Length, KeySize);
+		MathGuard.ThrowIfNotEquals(key.Length, KeySize, nameof(key));
 
 		if (!nonce.IsEmpty)
-			MathGuard.ThrowIfNotEquals(nonce.Length, NonceSize);
+		{
+			MathGuard.ThrowIfNotEquals(nonce.Length, NonceSize, nameof(nonce));
+			nonce.CopyTo(_nonce);
+		}
 
-		_nonce = nonce.IsEmpty ? new uint[NonceSize] : [.. nonce];
-		_buffer = new uint[BlockSize];
-		_key = [.. key];
+		key.CopyTo(_key);
 
 		_counter = counter;
 		_rounds = rounds;
 	}
+	
+	private KeyBuffer _key;
+	private NonceBuffer _nonce;
+	private BlockBuffer _buffer;
 	
 	private uint _counter;
 	private int _bufferOffset = BlockSize;
@@ -68,61 +105,51 @@ public sealed class ChaCha : Random32
 
 	private void GenerateBlock()
 	{
-		_buffer[0] = Constant0;
-		_buffer[1] = Constant1;
-		_buffer[2] = Constant2;
-		_buffer[3] = Constant3;
-		
-		_buffer[4] = _key[0];
-		_buffer[5] = _key[1];
-		_buffer[6] = _key[2];
-		_buffer[7] = _key[3];
-		_buffer[8] = _key[4];
-		_buffer[9] = _key[5];
-		_buffer[10] = _key[6];
-		_buffer[11] = _key[7];
-		
-		_buffer[12] = _counter;
-		
-		_buffer[13] = _nonce[0];
-		_buffer[14] = _nonce[1];
-		_buffer[15] = _nonce[2];
-		
+		Span<uint> buffer = _buffer;
+
+		buffer[0] = Constant0;
+		buffer[1] = Constant1;
+		buffer[2] = Constant2;
+		buffer[3] = Constant3;
+
+		ReadOnlySpan<uint> key = _key;
+		ReadOnlySpan<uint> nonce = _nonce;
+
+		key.CopyTo(buffer.Slice(KeyOffset, KeySize));
+
+		buffer[CounterOffset] = _counter;
+
+		nonce.CopyTo(buffer.Slice(NonceOffset, NonceSize));
+
 		Span<uint> state = stackalloc uint[BlockSize];
-		
-		_buffer.AsSpan().CopyTo(state);
-		
+		buffer.CopyTo(state);
+
 		for (var index = 0; index < _rounds; index += 2)
 		{
 			ColumnRound(state);
 			DiagonalRound(state);
 		}
 
-		for (var index = 0; index < _buffer.Length; index++)
-		{
-			_buffer[index] = unchecked(_buffer[index] + state[index]);
-		}
+		for (var index = 0; index < BlockSize; index++)
+			buffer[index] = unchecked(buffer[index] + state[index]);
 	}
 
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private static void QuarterRound(ref uint a, ref uint b, ref uint c, ref uint d)
 	{
 		unchecked
 		{
 			a += b;
-			d ^= a;
-			d = BitOperations.RotateLeft(d, 16);
+			d = BitOperations.RotateLeft(d ^ a, Rotation1);
 
 			c += d;
-			b ^= c;
-			b = BitOperations.RotateLeft(b, 12);
+			b = BitOperations.RotateLeft(b ^ c, Rotation2);
 
 			a += b;
-			d ^= a;
-			d = BitOperations.RotateLeft(d, 8);
+			d = BitOperations.RotateLeft(d ^ a, Rotation3);
 
 			c += d;
-			b ^= c;
-			b = BitOperations.RotateLeft(b, 7);
+			b = BitOperations.RotateLeft(b ^ c, Rotation4);
 		}
 	}
 

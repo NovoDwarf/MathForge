@@ -7,24 +7,52 @@ using MathForge.Random.Seeding;
 
 namespace MathForge.Random.Generators;
 
+/// <summary>
+/// A BlaBla counter-based pseudo-random number generator with a 1024-bit block and a 256-bit key.
+/// </summary>
+/// <remarks>
+/// Based on the BlaBla implementation provided by <see href="https://github.com/bashtage/randomgen/tree/main/randomgen/src/blabla">RandomGen</see>.
+/// Uses an addition-rotation-XOR (ARX) construction inspired by ChaCha.
+/// Each round consists of a column round and a diagonal round.
+/// This implementation uses a 128-bit counter and 10 double rounds by default.
+/// When initialized with a seed, the key is generated using
+/// <see cref="SplitMix64"/>.
+/// This implementation is intended for pseudo-random number generation
+/// rather than cryptographic applications.
+/// </remarks>
 public sealed class BlaBla : Random64
 {
-	private const ulong Constant0 = 0x6170786593810fab;
-	private const ulong Constant1 = 0x3320646ec7398aee;
-	private const ulong Constant2 = 0x79622d3217318274;
-	private const ulong Constant3 = 0x6b206574babadada;
-	private const ulong Constant4 = 0x2AE36E593E46AD5F;
-	private const ulong Constant5 = 0xB68F143029225FC9;
-	private const ulong Constant6 = 0x8DA1E08468303AA6;
-	private const ulong Constant7 = 0xA48A209ACD50A4A7;
-	private const ulong Constant8 = 0x7FDC12F23F90778C;
+	[InlineArray(KeySize)]
+	private struct KeyBuffer
+	{
+		private ulong _element0;
+	}
+
+	[InlineArray(BlockSize)]
+	private struct BlockBuffer
+	{
+		private ulong _element0;
+	}
 	
 	private const int BlockSize = 16;
 	private const int KeySize = 4;
 	private const int DefaultRounds = 10;
 
-	private readonly ulong[] _key;
-	private readonly ulong[] _buffer;
+	private const int Rotation1 = 32;
+	private const int Rotation2 = 24;
+	private const int Rotation3 = 16;
+	private const int Rotation4 = 63;
+
+	private const ulong Constant0 = 0x6170786593810FABUL;
+	private const ulong Constant1 = 0x3320646EC7398AEEUL;
+	private const ulong Constant2 = 0x79622D3217318274UL;
+	private const ulong Constant3 = 0x6B206574BABADADAUL;
+	private const ulong Constant4 = 0x2AE36E593E46AD5FUL;
+	private const ulong Constant5 = 0xB68F143029225FC9UL;
+	private const ulong Constant6 = 0x8DA1E08468303AA6UL;
+	private const ulong Constant7 = 0xA48A209ACD50A4A7UL;
+	private const ulong Constant8 = 0x7FDC12F23F90778CUL;
+
 	private readonly int _rounds;
 
 	public BlaBla() : this(RandomSeed.Create64()) { }
@@ -36,21 +64,22 @@ public sealed class BlaBla : Random64
 	public BlaBla(ReadOnlySpan<ulong> key, UInt128 counter = default, int rounds = DefaultRounds)
 	{
 		MathGuard.ThrowIfNegativeOrZero(rounds);
-		MathGuard.ThrowIfNotEquals(key.Length, KeySize);
-		
-		_buffer = new ulong[BlockSize];
-		_key = key.ToArray();
+		MathGuard.ThrowIfNotEquals(key.Length, KeySize, nameof(key));
+
+		key.CopyTo(_key);
 
 		_counter = counter;
 		_rounds = rounds;
 	}
 	
+	private KeyBuffer _key;
+	private BlockBuffer _buffer;
 	private UInt128 _counter;
 	private int _bufferOffset = BlockSize;
 
 	public override ulong NextUInt64()
 	{
-		if (_bufferOffset < _buffer.Length)
+		if (_bufferOffset < BlockSize)
 			return _buffer[_bufferOffset++];
 		
 		GenerateBlock();
@@ -86,8 +115,9 @@ public sealed class BlaBla : Random64
 		_buffer[15] = 0;
 		
 		Span<ulong> state = stackalloc ulong[BlockSize];
-		
-		_buffer.AsSpan().CopyTo(state);
+		ReadOnlySpan<ulong> buffer = _buffer;
+
+		buffer.CopyTo(state);
 		
 		for (var index = 0; index < _rounds; index++)
 		{
@@ -95,7 +125,7 @@ public sealed class BlaBla : Random64
 			DiagonalRound(state);
 		}
 
-		for (var index = 0; index < _buffer.Length; index++)
+		for (var index = 0; index < BlockSize; index++)
 		{
 			_buffer[index] = unchecked(_buffer[index] + state[index]);
 		}
@@ -107,16 +137,16 @@ public sealed class BlaBla : Random64
 		unchecked
 		{
 			a += b;
-			d = BitOperations.RotateRight(d ^ a, 32);
+			d = BitOperations.RotateRight(d ^ a, Rotation1);
 
 			c += d;
-			b = BitOperations.RotateRight(b ^ c, 24);
+			b = BitOperations.RotateRight(b ^ c, Rotation2);
 
 			a += b;
-			d = BitOperations.RotateRight(d ^ a, 16);
+			d = BitOperations.RotateRight(d ^ a, Rotation3);
 
 			c += d;
-			b = BitOperations.RotateRight(b ^ c, 63);
+			b = BitOperations.RotateRight(b ^ c, Rotation4);
 		}
 	}
 	
