@@ -3,7 +3,7 @@ using Xunit;
 
 namespace MathForge.Tests.Random.Generators;
 
-public class ChaChaTests
+public class ChaCha_Tests
 {
 	[Fact]
 	public void ChaCha20_ShouldMatchRfc8439()
