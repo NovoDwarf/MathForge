@@ -47,7 +47,8 @@ public sealed class CholeskyDecomposition<T> where T : IFloatingPointIeee754<T>
                 value /= lower[column, column];
             }
 
-            MathGuard.ThrowIfNotFinite(value, message: "Cholesky factorization exceeded the numeric range.");
+            if (!T.IsFinite(value))
+                throw new ArithmeticException("Cholesky factorization exceeded the numeric range.");
        
             lower[row, column] = value;
         }
@@ -70,7 +71,7 @@ public sealed class CholeskyDecomposition<T> where T : IFloatingPointIeee754<T>
     /// <summary>Solves A x = b using forward and backward substitution.</summary>
     public T[] Solve(ReadOnlySpan<T> rightHandSide)
     {
-        MathGuard.ThrowIfNotEquals(rightHandSide.Length, Size, nameof(rightHandSide), "Right-hand side length must equal matrix size.");
+        MathGuard.ThrowIfLengthMismatch(rightHandSide, Size, MathGuardExceptionKind.Argument, nameof(rightHandSide), "Right-hand side length must equal matrix size.");
       
         var result = new T[Size];
        
@@ -78,7 +79,7 @@ public sealed class CholeskyDecomposition<T> where T : IFloatingPointIeee754<T>
         {
             var value = rightHandSide[row];
           
-            MathGuard.ThrowIfNotFinite(value, nameof(rightHandSide), "Right-hand side must be finite.");
+            MathGuard.ThrowIfNotFinite(value, MathGuardExceptionKind.Argument, nameof(rightHandSide), "Right-hand side must be finite.");
             
             for (var column = 0; column < row; column++)
                 value = T.FusedMultiplyAdd(-_lower[row, column], result[column], value);
@@ -95,7 +96,8 @@ public sealed class CholeskyDecomposition<T> where T : IFloatingPointIeee754<T>
 
             result[row] = value / _lower[row, row];
            
-            MathGuard.ThrowIfNotFinite(result[row], "Solution exceeded the numeric range.");
+            if (!T.IsFinite(result[row]))
+                throw new ArithmeticException("Solution exceeded the numeric range.");
         }
 
         return result;

@@ -55,8 +55,7 @@ public static class Bisection
 			? target < lowerValue || target > upperValue
 			: target > lowerValue || target < upperValue;
 		
-		if (isIncreasing)
-			throw new ArgumentException("The target is not bracketed by the function values.", nameof(target));
+		MathGuard.ThrowIfTrue(isIncreasing, MathGuardExceptionKind.Argument, nameof(target), "The target is not bracketed by the function values.");
 
 		for (var i = 0; i < maxIterations; i++)
 		{
@@ -90,10 +89,9 @@ public static class Bisection
 	public static T LowerBound<T>(Func<T, bool> predicate, T lower, T upper) where T : IBinaryInteger<T>
 	{
 		ArgumentNullException.ThrowIfNull(predicate);
+		
 		MathGuard.ThrowIfGreaterThan(lower, upper);
-
-		if (!predicate(upper))
-			throw new ArgumentException("The upper bound must satisfy the predicate.", nameof(upper));
+		MathGuard.ThrowIfArgumentInvalid(!predicate(upper), nameof(upper), "The upper bound must satisfy the predicate.");
 
 		return LowerBoundBits(predicate, lower, upper);
 	}
@@ -113,8 +111,7 @@ public static class Bisection
 		MathGuard.ThrowIfNegativeOrZero(maxIterations);
         MathGuard.ThrowIfGreaterThan(lower, upper);
 
-        if (!predicate(upper))
-			throw new ArgumentException("The upper bound must satisfy the predicate.", nameof(upper));
+		MathGuard.ThrowIfArgumentInvalid(!predicate(upper), nameof(upper), "The upper bound must satisfy the predicate.");
 
 		if (predicate(lower))
 			return lower;
@@ -158,8 +155,7 @@ public static class Bisection
 		if (lowerValue >= target)
 			return lower;
 
-		if (upperValue < target)
-			throw new ArgumentException("The target is not bracketed by the function values.", nameof(target));
+		MathGuard.ThrowIfLessThan(upperValue, target, MathGuardExceptionKind.Argument, nameof(target), "The target is not bracketed by the function values.");
 
 		for (var i = 0; i < maxIterations; i++)
 		{
@@ -202,8 +198,7 @@ public static class Bisection
 		lower = T.IsZero(lower) ? T.Zero : lower;
 		upper = T.IsZero(upper) ? T.Zero : upper;
 
-		if (!predicate(upper))
-			throw new ArgumentException("The upper bound must satisfy the predicate.", nameof(upper));
+		MathGuard.ThrowIfArgumentInvalid(!predicate(upper), nameof(upper), "The upper bound must satisfy the predicate.");
 
 		if (predicate(lower))
 			return lower;

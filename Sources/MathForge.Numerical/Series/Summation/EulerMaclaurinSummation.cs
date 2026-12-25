@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Numerics.Constants;
+using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Numerical.Series.Summation;
 
@@ -11,13 +12,11 @@ public static class EulerMaclaurinSummation
 		ArgumentNullException.ThrowIfNull(integral);
 		ArgumentNullException.ThrowIfNull(derivative);
 
-		if (!T.IsFinite(lower) || !T.IsFinite(upper) || lower > upper)
-			throw new ArgumentOutOfRangeException(nameof(lower));
+		MathGuard.ThrowIfOutOfRange(!T.IsFinite(lower) || !T.IsFinite(upper) || lower > upper, MathGuardExceptionKind.OutOfRangeDefault, nameof(lower), null);
 
 		var coefficients = EulerMaclaurinCoefficients<T>.Values;
 
-		if (correctionTerms < 0 || correctionTerms > coefficients.Length)
-			throw new ArgumentOutOfRangeException(nameof(correctionTerms));
+		MathGuard.ThrowIfOutOfRange(correctionTerms < 0 || correctionTerms > coefficients.Length, MathGuardExceptionKind.OutOfRangeDefault, nameof(correctionTerms), null);
 
 		if (lower == upper)
 			return function(lower);

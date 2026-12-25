@@ -222,11 +222,9 @@ public static class CenteredSeriesSummation
 		MathGuard.ThrowIfNotFinite(center);
 		MathGuard.ThrowIfNotFinite(minimum);
 
-		if (center < minimum || !T.IsInteger(center) || !T.IsInteger(minimum))
-			throw new ArgumentOutOfRangeException(nameof(center));
+		MathGuard.ThrowIfOutOfRange(center < minimum || !T.IsInteger(center) || !T.IsInteger(minimum), MathGuardExceptionKind.OutOfRangeDefault, nameof(center), null);
 
-		if (!T.IsFinite(tolerance) || tolerance <= T.Zero || tolerance >= T.One)
-			throw new ArgumentOutOfRangeException(nameof(tolerance));
+		MathGuard.ThrowIfOutOfRange(!T.IsFinite(tolerance) || tolerance <= T.Zero || tolerance >= T.One, MathGuardExceptionKind.OutOfRangeDefault, nameof(tolerance), null);
 
 		ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxIterations);
 	}
