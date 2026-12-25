@@ -65,7 +65,7 @@ public sealed class ThreeFry4x64 : Random64, ICounterBasedRandom<UInt256>
     public ThreeFry4x64(ReadOnlySpan<ulong> key, UInt256 counter = default, int rounds = DefaultRounds)
     {
         MathGuard.ThrowIfNegativeOrZero(rounds);
-        MathGuard.ThrowIfNotEquals(key.Length, KeySize);
+        MathGuard.ThrowIfNotEquals(key.Length, KeySize, nameof(key));
 
         key.CopyTo(_key);
 

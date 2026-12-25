@@ -58,7 +58,7 @@ public sealed class ThreeFry2x32 : Random32, ICounterBasedRandom
     public ThreeFry2x32(ReadOnlySpan<uint> key, ulong counter = default, int rounds = DefaultRounds)
     {
         MathGuard.ThrowIfNegativeOrZero(rounds);
-        MathGuard.ThrowIfNotEquals(key.Length, KeySize);
+        MathGuard.ThrowIfNotEquals(key.Length, KeySize, nameof(key));
 
         _key[0] = key[0];
         _key[1] = key[1];
