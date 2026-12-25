@@ -14,7 +14,9 @@ public sealed class RgbaBitmap : IDisposable
 		ArgumentNullException.ThrowIfNull(b);
 		ArgumentNullException.ThrowIfNull(a);
 
-		MathGuard.ThrowIfArgumentInvalid(r.Width != g.Width || r.Width != b.Width || r.Width != a.Width || r.Height != g.Height || r.Height != b.Height || r.Height != a.Height, null, "All channels must have the same dimensions.");
+		MathGuard.ThrowIfDimensionsMismatch((g.Width, g.Height), (r.Width, r.Height), null, "All channels must have the same dimensions.");
+		MathGuard.ThrowIfDimensionsMismatch((b.Width, b.Height), (r.Width, r.Height), null, "All channels must have the same dimensions.");
+		MathGuard.ThrowIfDimensionsMismatch((a.Width, a.Height), (r.Width, r.Height), null, "All channels must have the same dimensions.");
 
 		R = r;
 		G = g;

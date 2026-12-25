@@ -1,12 +1,8 @@
 # MathForge.Graphics
 
-## Overview
+Rasterization and image primitives: normalized colors, ramps, RGBA bitmaps, blending, line and circle rasterization, and region filling. Rasterizers translate geometric primitives into pixel positions and coverage; the package does not provide a complete 3D rendering engine.
 
-MathForge.Graphics focuses on computer graphics, from representing a scene to producing and transforming images. The field brings together geometry, color, light and the way visual information is sampled and displayed.
-
-Two complementary problems shape the module’s scope. Rendering turns a description of a scene into an image. Image processing works with existing visual data to change its appearance or extract information from it.
-
-## API
+## Selected APIs
 
 - **Colors and palettes** — `ColorF`, `ColorRamp`
 - **Imaging and blending** — `RgbaBitmap`, `BlendFunctions`, `BlendMethod`

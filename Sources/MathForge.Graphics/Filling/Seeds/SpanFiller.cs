@@ -14,7 +14,7 @@ public sealed class SpanFiller<TCoordinate, TCoverage> : ISeedFiller<TCoordinate
 {
 	public SpanFiller(RasterConnectivity connectivity = RasterConnectivity.Eight)
 	{
-		MathGuard.ThrowIfOutOfRange(connectivity is not RasterConnectivity.Four and not RasterConnectivity.Eight, MathGuardExceptionKind.OutOfRangeDefault, nameof(connectivity), null);
+		MathGuard.ThrowIfNotDefined(connectivity, MathGuardExceptionKind.OutOfRangeDefault, nameof(connectivity), null);
 
 		Connectivity = connectivity;
 	}

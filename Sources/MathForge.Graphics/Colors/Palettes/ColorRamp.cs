@@ -11,7 +11,7 @@ public static class ColorRamp
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(destination);
         
-        MathGuard.ThrowIfArgumentInvalid(source.Width != destination.Width || source.Height != destination.Height, nameof(destination), "Field and bitmap dimensions must match.");
+        MathGuard.ThrowIfDimensionsMismatch((destination.Width, destination.Height), (source.Width, source.Height), nameof(destination), "Field and bitmap dimensions must match.");
        
         cancellationToken.ThrowIfCancellationRequested();
 
