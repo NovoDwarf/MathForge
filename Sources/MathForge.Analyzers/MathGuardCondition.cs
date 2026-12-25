@@ -23,7 +23,10 @@ internal sealed class MathGuardCondition
         operation = MathGuardOperationFacts.Unwrap(operation);
 
         if (actual is null)
-                    {
+        {
+            if (MatchSpanShape(operation) is { } shape)
+                return shape;
+           
             if (MatchProbability(condition) is { } probability)
                 return probability;
 
@@ -33,9 +36,11 @@ internal sealed class MathGuardCondition
                 .Where(candidate => candidate is ILocalReferenceOperation or IParameterReferenceOperation)
                 .Where(candidate => _facts.IsStable(candidate))
                 .OrderByDescending(candidate => candidate.Syntax.ToString() == name);
+           
             foreach (var candidate in candidates)
                 if (candidate.Syntax is ExpressionSyntax syntax && Match(condition, syntax) is { } match)
                     return match;
+          
             return MatchWithoutActual(operation) ?? MatchDirectComparison(operation) ?? MatchDirectPredicate(operation);
         }
 
@@ -52,16 +57,32 @@ internal sealed class MathGuardCondition
 
         return MatchBounds(operation, value) ?? operation switch
         {
-            IBinaryOperation
-            {
-                OperatorKind: BinaryOperatorKind.ConditionalOr,
-                OperatorMethod: null
-            } binary => MatchFiniteGuard(binary, value),
+            IBinaryOperation { OperatorKind: BinaryOperatorKind.ConditionalOr, OperatorMethod: null } binary => MatchFiniteGuard(binary, value),
             IBinaryOperation binary => MatchComparison(binary, value),
             _ => MatchPredicate(operation, value)
         };
     }
 
+    private MathGuardMatch? MatchSpanShape(IOperation condition)
+    {
+        if (condition is IPropertyReferenceOperation { Property.Name: "IsEmpty", Instance: { } emptySpan } && _facts.IsSpan(emptySpan.Type))
+            return CreateMatch(MathGuardKind.ThrowIfEmpty, emptySpan);
+
+        if (condition is not IBinaryOperation { OperatorMethod: null } comparison || MathGuardOperationFacts.Unwrap(comparison.LeftOperand) is not IPropertyReferenceOperation { Property.Name: "Length", Instance: { } span } || !_facts.IsSpan(span.Type))
+            return null;
+
+        var right = MathGuardOperationFacts.Unwrap(comparison.RightOperand);
+        if (right.Type?.SpecialType != SpecialType.System_Int32)
+            return null;
+
+        if (_facts.IsZero(right) &&
+            comparison.OperatorKind is BinaryOperatorKind.Equals or BinaryOperatorKind.LessThanOrEqual)
+            return CreateMatch(MathGuardKind.ThrowIfEmpty, span);
+
+        return comparison.OperatorKind == BinaryOperatorKind.NotEquals
+            ? CreateMatch(MathGuardKind.ThrowIfLengthMismatch, span, right)
+            : null;
+    }
     private MathGuardMatch? MatchWithoutActual(IOperation condition)
     {
         return ParsePredicate(condition) switch

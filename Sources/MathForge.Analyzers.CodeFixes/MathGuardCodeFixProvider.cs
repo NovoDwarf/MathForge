@@ -13,7 +13,7 @@ namespace MathForge.Analyzers.CodeFixes;
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(MathGuardCodeFixProvider)), Shared]
 public sealed class MathGuardCodeFixProvider : CodeFixProvider
 {
-    public override ImmutableArray<string> FixableDiagnosticIds => [MathGuardAnalyzer.DiagnosticId];
+    public override ImmutableArray<string> FixableDiagnosticIds => [MathGuardAnalyzer.DiagnosticId, MathGuardAnalyzer.ArgumentOrderDiagnosticId];
 
     public override FixAllProvider GetFixAllProvider() => FixAllProvider.Create(
         (context, document, diagnostics) => FixDocumentAsync(document, diagnostics, context.CancellationToken));
@@ -25,8 +25,9 @@ public sealed class MathGuardCodeFixProvider : CodeFixProvider
         if (changed is null)
             return;
 
-        var action = CodeAction.Create("Use MathGuard", _ => Task.FromResult(changed),
-            MathGuardAnalyzer.DiagnosticId);
+        var id = context.Diagnostics[0].Id;
+        var title = id == MathGuardAnalyzer.ArgumentOrderDiagnosticId ? "Correct MathGuard argument order" : "Use MathGuard";
+        var action = CodeAction.Create(title, _ => Task.FromResult(changed), id);
         context.RegisterCodeFix(action, context.Diagnostics);
     }
 
@@ -38,12 +39,22 @@ public sealed class MathGuardCodeFixProvider : CodeFixProvider
             return null;
 
         var root = await model.SyntaxTree.GetRootAsync(cancellationToken).ConfigureAwait(false);
-        var replacements = new Dictionary<StatementSyntax, ExpressionStatementSyntax>();
+        var replacements = new Dictionary<SyntaxNode, SyntaxNode>();
         foreach (var diagnostic in diagnostics)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var span = diagnostic.Location.SourceSpan;
             var keyword = root.FindToken(span.Start);
+            if (diagnostic.Id == MathGuardAnalyzer.ArgumentOrderDiagnosticId)
+            {
+                var invocation = keyword.Parent?.AncestorsAndSelf().OfType<InvocationExpressionSyntax>().FirstOrDefault();
+                if (invocation is not null &&
+                    MathGuardArgumentOrderReplacement.TryCreate(invocation, model, helper, cancellationToken) is { } argumentFix &&
+                    argumentFix.Location.SourceSpan == span)
+                    replacements[invocation] = argumentFix.Invocation.WithAdditionalAnnotations(Formatter.Annotation, Simplifier.Annotation);
+                continue;
+            }
+
             if (keyword.Span != span || keyword.Parent is not StatementSyntax statement)
                 continue;
 

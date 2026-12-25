@@ -59,8 +59,7 @@ public class MathGuardSemanticFacts
 		if (operation is not IPropertyReferenceOperation { Property.IsStatic: true } property) 
 			return false;
 		
-		return property.Property.Name == propertyName &&
-		       (IsNumberBase(property.Property.ContainingType) || IsKnownNumericType(property.Property.ContainingType));
+		return property.Property.Name == propertyName && (IsNumberBase(property.Property.ContainingType) || IsKnownNumericType(property.Property.ContainingType));
 	}
 
 	public bool IsStable(IOperation? operation)
@@ -111,6 +110,12 @@ public class MathGuardSemanticFacts
 		return new[] { "System.Numerics.IEqualityOperators`3", "System.Numerics.IComparisonOperators`3" }
 			.Any(name => SymbolEquals(containing.OriginalDefinition, _model.Compilation.GetTypeByMetadataName(name)));
 	}
+	internal bool IsSpan(ITypeSymbol? type)
+		=> type is INamedTypeSymbol named &&
+		   (SymbolEquals(named.OriginalDefinition, _model.Compilation.GetTypeByMetadataName("System.Span`1")) ||
+		    SymbolEquals(named.OriginalDefinition, _model.Compilation.GetTypeByMetadataName("System.ReadOnlySpan`1"))) &&
+		   named.ContainingAssembly.Name is "System.Private.CoreLib" or "System.Runtime";
+	
 	internal bool IsKnownNumericType(ITypeSymbol? type)
 	{
 		if (type is null || type.TypeKind == TypeKind.TypeParameter)

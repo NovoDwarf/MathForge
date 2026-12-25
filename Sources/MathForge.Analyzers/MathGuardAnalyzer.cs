@@ -11,6 +11,8 @@ namespace MathForge.Analyzers;
 public sealed class MathGuardAnalyzer : DiagnosticAnalyzer
 {
     public const string DiagnosticId = "MFA001";
+    public const string ArgumentOrderDiagnosticId = "MFA002";
+   
     internal const string HelperTypeName = "MathForge.Numerics.Exceptions.MathGuard";
 
     private static readonly DiagnosticDescriptor Rule = new(
@@ -19,7 +21,13 @@ public sealed class MathGuardAnalyzer : DiagnosticAnalyzer
         DiagnosticSeverity.Info, isEnabledByDefault: true,
         description: "Use shared mathematical guards while preserving exception details.");
 
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [Rule];
+    private static readonly DiagnosticDescriptor ArgumentOrderRule = new(
+        ArgumentOrderDiagnosticId, "Check MathGuard argument order",
+        "This parameter name looks like an error message", "Usage",
+        DiagnosticSeverity.Info, isEnabledByDefault: true,
+        description: "Check whether a sentence was accidentally passed as the parameter name instead of the message.");
+
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [Rule, ArgumentOrderRule];
 
     public override void Initialize(AnalysisContext context)
     {
@@ -30,7 +38,10 @@ public sealed class MathGuardAnalyzer : DiagnosticAnalyzer
             var helper = FindHelper(start.Compilation);
             
             if (helper is not null)
+            {
                 start.RegisterSyntaxNodeAction(node => Analyze(node, helper), SyntaxKind.IfStatement, SyntaxKind.ForEachStatement);
+                start.RegisterSyntaxNodeAction(node => AnalyzeArgumentOrder(node, helper), SyntaxKind.InvocationExpression);
+            }
         });
     }
 
@@ -42,9 +53,16 @@ public sealed class MathGuardAnalyzer : DiagnosticAnalyzer
             : null;
     }
 
+    private static void AnalyzeArgumentOrder(SyntaxNodeAnalysisContext context, INamedTypeSymbol helper)
+    {
+        if (MathGuardArgumentOrderReplacement.TryCreate((InvocationExpressionSyntax)context.Node, context.SemanticModel, helper, context.CancellationToken) is { } fix)
+            context.ReportDiagnostic(Diagnostic.Create(ArgumentOrderRule, fix.Location));
+    }
+
     private static void Analyze(SyntaxNodeAnalysisContext context, INamedTypeSymbol helper)
     {
         var statement = (StatementSyntax)context.Node;
+       
         if (statement is IfStatementSyntax inner && MathGuardForEachReplacement.DirectLoop(inner) is { } loop &&
             MathGuardForEachReplacement.TryCreate(loop, context.SemanticModel, helper, context.CancellationToken) is not null)
             return;
@@ -55,13 +73,13 @@ public sealed class MathGuardAnalyzer : DiagnosticAnalyzer
             ForEachStatementSyntax forEach => MathGuardForEachReplacement.TryCreate(forEach, context.SemanticModel, helper, context.CancellationToken),
             _ => null
         };
+       
         if (replacement is null)
-        {
             return;
-        }
-
+        
         var invocation = (InvocationExpressionSyntax)replacement.Expression;
         var member = (MemberAccessExpressionSyntax)invocation.Expression;
+       
         context.ReportDiagnostic(Diagnostic.Create(Rule, (statement is IfStatementSyntax conditionalStatement ? conditionalStatement.IfKeyword : ((ForEachStatementSyntax)statement).ForEachKeyword).GetLocation(), member.Name.Identifier.ValueText));
     }
 }
