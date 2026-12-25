@@ -10,7 +10,7 @@ namespace MathForge.Tests.SourceGenerators.Vectors;
 public class VectorGenerator_Compilation_Tests
 {
     [Fact]
-    public void NamedAndGenericModelsCompileTogetherWithDifferentScalarParameterNames()
+    public void VectorGenerator_CompilesNamedAndGenericModelsTogether_WhenScalarParameterNamesDiffer()
     {
         const string source = """
                               using System.Numerics;
@@ -49,14 +49,14 @@ public class VectorGenerator_Compilation_Tests
             [System.AttributeUsage(System.AttributeTargets.Struct)]
             internal sealed class VectorAttribute(int dimension) : System.Attribute { }
             """;
-        
+
         var cancellationToken = TestContext.Current.CancellationToken;
         var options = new CSharpParseOptions(LanguageVersion.Preview);
         var assemblyPaths = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!)
             .Split(Path.PathSeparator)
             .Append(typeof(Vector2<int>).Assembly.Location)
             .Distinct(StringComparer.OrdinalIgnoreCase);
-       
+
         var references = assemblyPaths.Select(path => MetadataReference.CreateFromFile(path));
         var compilation = CSharpCompilation.Create("VectorGeneratorCompilationTest", [CSharpSyntaxTree.ParseText(source, options, cancellationToken: cancellationToken), CSharpSyntaxTree.ParseText(attributeSource, options, cancellationToken: cancellationToken)], references, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
         GeneratorDriver driver = CSharpGeneratorDriver.Create([new VectorGenerator().AsSourceGenerator()], parseOptions: options);
@@ -64,13 +64,13 @@ public class VectorGenerator_Compilation_Tests
         driver.RunGeneratorsAndUpdateCompilation(compilation, out var output, out var diagnostics, cancellationToken);
         using var stream = new MemoryStream();
         var emitted = output.Emit(stream, cancellationToken: cancellationToken);
-        
+
         Assert.DoesNotContain(diagnostics, diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
         Assert.True(emitted.Success, string.Join(Environment.NewLine, emitted.Diagnostics));
-       
+
         var assembly = Assembly.Load(stream.ToArray());
         var result = assembly.GetType("ExternalVectors.Usage")!.GetMethod("Run")!.Invoke(null, null);
-       
+
         Assert.Equal(true, result);
     }
 }
