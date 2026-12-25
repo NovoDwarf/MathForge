@@ -6,7 +6,7 @@ using Xunit;
 
 namespace MathForge.Tests.Nonsense.Pleccatives;
 
-public class PleccativeArithmeticTests
+public class Pleccative_Arithmetic_Tests
 {
 	[Property(MaxTest = 1000)]
 	public void TripleNegation_Number_MustBeSame(PositiveInt a, PleccativeSign sign)
