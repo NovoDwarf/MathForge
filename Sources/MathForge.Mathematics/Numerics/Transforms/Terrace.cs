@@ -2,10 +2,7 @@ namespace MathForge.Numerics.Transforms;
 
 public static class Terrace
 {
-	public static float Evaluate(
-		float value,
-		int steps,
-		float smoothness)
+	public static float Evaluate(float value, int steps, float smoothness)
 	{
 		value = Math.Clamp(value, 0f, 1f);
 		steps = Math.Max(1, steps);
@@ -21,11 +18,7 @@ public static class Terrace
 			return level / steps;
 
 		var fraction = scaled - level;
-
-		var transition = Math.Clamp(
-			(fraction - (1f - smoothness)) / smoothness,
-			0f,
-			1f);
+		var transition = Math.Clamp((fraction - (1f - smoothness)) / smoothness, 0f, 1f);
 
 		return (level + transition) / steps;
 	}

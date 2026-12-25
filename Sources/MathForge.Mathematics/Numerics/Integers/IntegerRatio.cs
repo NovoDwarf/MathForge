@@ -1,6 +1,7 @@
 using System.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
+using MathForge.Numerics.Logarithmic;
 
 namespace MathForge.Numerics.Integers;
 
@@ -42,11 +43,16 @@ public static class IntegerRatio
         var difference = numerator - denominator;
 
         if (BigInteger.Abs(difference) * 2 <= denominator)
-            return T.LogP1(Calculate<T>(difference, denominator));
+            return LogMath.LogOnePlus(Calculate<T>(difference, denominator));
 
         var n = ScaledInteger<T>.Create(numerator);
         var d = ScaledInteger<T>.Create(denominator);
 
-        return T.Log(n.Mantissa / d.Mantissa) + T.CreateChecked(n.Exponent - d.Exponent) * Logs<T>.NaturalTwo;
+        var exponent = n.Exponent - d.Exponent;
+        var logScale = typeof(T) == typeof(Half)
+            ? T.CreateChecked(exponent * Math.Log(2d))
+            : T.CreateChecked(exponent) * Logs<T>.NaturalTwo;
+        
+        return T.Log(n.Mantissa / d.Mantissa) + logScale;
     }
 }

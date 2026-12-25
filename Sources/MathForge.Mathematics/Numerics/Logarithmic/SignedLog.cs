@@ -12,7 +12,7 @@ public readonly record struct SignedLog<T> where T : IFloatingPointIeee754<T>
 	public T Sign { get; }
 
 	/// <summary>The natural logarithm of the absolute value.</summary>
-	public T LogMagnitude { get; }
+	public T LogMagnitude => IsZero ? T.NegativeInfinity : field;
 
 	/// <summary>Indicates whether the represented value is zero.</summary>
 	public bool IsZero => T.IsZero(Sign);
@@ -21,20 +21,16 @@ public readonly record struct SignedLog<T> where T : IFloatingPointIeee754<T>
 	public bool IsNaN => T.IsNaN(Sign) || T.IsNaN(LogMagnitude);
 
 	/// <summary>The logarithmic representation of zero.</summary>
-	public static SignedLog<T> Zero 
-		=> new(T.Zero, T.NegativeInfinity);
+	public static SignedLog<T> Zero => default;
 
 	/// <summary>The logarithmic representation of one.</summary>
-	public static SignedLog<T> One 
-		=> new(T.One, T.Zero);
+	public static SignedLog<T> One => new(T.One, T.Zero);
 
 	/// <summary>The logarithmic representation of negative one.</summary>
-	public static SignedLog<T> NegativeOne 
-		=> new(-T.One, T.Zero);
+	public static SignedLog<T> NegativeOne => new(-T.One, T.Zero);
 
 	/// <summary>An undefined logarithmic value.</summary>
-	public static SignedLog<T> NaN 
-		=> new(T.NaN, T.NaN);
+	public static SignedLog<T> NaN => new(T.NaN, T.NaN);
 
 	public SignedLog(T sign, T logMagnitude)
 	{
@@ -48,7 +44,7 @@ public readonly record struct SignedLog<T> where T : IFloatingPointIeee754<T>
 		if (T.IsZero(sign) || T.IsNegativeInfinity(logMagnitude))
 		{
 			Sign = T.Zero;
-			LogMagnitude = T.NegativeInfinity;
+			LogMagnitude = T.Zero;
 			return;
 		}
 

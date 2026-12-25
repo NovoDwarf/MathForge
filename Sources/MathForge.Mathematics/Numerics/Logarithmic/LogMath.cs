@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Numerics.Constants;
+using MathForge.Numerics.Summation;
 
 namespace MathForge.Numerics.Logarithmic;
 
@@ -22,7 +23,7 @@ public static class LogMath
 		var maximum = T.Max(a, b);
 		var minimum = T.Min(a, b);
 
-		return maximum + T.LogP1(T.Exp(minimum - maximum));
+		return maximum + LogOnePlus(T.Exp(minimum - maximum));
 	}
 
 	public static T LogOneMinusExp<T>(T x) where T : IFloatingPointIeee754<T>
@@ -39,8 +40,8 @@ public static class LogMath
 		var threshold = Logs<T>.NegativeNaturalTwo;
 
 		return x < threshold
-			? T.LogP1(-T.Exp(x))
-			: T.Log(-T.ExpM1(x));
+			? LogOnePlus(-T.Exp(x))
+			: T.Log(-ExpMinusOne(x));
 	}
 
 	public static T LogSubtractExp<T>(T a, T b) where T : IFloatingPointIeee754<T>
@@ -79,12 +80,42 @@ public static class LogMath
 		if (T.IsInfinity(maximum))
 			return maximum;
 
-		var sum = T.Zero;
+		// Half and Single cannot accumulate long sequences reliably in their own precision.
+		if (typeof(T) == typeof(Half) || typeof(T) == typeof(float))
+		{
+			var maxDouble = double.CreateChecked(maximum);
+			var wideSum = new CompensatedSum<double>();
+			var skipped = false;
+			
+			foreach (var value in values)
+			{
+				if (!skipped && value == maximum)
+				{
+					skipped = true;
+					continue;
+				}
 
+				wideSum.Add(Math.Exp(double.CreateChecked(value) - maxDouble));
+			}
+			return T.CreateChecked(maxDouble + LogOnePlus(wideSum.Value));
+		}
+
+		// Sum the tail separately so a dominant term of exp(0) cannot hide it.
+		var sum = new CompensatedSum<T>();
+		var skippedMaximum = false;
+		
 		foreach (var value in values)
-			sum += T.Exp(value - maximum);
+		{
+			if (!skippedMaximum && value == maximum)
+			{
+				skippedMaximum = true;
+				continue;
+			}
 
-		return maximum + T.Log(sum);
+			sum.Add(T.Exp(value - maximum));
+		}
+
+		return maximum + LogOnePlus(sum.Value);
 	}
 	
 	/// <summary>
@@ -104,7 +135,7 @@ public static class LogMath
 			return T.Zero;
 
 		if (T.Abs(x) >= Constants<T>.SeriesThreshold)
-			return T.LogP1(x) - x;
+			return LogOnePlus(x) - x;
 
 		var term = -x * x * Fractions<T>.Half;
 		var sum = term;
@@ -136,9 +167,9 @@ public static class LogMath
 			return T.NegativeInfinity;
 
 		if (x <= Logs<T>.NaturalTwo)
-			return T.Log(T.ExpM1(x));
+			return T.Log(ExpMinusOne(x));
 
-		return x + T.LogP1(-T.Exp(-x));
+		return x + LogOnePlus(-T.Exp(-x));
 	}
 	
 	/// <summary>
@@ -171,13 +202,13 @@ public static class LogMath
 		if (numerator == denominator)
 			return T.Zero;
 
-		if (numerator == T.Zero)
+		if (numerator == T.Zero || T.IsPositiveInfinity(denominator))
 			return T.NegativeInfinity;
 
 		var difference = numerator - denominator;
 
 		if (T.Abs(difference) <= denominator / T.CreateChecked(2))
-			return T.LogP1(difference / denominator);
+			return LogOnePlus(difference / denominator);
 
 		return T.Log(numerator) - T.Log(denominator);
 	}
@@ -185,9 +216,9 @@ public static class LogMath
 	public static T Softplus<T>(T x) where T : IFloatingPointIeee754<T>
 	{
 		if (x > T.Zero)
-			return x + T.LogP1(T.Exp(-x));
+			return x + LogOnePlus(T.Exp(-x));
 
-		return T.LogP1(T.Exp(x));
+		return LogOnePlus(T.Exp(x));
 	}
 	
 	/// <summary>
@@ -202,11 +233,44 @@ public static class LogMath
 		if (value == T.Zero)
 			return T.IsPositiveInfinity(logScale) ? T.NaN : value;
 
+		if (logScale == T.Zero)
+			return value;
+
+		var factor = T.Exp(logScale);
+		if (T.IsNormal(factor))
+			return value * factor;
+
 		var magnitude = T.Exp(T.Log(T.Abs(value)) + logScale);
 
 		return T.CopySign(magnitude, value);
 	}
 	
+	// Recover the low bits lost in 1 + x. Some runtime implementations of LogP1
+	// are equivalent to Log(1 + x) and discard tiny arguments entirely.
+	internal static T LogOnePlus<T>(T x) where T : IFloatingPointIeee754<T>
+	{
+		var rounded = T.One + x;
+		
+		if (rounded == T.One)
+			return x;
+		
+		if (rounded <= T.Zero || !T.IsFinite(rounded))
+			return T.Log(rounded);
+		
+		return T.Log(rounded) * (x / (rounded - T.One));
+	}
+	
+	internal static T ExpMinusOne<T>(T x) where T : IFloatingPointIeee754<T>
+	{
+		var exp = T.Exp(x);
+		var difference = exp - T.One;
+		if (T.Abs(x) >= Fractions<T>.Half || !T.IsFinite(x))
+			return difference;
+		if (difference == T.Zero)
+			return x;
+		return difference * (x / T.Log(exp));
+	}
+
 	private static class Constants<T> where T : IFloatingPointIeee754<T>
 	{
 		/// <summary>The threshold for using the power series expansion.</summary>

@@ -20,8 +20,10 @@ public readonly record struct NormalizedFloat
 	}
 
 	public static NormalizedFloat Zero => new(0f);
+	
 	public static NormalizedFloat One => new(1f);
 
 	public static implicit operator NormalizedFloat(float value) => new(value);
+	
 	public static implicit operator float(NormalizedFloat value) => value.Value;
 }
