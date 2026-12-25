@@ -24,7 +24,7 @@ public sealed class CellularNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, IN
     {
         _options = options ?? new();
 
-        MathGuard.ThrowIfOutOfRange(!T.IsFinite(_options.Jitter) || _options.Jitter < T.Zero || _options.Jitter > T.One, MathGuardExceptionKind.OutOfRangeDefault, nameof(options.Jitter), null);
+        MathGuard.ThrowIfNotProbability(_options.Jitter, MathGuardExceptionKind.OutOfRangeDefault, nameof(options.Jitter), null);
 
         _seed = _options.ResolveSeed();
         _hash = _options.Hash;

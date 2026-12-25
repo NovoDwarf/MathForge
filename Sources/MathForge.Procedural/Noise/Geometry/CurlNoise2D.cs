@@ -27,7 +27,7 @@ public sealed class CurlNoise2D<T> : IVectorNoise2D<T>
 
 		_epsilon = _options.Epsilon;
 
-		MathGuard.ThrowIfOutOfRange(!T.IsFinite(_epsilon) || _epsilon <= T.Zero, MathGuardExceptionKind.OutOfRangeDefault, nameof(options.Epsilon), null);
+		MathGuard.ThrowIfNotPositiveFinite(_epsilon, MathGuardExceptionKind.OutOfRangeDefault, nameof(options.Epsilon), null);
 
 		_factor = _options.Amplitude * _options.Scale
 		          / (Numbers<T>.Two * _epsilon);
