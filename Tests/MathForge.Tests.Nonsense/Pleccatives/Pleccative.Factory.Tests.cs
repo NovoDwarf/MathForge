@@ -7,7 +7,7 @@ namespace MathForge.Tests.Nonsense.Pleccatives;
 public sealed class Pleccative_Factory_Tests
 {
     [Fact]
-    public void Plecative_Creates_ThirdSignWithOriginalMagnitude()
+    public void Plecative_PreservesMagnitude_WhenCreatingThirdSign()
     {
         var number = Pleccative.Plecative(5);
 

@@ -9,7 +9,7 @@ namespace MathForge.Tests.Nonsense.Pleccatives;
 public class Pleccative_Arithmetic_Tests
 {
 	[Property(MaxTest = 1000)]
-	public void TripleNegation_Number_MustBeSame(PositiveInt a, PleccativeSign sign)
+	public void Negation_RestoresOriginalNumber_WhenAppliedThreeTimes(PositiveInt a, PleccativeSign sign)
 	{
 		var number = Pleccative.New(a.Get, sign);
 
@@ -20,7 +20,7 @@ public class Pleccative_Arithmetic_Tests
 	}
 
 	[Property(MaxTest = 1000)]
-	public void Add_TwoSameSignNumbers_MustBeEqualExpected(PositiveInt a, PositiveInt b, PleccativeSign sign)
+	public void Add_SumsMagnitudes_WhenSignsMatch(PositiveInt a, PositiveInt b, PleccativeSign sign)
 	{
 		var left = Pleccative.New(a.Get, sign);
 		var right = Pleccative.New(b.Get, sign);
@@ -32,7 +32,7 @@ public class Pleccative_Arithmetic_Tests
 	}
 
 	[Property(MaxTest = 1000)]
-	public void Add_PositiveAndNegativeNumbers_MustBeEqualExpected(PositiveInt a, PositiveInt b)
+	public void Add_SubtractsMagnitudes_WhenSignsAreOpposite(PositiveInt a, PositiveInt b)
 	{
 		var left = Pleccative.Positive(a.Get);
 		var right = Pleccative.Negative(b.Get);
