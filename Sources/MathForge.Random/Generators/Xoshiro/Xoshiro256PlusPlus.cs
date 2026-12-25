@@ -7,7 +7,7 @@ using MathForge.Random.Seeding;
 
 namespace MathForge.Random.Generators.Xoshiro;
 
-public sealed class Xoshiro256PlusPlus : Random64
+public sealed class Xoshiro256PlusPlus : Random64, IJumpableRandom
 {
 	private ulong _s0;
 	private ulong _s1;
