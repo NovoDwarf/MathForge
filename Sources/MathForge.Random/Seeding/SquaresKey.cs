@@ -55,8 +55,7 @@ internal static class SquaresKey
             {
                 var mask = 1U << (int)nibble;
 
-                if ((used & mask) != 0)
-                    throw new ArgumentException("The lower eight nibbles must be unique.", nameof(key));
+                MathGuard.ThrowIfArgumentInvalid((used & mask) != 0, nameof(key), "The lower eight nibbles must be unique.");
 
                 used |= mask;
             }
