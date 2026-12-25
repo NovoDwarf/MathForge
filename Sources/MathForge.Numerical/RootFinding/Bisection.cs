@@ -188,7 +188,7 @@ public static class Bisection
 	/// </summary>
 	/// <remarks>
 	/// The predicate must transition from false to true.
-	/// Both boundaries must be finite and non-negative.
+	/// Both boundaries must be finite; negative and positive values are supported.
 	/// </remarks>
 	[Pure]
 	public static T LowerBoundRepresentable<T>(Func<T, bool> predicate, T lower, T upper) where T : IFloatingPointIeee754<T>
@@ -197,12 +197,10 @@ public static class Bisection
 
 		MathGuard.ThrowIfNotFinite(lower);
 		MathGuard.ThrowIfNotFinite(upper);
-		MathGuard.ThrowIfNegative(lower);
-		MathGuard.ThrowIfNegative(upper);
 		MathGuard.ThrowIfGreaterThan(lower, upper);
 
-		lower = T.Abs(lower);
-		upper = T.Abs(upper);
+		lower = T.IsZero(lower) ? T.Zero : lower;
+		upper = T.IsZero(upper) ? T.Zero : upper;
 
 		if (!predicate(upper))
 			throw new ArgumentException("The upper bound must satisfy the predicate.", nameof(upper));
@@ -250,33 +248,50 @@ public static class Bisection
 	[Pure]
 	private static T LowerBoundDouble<T>(Func<T, bool> predicate, T lower, T upper) where T : IFloatingPointIeee754<T>
 	{
-		var lo = BitConverter.DoubleToUInt64Bits(double.CreateChecked(lower));
-		var hi = BitConverter.DoubleToUInt64Bits(double.CreateChecked(upper));
-		var result = LowerBoundBits(bits => predicate(T.CreateChecked(BitConverter.UInt64BitsToDouble(bits))), lo, hi);
-
-		return T.CreateChecked(BitConverter.UInt64BitsToDouble(result));
+		const ulong sign = 1UL << 63;
+		
+		var lo = ToOrderedBits(BitConverter.DoubleToUInt64Bits(double.CreateChecked(lower)), sign);
+		var hi = ToOrderedBits(BitConverter.DoubleToUInt64Bits(double.CreateChecked(upper)), sign);
+		var result = LowerBoundBits(bits => predicate(T.CreateChecked(BitConverter.UInt64BitsToDouble(FromOrderedBits(bits, sign)))), lo, hi);
+		var value = T.CreateChecked(BitConverter.UInt64BitsToDouble(FromOrderedBits(result, sign)));
+		
+		return T.IsZero(value) ? T.Zero : value;
 	}
 
 	[Pure]
 	private static T LowerBoundSingle<T>(Func<T, bool> predicate, T lower, T upper) where T : IFloatingPointIeee754<T>
 	{
-		var lo = BitConverter.SingleToUInt32Bits(float.CreateChecked(lower));
-		var hi = BitConverter.SingleToUInt32Bits(float.CreateChecked(upper));
-		var result = LowerBoundBits(bits => predicate(T.CreateChecked(BitConverter.UInt32BitsToSingle(bits))), lo, hi);
+		const uint sign = 1U << 31;
+		
+		var lo = ToOrderedBits(BitConverter.SingleToUInt32Bits(float.CreateChecked(lower)), sign);
+		var hi = ToOrderedBits(BitConverter.SingleToUInt32Bits(float.CreateChecked(upper)), sign);
+		var result = LowerBoundBits(bits => predicate(T.CreateChecked(BitConverter.UInt32BitsToSingle(FromOrderedBits(bits, sign)))), lo, hi);
+		var value = T.CreateChecked(BitConverter.UInt32BitsToSingle(FromOrderedBits(result, sign)));
 	
-		return T.CreateChecked(BitConverter.UInt32BitsToSingle(result));
+		return T.IsZero(value) ? T.Zero : value;
 	}
 
 	[Pure]
 	private static T LowerBoundHalf<T>(Func<T, bool> predicate, T lower, T upper) where T : IFloatingPointIeee754<T>
 	{
-		var lo = BitConverter.HalfToUInt16Bits(Half.CreateChecked(lower));
-		var hi = BitConverter.HalfToUInt16Bits(Half.CreateChecked(upper));
-		var result = LowerBoundBits(bits => predicate(T.CreateChecked(BitConverter.UInt16BitsToHalf(bits))), lo, hi);
-
-		return T.CreateChecked(BitConverter.UInt16BitsToHalf(result));
+		const ushort sign = 1 << 15;
+		
+		var lo = ToOrderedBits(BitConverter.HalfToUInt16Bits(Half.CreateChecked(lower)), sign);
+		var hi = ToOrderedBits(BitConverter.HalfToUInt16Bits(Half.CreateChecked(upper)), sign);
+		var result = LowerBoundBits(bits => predicate(T.CreateChecked(BitConverter.UInt16BitsToHalf(FromOrderedBits(bits, sign)))), lo, hi);
+		var value = T.CreateChecked(BitConverter.UInt16BitsToHalf(FromOrderedBits(result, sign)));
+		
+		return T.IsZero(value) ? T.Zero : value;
 	}
 	
+	// Reverse negative bit patterns and flip the sign bit for non-negative values.
+	// This makes unsigned ordering match numeric ordering across the sign boundary.
+	private static TBits ToOrderedBits<TBits>(TBits bits, TBits sign) where TBits : IBinaryInteger<TBits>
+		=> (bits & sign) != TBits.Zero ? ~bits : bits ^ sign;
+
+	private static TBits FromOrderedBits<TBits>(TBits bits, TBits sign) where TBits : IBinaryInteger<TBits>
+		=> (bits & sign) != TBits.Zero ? bits ^ sign : ~bits;
+
 	/// <summary>
 	/// Performs an integer lower-bound search
 	/// over a previously validated interval.
