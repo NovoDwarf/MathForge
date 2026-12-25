@@ -30,7 +30,7 @@ public sealed class MathGuardAnalyzer : DiagnosticAnalyzer
             var helper = FindHelper(start.Compilation);
             
             if (helper is not null)
-                start.RegisterSyntaxNodeAction(node => Analyze(node, helper), SyntaxKind.IfStatement);
+                start.RegisterSyntaxNodeAction(node => Analyze(node, helper), SyntaxKind.IfStatement, SyntaxKind.ForEachStatement);
         });
     }
 
@@ -44,8 +44,17 @@ public sealed class MathGuardAnalyzer : DiagnosticAnalyzer
 
     private static void Analyze(SyntaxNodeAnalysisContext context, INamedTypeSymbol helper)
     {
-        var statement = (IfStatementSyntax)context.Node;
-        var replacement = MathGuardReplacement.TryCreate(statement, context.SemanticModel, helper, context.CancellationToken);
+        var statement = (StatementSyntax)context.Node;
+        if (statement is IfStatementSyntax inner && MathGuardForEachReplacement.DirectLoop(inner) is { } loop &&
+            MathGuardForEachReplacement.TryCreate(loop, context.SemanticModel, helper, context.CancellationToken) is not null)
+            return;
+
+        var replacement = statement switch
+        {
+            IfStatementSyntax conditional => MathGuardReplacement.TryCreate(conditional, context.SemanticModel, helper, context.CancellationToken),
+            ForEachStatementSyntax forEach => MathGuardForEachReplacement.TryCreate(forEach, context.SemanticModel, helper, context.CancellationToken),
+            _ => null
+        };
         if (replacement is null)
         {
             return;
@@ -53,6 +62,6 @@ public sealed class MathGuardAnalyzer : DiagnosticAnalyzer
 
         var invocation = (InvocationExpressionSyntax)replacement.Expression;
         var member = (MemberAccessExpressionSyntax)invocation.Expression;
-        context.ReportDiagnostic(Diagnostic.Create(Rule, statement.IfKeyword.GetLocation(), member.Name.Identifier.ValueText));
+        context.ReportDiagnostic(Diagnostic.Create(Rule, (statement is IfStatementSyntax conditionalStatement ? conditionalStatement.IfKeyword : ((ForEachStatementSyntax)statement).ForEachKeyword).GetLocation(), member.Name.Identifier.ValueText));
     }
 }

@@ -59,7 +59,8 @@ public class MathGuardSemanticFacts
 		if (operation is not IPropertyReferenceOperation { Property.IsStatic: true } property) 
 			return false;
 		
-		return property.Property.Name == propertyName && IsNumberBase(property.Property.ContainingType);
+		return property.Property.Name == propertyName &&
+		       (IsNumberBase(property.Property.ContainingType) || IsKnownNumericType(property.Property.ContainingType));
 	}
 
 	public bool IsStable(IOperation? operation)
@@ -68,6 +69,9 @@ public class MathGuardSemanticFacts
 			return false;
 
 		operation = MathGuardOperationFacts.Unwrap(operation);
+
+		if (operation is ILocalReferenceOperation { Local.RefKind: not RefKind.None } or IParameterReferenceOperation { Parameter.RefKind: not RefKind.None })
+			return false;
 
 		if (operation is not (ILocalReferenceOperation or IParameterReferenceOperation) && !operation.ConstantValue.HasValue) 
 			return false;
@@ -93,10 +97,38 @@ public class MathGuardSemanticFacts
 				SpecialType.System_UInt64 or
 				SpecialType.System_Single or
 				SpecialType.System_Double or
-				SpecialType.System_Decimal => true,
+				SpecialType.System_Decimal or SpecialType.System_IntPtr or SpecialType.System_UIntPtr => true,
 			
-			_ => type is ITypeParameterSymbol parameter && parameter.ConstraintTypes.Any(constraint => IsNumberBase(constraint) || constraint.AllInterfaces.Any(IsNumberBase))
+			_ => IsKnownNumericType(type) || (type is ITypeParameterSymbol parameter && parameter.ConstraintTypes.Any(constraint => IsNumberBase(constraint) || constraint.AllInterfaces.Any(IsNumberBase)))
 		};
+	}
+
+	internal bool IsGenericMathComparison(IBinaryOperation operation)
+	{
+		if (operation.OperatorMethod is not { ContainingType: { } containing })
+			return false;
+
+		return new[] { "System.Numerics.IEqualityOperators`3", "System.Numerics.IComparisonOperators`3" }
+			.Any(name => SymbolEquals(containing.OriginalDefinition, _model.Compilation.GetTypeByMetadataName(name)));
+	}
+	internal bool IsKnownNumericType(ITypeSymbol? type)
+	{
+		if (type is null || type.TypeKind == TypeKind.TypeParameter)
+			return false;
+
+		if (type.SpecialType is SpecialType.System_Byte or SpecialType.System_SByte
+			or SpecialType.System_Int16 or SpecialType.System_UInt16 or SpecialType.System_Int32
+			or SpecialType.System_UInt32 or SpecialType.System_Int64 or SpecialType.System_UInt64
+			or SpecialType.System_Single or SpecialType.System_Double or SpecialType.System_Decimal
+			or SpecialType.System_IntPtr or SpecialType.System_UIntPtr)
+			return true;
+
+		if (SymbolEquals(type, _model.Compilation.GetTypeByMetadataName("MathForge.Numerics.UInt256")) && type.ContainingAssembly.Name == "MathForge.Mathematics")
+			return true;
+
+		return new[] { "System.Half", "System.Int128", "System.UInt128", "System.Numerics.BigInteger" }
+			.Any(name => SymbolEquals(type, _model.Compilation.GetTypeByMetadataName(name))
+			             && type.ContainingAssembly.Name is "System.Private.CoreLib" or "System.Runtime" or "System.Runtime.Numerics");
 	}
 
 	internal IOperation? GetOperation(ExpressionSyntax expression) 

@@ -18,6 +18,7 @@ public enum MathGuardKind
 	ThrowIfFalse,
 	ThrowIfInRange,
 	ThrowIfNotInRange,
+    ThrowIfOutsideBounds,
 	ThrowIfNotProbability,
 	ThrowIfNotOpenProbability,
 	ThrowIfNegative,

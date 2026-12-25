@@ -15,7 +15,7 @@ internal sealed class MathGuardCondition
         _facts = new MathGuardSemanticFacts(model, token);
     }
 
-    internal MathGuardMatch? Match(ExpressionSyntax condition, ExpressionSyntax? actual)
+    internal MathGuardMatch? Match(ExpressionSyntax condition, ExpressionSyntax? actual, ExpressionSyntax? parameterName = null)
     {
         if (_facts.GetOperation(condition) is not { } operation)
             return null;
@@ -23,7 +23,21 @@ internal sealed class MathGuardCondition
         operation = MathGuardOperationFacts.Unwrap(operation);
 
         if (actual is null)
-            return MatchWithoutActual(operation);
+                    {
+            if (MatchProbability(condition) is { } probability)
+                return probability;
+
+            // Prefer a named operand when both sides are possible; otherwise retain source order.
+            var name = parameterName is null ? null : _facts.GetOperation(parameterName)?.ConstantValue.Value as string;
+            var candidates = operation.DescendantsAndSelf()
+                .Where(candidate => candidate is ILocalReferenceOperation or IParameterReferenceOperation)
+                .Where(candidate => _facts.IsStable(candidate))
+                .OrderByDescending(candidate => candidate.Syntax.ToString() == name);
+            foreach (var candidate in candidates)
+                if (candidate.Syntax is ExpressionSyntax syntax && Match(condition, syntax) is { } match)
+                    return match;
+            return MatchWithoutActual(operation) ?? MatchDirectComparison(operation) ?? MatchDirectPredicate(operation);
+        }
 
         if (_facts.GetOperation(actual) is not { } value)
             return null;
@@ -36,7 +50,7 @@ internal sealed class MathGuardCondition
         if (value.Type?.SpecialType == SpecialType.System_Boolean)
             return MatchBoolean(operation, value);
 
-        return operation switch
+        return MatchBounds(operation, value) ?? operation switch
         {
             IBinaryOperation
             {
@@ -87,7 +101,7 @@ internal sealed class MathGuardCondition
             })
             return null;
 
-        if (!_facts.IsInterval(invocation.TargetMethod.ContainingType))
+        if (invocation.Instance is ILocalReferenceOperation { Local.RefKind: not RefKind.None } or IParameterReferenceOperation { Parameter.RefKind: not RefKind.None } || !_facts.IsInterval(invocation.TargetMethod.ContainingType))
             return null;
 
         if (!MathGuardOperationFacts.Same(invocation.Arguments[0].Value, value))
@@ -123,7 +137,7 @@ internal sealed class MathGuardCondition
         if (!MathGuardOperationFacts.Same(number, value))
             return null;
 
-        var right = MathGuardOperationFacts.Unwrap(binary.RightOperand);
+        var right = MathGuardOperationFacts.UnwrapComparisonOperand(binary.RightOperand);
 
         if (ParsePredicate(right) is ("IsZero", var argument, false))
         {
@@ -141,12 +155,102 @@ internal sealed class MathGuardCondition
 
         var kind = comparison.Kind switch
         {
+            BinaryOperatorKind.Equals when _facts.IsKnownNumericType(value.Type) => MathGuardKind.ThrowIfNotNonZeroFinite,
             BinaryOperatorKind.LessThan => MathGuardKind.ThrowIfNotNonNegativeFinite,
             BinaryOperatorKind.LessThanOrEqual => MathGuardKind.ThrowIfNotPositiveFinite,
             _ => MathGuardKind.Unknown
         };
 
         return CreateMatch(kind, value);
+    }
+
+    private MathGuardMatch? MatchBounds(IOperation operation, IOperation value)
+    {
+        if (!_facts.IsKnownNumericType(value.Type))
+            return null;
+
+        var condition = MathGuardOperationFacts.UnwrapNegation(operation, out var negated);
+        if (condition is not IBinaryOperation { OperatorMethod: null } compound ||
+            compound.OperatorKind != (negated ? BinaryOperatorKind.ConditionalAnd : BinaryOperatorKind.ConditionalOr) ||
+            MathGuardOperationFacts.Unwrap(compound.LeftOperand) is not IBinaryOperation left ||
+            MathGuardOperationFacts.Unwrap(compound.RightOperand) is not IBinaryOperation right ||
+            Comparison(left, value) is not { } first ||
+            Comparison(right, value) is not { } second)
+            return null;
+
+        var lower = negated ? BinaryOperatorKind.GreaterThanOrEqual : BinaryOperatorKind.LessThan;
+        var upper = negated ? BinaryOperatorKind.LessThanOrEqual : BinaryOperatorKind.GreaterThan;
+        if (first.Kind == upper && second.Kind == lower)
+            (first, second) = (second, first);
+        if (first.Kind != lower || second.Kind != upper)
+            return null;
+
+        if (first.Bound.Syntax is not ExpressionSyntax minimum || second.Bound.Syntax is not ExpressionSyntax maximum ||
+            value.Syntax is not ExpressionSyntax syntax)
+            return null;
+
+        // Generic inference must not substitute a promoted numeric type.
+        if (!_facts.SymbolEquals(value.Type, first.Bound.Type) || !_facts.SymbolEquals(value.Type, second.Bound.Type))
+            return null;
+
+        return new MathGuardMatch(negated ? MathGuardKind.ThrowIfNotInRange : MathGuardKind.ThrowIfOutsideBounds,
+            syntax, minimum, maximum);
+    }
+    // With no actualValue, both expressions are evaluated exactly once in source order.
+    // Avoid reordering effectful operands or changing the comparison's numeric type.
+    private MathGuardMatch? MatchDirectPredicate(IOperation condition)
+    {
+        if (MathGuardOperationFacts.UnwrapNegation(condition, out var negated) is not IInvocationOperation invocation ||
+            Predicate(invocation, requireStable: false) is not { } predicate ||
+            !_facts.IsKnownNumericType(predicate.Value.Type))
+            return null;
+
+        var kind = (predicate.Name, negated) switch
+        {
+            ("IsNaN", false) => MathGuardKind.ThrowIfIsNaN,
+            ("IsFinite", true) => MathGuardKind.ThrowIfNotFinite,
+            ("IsInfinity", false) => MathGuardKind.ThrowIfIsInfinity,
+            ("IsInteger", true) => MathGuardKind.ThrowIfNotInteger,
+            ("IsPow2", true) => MathGuardKind.ThrowIfNotPowerOfTwo,
+            ("IsEvenInteger", false) => MathGuardKind.ThrowIfEven,
+            ("IsOddInteger", false) => MathGuardKind.ThrowIfOdd,
+            _ => MathGuardKind.Unknown
+        };
+
+        return CreateMatch(kind, predicate.Value);
+    }
+    private MathGuardMatch? MatchDirectComparison(IOperation operation)
+    {
+        if (operation is not IBinaryOperation binary || binary.IsLifted ||
+            !MathGuardOperationFacts.IsComparison(binary.OperatorKind))
+            return null;
+
+        var left = MathGuardOperationFacts.Unwrap(binary.LeftOperand);
+        var right = MathGuardOperationFacts.Unwrap(binary.RightOperand);
+        if ((!_facts.IsKnownNumericType(left.Type) && !(left.Type is ITypeParameterSymbol && _facts.IsGenericMathComparison(binary))) || !_facts.SymbolEquals(left.Type, right.Type) ||
+            left is IConversionOperation || right is IConversionOperation)
+            return null;
+
+        var kind = binary.OperatorKind;
+        var zero = _facts.IsZero(right);
+        var method = (kind, zero) switch
+        {
+            (BinaryOperatorKind.LessThan, true) => MathGuardKind.ThrowIfNegative,
+            (BinaryOperatorKind.LessThan, false) => MathGuardKind.ThrowIfLessThan,
+            (BinaryOperatorKind.LessThanOrEqual, true) => MathGuardKind.ThrowIfNegativeOrZero,
+            (BinaryOperatorKind.LessThanOrEqual, false) => MathGuardKind.ThrowIfLessThanOrEqual,
+            (BinaryOperatorKind.GreaterThan, true) => MathGuardKind.ThrowIfPositive,
+            (BinaryOperatorKind.GreaterThan, false) => MathGuardKind.ThrowIfGreaterThan,
+            (BinaryOperatorKind.GreaterThanOrEqual, true) => MathGuardKind.ThrowIfPositiveOrZero,
+            (BinaryOperatorKind.GreaterThanOrEqual, false) => MathGuardKind.ThrowIfGreaterThanOrEqual,
+            (BinaryOperatorKind.Equals, true) => MathGuardKind.ThrowIfZero,
+            (BinaryOperatorKind.Equals, false) => MathGuardKind.ThrowIfEquals,
+            (BinaryOperatorKind.NotEquals, true) => MathGuardKind.ThrowIfNotZero,
+            (BinaryOperatorKind.NotEquals, false) => MathGuardKind.ThrowIfNotEquals,
+            _ => MathGuardKind.Unknown
+        };
+
+        return CreateMatch(method, left, zero ? null : right);
     }
 
     private MathGuardMatch? MatchComparison(IBinaryOperation binary, IOperation value)
@@ -208,7 +312,7 @@ internal sealed class MathGuardCondition
         return CreateMatch(kind, value);
     }
 
-    private (string Name, IOperation Value)? Predicate(IInvocationOperation invocation)
+    private (string Name, IOperation Value)? Predicate(IInvocationOperation invocation, bool requireStable = true)
     {
         if (invocation is not
             {
@@ -223,7 +327,7 @@ internal sealed class MathGuardCondition
         if (method.ReturnType.SpecialType != SpecialType.System_Boolean)
             return null;
 
-        if (!_facts.IsStable(value) || !_facts.SymbolEquals(value.Type, method.Parameters[0].Type))
+        if ((requireStable && !_facts.IsStable(value)) || !_facts.SymbolEquals(value.Type, method.Parameters[0].Type))
             return null;
 
         if (!_facts.SymbolEquals(value.Type, method.ContainingType) && !_facts.IsNumberBase(method.ContainingType))
@@ -248,8 +352,8 @@ internal sealed class MathGuardCondition
         if (!MathGuardOperationFacts.IsComparison(binary.OperatorKind) || binary.IsLifted)
             return null;
 
-        var left = MathGuardOperationFacts.Unwrap(binary.LeftOperand);
-        var right = MathGuardOperationFacts.Unwrap(binary.RightOperand);
+        var left = MathGuardOperationFacts.UnwrapComparisonOperand(binary.LeftOperand);
+        var right = MathGuardOperationFacts.UnwrapComparisonOperand(binary.RightOperand);
 
         var reversed = !MathGuardOperationFacts.Same(left, value);
 
@@ -262,7 +366,7 @@ internal sealed class MathGuardCondition
         if (!zero && (!_facts.IsStable(bound) || !_facts.SymbolEquals(value.Type, bound.Type)))
             return null;
 
-        if (reversed && (value.Type is ITypeParameterSymbol || binary.OperatorMethod is not null))
+        if (reversed && (value.Type is ITypeParameterSymbol || (binary.OperatorMethod is not null && !_facts.IsKnownNumericType(value.Type))))
             return null;
 
         var kind = reversed

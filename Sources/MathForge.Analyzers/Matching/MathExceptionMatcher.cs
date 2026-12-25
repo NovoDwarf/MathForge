@@ -140,7 +140,7 @@ internal sealed class MathExceptionMatcher
         if (argument.Parameter?.Name == "actualValue")
             return true;
         
-        return argument.Value.ConstantValue is { HasValue: true, Value: string };
+        return argument.Value.ConstantValue is { HasValue: true, Value: string or null } && argument.Parameter?.Type.SpecialType == SpecialType.System_String;
     }
 
     private MathExceptionKind? GetExceptionKind(ITypeSymbol? type)

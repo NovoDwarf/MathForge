@@ -15,6 +15,23 @@ public static class MathGuardOperationFacts
         return operation;
     }
 
+    // C# promotes small integral operands to Int32 without changing their values.
+    public static IOperation UnwrapComparisonOperand(IOperation operation)
+    {
+        operation = Unwrap(operation);
+        if (operation is IConversionOperation
+            {
+                IsImplicit: true,
+                OperatorMethod: null,
+                Type.SpecialType: SpecialType.System_Int32
+            } conversion &&
+            conversion.Operand.Type?.SpecialType is SpecialType.System_Byte or SpecialType.System_SByte
+                or SpecialType.System_Int16 or SpecialType.System_UInt16)
+            return Unwrap(conversion.Operand);
+
+        return operation;
+    }
+
     public static IOperation UnwrapNegation(
         IOperation operation,
         out bool negated)
