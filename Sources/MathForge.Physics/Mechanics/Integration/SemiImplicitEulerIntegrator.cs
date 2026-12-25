@@ -22,7 +22,8 @@ public sealed class SemiImplicitEulerIntegrator : IIntegrator<KinematicState>
 
         var endTime = time + step.Seconds;
 
-        MathGuard.ThrowIfOutOfRange(!double.IsFinite(endTime) || endTime <= time, nameof(step), "The step must advance finite simulation time.");
+        MathGuard.ThrowIfNotFinite(endTime, MathGuardExceptionKind.OutOfRange, nameof(step), "The step must advance finite simulation time.");
+        MathGuard.ThrowIfLessThanOrEqual(endTime, time, MathGuardExceptionKind.OutOfRange, nameof(step), "The step must advance finite simulation time.");
 
         var acceleration = _particle.CalculateAcceleration(time, state);
         var velocity = PhysicsValidation.RequireFiniteResult(state.Velocity + acceleration * step.Seconds);

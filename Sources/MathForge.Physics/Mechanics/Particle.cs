@@ -18,10 +18,7 @@ public sealed class Particle
 
         _forces = (IForceModel[])forces.Clone();
 
-        foreach (var force in _forces)
-        {
-            MathGuard.ThrowIfArgumentInvalid(force is null, nameof(forces), "Force models cannot contain null elements.");
-        }
+        MathGuard.ThrowIfAnyNull(_forces, nameof(forces), "Force models cannot contain null elements.");
 
         Mass = mass;
     }

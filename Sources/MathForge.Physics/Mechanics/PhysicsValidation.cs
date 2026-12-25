@@ -8,7 +8,9 @@ internal static class PhysicsValidation
 {
     public static void RequireFinite(Double3 value, string parameterName)
     {
-        MathGuard.ThrowIfOutOfRange(!IsFinite(value), parameterName, "All vector components must be finite.");
+        MathGuard.ThrowIfNotFinite(value.X, MathGuardExceptionKind.OutOfRange, parameterName, "All vector components must be finite.");
+        MathGuard.ThrowIfNotFinite(value.Y, MathGuardExceptionKind.OutOfRange, parameterName, "All vector components must be finite.");
+        MathGuard.ThrowIfNotFinite(value.Z, MathGuardExceptionKind.OutOfRange, parameterName, "All vector components must be finite.");
     }
 
     public static void RequireFinite(double value, string parameterName)
@@ -36,12 +38,11 @@ internal static class PhysicsValidation
 
     public static Double3 RequireFiniteResult(Double3 value)
     {
-        if (!IsFinite(value))
-            throw new ArithmeticException("The physical calculation produced a non-finite result.");
+        MathGuard.ThrowIfNotFinite(value.X, MathGuardExceptionKind.Arithmetic, null, "The physical calculation produced a non-finite result.");
+        MathGuard.ThrowIfNotFinite(value.Y, MathGuardExceptionKind.Arithmetic, null, "The physical calculation produced a non-finite result.");
+        MathGuard.ThrowIfNotFinite(value.Z, MathGuardExceptionKind.Arithmetic, null, "The physical calculation produced a non-finite result.");
         
         return value;
     }
 
-    private static bool IsFinite(Double3 value)
-        => double.IsFinite(value.X) && double.IsFinite(value.Y) && double.IsFinite(value.Z);
 }
