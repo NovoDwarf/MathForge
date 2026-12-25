@@ -9,12 +9,22 @@ internal sealed class VectorUtilityEmitter
 {
     public string Emit(VectorModel model)
     {
-        var members = new[]
+        var members = new List<string>
         {
-            EmitDeconstruct(model),
             EmitNearlyEquals(model),
             EmitToString(model)
         };
+        if (!model.Symbol.GetMembers("Deconstruct").OfType<IMethodSymbol>().Any(method => method.Parameters.Length == model.Dimension))
+            members.Add(EmitDeconstruct(model));
+        if (!model.Symbol.GetMembers("Create").OfType<IMethodSymbol>().Any(method => method.IsStatic && method.Parameters.Length == model.Dimension))
+        {
+            var scalar = GeneratorUtils.GetTypeName(model.ScalarType);
+            var typeName = GeneratorUtils.GetTypeName(model.Symbol);
+            var parameters = string.Join(", ", model.Coordinates.Select(coordinate => $"{scalar} {coordinate.Name.ToLowerInvariant()}"));
+            var arguments = string.Join(", ", model.Coordinates.Select(coordinate => coordinate.Name.ToLowerInvariant()));
+            members.Add($"public static {typeName} Create({parameters}) => new({arguments});");
+        }
+
 
         return string.Join("\n\n", members);
     }
@@ -37,6 +47,39 @@ internal sealed class VectorUtilityEmitter
     {
         var typeName = GeneratorUtils.GetTypeName(model.Symbol);
         var scalarType = GeneratorUtils.GetTypeName(model.ScalarType);
+        if (model.IsGeneric)
+        {
+            var genericConditions = string.Join(" && ", model.Coordinates.Select(coordinate =>
+                $"WithinTolerance({coordinate.Name}, other.{coordinate.Name}, epsilon)"));
+            return $$"""
+                public bool NearlyEquals({{typeName}} other) => NearlyEquals(other, {{scalarType}}.Zero);
+
+                public bool NearlyEquals({{typeName}} other, {{scalarType}} epsilon)
+                {
+                    if (!{{scalarType}}.IsFinite(epsilon) || epsilon < {{scalarType}}.Zero)
+                        throw new global::System.ArgumentOutOfRangeException(nameof(epsilon));
+
+                    return {{genericConditions}};
+                }
+
+                private static bool WithinTolerance({{scalarType}} left, {{scalarType}} right, {{scalarType}} epsilon)
+                {
+                    if (left == right)
+                        return true;
+                    if (!{{scalarType}}.IsFinite(left) || !{{scalarType}}.IsFinite(right))
+                        return false;
+                    try
+                    {
+                        return checked(left >= right ? left - right : right - left) <= epsilon;
+                    }
+                    catch (global::System.OverflowException)
+                    {
+                        return false;
+                    }
+                }
+                """;
+        }
+
         var kind = NumericTypeRules.GetKind(model.ScalarType);
 
         var invalidTolerance = kind is NumericTypeKind.Float32 or NumericTypeKind.Float64

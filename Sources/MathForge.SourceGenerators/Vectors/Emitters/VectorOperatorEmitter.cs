@@ -21,6 +21,16 @@ internal sealed class VectorOperatorEmitter
     {
         var members = new List<string>();
 
+        if (model.IsGeneric)
+        {
+            foreach (var op in VectorOperators)
+                members.Add(EmitVectorOperator(model, model, model, op));
+            foreach (var op in ScalarOperators)
+                members.Add(EmitVectorScalarOperator(model, model.ScalarType, model, op));
+            members.Add(EmitScalarVectorMultiplication(model, model.ScalarType, model));
+            return string.Join("\n\n", members);
+        }
+
         members.AddRange(EmitVectorOperators(model, models));
         members.AddRange(EmitScalarOperators(model, scalarTypes));
 

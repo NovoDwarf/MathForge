@@ -41,7 +41,7 @@ internal static class VectorDiagnostics
     public static readonly DiagnosticDescriptor InvalidDeclaration = new(
         id: "MFV004",
         title: "Invalid vector declaration",
-        messageFormat: "Type '{0}' must be a public, non-generic, top-level, readonly partial record struct",
+        messageFormat: "Type '{0}' must be a public top-level readonly partial record struct with supported named coordinates or one INumber<T> scalar parameter",
         category: Category,
         defaultSeverity: DiagnosticSeverity.Error,
         isEnabledByDefault: true);

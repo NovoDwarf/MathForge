@@ -92,7 +92,7 @@ public sealed class VectorGenerator : IIncrementalGenerator
         foreach (var model in models)
         {
             var resultKind = NumericTypeRules.GetNormalizeKind(model);
-            if (!registry.TryGet(model.Dimension, resultKind, out _))
+            if (!model.IsGeneric && !registry.TryGet(model.Dimension, resultKind, out _))
                 context.ReportDiagnostic(Diagnostic.Create(VectorDiagnostics.MissingNormalizeResult, model.Symbol.Locations.FirstOrDefault(), model.Symbol.Name, model.Dimension, NumericTypeRules.GetTypeName(resultKind)));
 
             var math = mathEmitter.Emit(model, registry);
@@ -105,9 +105,13 @@ public sealed class VectorGenerator : IIncrementalGenerator
             foreach (var target in models)
             {
                 if (target.Dimension == model.Dimension)
+                {
+                    if (!model.IsGeneric && target.IsGeneric)
+                        conversions.Add(conversionEmitter.EmitNamedGeneric(model, target));
                     continue;
+                }
 
-                if (!SymbolEqualityComparer.Default.Equals(target.ScalarType, model.ScalarType))
+                if (target.IsGeneric != model.IsGeneric || (!model.IsGeneric && !SymbolEqualityComparer.Default.Equals(target.ScalarType, model.ScalarType)))
                     continue;
 
                 conversions.Add(conversionEmitter.Emit(model, target));
@@ -117,7 +121,7 @@ public sealed class VectorGenerator : IIncrementalGenerator
             VectorSourceBuilder.AddSource(context, model, "Operators", operators);
             VectorSourceBuilder.AddSource(context, model, "Conversions", string.Join("\n\n", conversions));
             VectorSourceBuilder.AddSource(context, model, "Math", math);
-            VectorSourceBuilder.AddSource(context, model, "Utilities", utilities);
+            VectorSourceBuilder.AddSource(context, model, "Utilities", utilities, model.Dimension >= 2 && compilation.GetTypeByMetadataName($"MathForge.LinearAlgebra.Vectors.IVector{model.Dimension}`2") is not null);
         }
     }
 
@@ -184,6 +188,11 @@ public sealed class VectorGenerator : IIncrementalGenerator
             }
 
             var scalarType = coordinates[0].Type;
+            if (symbol.Arity == 1 && !IsGenericScalar(symbol, scalarType))
+            {
+                context.ReportDiagnostic(Diagnostic.Create(VectorDiagnostics.InvalidNumericType, coordinates[0].Locations.FirstOrDefault() ?? location, scalarType.ToDisplayString()));
+                continue;
+            }
 
             if (NumericTypeRules.GetKind(scalarType) == NumericTypeKind.Unknown)
             {
@@ -197,9 +206,24 @@ public sealed class VectorGenerator : IIncrementalGenerator
         return models;
     }
 
+    private static bool IsGenericScalar(INamedTypeSymbol symbol, ITypeSymbol scalar)
+    {
+        var parameter = symbol.TypeParameters[0];
+        if (!SymbolEqualityComparer.Default.Equals(parameter, scalar) ||
+            parameter.HasReferenceTypeConstraint || parameter.HasValueTypeConstraint ||
+            parameter.HasUnmanagedTypeConstraint || parameter.HasConstructorConstraint ||
+            parameter.HasNotNullConstraint || parameter.ConstraintTypes.Length != 1)
+            return false;
+
+        return parameter.ConstraintTypes[0] is INamedTypeSymbol constraint &&
+               constraint.OriginalDefinition.MetadataName == "INumber`1" &&
+               constraint.ContainingNamespace.ToDisplayString() == "System.Numerics" &&
+               SymbolEqualityComparer.Default.Equals(constraint.TypeArguments[0], parameter);
+    }
+
     private static bool IsValidDeclaration(INamedTypeSymbol symbol)
     {
-        if (symbol.TypeKind != TypeKind.Struct || !symbol.IsRecord || !symbol.IsReadOnly || symbol.Arity != 0 || symbol.ContainingType is not null || symbol.DeclaredAccessibility != Accessibility.Public)
+        if (symbol.TypeKind != TypeKind.Struct || !symbol.IsRecord || !symbol.IsReadOnly || symbol.Arity > 1 || symbol.ContainingType is not null || symbol.DeclaredAccessibility != Accessibility.Public)
             return false;
 
         var declarations = symbol.DeclaringSyntaxReferences

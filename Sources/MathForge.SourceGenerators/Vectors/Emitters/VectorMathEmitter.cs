@@ -8,6 +8,9 @@ internal sealed class VectorMathEmitter
 {
     public string Emit(VectorModel model, VectorTypeRegistry registry)
     {
+        if (model.IsGeneric)
+            return EmitGenericMath(model);
+
         var members = new List<string>
         {
             EmitDot(model),
@@ -27,6 +30,115 @@ internal sealed class VectorMathEmitter
 
         if (kind is NumericTypeKind.Float32 or NumericTypeKind.Float64)
             members.Add(EmitLerp(model));
+
+        return string.Join("\n\n", members);
+    }
+
+    private static string EmitGenericMath(VectorModel model)
+    {
+        var typeName = GeneratorUtils.GetTypeName(model.Symbol);
+        var scalar = GeneratorUtils.GetTypeName(model.ScalarType);
+        var resultScalar = scalar == "TResult" ? "TOutput" : "TResult";
+        var resultVector = $"{model.Symbol.Name}<{resultScalar}>";
+        var numericConstraint = $"where {resultScalar} : global::System.Numerics.INumber<{resultScalar}>";
+        var floatConstraint = $"where {resultScalar} : global::System.Numerics.IFloatingPointIeee754<{resultScalar}>";
+        var coordinates = model.Coordinates.Select(c => c.Name).ToArray();
+        string Sum(Func<string, string> term) => string.Join(" + ", coordinates.Select(term));
+        string Args(Func<string, string> term) => string.Join(", ", coordinates.Select(term));
+        string Hypot(IEnumerable<string> values) => values.Aggregate((left, right) => $"{resultScalar}.Hypot({left}, {right})");
+        var length = Hypot(coordinates.Select(c => $"{resultScalar}.Abs({resultScalar}.CreateChecked({c}))"));
+        var distance = Hypot(coordinates.Select(c => $"{resultScalar}.Abs({resultScalar}.CreateChecked(a.{c}) - {resultScalar}.CreateChecked(b.{c}))"));
+        var resultDot = Sum(c => $"({resultScalar}.CreateChecked(a.{c}) * {resultScalar}.CreateChecked(b.{c}))");
+        var members = new List<string>
+        {
+            $"public static {scalar} Dot({typeName} a, {typeName} b) => {Sum(c => $"(a.{c} * b.{c})")};",
+            $"public static {resultScalar} Dot<{resultScalar}>({typeName} a, {typeName} b) {numericConstraint} => {resultDot};",
+            $"public {scalar} LengthSquared => Dot(this, this);",
+            $"public {resultScalar} Length<{resultScalar}>() {floatConstraint} => {length};",
+            $"public static {scalar} DistanceSquared({typeName} a, {typeName} b) => (a - b).LengthSquared;",
+            $"public static {resultScalar} Distance<{resultScalar}>({typeName} a, {typeName} b) {floatConstraint} => {distance};",
+            $"public static {typeName} Min({typeName} a, {typeName} b) => new({Args(c => $"{scalar}.Min(a.{c}, b.{c})")});",
+            $"public static {typeName} Max({typeName} a, {typeName} b) => new({Args(c => $"{scalar}.Max(a.{c}, b.{c})")});"
+        };
+
+        if (model.Dimension == 2)
+            members.Add($"public static {scalar} Cross({typeName} a, {typeName} b) => a.X * b.Y - a.Y * b.X;");
+        else if (model.Dimension == 3)
+            members.Add($"public static {typeName} Cross({typeName} a, {typeName} b) => new(a.Y * b.Z - a.Z * b.Y, a.Z * b.X - a.X * b.Z, a.X * b.Y - a.Y * b.X);");
+
+        foreach (var mode in new[] { "Checked", "Saturating", "Truncating" })
+            members.Add($"public {resultVector} Convert{mode}<{resultScalar}>() {numericConstraint} => new({Args(c => $"{resultScalar}.Create{mode}({c})")});");
+
+        var converted = string.Join("\n", coordinates.Select(c => $"    var {c.ToLowerInvariant()} = {resultScalar}.CreateChecked(value.{c});"));
+        var invalid = string.Join(" || ", coordinates.Select(c => $"!{resultScalar}.IsFinite({c.ToLowerInvariant()})"));
+        var scale = coordinates.Select(c => $"{resultScalar}.Abs({c.ToLowerInvariant()})").Aggregate((left, right) => $"{resultScalar}.Max({left}, {right})");
+        var scaled = string.Join("\n", coordinates.Select(c => $"    {c.ToLowerInvariant()} /= scale;"));
+        var norm = Hypot(coordinates.Select(c => c.ToLowerInvariant()));
+        var normalized = Args(c => $"{c.ToLowerInvariant()} / length");
+        var nan = Args(_ => $"{resultScalar}.NaN");
+        var zero = Args(_ => $"{resultScalar}.Zero");
+        var invalidSource = string.Join(" || ", coordinates.Select(c => $"!{resultScalar}.IsFinite({resultScalar}.CreateChecked(value.{c}))"));
+        members.Add($$"""
+            public {{resultVector}} Normalize<{{resultScalar}}>() {{floatConstraint}} => Normalize<{{resultScalar}}>(this);
+
+            public static {{resultVector}} Normalize<{{resultScalar}}>({{typeName}} value) {{floatConstraint}}
+            {
+                if (TryNormalize(value, out {{resultVector}} result))
+                    return result;
+
+                return {{invalidSource}} ? new({{nan}}) : new({{zero}});
+            }
+
+            public static bool TryNormalize<{{resultScalar}}>({{typeName}} value, out {{resultVector}} result) {{floatConstraint}}
+            {
+            {{converted}}
+                if ({{invalid}})
+                {
+                    result = new({{zero}});
+                    return false;
+                }
+
+                var scale = {{scale}};
+                if (scale == {{resultScalar}}.Zero)
+                {
+                    result = new({{zero}});
+                    return false;
+                }
+
+            {{scaled}}
+                var length = {{norm}};
+                result = new({{normalized}});
+                return true;
+            }
+            """);
+
+        var lerpArgs = Args(c => $"LerpComponent({resultScalar}.CreateChecked(a.{c}), {resultScalar}.CreateChecked(b.{c}), t)");
+        members.Add($$"""
+            public static {{resultVector}} Lerp<{{resultScalar}}>({{typeName}} a, {{typeName}} b, {{resultScalar}} t) {{floatConstraint}}
+            {
+                if (t == {{resultScalar}}.Zero)
+                    return a.ConvertChecked<{{resultScalar}}>();
+                if (t == {{resultScalar}}.One)
+                    return b.ConvertChecked<{{resultScalar}}>();
+
+                return new({{lerpArgs}});
+            }
+
+            private static {{resultScalar}} LerpComponent<{{resultScalar}}>({{resultScalar}} a, {{resultScalar}} b, {{resultScalar}} t) {{floatConstraint}}
+            {
+                if (!{{resultScalar}}.IsFinite(a) || !{{resultScalar}}.IsFinite(b) || !{{resultScalar}}.IsFinite(t))
+                    return a + (b - a) * t;
+                if (a == b)
+                    return a;
+
+                var result = (a <= {{resultScalar}}.Zero && b >= {{resultScalar}}.Zero) || (a >= {{resultScalar}}.Zero && b <= {{resultScalar}}.Zero)
+                    ? ({{resultScalar}}.One - t) * a + t * b
+                    : {{resultScalar}}.FusedMultiplyAdd(t, b - a, a);
+                return t > {{resultScalar}}.Zero && t < {{resultScalar}}.One
+                    ? {{resultScalar}}.Clamp(result, {{resultScalar}}.Min(a, b), {{resultScalar}}.Max(a, b))
+                    : result;
+            }
+            """);
 
         return string.Join("\n\n", members);
     }
