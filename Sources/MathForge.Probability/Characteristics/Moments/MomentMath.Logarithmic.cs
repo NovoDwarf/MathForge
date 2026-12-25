@@ -1,6 +1,7 @@
 using System.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Logarithmic;
+using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Characteristics.Moments;
 
@@ -201,8 +202,7 @@ public static partial class MomentMath
 		if (centered && order == 1)
 			return T.NegativeInfinity;
 
-		if (logCumulants.Length <= order)
-			throw new ArgumentException("Insufficient cumulants.", nameof(logCumulants));
+		MathGuard.ThrowIfLessThanOrEqual(logCumulants.Length, order, MathGuardExceptionKind.Argument, nameof(logCumulants), "Insufficient cumulants.");
 		
 		var moments = new T[checked(order + 1)];
 

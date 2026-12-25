@@ -2,6 +2,7 @@ using System.Numerics;
 using MathForge.Numerics.Tables;
 using MathForge.Random.Abstractions;
 using MathForge.Sampling.Tables;
+using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Distributions.Univariate.Discrete.Categorical;
 
@@ -23,8 +24,7 @@ public sealed class CategoricalSampler<TReal> where TReal : IFloatingPointIeee75
 	{
 		ArgumentNullException.ThrowIfNull(random);
 
-		if (cumulativeProbabilities.IsEmpty)
-			throw new ArgumentException("Cumulative probabilities cannot be empty.", nameof(cumulativeProbabilities));
+		MathGuard.ThrowIfArgumentInvalid(cumulativeProbabilities.IsEmpty, nameof(cumulativeProbabilities), "Cumulative probabilities cannot be empty.");
 
 		var value = random.NextFloatingPoint<TReal>();
 		var low = 0;

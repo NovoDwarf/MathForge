@@ -1,4 +1,4 @@
-﻿using MathForge.Core;
+using MathForge.Core;
 using MathForge.Core.Attributes;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
@@ -103,30 +103,22 @@ public partial class KentDistribution : MathEntity
 
     private void ValidateParameters()
     {
-        if (double.IsNaN(Kappa))
-            throw new ArgumentException("Kappa must be finite.", nameof(Kappa));
-       
-        if (double.IsInfinity(Kappa))
-            throw new ArgumentException("Kappa must be finite.", nameof(Kappa));
+        MathGuard.ThrowIfNotFinite(Kappa, MathGuardExceptionKind.Argument, nameof(Kappa), "Kappa must be finite.");
 
-        MathGuard.ThrowIfNegativeOrZero(Kappa, "Kappa must be greater than 0.");
+        MathGuard.ThrowIfNegativeOrZero(Kappa, message: "Kappa must be greater than 0.");
 
-        if (double.IsNaN(Beta))
-            throw new ArgumentException("Beta must be finite.", nameof(Beta));
-     
-        if (double.IsInfinity(Beta))
-            throw new ArgumentException("Beta must be finite.", nameof(Beta));
+        MathGuard.ThrowIfNotFinite(Beta, MathGuardExceptionKind.Argument, nameof(Beta), "Beta must be finite.");
 
-        MathGuard.ThrowIfNegative(Beta, "Beta must be greater than or equal to 0.");
+        MathGuard.ThrowIfNegative(Beta, message: "Beta must be greater than or equal to 0.");
 
-        MathGuard.ThrowIfOutOfRange(2.0 * Beta >= Kappa, nameof(Beta), "Beta must satisfy 2 * Beta < Kappa.");
+        MathGuard.ThrowIfGreaterThanOrEqual(2.0 * Beta, Kappa, MathGuardExceptionKind.OutOfRange, nameof(Beta), "Beta must satisfy 2 * Beta < Kappa.");
 
         ValidateDirection(MeanDirection, nameof(MeanDirection));
         ValidateDirection(MajorAxis, nameof(MajorAxis));
 
         var dot = Dot(MeanDirection, MajorAxis);
 
-        MathGuard.ThrowIfInvalidArgument(Math.Abs(dot) > 1e-10, "MajorAxis must be orthogonal to MeanDirection.", nameof(MajorAxis));
+        MathGuard.ThrowIfGreaterThan(Math.Abs(dot), 1e-10, MathGuardExceptionKind.Argument, nameof(MajorAxis), "MajorAxis must be orthogonal to MeanDirection.");
     }
 
     private void BuildCoordinateSystem()
@@ -258,8 +250,7 @@ public partial class KentDistribution : MathEntity
     {
         var length = Math.Sqrt(Dot(vector, vector));
 
-        if (length <= 0)
-            throw new ArgumentException("Vector cannot have zero length.");
+        MathGuard.ThrowIfNegativeOrZero(length, MathGuardExceptionKind.Argument, null, "Vector cannot have zero length.");
 
         return
         [
@@ -271,27 +262,19 @@ public partial class KentDistribution : MathEntity
 
     private static void ValidateDirection(double[] vector, string parameterName)
     {
-        if (vector is null || vector.Length != 3)
-            throw new ArgumentException("Direction must contain exactly 3 components.", parameterName);
+        MathGuard.ThrowIfArgumentInvalid(vector is null || vector.Length != 3, parameterName, "Direction must contain exactly 3 components.");
 
-        foreach (var value in vector)
-        {
-            if (double.IsNaN(value) || double.IsInfinity(value))
-                throw new ArgumentException("Direction must contain finite values.", parameterName);
-        }
+        MathGuard.ThrowIfAnyNotFinite(vector.AsSpan(), MathGuardExceptionKind.Argument, parameterName, "Direction must contain finite values.");
 
-        if (Dot(vector, vector) <= 1e-20)
-            throw new ArgumentException("Direction cannot have zero length.", parameterName);
+        MathGuard.ThrowIfLessThanOrEqual(Dot(vector, vector), 1e-20, MathGuardExceptionKind.Argument, parameterName, "Direction cannot have zero length.");
     }
 
     private static void ValidateVector(double[] vector, string parameterName)
     {
-        if (vector is null || vector.Length != 3)
-            throw new ArgumentException("Point must contain exactly 3 components.", parameterName);
+        MathGuard.ThrowIfArgumentInvalid(vector is null || vector.Length != 3, parameterName, "Point must contain exactly 3 components.");
 
         var lengthSquared = Dot(vector, vector);
 
-        if (Math.Abs(lengthSquared - 1.0) > 1e-8)
-            throw new ArgumentException("Point must be a unit vector.", parameterName);
+        MathGuard.ThrowIfGreaterThan(Math.Abs(lengthSquared - 1.0), 1e-8, MathGuardExceptionKind.Argument, parameterName, "Point must be a unit vector.");
     }
 }

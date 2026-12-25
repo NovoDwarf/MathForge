@@ -47,8 +47,7 @@ public sealed class PanjerDistribution<TInteger, TReal> : DiscreteDistribution<T
 
 		var sum = a + b;
 
-		if (!TReal.IsFinite(sum) || sum < TReal.Zero)
-			throw new ArgumentException("A + B must be finite and non-negative.", nameof(b));
+		MathGuard.ThrowIfNotNonNegativeFinite(sum, MathGuardExceptionKind.Argument, nameof(b), "A + B must be finite and non-negative.");
 
 		_functions = new PanjerFunctions<TInteger, TReal>(a, b, sum);
 
@@ -232,8 +231,7 @@ public sealed class PanjerDistribution<TInteger, TReal> : DiscreteDistribution<T
 			var shape = sum / a;
 			var probability = TReal.One - a;
 
-			if (!TReal.IsFinite(shape) || shape <= TReal.Zero || probability >= TReal.One)
-				throw new ArgumentException("Negative binomial parameters cannot be represented.", nameof(b));
+			MathGuard.ThrowIfArgumentInvalid(!TReal.IsFinite(shape) || shape <= TReal.Zero || probability >= TReal.One, nameof(b), "Negative binomial parameters cannot be represented.");
 
 			return (new NegativeBinomialDistribution<TInteger, TReal>(shape, probability), PanjerFamily.NegativeBinomial, null);
 		}
@@ -243,14 +241,12 @@ public sealed class PanjerDistribution<TInteger, TReal> : DiscreteDistribution<T
 
 		var tolerance = Four * TReal.Abs(TReal.BitIncrement(trials) - trials);
 
-		if (!TReal.IsFinite(trials) || roundedTrials < TReal.One || TReal.Abs(trials - roundedTrials) > tolerance)
-			throw new ArgumentException("Negative A requires a non-negative integer trial count.", nameof(b));
+		MathGuard.ThrowIfArgumentInvalid(!TReal.IsFinite(trials) || roundedTrials < TReal.One || TReal.Abs(trials - roundedTrials) > tolerance, nameof(b), "Negative A requires a non-negative integer trial count.");
 
 		var n = TInteger.CreateChecked(roundedTrials);
 		var p = -a / (TReal.One - a);
 
-		if (p <= TReal.Zero || p >= TReal.One)
-			throw new ArgumentException("Binomial probability cannot be represented.", nameof(a));
+		MathGuard.ThrowIfArgumentInvalid(p <= TReal.Zero || p >= TReal.One, nameof(a), "Binomial probability cannot be represented.");
 
 		return (new BinomialDistribution<TInteger, TReal>(n, p), PanjerFamily.Binomial, n);
 	}

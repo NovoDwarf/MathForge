@@ -166,8 +166,7 @@ public static class CategoricalFunctions
 	{
 		MathGuard.ThrowIfNotProbability(z);
 
-		if (probabilities.IsEmpty)
-			throw new ArgumentException("The probability span must not be empty.", nameof(probabilities));
+		MathGuard.ThrowIfArgumentInvalid(probabilities.IsEmpty, nameof(probabilities), "The probability span must not be empty.");
 
 		if (T.IsZero(z))
 			return probabilities[0];

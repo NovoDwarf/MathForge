@@ -79,17 +79,13 @@ public partial class NormalGammaDistribution : MathEntity
 
     protected void Validate()
     {
-        if (double.IsNaN(Mu) || double.IsInfinity(Mu))
-            throw new ArgumentException("Mu must be finite.", nameof(Mu));
+        MathGuard.ThrowIfArgumentInvalid(double.IsNaN(Mu) || double.IsInfinity(Mu), nameof(Mu), "Mu must be finite.");
 
-        if (double.IsNaN(Kappa) || double.IsInfinity(Kappa))
-            throw new ArgumentException("Kappa must be finite.", nameof(Kappa));
+        MathGuard.ThrowIfArgumentInvalid(double.IsNaN(Kappa) || double.IsInfinity(Kappa), nameof(Kappa), "Kappa must be finite.");
 
-        if (double.IsNaN(Alpha) || double.IsInfinity(Alpha))
-            throw new ArgumentException("Alpha must be finite.", nameof(Alpha));
+        MathGuard.ThrowIfArgumentInvalid(double.IsNaN(Alpha) || double.IsInfinity(Alpha), nameof(Alpha), "Alpha must be finite.");
 
-        if (double.IsNaN(Beta) || double.IsInfinity(Beta))
-            throw new ArgumentException("Beta must be finite.", nameof(Beta));
+        MathGuard.ThrowIfArgumentInvalid(double.IsNaN(Beta) || double.IsInfinity(Beta), nameof(Beta), "Beta must be finite.");
 
         MathGuard.ThrowIfNegativeOrZero(Kappa, nameof(Kappa), "Kappa must be greater than 0.");
 
@@ -171,10 +167,8 @@ public partial class NormalGammaDistribution : MathEntity
 
     private static void ValidateVector(double[] x)
     {
-        if (x is null || x.Length != 2)
-            throw new ArgumentException("Point must contain exactly 2 components.", nameof(x));
+        MathGuard.ThrowIfArgumentInvalid(x is null || x.Length != 2, nameof(x), "Point must contain exactly 2 components.");
 
-        if (double.IsNaN(x[0]) || double.IsInfinity(x[0]) || double.IsNaN(x[1]) || double.IsInfinity(x[1]))
-            throw new ArgumentException("Point must contain finite values.", nameof(x));
+        MathGuard.ThrowIfArgumentInvalid(double.IsNaN(x[0]) || double.IsInfinity(x[0]) || double.IsNaN(x[1]) || double.IsInfinity(x[1]), nameof(x), "Point must contain finite values.");
     }
 }
