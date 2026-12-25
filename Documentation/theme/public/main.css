@@ -1,0 +1,16 @@
+/* Keep the existing design system and constrain the repository artwork. */
+.navbar-brand #logo {
+    width: 2rem;
+    height: 2rem;
+    max-width: 2rem;
+    max-height: 2rem;
+    object-fit: contain;
+    flex: 0 0 auto;
+}
+
+/* The landing page should not stretch prose over the full desktop viewport. */
+body[data-layout="landing"] article {
+    width: min(100%, 70rem);
+    margin-inline: auto;
+    padding-inline: 1rem;
+}
