@@ -165,8 +165,7 @@ public class NegativeBinomialDistribution<TInteger, TReal> : DiscreteDistributio
 		if (IsDegenerate || TReal.IsZero(p))
 			return Minimum;
 
-		if (p == TReal.One)
-			throw new OverflowException("The quantile at probability 1 is infinite.");
+		MathGuard.ThrowIfEquals(p, TReal.One, MathGuardExceptionKind.Overflow, null, "The quantile at probability 1 is infinite.");
 
 		var value = p;
 		var upperTail = value > Fractions<TReal>.Half;

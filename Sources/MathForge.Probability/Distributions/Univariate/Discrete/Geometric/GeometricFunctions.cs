@@ -129,8 +129,7 @@ internal sealed class GeometricFunctions<TInteger, TReal>
 		if (IsDegenerate || TReal.IsZero(p))
 			return TInteger.One;
 
-		if (p == TReal.One)
-			throw new OverflowException("The quantile at probability one is infinite.");
+		MathGuard.ThrowIfEquals(p, TReal.One, MathGuardExceptionKind.Overflow, null, "The quantile at probability one is infinite.");
 
 		var target = TReal.LogP1(-p);
 		var result = TReal.Max(TReal.One, TReal.Ceiling(target / _logQ));
@@ -149,8 +148,8 @@ internal sealed class GeometricFunctions<TInteger, TReal>
 
 	private static void EnsureQuantileRepresentable(TReal value)
 	{
-		if (!TReal.IsFinite(value) || value > Floats<TReal>.MaxSafeInteger)
-			throw new OverflowException("Quantile exceeds the numerical range.");
+		MathGuard.ThrowIfNotFinite(value, MathGuardExceptionKind.Overflow, null, "Quantile exceeds the numerical range.");
+		MathGuard.ThrowIfGreaterThan(value, Floats<TReal>.MaxSafeInteger, MathGuardExceptionKind.Overflow, null, "Quantile exceeds the numerical range.");
 	}
 
 	#endregion

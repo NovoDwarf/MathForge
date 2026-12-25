@@ -93,8 +93,7 @@ public static class GaussKuzminFunctions
 	{
 		MathGuard.ThrowIfNotProbability(probability);
 
-		if (TReal.IsZero(probability))
-			throw new OverflowException("The quantile is infinite.");
+		MathGuard.ThrowIfZero(probability, MathGuardExceptionKind.Overflow, null, "The quantile is infinite.");
 
 		if (probability == TReal.One)
 			return TInteger.One;
@@ -103,8 +102,8 @@ public static class GaussKuzminFunctions
 		var estimate = TReal.Max(TReal.One, TReal.Ceiling(TReal.One / denominator - TReal.One));
 		var maximum = Floats<TReal>.MaxSafeInteger;
 
-		if (!TReal.IsFinite(estimate) || estimate > maximum)
-			throw new OverflowException("The quantile exceeds the numerical range.");
+		MathGuard.ThrowIfNotFinite(estimate, MathGuardExceptionKind.Overflow, null, "The quantile exceeds the numerical range.");
+		MathGuard.ThrowIfGreaterThan(estimate, maximum, MathGuardExceptionKind.Overflow, null, "The quantile exceeds the numerical range.");
 
 		var logProbability = TReal.Log(probability);
 

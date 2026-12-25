@@ -133,7 +133,7 @@ public static class PhaseTypeFunctions
 
 	private static T ValidateRates<T>(ReadOnlySpan<T> rates) where T : IFloatingPointIeee754<T>
 	{
-		MathGuard.ThrowIfArgumentInvalid(rates.IsEmpty, nameof(rates), "At least one stage is required.");
+		MathGuard.ThrowIfEmpty(rates, nameof(rates), "At least one stage is required.");
 
 		var maximum = T.Zero;
 

@@ -29,8 +29,7 @@ public static class YuleSimonSampler<TReal> where TReal : IFloatingPointIeee754<
 		if (logSample < TReal.Zero)
 			return TInteger.One;
 
-		if (logSample > TReal.Log(TReal.BitDecrement(TReal.PositiveInfinity)))
-			throw new OverflowException("Sample exceeds the numerical range.");
+		MathGuard.ThrowIfGreaterThan(logSample, TReal.Log(TReal.BitDecrement(TReal.PositiveInfinity)), MathGuardExceptionKind.Overflow, null, "Sample exceeds the numerical range.");
 
 		var value = TReal.Floor(TReal.Exp(logSample));
 		var integer = BigInteger.CreateChecked(value) + BigInteger.One;

@@ -110,14 +110,12 @@ public static class PoissonFunctions
 		if (TReal.IsZero(lambda) || TReal.IsZero(p))
 			return TInteger.Zero;
 
-		if (p == TReal.One)
-			throw new OverflowException("The quantile is infinite.");
+		MathGuard.ThrowIfEquals(p, TReal.One, MathGuardExceptionKind.Overflow, null, "The quantile is infinite.");
 
 		var maximum = BigInteger.CreateChecked(
 			Floats<TReal>.MaxSafeInteger);
 
-		if (lambda >= Floats<TReal>.MaxSafeInteger)
-			throw new ArithmeticException("Lambda exceeds the numerical range.");
+		MathGuard.ThrowIfGreaterThanOrEqual(lambda, Floats<TReal>.MaxSafeInteger, MathGuardExceptionKind.Arithmetic, null, "Lambda exceeds the numerical range.");
 
 		var upperTail = p > Fractions<TReal>.Half;
 

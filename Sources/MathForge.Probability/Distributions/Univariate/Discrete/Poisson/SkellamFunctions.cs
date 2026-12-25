@@ -233,8 +233,8 @@ public static class SkellamFunctions
 
 	private static void EnsureIndexRepresentable<T>(T value) where T : IFloatingPointIeee754<T>
 	{
-		if (!T.IsFinite(value) || value > Floats<T>.MaxSafeInteger)
-			throw new ArithmeticException("Summation exceeds the numerical range.");
+		MathGuard.ThrowIfNotFinite(value, MathGuardExceptionKind.Arithmetic, null, "Summation exceeds the numerical range.");
+		MathGuard.ThrowIfGreaterThan(value, Floats<T>.MaxSafeInteger, MathGuardExceptionKind.Arithmetic, null, "Summation exceeds the numerical range.");
 	}
 
 	#endregion

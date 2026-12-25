@@ -262,7 +262,7 @@ public partial class KentDistribution : MathEntity
 
     private static void ValidateDirection(double[] vector, string parameterName)
     {
-        MathGuard.ThrowIfArgumentInvalid(vector is null || vector.Length != 3, parameterName, "Direction must contain exactly 3 components.");
+        MathGuard.ThrowIfNullOrLengthMismatch(vector, 3, parameterName, "Direction must contain exactly 3 components.");
 
         MathGuard.ThrowIfAnyNotFinite(vector.AsSpan(), MathGuardExceptionKind.Argument, parameterName, "Direction must contain finite values.");
 
@@ -271,7 +271,7 @@ public partial class KentDistribution : MathEntity
 
     private static void ValidateVector(double[] vector, string parameterName)
     {
-        MathGuard.ThrowIfArgumentInvalid(vector is null || vector.Length != 3, parameterName, "Point must contain exactly 3 components.");
+        MathGuard.ThrowIfNullOrLengthMismatch(vector, 3, parameterName, "Point must contain exactly 3 components.");
 
         var lengthSquared = Dot(vector, vector);
 

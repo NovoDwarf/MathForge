@@ -8,7 +8,7 @@ public static class ProbabilityWeights
 {
 	public static T[] Normalize<T>(ReadOnlySpan<T> weights) where T : IFloatingPointIeee754<T>
 	{
-		Exceptions.MathGuard.ThrowIfArgumentInvalid(weights.IsEmpty, nameof(weights), "Weights cannot be empty.");
+		Exceptions.MathGuard.ThrowIfEmpty(weights, nameof(weights), "Weights cannot be empty.");
 
 		var maximum = T.Zero;
 
@@ -33,8 +33,7 @@ public static class ProbabilityWeights
 
 		var total = sum.Value;
 
-		if (!T.IsFinite(total))
-			throw new OverflowException("The scaled weight sum is not representable.");
+		MathGuard.ThrowIfNotFinite(total, MathGuardExceptionKind.Overflow, null, "The scaled weight sum is not representable.");
 
 		for (var i = 0; i < result.Length; i++)
 			result[i] /= total;

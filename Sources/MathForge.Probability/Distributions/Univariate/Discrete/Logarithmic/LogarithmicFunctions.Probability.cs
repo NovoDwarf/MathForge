@@ -109,8 +109,7 @@ public static partial class LogarithmicFunctions
 		if (TReal.IsZero(probability))
 			return TInteger.One;
 
-		if (probability == TReal.One)
-			throw new OverflowException("The quantile is infinite.");
+		MathGuard.ThrowIfEquals(probability, TReal.One, MathGuardExceptionKind.Overflow, null, "The quantile is infinite.");
 
 		var upperTail = probability > Fractions<TReal>.Half;
 

@@ -24,7 +24,7 @@ public sealed class CategoricalSampler<TReal> where TReal : IFloatingPointIeee75
 	{
 		ArgumentNullException.ThrowIfNull(random);
 
-		MathGuard.ThrowIfArgumentInvalid(cumulativeProbabilities.IsEmpty, nameof(cumulativeProbabilities), "Cumulative probabilities cannot be empty.");
+		MathGuard.ThrowIfEmpty(cumulativeProbabilities, nameof(cumulativeProbabilities), "Cumulative probabilities cannot be empty.");
 
 		var value = random.NextFloatingPoint<TReal>();
 		var low = 0;
@@ -40,8 +40,7 @@ public sealed class CategoricalSampler<TReal> where TReal : IFloatingPointIeee75
 				low = middle + 1;
 		}
 
-		if (low == cumulativeProbabilities.Length)
-			throw new InvalidOperationException("Invalid cumulative probability table.");
+		MathGuard.ThrowIfEquals(low, cumulativeProbabilities.Length, MathGuardExceptionKind.InvalidOperation, null, "Invalid cumulative probability table.");
 
 		return low;
 	}

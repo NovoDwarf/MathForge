@@ -29,8 +29,7 @@ public sealed partial class BetaFunctions<T> where T : IFloatingPointIeee754<T>
 
 		_logBeta = LogBetaFunction.Calculate(alpha, beta);
 
-		if (!T.IsFinite(_logBeta))
-			throw new ArithmeticException("Failed to evaluate the logarithmic beta function.");
+		MathGuard.ThrowIfNotFinite(_logBeta, MathGuardExceptionKind.Arithmetic, null, "Failed to evaluate the logarithmic beta function.");
 
 		Mean = RatioMath.FractionOfSum(alpha, beta);
 		ComplementaryMean = RatioMath.FractionOfSum(beta, alpha);

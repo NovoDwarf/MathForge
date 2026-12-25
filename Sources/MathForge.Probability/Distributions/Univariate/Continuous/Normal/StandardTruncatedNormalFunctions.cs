@@ -33,8 +33,7 @@ public sealed partial class StandardTruncatedNormalFunctions<T>
 
 		LogNormalization = StandardNormalFunctions.LogIntervalProbability(minimum, maximum);
 
-		if (!T.IsFinite(LogNormalization))
-			throw new ArithmeticException("Unable to evaluate truncation probability.");
+		MathGuard.ThrowIfNotFinite(LogNormalization, MathGuardExceptionKind.Arithmetic, null, "Unable to evaluate truncation probability.");
 
 		_logLowerDensity = T.IsFinite(minimum) ? StandardNormalFunctions.LogProbabilityDensity(minimum) - LogNormalization : T.NegativeInfinity;
 		_logUpperDensity = T.IsFinite(maximum) ? StandardNormalFunctions.LogProbabilityDensity(maximum) - LogNormalization : T.NegativeInfinity;

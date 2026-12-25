@@ -29,8 +29,7 @@ public static class ZetaSampler<TReal> where TReal : IFloatingPointIeee754<TReal
 
 			var logCandidate = -TReal.Log(u) / exponent;
 
-			if (logCandidate > TReal.Log(TReal.BitDecrement(TReal.PositiveInfinity)))
-				throw new OverflowException("Sample exceeds the numerical range.");
+			MathGuard.ThrowIfGreaterThan(logCandidate, TReal.Log(TReal.BitDecrement(TReal.PositiveInfinity)), MathGuardExceptionKind.Overflow, null, "Sample exceeds the numerical range.");
 
 			var x = TReal.Floor(TReal.Exp(logCandidate));
 

@@ -79,13 +79,13 @@ public partial class NormalGammaDistribution : MathEntity
 
     protected void Validate()
     {
-        MathGuard.ThrowIfArgumentInvalid(double.IsNaN(Mu) || double.IsInfinity(Mu), nameof(Mu), "Mu must be finite.");
+        MathGuard.ThrowIfNotFinite(Mu, MathGuardExceptionKind.Argument, nameof(Mu), "Mu must be finite.");
 
-        MathGuard.ThrowIfArgumentInvalid(double.IsNaN(Kappa) || double.IsInfinity(Kappa), nameof(Kappa), "Kappa must be finite.");
+        MathGuard.ThrowIfNotFinite(Kappa, MathGuardExceptionKind.Argument, nameof(Kappa), "Kappa must be finite.");
 
-        MathGuard.ThrowIfArgumentInvalid(double.IsNaN(Alpha) || double.IsInfinity(Alpha), nameof(Alpha), "Alpha must be finite.");
+        MathGuard.ThrowIfNotFinite(Alpha, MathGuardExceptionKind.Argument, nameof(Alpha), "Alpha must be finite.");
 
-        MathGuard.ThrowIfArgumentInvalid(double.IsNaN(Beta) || double.IsInfinity(Beta), nameof(Beta), "Beta must be finite.");
+        MathGuard.ThrowIfNotFinite(Beta, MathGuardExceptionKind.Argument, nameof(Beta), "Beta must be finite.");
 
         MathGuard.ThrowIfNegativeOrZero(Kappa, nameof(Kappa), "Kappa must be greater than 0.");
 
@@ -167,8 +167,8 @@ public partial class NormalGammaDistribution : MathEntity
 
     private static void ValidateVector(double[] x)
     {
-        MathGuard.ThrowIfArgumentInvalid(x is null || x.Length != 2, nameof(x), "Point must contain exactly 2 components.");
+        MathGuard.ThrowIfNullOrLengthMismatch(x, 2, nameof(x), "Point must contain exactly 2 components.");
 
-        MathGuard.ThrowIfArgumentInvalid(double.IsNaN(x[0]) || double.IsInfinity(x[0]) || double.IsNaN(x[1]) || double.IsInfinity(x[1]), nameof(x), "Point must contain finite values.");
+        MathGuard.ThrowIfAnyNotFinite(x.AsSpan(), MathGuardExceptionKind.Argument, nameof(x), "Point must contain finite values.");
     }
 }

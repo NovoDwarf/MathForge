@@ -231,7 +231,8 @@ public sealed class PanjerDistribution<TInteger, TReal> : DiscreteDistribution<T
 			var shape = sum / a;
 			var probability = TReal.One - a;
 
-			MathGuard.ThrowIfArgumentInvalid(!TReal.IsFinite(shape) || shape <= TReal.Zero || probability >= TReal.One, nameof(b), "Negative binomial parameters cannot be represented.");
+			MathGuard.ThrowIfNotPositiveFinite(shape, MathGuardExceptionKind.Argument, nameof(b), "Negative binomial parameters cannot be represented.");
+			MathGuard.ThrowIfGreaterThanOrEqual(probability, TReal.One, MathGuardExceptionKind.Argument, nameof(b), "Negative binomial parameters cannot be represented.");
 
 			return (new NegativeBinomialDistribution<TInteger, TReal>(shape, probability), PanjerFamily.NegativeBinomial, null);
 		}
@@ -241,12 +242,15 @@ public sealed class PanjerDistribution<TInteger, TReal> : DiscreteDistribution<T
 
 		var tolerance = Four * TReal.Abs(TReal.BitIncrement(trials) - trials);
 
-		MathGuard.ThrowIfArgumentInvalid(!TReal.IsFinite(trials) || roundedTrials < TReal.One || TReal.Abs(trials - roundedTrials) > tolerance, nameof(b), "Negative A requires a non-negative integer trial count.");
+		MathGuard.ThrowIfNotFinite(trials, MathGuardExceptionKind.Argument, nameof(b), "Negative A requires a non-negative integer trial count.");
+		MathGuard.ThrowIfLessThan(roundedTrials, TReal.One, MathGuardExceptionKind.Argument, nameof(b), "Negative A requires a non-negative integer trial count.");
+		MathGuard.ThrowIfGreaterThan(TReal.Abs(trials - roundedTrials), tolerance, MathGuardExceptionKind.Argument, nameof(b), "Negative A requires a non-negative integer trial count.");
 
 		var n = TInteger.CreateChecked(roundedTrials);
 		var p = -a / (TReal.One - a);
 
-		MathGuard.ThrowIfArgumentInvalid(p <= TReal.Zero || p >= TReal.One, nameof(a), "Binomial probability cannot be represented.");
+		MathGuard.ThrowIfNegativeOrZero(p, MathGuardExceptionKind.Argument, nameof(a), "Binomial probability cannot be represented.");
+		MathGuard.ThrowIfGreaterThanOrEqual(p, TReal.One, MathGuardExceptionKind.Argument, nameof(a), "Binomial probability cannot be represented.");
 
 		return (new BinomialDistribution<TInteger, TReal>(n, p), PanjerFamily.Binomial, n);
 	}

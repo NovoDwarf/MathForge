@@ -49,8 +49,8 @@ public static class GeometricSampler<TReal> where TReal : IFloatingPointIeee754<
 		var logQ = TReal.LogP1(-probability);
 		var result = TReal.Floor(TReal.Log(u) / logQ);
 
-		if (!TReal.IsFinite(result) || result > Floats<TReal>.MaxSafeInteger)
-			throw new OverflowException("Sample exceeds the numerical range.");
+		MathGuard.ThrowIfNotFinite(result, MathGuardExceptionKind.Overflow, null, "Sample exceeds the numerical range.");
+		MathGuard.ThrowIfGreaterThan(result, Floats<TReal>.MaxSafeInteger, MathGuardExceptionKind.Overflow, null, "Sample exceeds the numerical range.");
 
 		return BigInteger.CreateChecked(result);
 	}

@@ -20,8 +20,7 @@ public static class PoissonSampler<TReal> where TReal : IFloatingPointIeee754<TR
 		if (lambda == TReal.Zero)
 			return TInteger.Zero;
 
-		if (lambda > Floats<TReal>.MaxSafeInteger)
-			throw new ArithmeticException("Lambda exceeds the sampler's numerical range.");
+		MathGuard.ThrowIfGreaterThan(lambda, Floats<TReal>.MaxSafeInteger, MathGuardExceptionKind.Arithmetic, null, "Lambda exceeds the sampler's numerical range.");
 
 		var result = lambda < Numbers<TReal>.Ten
 			? SampleKnuth(random, lambda)

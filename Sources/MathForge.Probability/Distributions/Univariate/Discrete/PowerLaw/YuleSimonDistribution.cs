@@ -206,8 +206,7 @@ public sealed class YuleSimonDistribution<TInteger, TReal> : DiscreteDistributio
 		if (p == TReal.Zero)
 			return Minimum;
 
-		if (p == TReal.One)
-			throw new OverflowException("The quantile at probability 1 is infinite.");
+		MathGuard.ThrowIfEquals(p, TReal.One, MathGuardExceptionKind.Overflow, null, "The quantile at probability 1 is infinite.");
 
 		var target = TReal.LogP1(-p);
 

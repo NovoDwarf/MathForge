@@ -135,8 +135,8 @@ public sealed class SkellamDistribution<TInteger, TReal> : DiscreteDistribution<
 	{
 		ValidateProbability(p);
 
-		if (p == TReal.Zero || p == TReal.One)
-			throw new OverflowException("The endpoint quantile is infinite.");
+		MathGuard.ThrowIfZero(p, MathGuardExceptionKind.Overflow, null, "The endpoint quantile is infinite.");
+		MathGuard.ThrowIfEquals(p, TReal.One, MathGuardExceptionKind.Overflow, null, "The endpoint quantile is infinite.");
 
 		if (IsSymmetric && p == Fractions<TReal>.Half)
 			return TInteger.Zero;
