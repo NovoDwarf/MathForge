@@ -1,5 +1,6 @@
 using MathForge.Fields;
 using MathForge.Graphics.Imaging.Bitmaps;
+using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Graphics.Colors.Palettes;
 
@@ -9,8 +10,9 @@ public static class ColorRamp
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(destination);
-        if (source.Width != destination.Width || source.Height != destination.Height)
-            throw new ArgumentException("Field and bitmap dimensions must match.", nameof(destination));
+        
+        MathGuard.ThrowIfArgumentInvalid(source.Width != destination.Width || source.Height != destination.Height, nameof(destination), "Field and bitmap dimensions must match.");
+       
         cancellationToken.ThrowIfCancellationRequested();
 
         for (var y = 0; y < source.Height; y++)

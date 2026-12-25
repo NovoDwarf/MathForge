@@ -1,20 +1,9 @@
 using System.Numerics;
 using MathForge.Geometry.Primitives;
 using MathForge.Graphics.Rasterization;
+using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Graphics.Filling.Seeds;
-
-/// <summary>
-/// Specifies the connectivity of a two-dimensional raster.
-/// </summary>
-public enum RasterConnectivity
-{
-	/// <summary>Connects orthogonally adjacent cells.</summary>
-	Four = 4,
-
-	/// <summary>Connects orthogonally and diagonally adjacent cells.</summary>
-	Eight = 8
-}
 
 /// <summary>
 /// Fills connected raster regions using horizontal spans.
@@ -25,8 +14,7 @@ public sealed class SpanFiller<TCoordinate, TCoverage> : ISeedFiller<TCoordinate
 {
 	public SpanFiller(RasterConnectivity connectivity = RasterConnectivity.Eight)
 	{
-		if (connectivity is not RasterConnectivity.Four and not RasterConnectivity.Eight)
-			throw new ArgumentOutOfRangeException(nameof(connectivity));
+		MathGuard.ThrowIfOutOfRange(connectivity is not RasterConnectivity.Four and not RasterConnectivity.Eight, MathGuardExceptionKind.OutOfRangeDefault, nameof(connectivity), null);
 
 		Connectivity = connectivity;
 	}
@@ -95,10 +83,7 @@ public sealed class SpanFiller<TCoordinate, TCoverage> : ISeedFiller<TCoordinate
 			{
 				visited[xi, y] = true;
 
-				yield return new(
-					xi,
-					y,
-					TCoverage.One);
+				yield return new(xi, y, TCoverage.One);
 
 				if (xi == right)
 					break;
@@ -123,10 +108,9 @@ public sealed class SpanFiller<TCoordinate, TCoverage> : ISeedFiller<TCoordinate
 				ScanRow(y + one, scanLeft, scanRight);
 		}
 
-		void ScanRow(
-			TCoordinate y,
-			TCoordinate left,
-			TCoordinate right)
+		yield break;
+
+		void ScanRow(TCoordinate y, TCoordinate left, TCoordinate right)
 		{
 			var insideSpan = false;
 
@@ -137,7 +121,6 @@ public sealed class SpanFiller<TCoordinate, TCoverage> : ISeedFiller<TCoordinate
 					if (!insideSpan)
 					{
 						stack.Push(new Point2<TCoordinate>(x, y));
-
 						insideSpan = true;
 					}
 				}

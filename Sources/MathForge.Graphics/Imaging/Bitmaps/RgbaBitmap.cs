@@ -1,6 +1,7 @@
 using MathForge.Fields;
 using MathForge.Graphics.Colors;
 using MathForge.Numerics.Scalars;
+using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Graphics.Imaging.Bitmaps;
 
@@ -13,11 +14,7 @@ public sealed class RgbaBitmap : IDisposable
 		ArgumentNullException.ThrowIfNull(b);
 		ArgumentNullException.ThrowIfNull(a);
 
-		if (r.Width != g.Width || r.Width != b.Width || r.Width != a.Width ||
-		    r.Height != g.Height || r.Height != b.Height || r.Height != a.Height)
-		{
-			throw new ArgumentException("All channels must have the same dimensions.");
-		}
+		MathGuard.ThrowIfArgumentInvalid(r.Width != g.Width || r.Width != b.Width || r.Width != a.Width || r.Height != g.Height || r.Height != b.Height || r.Height != a.Height, null, "All channels must have the same dimensions.");
 
 		R = r;
 		G = g;
@@ -41,14 +38,8 @@ public sealed class RgbaBitmap : IDisposable
 		A[x, y] = color.A;
 	}
 
-	public ColorF GetPixel(int x, int y)
-	{
-		return new ColorF(
-			R[x, y],
-			G[x, y],
-			B[x, y],
-			A[x, y]);
-	}
+	public ColorF GetPixel(int x, int y) 
+		=> new(R[x, y], G[x, y], B[x, y], A[x, y]);
 
 	public void Dispose()
 	{
