@@ -15,7 +15,7 @@ namespace MathForge.Random.Generators.SplitMix;
 /// </remarks>
 /// <seealso href="https://prng.di.unimi.it/splitmix64.c"/>
 /// <seealso href="https://doi.org/10.1145/2660193.2660195"/>
-public sealed class SplitMix64 : Random64
+public sealed class SplitMix64 : Random64, IAdvanceableRandom
 {
 	private const ulong Gamma = 0x9E3779B97F4A7C15UL;
 
@@ -31,4 +31,7 @@ public sealed class SplitMix64 : Random64
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public override ulong NextUInt64() 
 		=> SplitMix64Hash.Mix(unchecked(_state += Gamma));
+
+	public void Advance(ulong steps)
+		=> _state = unchecked(_state + steps * Gamma);
 }

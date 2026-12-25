@@ -20,7 +20,7 @@ namespace MathForge.Random.Generators;
 /// rather than cryptographic applications.
 /// </remarks>
 /// <seealso href="https://cr.yp.to/chacha.html"/>
-public sealed class ChaCha : Random32
+public sealed class ChaCha : Random32, ICounterBasedRandom<uint>
 {
 	[InlineArray(KeySize)]
 	private struct KeyBuffer
@@ -34,13 +34,13 @@ public sealed class ChaCha : Random32
 		private uint _element0;
 	}
 
-	[InlineArray(BlockSize)]
+	[InlineArray(ValuesPerBlock)]
 	private struct BlockBuffer
 	{
 		private uint _element0;
 	}
 	
-	private const int BlockSize = 16;
+	private const int ValuesPerBlock = 16;
 	private const int KeySize = 8;
 	private const int NonceSize = 3;
 	private const int DefaultRounds = 20;
@@ -88,11 +88,11 @@ public sealed class ChaCha : Random32
 	private BlockBuffer _buffer;
 	
 	private uint _counter;
-	private int _bufferOffset = BlockSize;
+	private int _bufferOffset = ValuesPerBlock;
 	
 	public override uint NextUInt32()
 	{
-		if (_bufferOffset < BlockSize) 
+		if (_bufferOffset < ValuesPerBlock)
 			return _buffer[_bufferOffset++];
 		
 		GenerateBlock();
@@ -101,6 +101,26 @@ public sealed class ChaCha : Random32
 		_bufferOffset = 0;
 
 		return _buffer[_bufferOffset++];
+	}
+
+	public int BlockSize => ValuesPerBlock;
+
+	public void Advance(uint steps)
+	{
+		if (!CounterAdvance.Advance(ref _counter, ref _bufferOffset, ValuesPerBlock, steps))
+			return;
+
+		GenerateBlock();
+		unchecked { _counter++; }
+	}
+
+	public void AdvanceBlocks(uint blocks)
+	{
+		if (!CounterAdvance.AdvanceBlocks(ref _counter, _bufferOffset, ValuesPerBlock, blocks))
+			return;
+
+		GenerateBlock();
+		unchecked { _counter++; }
 	}
 
 	private void GenerateBlock()
@@ -121,7 +141,7 @@ public sealed class ChaCha : Random32
 
 		nonce.CopyTo(buffer.Slice(NonceOffset, NonceSize));
 
-		Span<uint> state = stackalloc uint[BlockSize];
+		Span<uint> state = stackalloc uint[ValuesPerBlock];
 		buffer.CopyTo(state);
 
 		for (var index = 0; index < _rounds; index += 2)
@@ -130,7 +150,7 @@ public sealed class ChaCha : Random32
 			DiagonalRound(state);
 		}
 
-		for (var index = 0; index < BlockSize; index++)
+		for (var index = 0; index < ValuesPerBlock; index++)
 			buffer[index] = unchecked(buffer[index] + state[index]);
 	}
 

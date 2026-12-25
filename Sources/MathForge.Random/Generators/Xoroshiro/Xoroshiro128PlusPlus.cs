@@ -16,7 +16,7 @@ namespace MathForge.Random.Generators.Xoroshiro;
 /// The initial state is generated using <see cref="SplitMix64"/>.
 /// </remarks>
 /// <seealso href="https://prng.di.unimi.it/"/>
-public sealed class Xoroshiro128PlusPlus : Random64, IJumpableRandom
+public sealed class Xoroshiro128PlusPlus : Random64, ILongJumpableRandom
 {
 	private const int ScramblerRotation = 17;
 

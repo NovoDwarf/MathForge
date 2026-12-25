@@ -16,7 +16,7 @@ namespace MathForge.Random.Generators.Xoshiro;
 /// The initial state is generated using <see cref="SplitMix64"/>.
 /// </remarks>
 /// <seealso href="https://prng.di.unimi.it/"/>
-public sealed class Xoshiro256StarStar : Random64, IJumpableRandom
+public sealed class Xoshiro256StarStar : Random64, ILongJumpableRandom
 {
 	private const ulong ScramblerMultiplier1 = 5;
 	private const ulong ScramblerMultiplier2 = 9;

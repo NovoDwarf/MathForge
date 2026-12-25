@@ -15,7 +15,7 @@ namespace MathForge.Random.Generators.Xoshiro;
 /// The initial state is generated using <see cref="SplitMix64"/>.
 /// </remarks>
 /// <seealso href="https://prng.di.unimi.it/"/>
-public sealed class Xoshiro512StarStar : Random64, IJumpableRandom
+public sealed class Xoshiro512StarStar : Random64, ILongJumpableRandom
 {
     private const int StateSize = 8;
 

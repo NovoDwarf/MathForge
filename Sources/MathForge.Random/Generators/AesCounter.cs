@@ -18,9 +18,10 @@ namespace MathForge.Random.Generators;
 /// rather than cryptographic applications.
 /// </remarks>
 /// <seealso href="https://bashtage.github.io/randomgen/bit_generators/aesctr.html"/>
-public sealed class AesCounter : Random64, IDisposable
+public sealed class AesCounter : Random64, ICounterBasedRandom<UInt128>, IDisposable
 {
-	private const int BlockSize = 16;
+	private const int ByteBlockSize = 16;
+	private const int ValuesPerBlock = ByteBlockSize / sizeof(ulong);
 	
 	private readonly Aes _aes;
 	private readonly byte[] _buffer;
@@ -33,7 +34,7 @@ public sealed class AesCounter : Random64, IDisposable
 
 	public AesCounter(byte[] key, UInt128 counter = default)
 	{
-		_buffer = new byte[BlockSize];
+		_buffer = new byte[ByteBlockSize];
 
 		_aes = Aes.Create();
 		_aes.Key = key;
@@ -41,27 +42,48 @@ public sealed class AesCounter : Random64, IDisposable
 		_counter = counter;
 	}
 
-	private int _bufferOffset = BlockSize;
+	private int _bufferOffset = ValuesPerBlock;
 	private UInt128 _counter;
-	
+
+	public int BlockSize => ValuesPerBlock;
+
 	public override ulong NextUInt64()
 	{
-		if (_bufferOffset >= _buffer.Length)
+		if (_bufferOffset == ValuesPerBlock)
 		{
-			Span<byte> counterBuffer = stackalloc byte[BlockSize];
-
-			BinaryPrimitives.WriteUInt128BigEndian(counterBuffer, _counter);
-
-			_aes.EncryptEcb(counterBuffer, _buffer, PaddingMode.None);
+			GenerateBlock();
 			_counter = unchecked(_counter + 1);
 			_bufferOffset = 0;
 		}
 
-		var result = BinaryPrimitives.ReadUInt64BigEndian(_buffer.AsSpan(_bufferOffset));
-
-		_bufferOffset += sizeof(ulong);
-
+		var result = BinaryPrimitives.ReadUInt64BigEndian(_buffer.AsSpan(_bufferOffset * sizeof(ulong)));
+		_bufferOffset++;
 		return result;
+	}
+
+	public void Advance(UInt128 steps)
+	{
+		if (!CounterAdvance.Advance(ref _counter, ref _bufferOffset, ValuesPerBlock, steps))
+			return;
+
+		GenerateBlock();
+		_counter = unchecked(_counter + 1);
+	}
+
+	public void AdvanceBlocks(UInt128 blocks)
+	{
+		if (!CounterAdvance.AdvanceBlocks(ref _counter, _bufferOffset, ValuesPerBlock, blocks))
+			return;
+
+		GenerateBlock();
+		_counter = unchecked(_counter + 1);
+	}
+
+	private void GenerateBlock()
+	{
+		Span<byte> counterBuffer = stackalloc byte[ByteBlockSize];
+		BinaryPrimitives.WriteUInt128BigEndian(counterBuffer, _counter);
+		_aes.EncryptEcb(counterBuffer, _buffer, PaddingMode.None);
 	}
 
 	public void Dispose()

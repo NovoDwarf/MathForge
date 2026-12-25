@@ -13,7 +13,7 @@ namespace MathForge.Random.Generators.SplitMix;
 /// Uses <see cref="SplitMix32Hash"/> as its output mixing function.
 /// The generator has a period of 2^32.
 /// </remarks>
-public sealed class SplitMix32 : Random32
+public sealed class SplitMix32 : Random32, IAdvanceableRandom
 {
 	private const uint Gamma = 0x9E3779B9U;
 
@@ -29,4 +29,7 @@ public sealed class SplitMix32 : Random32
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public override uint NextUInt32() 
 		=> SplitMix32Hash.Mix(unchecked(_state += Gamma));
+
+	public void Advance(ulong steps)
+		=> _state = unchecked(_state + (uint)steps * Gamma);
 }

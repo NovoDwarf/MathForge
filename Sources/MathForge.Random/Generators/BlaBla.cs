@@ -20,7 +20,7 @@ namespace MathForge.Random.Generators;
 /// This implementation is intended for pseudo-random number generation
 /// rather than cryptographic applications.
 /// </remarks>
-public sealed class BlaBla : Random64
+public sealed class BlaBla : Random64, ICounterBasedRandom<UInt128>
 {
 	[InlineArray(KeySize)]
 	private struct KeyBuffer
@@ -28,13 +28,13 @@ public sealed class BlaBla : Random64
 		private ulong _element0;
 	}
 
-	[InlineArray(BlockSize)]
+	[InlineArray(ValuesPerBlock)]
 	private struct BlockBuffer
 	{
 		private ulong _element0;
 	}
 	
-	private const int BlockSize = 16;
+	private const int ValuesPerBlock = 16;
 	private const int KeySize = 4;
 	private const int DefaultRounds = 10;
 
@@ -75,11 +75,11 @@ public sealed class BlaBla : Random64
 	private KeyBuffer _key;
 	private BlockBuffer _buffer;
 	private UInt128 _counter;
-	private int _bufferOffset = BlockSize;
+	private int _bufferOffset = ValuesPerBlock;
 
 	public override ulong NextUInt64()
 	{
-		if (_bufferOffset < BlockSize)
+		if (_bufferOffset < ValuesPerBlock)
 			return _buffer[_bufferOffset++];
 		
 		GenerateBlock();
@@ -88,6 +88,26 @@ public sealed class BlaBla : Random64
 		_bufferOffset = 0;
 
 		return _buffer[_bufferOffset++];
+	}
+
+	public int BlockSize => ValuesPerBlock;
+
+	public void Advance(UInt128 steps)
+	{
+		if (!CounterAdvance.Advance(ref _counter, ref _bufferOffset, ValuesPerBlock, steps))
+			return;
+
+		GenerateBlock();
+		unchecked { _counter++; }
+	}
+
+	public void AdvanceBlocks(UInt128 blocks)
+	{
+		if (!CounterAdvance.AdvanceBlocks(ref _counter, _bufferOffset, ValuesPerBlock, blocks))
+			return;
+
+		GenerateBlock();
+		unchecked { _counter++; }
 	}
 
 	private void GenerateBlock()
@@ -114,7 +134,7 @@ public sealed class BlaBla : Random64
 		_buffer[14] = (ulong)(counter >> 64);
 		_buffer[15] = 0;
 		
-		Span<ulong> state = stackalloc ulong[BlockSize];
+		Span<ulong> state = stackalloc ulong[ValuesPerBlock];
 		ReadOnlySpan<ulong> buffer = _buffer;
 
 		buffer.CopyTo(state);
@@ -125,7 +145,7 @@ public sealed class BlaBla : Random64
 			DiagonalRound(state);
 		}
 
-		for (var index = 0; index < BlockSize; index++)
+		for (var index = 0; index < ValuesPerBlock; index++)
 		{
 			_buffer[index] = unchecked(_buffer[index] + state[index]);
 		}

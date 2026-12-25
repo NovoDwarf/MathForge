@@ -20,7 +20,7 @@ namespace MathForge.Random.Generators.Xoroshiro;
 /// The generator has a period of 2^1024 - 1.
 /// </remarks>
 /// <seealso href="https://prng.di.unimi.it/"/>
-public sealed class Xoroshiro1024Star : Random64, IJumpableRandom
+public sealed class Xoroshiro1024Star : Random64, ILongJumpableRandom
 {
 	[InlineArray(StateSize)]
 	private struct StateBuffer

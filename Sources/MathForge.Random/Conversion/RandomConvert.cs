@@ -10,6 +10,10 @@ public static class  RandomConvert
 		=> (value >> 11) * (1.0 / (1UL << 53));
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static float ToSingle(uint value)
+		=> (value >> 8) * (1.0f / (1U << 24));
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static float ToSingle(ulong value) 
 		=> (value >> 40) * (1.0f / (1UL << 24));
 
