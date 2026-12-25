@@ -21,6 +21,9 @@ public class MathGuardSemanticFacts
 		_interval = model.Compilation.GetTypeByMetadataName("MathForge.Intervals.Interval`1");
 	}
 
+	internal bool IsEnumType(ITypeSymbol type)
+		=> SymbolEquals(type, _model.Compilation.GetSpecialType(SpecialType.System_Enum));
+
 	internal bool IsInterval(ITypeSymbol type)
 		=> _interval is not null && SymbolEquals(type.OriginalDefinition, _interval);
 

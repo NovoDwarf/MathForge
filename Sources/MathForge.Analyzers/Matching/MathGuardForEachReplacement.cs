@@ -58,8 +58,7 @@ internal static class MathGuardForEachReplacement
         var arguments = new List<ExpressionSyntax> { statement.Expression };
         if (actual is null)
         {
-            var exceptionKind = kind == MathExceptionKind.Argument ? "Argument" :
-                message is null ? "OutOfRangeDefault" : "OutOfRange";
+            var exceptionKind = MathGuardReplacement.GetExactKind(kind, message);
             arguments.Add(ParseExpression($"global::MathForge.Numerics.Exceptions.MathGuardExceptionKind.{exceptionKind}"));
         }
         else

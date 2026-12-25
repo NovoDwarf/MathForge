@@ -3,5 +3,9 @@ namespace MathForge.Analyzers.Matching;
 internal enum MathExceptionKind
 {
 	Argument,
-	ArgumentOutOfRange
+	ArgumentOutOfRange,
+	Arithmetic,
+	Overflow,
+	InvalidOperation,
+	DivideByZero
 }

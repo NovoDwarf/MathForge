@@ -19,7 +19,7 @@ public sealed class MathGuardAnalyzer : DiagnosticAnalyzer
         DiagnosticId, "Use MathGuard",
         "Replace this guard with MathGuard.{0}", "Usage",
         DiagnosticSeverity.Info, isEnabledByDefault: true,
-        description: "Use shared mathematical guards while preserving exception details.");
+        description: "Use a specific mathematical guard only when the condition and exception contract are preserved.");
 
     private static readonly DiagnosticDescriptor ArgumentOrderRule = new(
         ArgumentOrderDiagnosticId, "Check MathGuard argument order",

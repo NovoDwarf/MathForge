@@ -41,7 +41,7 @@ internal sealed class MathGuardCondition
                 if (candidate.Syntax is ExpressionSyntax syntax && Match(condition, syntax) is { } match)
                     return match;
           
-            return MatchWithoutActual(operation) ?? MatchDirectComparison(operation) ?? MatchDirectPredicate(operation);
+            return MatchEnumDefinition(operation) ?? MatchWithoutActual(operation) ?? MatchDirectComparison(operation) ?? MatchDirectPredicate(operation);
         }
 
         if (_facts.GetOperation(actual) is not { } value)
@@ -61,6 +61,19 @@ internal sealed class MathGuardCondition
             IBinaryOperation binary => MatchComparison(binary, value),
             _ => MatchPredicate(operation, value)
         };
+    }
+
+    private MathGuardMatch? MatchEnumDefinition(IOperation condition)
+    {
+        if (MathGuardOperationFacts.UnwrapNegation(condition, out var negated) is not IInvocationOperation invocation ||
+            !negated || invocation.TargetMethod is not { Name: "IsDefined", IsStatic: true, IsGenericMethod: true } method ||
+            !_facts.IsEnumType(method.ContainingType) || invocation.Arguments.Length != 1)
+            return null;
+
+        var value = MathGuardOperationFacts.Unwrap(invocation.Arguments[0].Value);
+        return _facts.SymbolEquals(value.Type, method.Parameters[0].Type)
+            ? CreateMatch(MathGuardKind.ThrowIfNotDefined, value)
+            : null;
     }
 
     private MathGuardMatch? MatchSpanShape(IOperation condition)

@@ -33,5 +33,6 @@ public enum MathGuardKind
 	ThrowIfNotEquals,
 	ThrowIfNotNonZeroFinite,
 	ThrowIfNotNonNegativeFinite,
-	ThrowIfNotPositiveFinite
+	ThrowIfNotPositiveFinite,
+	ThrowIfNotDefined
 }

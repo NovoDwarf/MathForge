@@ -50,7 +50,7 @@ internal sealed class MathExceptionMatcher
         if (GetExceptionKind(creation.Type) is not { } kind)
             return null;
 
-        if (!HasSupportedArguments(creation))
+        if (!HasSupportedArguments(creation, kind))
             return null;
 
         if (kind == MathExceptionKind.Argument && creation.Arguments.Any(argument => argument.Parameter?.Name is not ("message" or "paramName")))
@@ -124,8 +124,13 @@ internal sealed class MathExceptionMatcher
         return !condition.Syntax.DescendantNodesAndSelf().Any(node => node is VariableDesignationSyntax);
     }
 
-    private static bool HasSupportedArguments(IObjectCreationOperation creation)
+    private static bool HasSupportedArguments(IObjectCreationOperation creation, MathExceptionKind kind)
     {
+        if (kind is not (MathExceptionKind.Argument or MathExceptionKind.ArgumentOutOfRange))
+            return creation.Arguments.Length == 0 || creation.Arguments.Length == 1 &&
+                creation.Arguments[0].Parameter?.Name == "message" &&
+                creation.Arguments[0].Value.ConstantValue is { HasValue: true, Value: string };
+
         if (creation.Arguments.Length is < 1 or > 3)
             return false;
        
@@ -153,6 +158,16 @@ internal sealed class MathExceptionMatcher
 
         if (SymbolEqualityComparer.Default.Equals(type, _outOfRangeException))
             return MathExceptionKind.ArgumentOutOfRange;
+
+        foreach (var (name, kind) in new[]
+        {
+            ("System.ArithmeticException", MathExceptionKind.Arithmetic),
+            ("System.OverflowException", MathExceptionKind.Overflow),
+            ("System.InvalidOperationException", MathExceptionKind.InvalidOperation),
+            ("System.DivideByZeroException", MathExceptionKind.DivideByZero)
+        })
+            if (SymbolEqualityComparer.Default.Equals(type, _model.Compilation.GetTypeByMetadataName(name)))
+                return kind;
 
         return null;
     }

@@ -7,6 +7,9 @@ namespace MathForge.Analyzers.Matching;
 
 internal static class MathGuardReplacement
 {
+    internal static string GetExactKind(MathExceptionKind kind, ExpressionSyntax? message)
+        => kind == MathExceptionKind.ArgumentOutOfRange ? (message is null ? "OutOfRangeDefault" : "OutOfRange") : kind.ToString();
+
     public static ExpressionStatementSyntax? TryCreate(IfStatementSyntax statement, SemanticModel model, INamedTypeSymbol helperType, CancellationToken cancellationToken)
     {
         var exceptionMatcher = new MathExceptionMatcher(
@@ -41,7 +44,7 @@ internal static class MathGuardReplacement
                     expressionSyntax is not null && message is not null && !nullName && !nullMessage && CallGuard(guard) is { } nanCall)
                     return nanCall;
 
-                var exceptionKind = ParseExpression($"global::MathForge.Numerics.Exceptions.MathGuardExceptionKind.{(kind == MathExceptionKind.Argument ? "Argument" : message is null ? "OutOfRangeDefault" : "OutOfRange")}");
+                var exceptionKind = ParseExpression($"global::MathForge.Numerics.Exceptions.MathGuardExceptionKind.{GetExactKind(kind, message)}");
                 var nullLiteral = LiteralExpression(SyntaxKind.NullLiteralExpression);
                 if (Call(guard.Kind.ToString(), guard.Value, guard.Bound, guard.UpperBound,
                          exceptionKind, expressionSyntax ?? nullLiteral, message ?? nullLiteral) is { } specificCall)
@@ -49,20 +52,9 @@ internal static class MathGuardReplacement
             }
         }
 
-        if (actual is not null)
-            return null;
-
-        var defaultRangeKind = ParseExpression("global::MathForge.Numerics.Exceptions.MathGuardExceptionKind.OutOfRangeDefault");
-        return kind switch
-        {
-            MathExceptionKind.Argument when message is not null => Call("ThrowIfArgumentInvalid", condition,
-                expressionSyntax ?? LiteralExpression(SyntaxKind.NullLiteralExpression), message) ??
-                (!nullMessage ? Call("ThrowIfInvalidArgument", condition, message,
-                    expressionSyntax ?? LiteralExpression(SyntaxKind.NullLiteralExpression)) : null),
-            MathExceptionKind.ArgumentOutOfRange when expressionSyntax is not null && message is null => Call("ThrowIfOutOfRange", condition, defaultRangeKind, expressionSyntax, LiteralExpression(SyntaxKind.NullLiteralExpression)),
-            MathExceptionKind.ArgumentOutOfRange when expressionSyntax is not null => Call("ThrowIfOutOfRange", condition, expressionSyntax, message),
-            _ => null
-        };
+        // A generic boolean guard hides the actual invariant. Only offer a fix
+        // when a dedicated guard preserves the condition and exception contract.
+        return null;
 
         ExpressionStatementSyntax? CallGuard(MathGuardMatch match)
             => Call(match.Kind.ToString(), match.Value, match.Bound, match.UpperBound, expressionSyntax, message);
@@ -88,18 +80,6 @@ internal static class MathGuardReplacement
             if (symbol.Symbol is not IMethodSymbol method ||
                 !SymbolEqualityComparer.Default.Equals(
                     method.ContainingType, helperType))
-                return null;
-
-            // String parameters have the same type, so binding alone cannot tell
-            // whether a referenced API uses the old or the canonical order.
-            var expectedParameters = methodName switch
-            {
-                "ThrowIfArgumentInvalid" => new[] { "condition", "paramName", "message" },
-                "ThrowIfInvalidArgument" => new[] { "condition", "message", "paramName" },
-                _ => null
-            };
-            if (expectedParameters is not null &&
-                !method.Parameters.Select(parameter => parameter.Name).SequenceEqual(expectedParameters, StringComparer.Ordinal))
                 return null;
 
             return ExpressionStatement(call).WithTriviaFrom(statement);
