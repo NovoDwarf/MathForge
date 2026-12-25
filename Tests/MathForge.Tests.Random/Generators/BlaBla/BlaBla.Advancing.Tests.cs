@@ -1,12 +1,11 @@
 using MathForge.Random.Abstractions;
-using MathForge.Random.Generators;
 using MathForge.Tests.Random.Utilities;
 
-namespace MathForge.Tests.Random.Generators;
+namespace MathForge.Tests.Random.Generators.BlaBla;
 
-public sealed class BlaBla_Advancing_Tests() : CounterAdvancingTests<UInt128>(16)
+public sealed class BlaBla_Advancing_Tests() : Counter_Advancing_Tests<UInt128>(16)
 {
-    protected override ICounterBasedRandom<UInt128> Create(UInt128 counter) => new BlaBla(42UL, counter);
+    protected override ICounterBasedRandom<UInt128> Create(UInt128 counter) => new MathForge.Random.Generators.BlaBla(42UL, counter);
 
     protected override ulong Next(IRandom random) => random.NextUInt64();
 }

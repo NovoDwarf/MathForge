@@ -5,7 +5,7 @@ using Xunit;
 
 namespace MathForge.Tests.Random.Generators.Squares;
 
-public sealed class Squares32_Advancing_Tests() : CounterAdvancingTests<ulong>(1)
+public sealed class Squares32_Advancing_Tests() : Counter_Advancing_Tests<ulong>(1)
 {
     private const ulong SquaresKey = 0x1234567887654321UL;
 

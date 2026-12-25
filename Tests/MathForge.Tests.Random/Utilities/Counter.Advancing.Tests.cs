@@ -4,7 +4,7 @@ using Xunit;
 
 namespace MathForge.Tests.Random.Utilities;
 
-public abstract class CounterAdvancingTests<T>(int blockSize)
+public abstract class Counter_Advancing_Tests<T>(int blockSize)
     where T : struct, IBinaryInteger<T>, IMinMaxValue<T>
 {
     protected abstract ICounterBasedRandom<T> Create(T counter);
@@ -12,12 +12,14 @@ public abstract class CounterAdvancingTests<T>(int blockSize)
     protected abstract ulong Next(IRandom random);
 
     [Fact]
-    public void BlockSize_ShouldMatchGeneratorSpecification()
+    public void BlockSize_MatchesSpecification_WhenGeneratorIsCreated()
     {
         var generator = Create(T.Zero);
         using var disposable = generator as IDisposable;
 
-        Assert.Equal(blockSize, generator.BlockSize);
+        var actual = generator.BlockSize;
+
+        Assert.Equal(blockSize, actual);
     }
 
     [Theory]
@@ -87,6 +89,7 @@ public abstract class CounterAdvancingTests<T>(int blockSize)
         }
 
         advanced.AdvanceBlocks(large);
+
         AssertSequenceEqual(direct, advanced, blockSize + 1);
     }
 
@@ -100,7 +103,9 @@ public abstract class CounterAdvancingTests<T>(int blockSize)
         using var targetDisposable = target as IDisposable;
         using var originDisposable = origin as IDisposable;
         Skip(target, int.CreateChecked(distance % T.CreateChecked(blockSize)));
+
         origin.Advance(distance);
+
         AssertSequenceEqual(target, origin, blockSize + 1);
     }
 

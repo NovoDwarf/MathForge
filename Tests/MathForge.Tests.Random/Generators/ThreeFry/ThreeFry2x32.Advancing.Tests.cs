@@ -5,7 +5,7 @@ using Xunit;
 
 namespace MathForge.Tests.Random.Generators.ThreeFry;
 
-public sealed class ThreeFry2x32_Advancing_Tests() : CounterAdvancingTests<ulong>(2)
+public sealed class ThreeFry2x32_Advancing_Tests() : Counter_Advancing_Tests<ulong>(2)
 {
     protected override ICounterBasedRandom<ulong> Create(ulong counter) => new ThreeFry2x32(42UL, counter);
 

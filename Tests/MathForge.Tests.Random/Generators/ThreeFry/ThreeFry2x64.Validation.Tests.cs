@@ -12,7 +12,6 @@ public sealed class ThreeFry2x64_Validation_Tests
 
         var exception = Assert.Throws<ArgumentOutOfRangeException>(() => _ = new ThreeFry2x64(key));
 
-        // Assert
         Assert.Equal(nameof(key), exception.ParamName);
         Assert.Equal(0, exception.ActualValue);
     }
