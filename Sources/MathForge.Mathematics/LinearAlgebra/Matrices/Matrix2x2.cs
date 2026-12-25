@@ -6,6 +6,7 @@ public readonly struct Matrix2x2<T> where T : INumber<T>
 {
 	public T M11 { get; }
 	public T M12 { get; }
+	
 	public T M21 { get; }
 	public T M22 { get; }
 
@@ -41,4 +42,6 @@ public readonly struct Matrix2x2<T> where T : INumber<T>
 	public static Matrix2x2<T> operator *(Matrix2x2<T> matrix, T scalar) =>
 		new(matrix.M11 * scalar, matrix.M12 * scalar,
 			matrix.M21 * scalar, matrix.M22 * scalar);
+
+	public Matrix<T> ToMatrix() => new(2, 2, [M11, M12, M21, M22]);
 }
