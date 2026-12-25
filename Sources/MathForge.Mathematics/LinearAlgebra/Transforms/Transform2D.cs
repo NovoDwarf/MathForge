@@ -1,10 +1,59 @@
+using MathForge.LinearAlgebra.Matrices;
 using MathForge.LinearAlgebra.Vectors;
+using MathForge.Numerics.Exceptions;
 
 namespace MathForge.LinearAlgebra.Transforms;
 
+/// <summary>Scale, counterclockwise rotation in radians, then translation.</summary>
+/// <remarks>Use Identity for a neutral transform. The default struct has zero scale.</remarks>
 public struct Transform2D
 {
 	public Float2 Position { get; set; }
+	
 	public float Rotation { get; set; }
+	
 	public Float2 Scale { get; set; }
+
+	public static Transform2D Identity => new() { Scale = Float2.One };
+
+	public Float2 TransformPoint(Float2 point) => TransformDirection(point) + Position;
+
+	public Float2 TransformDirection(Float2 vector)
+	{
+		var (sin, cos) = Math.SinCos(Rotation);
+		
+		var x = (double)vector.X * Scale.X;
+		var y = (double)vector.Y * Scale.Y;
+		
+		return new Float2((float)(cos * x - sin * y), (float)(sin * x + cos * y));
+	}
+
+	public Float2 InverseTransformPoint(Float2 point) 
+		=> InverseTransformDirection(point - Position);
+
+	public Float2 InverseTransformDirection(Float2 vector)
+	{
+		MathGuard.ThrowIfZero(Scale.X, nameof(Scale), "Inverse transformation requires non-zero scale.");
+		MathGuard.ThrowIfNotFinite(Scale.X, nameof(Scale), "Inverse transformation requires finite scale.");
+
+		MathGuard.ThrowIfZero(Scale.Y, nameof(Scale), "Inverse transformation requires non-zero scale.");
+		MathGuard.ThrowIfNotFinite(Scale.Y, nameof(Scale), "Inverse transformation requires finite scale.");
+		
+		var (sin, cos) = Math.SinCos(Rotation);
+		
+		return new Float2(
+			(float)((cos * vector.X + sin * vector.Y) / Scale.X),
+			(float)((-sin * vector.X + cos * vector.Y) / Scale.Y));
+	}
+
+	/// <summary>Homogeneous matrix acting on column vectors (x, y, 1 for points; x, y, 0 for directions).</summary>
+	public Matrix3x3<float> ToMatrix()
+	{
+		var (sin, cos) = Math.SinCos(Rotation);
+		
+		return new Matrix3x3<float>(
+			(float)(cos * Scale.X), (float)(-sin * Scale.Y), Position.X,
+			(float)(sin * Scale.X), (float)(cos * Scale.Y), Position.Y,
+			0, 0, 1);
+	}
 }
