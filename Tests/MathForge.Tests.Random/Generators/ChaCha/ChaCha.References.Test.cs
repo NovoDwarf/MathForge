@@ -3,10 +3,10 @@ using Xunit;
 
 namespace MathForge.Tests.Random.Generators;
 
-public class ChaCha_Tests
+public class ChaCha_References_Tests
 {
 	[Fact]
-	public void ChaCha20_ShouldMatchRfc8439()
+	public void ChaCha20_ShouldMatchReferenceVectorRfc8439_WhenSeeded()
 	{
 		uint[] key =
 		[

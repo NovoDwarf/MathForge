@@ -3,10 +3,10 @@ using Xunit;
 
 namespace MathForge.Tests.Random.Generators.Philox;
 
-public class Philox4x32_Tests
+public class Philox4x32_Matching_Tests
 {
 	[Fact]
-	public void Philox4x32_ReferenceVector()
+	public void Philox4x32_ShouldMatchReferenceVector_WhenSeeded()
 	{
 		var random = new Philox4x32([0, 0]);
 
