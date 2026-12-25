@@ -172,8 +172,7 @@ public static class GoldenSectionSearch
 		MathGuard.ThrowIfNotFinite(bound.Start);
 		MathGuard.ThrowIfNotFinite(bound.End);
 
-		if (bound.Start > bound.End)
-			throw new ArgumentOutOfRangeException(nameof(bound));
+		MathGuard.ThrowIfGreaterThan(bound.Start, bound.End, MathGuardExceptionKind.OutOfRangeDefault, nameof(bound), null);
 
 		MathGuard.ThrowIfNotFinite(tolerance);
 		MathGuard.ThrowIfNegative(tolerance);
