@@ -59,7 +59,7 @@ public sealed class BlaBla : Random64
 
 	public BlaBla(UInt128 counter, int rounds = DefaultRounds) : this(RandomSeed.Create64(), counter, rounds) { }
 
-	public BlaBla(ulong seed, UInt128 counter = default, int rounds = DefaultRounds) : this(CreateKey(seed), counter, rounds) { }
+	public BlaBla(ulong seed, UInt128 counter = default, int rounds = DefaultRounds) : this(RandomSeed.Expand64(seed, KeySize), counter, rounds) { }
 
 	public BlaBla(ReadOnlySpan<ulong> key, UInt128 counter = default, int rounds = DefaultRounds)
 	{
@@ -164,16 +164,5 @@ public sealed class BlaBla : Random64
 		Mix(ref state[1], ref state[6], ref state[11], ref state[12]);
 		Mix(ref state[2], ref state[7], ref state[8], ref state[13]);
 		Mix(ref state[3], ref state[4], ref state[9], ref state[14]);
-	}
-	
-	private static ulong[] CreateKey(ulong seed)
-	{
-		var random = new SplitMix64(seed);
-		var key = new ulong[KeySize];
-
-		for (var index = 0; index < key.Length; index++)
-			key[index] = random.NextUInt64();
-
-		return key;
 	}
 }

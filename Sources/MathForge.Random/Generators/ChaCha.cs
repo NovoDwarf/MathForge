@@ -63,8 +63,8 @@ public sealed class ChaCha : Random32
 
 	public ChaCha() : this(RandomSeed.Create64()) { }
 
-	public ChaCha(ulong seed, ReadOnlySpan<uint> nonce = default, int rounds = DefaultRounds, uint counter = 0) : this(CreateKey(seed), nonce, rounds, counter) { }
-
+	public ChaCha(ulong seed, ReadOnlySpan<uint> nonce = default, int rounds = DefaultRounds, uint counter = 0) : this(RandomSeed.Expand32(seed, KeySize), nonce, rounds, counter) { }
+	
 	public ChaCha(ReadOnlySpan<uint> key, ReadOnlySpan<uint> nonce = default, int rounds = DefaultRounds, uint counter = 0)
 	{
 		MathGuard.ThrowIfNegativeOrZero(rounds);
@@ -167,16 +167,5 @@ public sealed class ChaCha : Random32
 		QuarterRound(ref state[1], ref state[6], ref state[11], ref state[12]);
 		QuarterRound(ref state[2], ref state[7], ref state[8], ref state[13]);
 		QuarterRound(ref state[3], ref state[4], ref state[9], ref state[14]);
-	}
-	
-	private static uint[] CreateKey(ulong seed)
-	{
-		var random = new SplitMix64(seed);
-		var key = new uint[KeySize];
-
-		for (var index = 0; index < key.Length; index++)
-			key[index] = random.NextUInt32();
-
-		return key;
 	}
 }

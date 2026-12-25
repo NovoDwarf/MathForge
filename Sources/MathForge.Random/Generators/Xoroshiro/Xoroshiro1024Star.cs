@@ -83,11 +83,8 @@ public sealed class Xoroshiro1024Star : Random64, IJumpableRandom
 	{
 		MathGuard.ThrowIfNegative(position);
 		MathGuard.ThrowIfGreaterThanOrEqual(position, StateSize);
-
-		var random = new SplitMix64(seed);
-
-		for (var index = 0; index < StateSize; index++)
-			_state[index] = random.NextUInt64();
+		
+		RandomSeed.Expand64(seed, _state);
 		
 		_position = position;
 	}

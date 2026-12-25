@@ -62,10 +62,7 @@ public sealed class Xoshiro512StarStar : Random64, IJumpableRandom
 
     public Xoshiro512StarStar(ulong seed)
     {
-        var random = new SplitMix64(seed);
-
-        for (var index = 0; index < StateSize; index++)
-            _state[index] = random.NextUInt64();
+        RandomSeed.Expand64(seed, _state);
     }
 
     public Xoshiro512StarStar(ReadOnlySpan<ulong> state)
