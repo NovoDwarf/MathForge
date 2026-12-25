@@ -50,7 +50,7 @@ public sealed class Philox4x32 : Random32, ICounterBasedRandom<UInt128>
     public Philox4x32(ReadOnlySpan<uint> key, UInt128 counter = default, int rounds = DefaultRounds)
     {
         MathGuard.ThrowIfNegativeOrZero(rounds);
-        MathGuard.ThrowIfNotEquals(key.Length, KeySize);
+        MathGuard.ThrowIfNotEquals(key.Length, KeySize, nameof(key));
 
         key.CopyTo(_key);
 
