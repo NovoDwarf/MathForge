@@ -1,3 +1,4 @@
+using MathForge.Numerics.Exceptions;
 using System.Numerics;
 using MathForge.Geometry.Predicates;
 using MathForge.Geometry.Primitives;
@@ -58,8 +59,7 @@ public static class PolygonMath
 	{
 		var area = SignedDoubleArea(polygon);
 
-		if (!T.IsFinite(area))
-			throw new ArithmeticException("The polygon area is not finite.");
+		MathGuard.ThrowIfNotFinite(area, MathGuardExceptionKind.Arithmetic, null, "The polygon area is not finite.");
 
 		if (area > T.Zero)
 			return Orientation.CounterClockwise;

@@ -24,10 +24,8 @@ public readonly partial record struct Quaternion(float X, float Y, float Z, floa
 		{
 			var length = Math.Sqrt(NormSquared);
 			
-			if (length == 0d)
-				throw new InvalidOperationException("A rotation requires a non-zero quaternion.");
-			if (!double.IsFinite(length))
-				throw new InvalidOperationException("A rotation requires a finite quaternion.");
+			MathGuard.ThrowIfZero(length, MathGuardExceptionKind.InvalidOperation, null, "A rotation requires a non-zero quaternion.");
+			MathGuard.ThrowIfNotFinite(length, MathGuardExceptionKind.InvalidOperation, null, "A rotation requires a finite quaternion.");
 
 			return new Quaternion((float)(X / length), (float)(Y / length), (float)(Z / length), (float)(W / length));
 		}
@@ -38,15 +36,15 @@ public readonly partial record struct Quaternion(float X, float Y, float Z, floa
 	{
 		var squared = NormSquared;
 		
-		if (squared == 0d)
-			throw new InvalidOperationException("A rotation requires a non-zero quaternion.");
-		if (!double.IsFinite(squared))
-			throw new InvalidOperationException("A rotation requires a finite quaternion.");
+		MathGuard.ThrowIfZero(squared, MathGuardExceptionKind.InvalidOperation, null, "A rotation requires a non-zero quaternion.");
+		MathGuard.ThrowIfNotFinite(squared, MathGuardExceptionKind.InvalidOperation, null, "A rotation requires a finite quaternion.");
 	
 		var result = new Quaternion((float)(-X / squared), (float)(-Y / squared), (float)(-Z / squared), (float)(W / squared));
 		
-		if (!float.IsFinite(result.X) || !float.IsFinite(result.Y) || !float.IsFinite(result.Z) || !float.IsFinite(result.W))
-			throw new ArithmeticException("The inverse exceeds the float range.");
+		MathGuard.ThrowIfNotFinite(result.X, MathGuardExceptionKind.Arithmetic, null, "The inverse exceeds the float range.");
+		MathGuard.ThrowIfNotFinite(result.Y, MathGuardExceptionKind.Arithmetic, null, "The inverse exceeds the float range.");
+		MathGuard.ThrowIfNotFinite(result.Z, MathGuardExceptionKind.Arithmetic, null, "The inverse exceeds the float range.");
+		MathGuard.ThrowIfNotFinite(result.W, MathGuardExceptionKind.Arithmetic, null, "The inverse exceeds the float range.");
 		
 		return result;
 	}
@@ -80,10 +78,8 @@ public readonly partial record struct Quaternion(float X, float Y, float Z, floa
 	{
 		var squared = NormSquared;
 		
-		if (squared == 0d)
-			throw new InvalidOperationException("A rotation requires a non-zero quaternion.");
-		if (!double.IsFinite(squared))
-			throw new InvalidOperationException("A rotation requires a finite quaternion.");
+		MathGuard.ThrowIfZero(squared, MathGuardExceptionKind.InvalidOperation, null, "A rotation requires a non-zero quaternion.");
+		MathGuard.ThrowIfNotFinite(squared, MathGuardExceptionKind.InvalidOperation, null, "A rotation requires a finite quaternion.");
 		
 		var factor = 2 / squared;
 		

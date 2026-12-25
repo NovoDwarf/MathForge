@@ -29,7 +29,7 @@ public sealed partial class Field<TValue>
 	{
 		ArgumentNullException.ThrowIfNull(destination);
 
-		MathGuard.ThrowIfArgumentInvalid(!HasSameDimensions(destination), nameof(destination), "Field dimensions must match.");
+		MathGuard.ThrowIfDimensionsMismatch((destination.Width, destination.Height), (Width, Height), nameof(destination), "Field dimensions must match.");
 
 		Values.CopyTo(destination.Values);
 	}
@@ -128,7 +128,7 @@ public sealed partial class Field<TValue>
 		ArgumentNullException.ThrowIfNull(destination);
 		ArgumentNullException.ThrowIfNull(selector);
 
-		MathGuard.ThrowIfArgumentInvalid(!HasSameDimensions(destination), nameof(destination), "Field dimensions must match.");
+		MathGuard.ThrowIfDimensionsMismatch((destination.Width, destination.Height), (Width, Height), nameof(destination), "Field dimensions must match.");
 
 		var source = Values;
 		var target = destination.Values;
@@ -142,7 +142,7 @@ public sealed partial class Field<TValue>
 		ArgumentNullException.ThrowIfNull(other);
 		ArgumentNullException.ThrowIfNull(selector);
 
-		MathGuard.ThrowIfArgumentInvalid(!HasSameDimensions(other), nameof(other), "Field dimensions must match.");
+		MathGuard.ThrowIfDimensionsMismatch((other.Width, other.Height), (Width, Height), nameof(other), "Field dimensions must match.");
 
 		var result = new Field<TResult>(Width, Height);
 
@@ -301,6 +301,6 @@ public sealed partial class Field<TValue>
 	{
 		ArgumentNullException.ThrowIfNull(other, paramName);
 
-		MathGuard.ThrowIfArgumentInvalid(!HasSameDimensions(other), paramName, "Field dimensions must match.");
+		MathGuard.ThrowIfDimensionsMismatch((other.Width, other.Height), (Width, Height), paramName, "Field dimensions must match.");
 	}
 }

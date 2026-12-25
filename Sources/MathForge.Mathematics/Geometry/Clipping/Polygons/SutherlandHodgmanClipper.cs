@@ -40,7 +40,8 @@ public sealed class SutherlandHodgmanClipper<T> : IPolygonClipper<T> where T : I
 
 		foreach (var point in polygon)
 		{
-			MathGuard.ThrowIfArgumentInvalid(!ClippingMath.IsFinite(point), nameof(polygon), "Polygon coordinates must be finite.");
+			MathGuard.ThrowIfNotFinite(point.X, MathGuardExceptionKind.Argument, nameof(polygon), "Polygon coordinates must be finite.");
+			MathGuard.ThrowIfNotFinite(point.Y, MathGuardExceptionKind.Argument, nameof(polygon), "Polygon coordinates must be finite.");
 			
 			AddDistinct(input, point);
 		}

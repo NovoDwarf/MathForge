@@ -12,8 +12,7 @@ public static class IntegerRatio
     [Pure]
     public static T Calculate<T>(BigInteger numerator, BigInteger denominator) where T : IFloatingPointIeee754<T>
     {
-        if (denominator.IsZero)
-            throw new DivideByZeroException();
+        MathGuard.ThrowIfZero(denominator, MathGuardExceptionKind.DivideByZero, null, null);
 
         if (numerator.IsZero)
             return T.Zero;

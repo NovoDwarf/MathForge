@@ -10,7 +10,7 @@ public static class FieldNormalization
 		ArgumentNullException.ThrowIfNull(source);
 		ArgumentNullException.ThrowIfNull(destination);
 
-		MathGuard.ThrowIfArgumentInvalid(!source.HasSameDimensions(destination), nameof(destination), "Field dimensions must match.");
+		MathGuard.ThrowIfDimensionsMismatch((destination.Width, destination.Height), (source.Width, source.Height), nameof(destination), "Field dimensions must match.");
 
 		cancellationToken.ThrowIfCancellationRequested();
 

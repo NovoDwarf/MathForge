@@ -23,7 +23,10 @@ public sealed class CyrusBeckClipper<T> : ILineClipper<T> where T : IFloatingPoi
 
 		foreach (var boundary in _boundaries)
 		{
-			MathGuard.ThrowIfArgumentInvalid(!ClippingMath.IsFinite(boundary.Point) || !T.IsFinite(boundary.Normal.X) || !T.IsFinite(boundary.Normal.Y), nameof(boundaries), "Half-plane coordinates must be finite.");
+			MathGuard.ThrowIfNotFinite(boundary.Point.X, MathGuardExceptionKind.Argument, nameof(boundaries), "Half-plane coordinates must be finite.");
+			MathGuard.ThrowIfNotFinite(boundary.Point.Y, MathGuardExceptionKind.Argument, nameof(boundaries), "Half-plane coordinates must be finite.");
+			MathGuard.ThrowIfNotFinite(boundary.Normal.X, MathGuardExceptionKind.Argument, nameof(boundaries), "Half-plane coordinates must be finite.");
+			MathGuard.ThrowIfNotFinite(boundary.Normal.Y, MathGuardExceptionKind.Argument, nameof(boundaries), "Half-plane coordinates must be finite.");
 			MathGuard.ThrowIfArgumentInvalid(T.IsZero(boundary.Normal.X) && T.IsZero(boundary.Normal.Y), nameof(boundaries), "Half-plane normals must be non-zero.");
 		}
 	}

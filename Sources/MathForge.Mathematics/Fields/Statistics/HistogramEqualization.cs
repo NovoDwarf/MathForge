@@ -13,9 +13,9 @@ public static class HistogramEqualization
 		ArgumentNullException.ThrowIfNull(source);
 		ArgumentNullException.ThrowIfNull(destination);
 
-		MathGuard.ThrowIfArgumentInvalid(!source.HasSameDimensions(destination), nameof(destination), "Field dimensions must match.");
+		MathGuard.ThrowIfDimensionsMismatch((destination.Width, destination.Height), (source.Width, source.Height), nameof(destination), "Field dimensions must match.");
 		MathGuard.ThrowIfNotProbability(strength);
-		MathGuard.ThrowIfOutOfRange(!Enum.IsDefined(profile), MathGuardExceptionKind.OutOfRangeDefault, nameof(profile), null);
+		MathGuard.ThrowIfNotDefined(profile, MathGuardExceptionKind.OutOfRangeDefault, nameof(profile), null);
 
 		cancellationToken.ThrowIfCancellationRequested();
 

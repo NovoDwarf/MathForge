@@ -221,10 +221,14 @@ public static partial class MathGuard
     /// <typeparam name="TNumber">The numeric type.</typeparam>
     /// <param name="values">The collection of values to validate.</param>
     /// <param name="exceptionKind">The exact exception constructor to use if validation fails.</param>
-    /// <param name="paramName">The argument name to pass unchanged to the exception constructor.</param>
+    /// <param name="paramName">The argument name for argument exceptions; ignored for other exceptions.</param>
     /// <param name="message">The message to pass unchanged to the exception constructor; ignored for OutOfRangeDefault.</param>
     /// <exception cref="ArgumentException">The condition is satisfied and Argument is requested.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The condition is satisfied and an out-of-range exception is requested, or the exception kind is unknown.</exception>
+    /// <exception cref="ArithmeticException">Validation fails and Arithmetic is requested.</exception>
+    /// <exception cref="OverflowException">Validation fails and Overflow is requested.</exception>
+    /// <exception cref="InvalidOperationException">Validation fails and InvalidOperation is requested.</exception>
+    /// <exception cref="DivideByZeroException">Validation fails and DivideByZero is requested.</exception>
     /// <remarks>Empty collections pass. Validation stops at the first invalid element. The actual value is not attached to the exception. Validation uses the exact requested constructor without an actual value; the exception kind is inspected only on failure.</remarks>
     public static void ThrowIfAnyNotFinite<TNumber>(ReadOnlySpan<TNumber> values, MathGuardExceptionKind exceptionKind, string? paramName, string? message)
         where TNumber : INumberBase<TNumber>
@@ -234,10 +238,14 @@ public static partial class MathGuard
     /// <typeparam name="TNumber">The numeric type.</typeparam>
     /// <param name="values">The collection of values to validate.</param>
     /// <param name="exceptionKind">The exact exception constructor to use if validation fails.</param>
-    /// <param name="paramName">The argument name to pass unchanged to the exception constructor.</param>
+    /// <param name="paramName">The argument name for argument exceptions; ignored for other exceptions.</param>
     /// <param name="message">The message to pass unchanged to the exception constructor; ignored for OutOfRangeDefault.</param>
     /// <exception cref="ArgumentException">The condition is satisfied and Argument is requested.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The condition is satisfied and an out-of-range exception is requested, or the exception kind is unknown.</exception>
+    /// <exception cref="ArithmeticException">Validation fails and Arithmetic is requested.</exception>
+    /// <exception cref="OverflowException">Validation fails and Overflow is requested.</exception>
+    /// <exception cref="InvalidOperationException">Validation fails and InvalidOperation is requested.</exception>
+    /// <exception cref="DivideByZeroException">Validation fails and DivideByZero is requested.</exception>
     /// <remarks>Empty collections pass. Validation stops at the first invalid element. The actual value is not attached to the exception. Validation uses the exact requested constructor without an actual value; the exception kind is inspected only on failure.</remarks>
     public static void ThrowIfAnyNotPositiveFinite<TNumber>(ReadOnlySpan<TNumber> values, MathGuardExceptionKind exceptionKind, string? paramName, string? message)
         where TNumber : INumber<TNumber>
@@ -247,10 +255,14 @@ public static partial class MathGuard
     /// <typeparam name="TNumber">The numeric type.</typeparam>
     /// <param name="values">The collection of values to validate.</param>
     /// <param name="exceptionKind">The exact exception constructor to use if validation fails.</param>
-    /// <param name="paramName">The argument name to pass unchanged to the exception constructor.</param>
+    /// <param name="paramName">The argument name for argument exceptions; ignored for other exceptions.</param>
     /// <param name="message">The message to pass unchanged to the exception constructor; ignored for OutOfRangeDefault.</param>
     /// <exception cref="ArgumentException">The condition is satisfied and Argument is requested.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The condition is satisfied and an out-of-range exception is requested, or the exception kind is unknown.</exception>
+    /// <exception cref="ArithmeticException">Validation fails and Arithmetic is requested.</exception>
+    /// <exception cref="OverflowException">Validation fails and Overflow is requested.</exception>
+    /// <exception cref="InvalidOperationException">Validation fails and InvalidOperation is requested.</exception>
+    /// <exception cref="DivideByZeroException">Validation fails and DivideByZero is requested.</exception>
     /// <remarks>Empty collections pass. Validation stops at the first invalid element. The actual value is not attached to the exception. Validation uses the exact requested constructor without an actual value; the exception kind is inspected only on failure.</remarks>
     public static void ThrowIfAnyNotNonNegativeFinite<TNumber>(ReadOnlySpan<TNumber> values, MathGuardExceptionKind exceptionKind, string? paramName, string? message)
         where TNumber : INumber<TNumber>
@@ -259,7 +271,7 @@ public static partial class MathGuard
     private static void ThrowIfAny<T>(ReadOnlySpan<T> values, Predicate<T> isInvalid, MathGuardExceptionKind exceptionKind, string? paramName, string? message)
     {
         foreach (var value in values)
-            ThrowArgumentExceptionIf(isInvalid(value), exceptionKind, paramName, message);
+            ThrowExceptionIf(isInvalid(value), exceptionKind, paramName, message);
     }
 
     /// <summary>Throws for the first element outside the finite closed unit interval [0, 1].</summary>
@@ -304,10 +316,14 @@ public static partial class MathGuard
     /// <typeparam name="TNumber">The floating-point numeric type.</typeparam>
     /// <param name="values">The span to validate.</param>
     /// <param name="exceptionKind">The exact exception constructor to use upon failure.</param>
-    /// <param name="paramName">The argument name passed unchanged.</param>
+    /// <param name="paramName">The argument name for argument exceptions; ignored for other exceptions.</param>
     /// <param name="message">The error message passed unchanged; ignored for OutOfRangeDefault.</param>
     /// <exception cref="ArgumentException">An invalid probability is found and Argument is requested.</exception>
     /// <exception cref="ArgumentOutOfRangeException">An invalid probability is found and an out-of-range exception is requested, or the exception kind is unknown.</exception>
+    /// <exception cref="ArithmeticException">Validation fails and Arithmetic is requested.</exception>
+    /// <exception cref="OverflowException">Validation fails and Overflow is requested.</exception>
+    /// <exception cref="InvalidOperationException">Validation fails and InvalidOperation is requested.</exception>
+    /// <exception cref="DivideByZeroException">Validation fails and DivideByZero is requested.</exception>
     public static void ThrowIfAnyNotProbability<TNumber>(ReadOnlySpan<TNumber> values,
         MathGuardExceptionKind exceptionKind, string? paramName, string? message)
         where TNumber : IFloatingPoint<TNumber>
@@ -355,10 +371,14 @@ public static partial class MathGuard
     /// <typeparam name="TNumber">The floating-point numeric type.</typeparam>
     /// <param name="values">The span to validate.</param>
     /// <param name="exceptionKind">The exact exception constructor to use upon failure.</param>
-    /// <param name="paramName">The argument name passed unchanged.</param>
+    /// <param name="paramName">The argument name for argument exceptions; ignored for other exceptions.</param>
     /// <param name="message">The error message passed unchanged; ignored for OutOfRangeDefault.</param>
     /// <exception cref="ArgumentException">An invalid probability is found and Argument is requested.</exception>
     /// <exception cref="ArgumentOutOfRangeException">An invalid probability is found and an out-of-range exception is requested, or the exception kind is unknown.</exception>
+    /// <exception cref="ArithmeticException">Validation fails and Arithmetic is requested.</exception>
+    /// <exception cref="OverflowException">Validation fails and Overflow is requested.</exception>
+    /// <exception cref="InvalidOperationException">Validation fails and InvalidOperation is requested.</exception>
+    /// <exception cref="DivideByZeroException">Validation fails and DivideByZero is requested.</exception>
     public static void ThrowIfAnyNotOpenProbability<TNumber>(ReadOnlySpan<TNumber> values,
         MathGuardExceptionKind exceptionKind, string? paramName, string? message)
         where TNumber : IFloatingPoint<TNumber>
@@ -424,10 +444,14 @@ public static partial class MathGuard
     /// <param name="minimum">The inclusive lower bound.</param>
     /// <param name="maximum">The inclusive upper bound.</param>
     /// <param name="exceptionKind">The exact exception constructor to use upon failure.</param>
-    /// <param name="paramName">The argument name passed unchanged.</param>
+    /// <param name="paramName">The argument name for argument exceptions; ignored for other exceptions.</param>
     /// <param name="message">The error message passed unchanged; ignored for OutOfRangeDefault.</param>
     /// <exception cref="ArgumentException">An out-of-range value is found and Argument is requested.</exception>
     /// <exception cref="ArgumentOutOfRangeException">An out-of-range value is found and an out-of-range exception is requested, or the exception kind is unknown.</exception>
+    /// <exception cref="ArithmeticException">Validation fails and Arithmetic is requested.</exception>
+    /// <exception cref="OverflowException">Validation fails and Overflow is requested.</exception>
+    /// <exception cref="InvalidOperationException">Validation fails and InvalidOperation is requested.</exception>
+    /// <exception cref="DivideByZeroException">Validation fails and DivideByZero is requested.</exception>
     public static void ThrowIfAnyNotInRange<TNumber>(ReadOnlySpan<TNumber> values, TNumber minimum, TNumber maximum,
         MathGuardExceptionKind exceptionKind, string? paramName, string? message)
         where TNumber : INumber<TNumber>

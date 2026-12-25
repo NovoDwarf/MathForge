@@ -115,8 +115,7 @@ public static class LogMatrix
 
 			var logSum = LogMath.LogSumExp<T>(row);
 
-			if (!T.IsFinite(logSum))
-				throw new ArithmeticException("Unable to normalize the matrix row.");
+			MathGuard.ThrowIfNotFinite(logSum, MathGuardExceptionKind.Arithmetic, null, "Unable to normalize the matrix row.");
 
 			for (var j = 0; j < row.Length; j++)
 				row[j] -= logSum;

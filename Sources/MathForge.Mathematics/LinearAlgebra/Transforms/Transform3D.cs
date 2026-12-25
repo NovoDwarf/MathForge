@@ -1,3 +1,4 @@
+using MathForge.Numerics.Exceptions;
 using MathForge.LinearAlgebra.Matrices;
 using MathForge.LinearAlgebra.Quaternions;
 using MathForge.LinearAlgebra.Vectors;
@@ -24,20 +25,14 @@ public struct Transform3D
 
 	public Float3 InverseTransformDirection(Float3 vector)
 	{
-		if (Scale.X == 0f)
-			throw new InvalidOperationException("Inverse transformation requires non-zero scale.");
-		if (!float.IsFinite(Scale.X))
-			throw new InvalidOperationException("Inverse transformation requires finite scale.");
+		MathGuard.ThrowIfZero(Scale.X, MathGuardExceptionKind.InvalidOperation, null, "Inverse transformation requires non-zero scale.");
+		MathGuard.ThrowIfNotFinite(Scale.X, MathGuardExceptionKind.InvalidOperation, null, "Inverse transformation requires finite scale.");
 
-		if (Scale.Y == 0f)
-			throw new InvalidOperationException("Inverse transformation requires non-zero scale.");
-		if (!float.IsFinite(Scale.Y))
-			throw new InvalidOperationException("Inverse transformation requires finite scale.");
+		MathGuard.ThrowIfZero(Scale.Y, MathGuardExceptionKind.InvalidOperation, null, "Inverse transformation requires non-zero scale.");
+		MathGuard.ThrowIfNotFinite(Scale.Y, MathGuardExceptionKind.InvalidOperation, null, "Inverse transformation requires finite scale.");
 		
-		if (Scale.Z == 0f)
-			throw new InvalidOperationException("Inverse transformation requires non-zero scale.");
-		if (!float.IsFinite(Scale.Z))
-			throw new InvalidOperationException("Inverse transformation requires finite scale.");
+		MathGuard.ThrowIfZero(Scale.Z, MathGuardExceptionKind.InvalidOperation, null, "Inverse transformation requires non-zero scale.");
+		MathGuard.ThrowIfNotFinite(Scale.Z, MathGuardExceptionKind.InvalidOperation, null, "Inverse transformation requires finite scale.");
 		
 		return Rotation.Conjugated.Rotate(vector) / Scale;
 	}

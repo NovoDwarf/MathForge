@@ -59,12 +59,16 @@ public static partial class MathGuard
     /// <typeparam name="T">The element type.</typeparam>
     /// <param name="values">The span to validate.</param>
     /// <param name="exceptionKind">The exact exception constructor to use upon failure.</param>
-    /// <param name="paramName">The argument name passed unchanged.</param>
+    /// <param name="paramName">The argument name for argument exceptions; ignored for other exceptions.</param>
     /// <param name="message">The error message passed unchanged; ignored for OutOfRangeDefault.</param>
     /// <exception cref="ArgumentException">The condition is satisfied and Argument is requested.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The condition is satisfied and an out-of-range exception is requested, or the exception kind is unknown.</exception>
+    /// <exception cref="ArithmeticException">Validation fails and Arithmetic is requested.</exception>
+    /// <exception cref="OverflowException">Validation fails and Overflow is requested.</exception>
+    /// <exception cref="InvalidOperationException">Validation fails and InvalidOperation is requested.</exception>
+    /// <exception cref="DivideByZeroException">Validation fails and DivideByZero is requested.</exception>
     public static void ThrowIfEmpty<T>(ReadOnlySpan<T> values, MathGuardExceptionKind exceptionKind, string? paramName, string? message)
-        => ThrowArgumentExceptionIf(values.IsEmpty, exceptionKind, paramName, message);
+        => ThrowExceptionIf(values.IsEmpty, exceptionKind, paramName, message);
 
     /// <summary>Throws when the collection length differs from the expected length.</summary>
     /// <typeparam name="T">The element type.</typeparam>
@@ -112,12 +116,16 @@ public static partial class MathGuard
     /// <param name="values">The span to validate.</param>
     /// <param name="expectedLength">The required number of elements.</param>
     /// <param name="exceptionKind">The exact exception constructor to use upon failure.</param>
-    /// <param name="paramName">The argument name passed unchanged.</param>
+    /// <param name="paramName">The argument name for argument exceptions; ignored for other exceptions.</param>
     /// <param name="message">The error message passed unchanged; ignored for OutOfRangeDefault.</param>
     /// <exception cref="ArgumentException">The condition is satisfied and Argument is requested.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The condition is satisfied and an out-of-range exception is requested, or the exception kind is unknown.</exception>
+    /// <exception cref="ArithmeticException">Validation fails and Arithmetic is requested.</exception>
+    /// <exception cref="OverflowException">Validation fails and Overflow is requested.</exception>
+    /// <exception cref="InvalidOperationException">Validation fails and InvalidOperation is requested.</exception>
+    /// <exception cref="DivideByZeroException">Validation fails and DivideByZero is requested.</exception>
     public static void ThrowIfLengthMismatch<T>(ReadOnlySpan<T> values, int expectedLength, MathGuardExceptionKind exceptionKind, string? paramName, string? message)
-        => ThrowArgumentExceptionIf(values.Length != expectedLength, exceptionKind, paramName, message);
+        => ThrowExceptionIf(values.Length != expectedLength, exceptionKind, paramName, message);
 
     /// <summary>Throws when two known lengths differ.</summary>
     /// <param name="actualLength">The observed length.</param>
@@ -135,12 +143,16 @@ public static partial class MathGuard
     /// <param name="actualLength">The observed length.</param>
     /// <param name="expectedLength">The required length.</param>
     /// <param name="exceptionKind">The exact exception constructor to use upon failure.</param>
-    /// <param name="paramName">The argument name passed unchanged.</param>
+    /// <param name="paramName">The argument name for argument exceptions; ignored for other exceptions.</param>
     /// <param name="message">The error message passed unchanged; ignored for OutOfRangeDefault.</param>
     /// <exception cref="ArgumentException">The lengths differ and Argument is requested.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The lengths differ and an out-of-range exception is requested, or the exception kind is unknown.</exception>
+    /// <exception cref="ArithmeticException">Validation fails and Arithmetic is requested.</exception>
+    /// <exception cref="OverflowException">Validation fails and Overflow is requested.</exception>
+    /// <exception cref="InvalidOperationException">Validation fails and InvalidOperation is requested.</exception>
+    /// <exception cref="DivideByZeroException">Validation fails and DivideByZero is requested.</exception>
     public static void ThrowIfLengthMismatch(int actualLength, int expectedLength, MathGuardExceptionKind exceptionKind, string? paramName, string? message)
-        => ThrowArgumentExceptionIf(actualLength != expectedLength, exceptionKind, paramName, message);
+        => ThrowExceptionIf(actualLength != expectedLength, exceptionKind, paramName, message);
 
     private static bool TryGetLength<T>(IEnumerable<T> values, out int length)
     {

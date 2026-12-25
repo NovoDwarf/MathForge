@@ -1,3 +1,4 @@
+using MathForge.Numerics.Exceptions;
 using System.Buffers.Binary;
 using System.Globalization;
 using System.Numerics;
@@ -265,8 +266,7 @@ public readonly struct UInt256(UInt128 low, UInt128 high = default) : IBinaryInt
 
     public static (UInt256 Quotient, UInt256 Remainder) DivRem(UInt256 left, UInt256 right)
     {
-        if (right.IsZero)
-            throw new DivideByZeroException();
+        MathGuard.ThrowIfZero(right, MathGuardExceptionKind.DivideByZero, null, null);
        
         if (left < right)
             return (Zero, left);

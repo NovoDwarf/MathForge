@@ -11,7 +11,7 @@ public static class BoundaryFloodFill
         ArgumentNullException.ThrowIfNull(field);
         ArgumentNullException.ThrowIfNull(predicate);
         
-        MathGuard.ThrowIfOutOfRange(connectivity is not (GridConnectivity.Four or GridConnectivity.Eight), MathGuardExceptionKind.OutOfRangeDefault, nameof(connectivity), null);
+        MathGuard.ThrowIfNotDefined(connectivity, MathGuardExceptionKind.OutOfRangeDefault, nameof(connectivity), null);
       
         cancellationToken.ThrowIfCancellationRequested();
 

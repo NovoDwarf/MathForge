@@ -153,7 +153,7 @@ public sealed class Matrix<T> where T : INumber<T>
         ArgumentNullException.ThrowIfNull(left);
         ArgumentNullException.ThrowIfNull(right);
        
-        MathGuard.ThrowIfArgumentInvalid(left.Rows != right.Rows || left.Columns != right.Columns, nameof(right), "Matrix dimensions must match.");
+        MathGuard.ThrowIfDimensionsMismatch((right.Rows, right.Columns), (left.Rows, left.Columns), nameof(right), "Matrix dimensions must match.");
     }
 
     private int GetIndex(int row, int column)

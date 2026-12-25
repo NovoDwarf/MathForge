@@ -74,7 +74,8 @@ public sealed class WeilerAthertonClipper<T> : IPolygonClipper<T> where T : IFlo
 
 		foreach (var point in polygon)
 		{
-			MathGuard.ThrowIfArgumentInvalid(!ClippingMath.IsFinite(point), nameof(polygon), "Polygon coordinates must be finite.");
+			MathGuard.ThrowIfNotFinite(point.X, MathGuardExceptionKind.Argument, nameof(polygon), "Polygon coordinates must be finite.");
+			MathGuard.ThrowIfNotFinite(point.Y, MathGuardExceptionKind.Argument, nameof(polygon), "Polygon coordinates must be finite.");
 			
 			if (result.Count == 0 || !result[^1].Equals(point)) 
 				result.Add(point);
