@@ -211,7 +211,14 @@ public sealed class YuleSimonDistribution<TInteger, TReal> : DiscreteDistributio
 
 		var target = TReal.LogP1(-p);
 
-		return DiscreteProbability.Quantile<TInteger>(k => LogSurvivalCore(k) <= target, BigInteger.CreateChecked(TReal.BitDecrement(TReal.PositiveInfinity)));
+		return DiscreteProbability.Quantile<TInteger>(Reached, BigInteger.CreateChecked(TReal.BitDecrement(TReal.PositiveInfinity)));
+
+		bool Reached(BigInteger k)
+		{
+			var logSurvival = LogSurvivalCore(k);
+			
+			return logSurvival <= target || (logSurvival <= TReal.BitIncrement(target) && -TReal.ExpM1(logSurvival) >= p);
+		}
 	}
 
 	#region Reliability

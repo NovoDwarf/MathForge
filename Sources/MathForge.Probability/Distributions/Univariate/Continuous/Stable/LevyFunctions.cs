@@ -31,7 +31,7 @@ public sealed partial class LevyFunctions<T> where T : IFloatingPointIeee754<T>
 		Scale = scale;
 
 		_logScale = T.Log(scale);
-		_logDensityNormalization = Fractions<T>.Half * _logScale - Maths<T>.SqrtTau;
+		_logDensityNormalization = Fractions<T>.Half * _logScale - T.Log(Maths<T>.SqrtTau);
 
 		Median = TransformNormal(NormalConstants<T>.UpperQuartile);
 		Moments = new UnivariateMoments<T>(
