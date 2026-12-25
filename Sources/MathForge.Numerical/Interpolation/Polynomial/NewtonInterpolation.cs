@@ -12,7 +12,7 @@ public static class NewtonInterpolation
 	[Pure]
 	public static T Interpolate<T>(ReadOnlySpan<Point2<T>> values, T x) where T : INumber<T>
 	{
-		MathGuard.ThrowIfZero(values.Length);
+		MathGuard.ThrowIfZero(values.Length, nameof(values));
 		
 		var coefficients = CalculateCoefficients(values);
 		var result = coefficients[^1];
