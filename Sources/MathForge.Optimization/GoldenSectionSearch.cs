@@ -147,8 +147,7 @@ public static class GoldenSectionSearch
 	{
 		var value = objective(state, point);
 
-		if (T.IsNaN(value)) 
-			throw new ArithmeticException("The objective function returned NaN.");
+		MathGuard.ThrowIfIsNaN(value, MathGuardExceptionKind.Arithmetic, null, "The objective function returned NaN.");
 		
 
 		return value;
