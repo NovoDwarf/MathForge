@@ -60,11 +60,8 @@ public readonly struct Interval<TNumber> where TNumber : INumber<TNumber>
         MathGuard.ThrowIfIsNaN(end);
         MathGuard.ThrowIfGreaterThan(start, end);
 
-        if (!Enum.IsDefined(startType))
-            throw new ArgumentException(nameof(startType));
-
-        if (!Enum.IsDefined(endType))
-            throw new ArgumentException(nameof(endType));
+        MathGuard.ThrowIfArgumentInvalid(!Enum.IsDefined(startType), null, nameof(startType));
+        MathGuard.ThrowIfArgumentInvalid(!Enum.IsDefined(endType), null, nameof(endType));
 
         Start = start;
         End = end;

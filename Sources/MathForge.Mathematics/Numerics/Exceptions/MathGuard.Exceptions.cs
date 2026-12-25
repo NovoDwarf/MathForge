@@ -16,7 +16,7 @@ public static partial class MathGuard
     /// <exception cref="ArgumentOutOfRangeException">The condition is satisfied and an out-of-range exception is requested, or the exception kind is unknown.</exception>
     /// <remarks>Validation uses the exact requested constructor without an actual value; the exception kind is inspected only on failure.</remarks>
     public static void ThrowIfNotFinite<TNumber>(TNumber number, MathGuardExceptionKind exceptionKind, string? paramName, string? message)
-        where TNumber : INumber<TNumber>
+        where TNumber : INumberBase<TNumber>
         => ThrowArgumentExceptionIf(!TNumber.IsFinite(number), exceptionKind, paramName, message);
 
     /// <summary>Throws when the value is NaN.</summary>
@@ -29,7 +29,7 @@ public static partial class MathGuard
     /// <exception cref="ArgumentOutOfRangeException">The condition is satisfied and an out-of-range exception is requested, or the exception kind is unknown.</exception>
     /// <remarks>Validation uses the exact requested constructor without an actual value; the exception kind is inspected only on failure.</remarks>
     public static void ThrowIfIsNaN<TNumber>(TNumber number, MathGuardExceptionKind exceptionKind, string? paramName, string? message)
-        where TNumber : INumber<TNumber>
+        where TNumber : INumberBase<TNumber>
         => ThrowArgumentExceptionIf(TNumber.IsNaN(number), exceptionKind, paramName, message);
 
     /// <summary>Throws when the value is positive or negative infinity.</summary>
@@ -42,7 +42,7 @@ public static partial class MathGuard
     /// <exception cref="ArgumentOutOfRangeException">The condition is satisfied and an out-of-range exception is requested, or the exception kind is unknown.</exception>
     /// <remarks>Validation uses the exact requested constructor without an actual value; the exception kind is inspected only on failure.</remarks>
     public static void ThrowIfIsInfinity<TNumber>(TNumber number, MathGuardExceptionKind exceptionKind, string? paramName, string? message)
-        where TNumber : INumber<TNumber>
+        where TNumber : INumberBase<TNumber>
         => ThrowArgumentExceptionIf(TNumber.IsInfinity(number), exceptionKind, paramName, message);
 
     /// <summary>Throws when the value equals zero.</summary>
@@ -55,7 +55,7 @@ public static partial class MathGuard
     /// <exception cref="ArgumentOutOfRangeException">The condition is satisfied and an out-of-range exception is requested, or the exception kind is unknown.</exception>
     /// <remarks>Validation uses the exact requested constructor without an actual value; the exception kind is inspected only on failure.</remarks>
     public static void ThrowIfZero<TNumber>(TNumber number, MathGuardExceptionKind exceptionKind, string? paramName, string? message)
-        where TNumber : INumber<TNumber>
+        where TNumber : INumberBase<TNumber>
         => ThrowArgumentExceptionIf(number == TNumber.Zero, exceptionKind, paramName, message);
 
     /// <summary>Throws when the value does not equal zero.</summary>
@@ -68,7 +68,7 @@ public static partial class MathGuard
     /// <exception cref="ArgumentOutOfRangeException">The condition is satisfied and an out-of-range exception is requested, or the exception kind is unknown.</exception>
     /// <remarks>Validation uses the exact requested constructor without an actual value; the exception kind is inspected only on failure.</remarks>
     public static void ThrowIfNotZero<TNumber>(TNumber number, MathGuardExceptionKind exceptionKind, string? paramName, string? message)
-        where TNumber : INumber<TNumber>
+        where TNumber : INumberBase<TNumber>
         => ThrowArgumentExceptionIf(number != TNumber.Zero, exceptionKind, paramName, message);
 
     /// <summary>Throws when the value is less than zero.</summary>
@@ -283,7 +283,7 @@ public static partial class MathGuard
     /// <exception cref="ArgumentOutOfRangeException">The condition is satisfied and an out-of-range exception is requested, or the exception kind is unknown.</exception>
     /// <remarks>Validation uses the exact requested constructor without an actual value; the exception kind is inspected only on failure.</remarks>
     public static void ThrowIfNotInteger<TNumber>(TNumber number, MathGuardExceptionKind exceptionKind, string? paramName, string? message)
-        where TNumber : INumber<TNumber>
+        where TNumber : INumberBase<TNumber>
         => ThrowArgumentExceptionIf(!TNumber.IsInteger(number), exceptionKind, paramName, message);
 
     /// <summary>Throws unless the value is finite and strictly positive.</summary>

@@ -1,6 +1,7 @@
 using System.Numerics;
 using MathForge.Geometry.Primitives;
 using MathForge.LinearAlgebra.Vectors;
+using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Geometry.Clipping.Lines;
 
@@ -22,11 +23,8 @@ public sealed class CyrusBeckClipper<T> : ILineClipper<T> where T : IFloatingPoi
 
 		foreach (var boundary in _boundaries)
 		{
-			if (!ClippingMath.IsFinite(boundary.Point) || !T.IsFinite(boundary.Normal.X) || !T.IsFinite(boundary.Normal.Y))
-				throw new ArgumentException("Half-plane coordinates must be finite.", nameof(boundaries));
-			
-			if (T.IsZero(boundary.Normal.X) && T.IsZero(boundary.Normal.Y))
-				throw new ArgumentException("Half-plane normals must be non-zero.", nameof(boundaries));
+			MathGuard.ThrowIfArgumentInvalid(!ClippingMath.IsFinite(boundary.Point) || !T.IsFinite(boundary.Normal.X) || !T.IsFinite(boundary.Normal.Y), nameof(boundaries), "Half-plane coordinates must be finite.");
+			MathGuard.ThrowIfArgumentInvalid(T.IsZero(boundary.Normal.X) && T.IsZero(boundary.Normal.Y), nameof(boundaries), "Half-plane normals must be non-zero.");
 		}
 	}
 	

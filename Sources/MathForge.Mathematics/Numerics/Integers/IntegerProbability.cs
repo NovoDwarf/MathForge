@@ -9,8 +9,7 @@ public static class IntegerProbability
 	{
         MathGuard.ThrowIfLessThan(size, BigInteger.Zero);
 
-        if (!T.IsFinite(probability) || probability < T.Zero || probability > T.One)
-	        throw new ArgumentOutOfRangeException(nameof(probability));
+		MathGuard.ThrowIfOutOfRange(!T.IsFinite(probability) || probability < T.Zero || probability > T.One, MathGuardExceptionKind.OutOfRangeDefault, nameof(probability), null);
 
         if (probability == T.Zero || size.IsZero)
 			return BigInteger.Zero;

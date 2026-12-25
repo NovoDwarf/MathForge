@@ -30,11 +30,9 @@ public readonly record struct Rect2<T> where T : INumber<T>
         MathGuard.ThrowIfNotFinite(maxX);
         MathGuard.ThrowIfNotFinite(maxY);
         
-        if (size.Width > T.Zero && maxX <= position.X)
-            throw new ArgumentOutOfRangeException(nameof(size));
+        MathGuard.ThrowIfOutOfRange(size.Width > T.Zero && maxX <= position.X, MathGuardExceptionKind.OutOfRangeDefault, nameof(size), null);
 
-        if (size.Height > T.Zero && maxY <= position.Y)
-            throw new ArgumentOutOfRangeException(nameof(size));
+        MathGuard.ThrowIfOutOfRange(size.Height > T.Zero && maxY <= position.Y, MathGuardExceptionKind.OutOfRangeDefault, nameof(size), null);
 
         Position = position;
         Size = size;

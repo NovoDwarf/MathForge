@@ -1,6 +1,5 @@
 using MathForge.LinearAlgebra.Matrices;
 using MathForge.LinearAlgebra.Vectors;
-using MathForge.Numerics.Exceptions;
 
 namespace MathForge.LinearAlgebra.Transforms;
 
@@ -33,11 +32,15 @@ public struct Transform2D
 
 	public Float2 InverseTransformDirection(Float2 vector)
 	{
-		MathGuard.ThrowIfZero(Scale.X, nameof(Scale), "Inverse transformation requires non-zero scale.");
-		MathGuard.ThrowIfNotFinite(Scale.X, nameof(Scale), "Inverse transformation requires finite scale.");
+		if (Scale.X == 0f)
+			throw new InvalidOperationException("Inverse transformation requires non-zero scale.");
+		if (!float.IsFinite(Scale.X))
+			throw new InvalidOperationException("Inverse transformation requires finite scale.");
 
-		MathGuard.ThrowIfZero(Scale.Y, nameof(Scale), "Inverse transformation requires non-zero scale.");
-		MathGuard.ThrowIfNotFinite(Scale.Y, nameof(Scale), "Inverse transformation requires finite scale.");
+		if (Scale.Y == 0f)
+			throw new InvalidOperationException("Inverse transformation requires non-zero scale.");
+		if (!float.IsFinite(Scale.Y))
+			throw new InvalidOperationException("Inverse transformation requires finite scale.");
 		
 		var (sin, cos) = Math.SinCos(Rotation);
 		

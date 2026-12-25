@@ -3,6 +3,7 @@ using MathForge.Geometry.Intersections;
 using MathForge.Geometry.Polygons;
 using MathForge.Geometry.Predicates;
 using MathForge.Geometry.Primitives;
+using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Geometry.Clipping.Polygons;
 
@@ -73,8 +74,7 @@ public sealed class WeilerAthertonClipper<T> : IPolygonClipper<T> where T : IFlo
 
 		foreach (var point in polygon)
 		{
-			if (!ClippingMath.IsFinite(point))
-				throw new ArgumentException("Polygon coordinates must be finite.", nameof(polygon));
+			MathGuard.ThrowIfArgumentInvalid(!ClippingMath.IsFinite(point), nameof(polygon), "Polygon coordinates must be finite.");
 			
 			if (result.Count == 0 || !result[^1].Equals(point)) 
 				result.Add(point);

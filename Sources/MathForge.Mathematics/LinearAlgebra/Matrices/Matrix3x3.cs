@@ -4,6 +4,13 @@ using System.Runtime.InteropServices;
 
 namespace MathForge.LinearAlgebra.Matrices;
 
+/// <summary>A fixed 3-by-3 matrix with immutable entries.</summary>
+/// <typeparam name="T">The scalar type implementing generic math.</typeparam>
+/// <remarks>
+/// Entries Mij denote one-based row i and column j. The constructor accepts
+/// values in row-major order. Matrix multiplication uses column vectors.
+/// Arithmetic and determinants follow T's native arithmetic and overflow behavior.
+/// </remarks>
 [StructLayout(LayoutKind.Auto)]
 public readonly struct Matrix3x3<T> where T : INumber<T>
 {
@@ -42,8 +49,10 @@ public readonly struct Matrix3x3<T> where T : INumber<T>
             T.Zero, T.One, T.Zero,
             T.Zero, T.Zero, T.One);
 
+    /// <summary>Computes the determinant using the scalar type's arithmetic.</summary>
     public T Determinant => M11 * (M22 * M33 - M23 * M32) - M12 * (M21 * M33 - M23 * M31) + M13 * (M21 * M32 - M22 * M31);
 
+    /// <summary>Returns a matrix with rows and columns exchanged.</summary>
     public Matrix3x3<T> Transpose() => new(
             M11, M21, M31,
             M12, M22, M32,
@@ -80,5 +89,6 @@ public readonly struct Matrix3x3<T> where T : INumber<T>
             matrix.M21 * vector.X + matrix.M22 * vector.Y + matrix.M23 * vector.Z,
             matrix.M31 * vector.X + matrix.M32 * vector.Y + matrix.M33 * vector.Z);
 
+    /// <summary>Copies the entries to an independent mutable dense matrix.</summary>
     public Matrix<T> ToMatrix() => new(3, 3, [M11, M12, M13, M21, M22, M23, M31, M32, M33]);
 }

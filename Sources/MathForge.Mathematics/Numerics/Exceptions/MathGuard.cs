@@ -23,7 +23,7 @@ public static partial class MathGuard
     /// <param name="message">Optional error message; omitting it uses the declared default.</param>
     /// <exception cref="ArgumentOutOfRangeException">The guard condition is satisfied.</exception>
     public static void ThrowIfNotFinite<TNumber>(TNumber number, [CallerArgumentExpression(nameof(number))] string? paramName = null, string? message = "Value should be a finite.")
-        where TNumber : INumber<TNumber>
+        where TNumber : INumberBase<TNumber>
     {
         if (!TNumber.IsFinite(number))
             throw new ArgumentOutOfRangeException(paramName ?? nameof(number), number, message);
@@ -51,7 +51,7 @@ public static partial class MathGuard
     /// <exception cref="ArgumentOutOfRangeException">The guard condition is satisfied.</exception>
     /// <remarks>No actual value is attached to the exception.</remarks>
     public static void ThrowIfIsNaN<TNumber>(TNumber number, [CallerArgumentExpression(nameof(number))] string? paramName = null, string? message = "Value should be a number.")
-        where TNumber : INumber<TNumber>
+        where TNumber : INumberBase<TNumber>
     {
         if (TNumber.IsNaN(number))
             throw new ArgumentOutOfRangeException(paramName ?? nameof(number), message);
@@ -64,7 +64,7 @@ public static partial class MathGuard
     /// <param name="message">Optional error message; omitting it uses the declared default.</param>
     /// <exception cref="ArgumentOutOfRangeException">The guard condition is satisfied.</exception>
     public static void ThrowIfIsInfinity<TNumber>(TNumber number, [CallerArgumentExpression(nameof(number))] string? paramName = null, string? message = "Value must not be infinite.")
-        where TNumber : INumber<TNumber>
+        where TNumber : INumberBase<TNumber>
     {
         if (TNumber.IsInfinity(number))
             throw new ArgumentOutOfRangeException(paramName, number, message);
@@ -77,7 +77,7 @@ public static partial class MathGuard
     /// <param name="message">Optional error message; omitting it uses the declared default.</param>
     /// <exception cref="ArgumentOutOfRangeException">The guard condition is satisfied.</exception>
     public static void ThrowIfZero<TNumber>(TNumber number, [CallerArgumentExpression(nameof(number))] string? paramName = null, string? message = "Value must not be zero.")
-        where TNumber : INumber<TNumber>
+        where TNumber : INumberBase<TNumber>
     {
         if (number == TNumber.Zero)
             throw new ArgumentOutOfRangeException(paramName, number, message);
@@ -90,7 +90,7 @@ public static partial class MathGuard
     /// <param name="message">Optional error message; omitting it uses the declared default.</param>
     /// <exception cref="ArgumentOutOfRangeException">The guard condition is satisfied.</exception>
     public static void ThrowIfNotZero<TNumber>(TNumber number, [CallerArgumentExpression(nameof(number))] string? paramName = null, string? message = "Value must be zero.")
-        where TNumber : INumber<TNumber>
+        where TNumber : INumberBase<TNumber>
     {
         if (number != TNumber.Zero)
             throw new ArgumentOutOfRangeException(paramName, number, message);
@@ -391,7 +391,7 @@ public static partial class MathGuard
     /// <param name="message">Optional error message; null uses the guard-specific default.</param>
     /// <exception cref="ArgumentOutOfRangeException">The guard condition is satisfied.</exception>
     public static void ThrowIfNotInteger<TNumber>(TNumber number, [CallerArgumentExpression(nameof(number))] string? paramName = null, string? message = null)
-        where TNumber : INumber<TNumber>
+        where TNumber : INumberBase<TNumber>
     {
         if (!TNumber.IsInteger(number))
             throw new ArgumentOutOfRangeException(paramName, number, message ?? "Value must be an integer.");

@@ -55,11 +55,8 @@ public readonly struct DiscreteInterval<TInteger> : IEquatable<DiscreteInterval<
     {
         MathGuard.ThrowIfGreaterThan(start, end);
 
-        if (!Enum.IsDefined(startType))
-            throw new ArgumentException(nameof(startType));
-
-        if (!Enum.IsDefined(endType))
-            throw new ArgumentException(nameof(endType));
+        MathGuard.ThrowIfArgumentInvalid(!Enum.IsDefined(startType), null, nameof(startType));
+        MathGuard.ThrowIfArgumentInvalid(!Enum.IsDefined(endType), null, nameof(endType));
 
         _start = TInteger.Zero;
         _end = TInteger.Zero;

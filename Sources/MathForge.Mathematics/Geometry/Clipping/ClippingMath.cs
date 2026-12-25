@@ -23,8 +23,7 @@ internal static class ClippingMath
 		MathGuard.ThrowIfNotFinite(rect.MaxX);
 		MathGuard.ThrowIfNotFinite(rect.MaxY);
 
-		if (rect.MinX > rect.MaxX || rect.MinY > rect.MaxY)
-			throw new ArgumentException("The clipping rectangle has invalid bounds.", nameof(rect));
+		MathGuard.ThrowIfArgumentInvalid(rect.MinX > rect.MaxX || rect.MinY > rect.MaxY, nameof(rect), "The clipping rectangle has invalid bounds.");
 	}
 
 	/// <summary>

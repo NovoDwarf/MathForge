@@ -47,8 +47,7 @@ public static class LogMatrix
 		ValidateSize(destination.Length, size);
 		ValidateSize(source.Length, size);
 	
-		if (source.Overlaps(destination, out var offset) && offset != 0)
-			throw new ArgumentException("The destination may overlap the source only when both refer to the same matrix.", nameof(destination));
+		MathGuard.ThrowIfArgumentInvalid(source.Overlaps(destination, out var offset) && offset != 0, nameof(destination), "The destination may overlap the source only when both refer to the same matrix.");
 
 		for (var i = 0; i < size; i++)
 		{

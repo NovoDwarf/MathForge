@@ -1,4 +1,5 @@
 using MathForge.Fields;
+using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Fields.Statistics;
 
@@ -9,8 +10,7 @@ public static class FieldNormalization
 		ArgumentNullException.ThrowIfNull(source);
 		ArgumentNullException.ThrowIfNull(destination);
 
-		if (!source.HasSameDimensions(destination))
-			throw new ArgumentException("Field dimensions must match.", nameof(destination));
+		MathGuard.ThrowIfArgumentInvalid(!source.HasSameDimensions(destination), nameof(destination), "Field dimensions must match.");
 
 		cancellationToken.ThrowIfCancellationRequested();
 
@@ -32,10 +32,8 @@ public static class FieldNormalization
 			var input = source.GetRowSpan(y);
 			var output = destination.GetRowSpan(y);
 
-			for (var x = 0; x < input.Length; x++)
-			{
+			for (var x = 0; x < input.Length; x++) 
 				output[x] = (float)(((double)input[x] - min) * inverseRange);
-			}
 		}
 	}
 
@@ -52,8 +50,7 @@ public static class FieldNormalization
 
 			foreach (var value in row)
 			{
-				if (!float.IsFinite(value))
-					throw new ArgumentException("Field must contain only finite values.", nameof(source));
+				MathGuard.ThrowIfNotFinite(value, MathGuardExceptionKind.Argument, nameof(source), "Field must contain only finite values.");
 
 				min = MathF.Min(min, value);
 				max = MathF.Max(max, value);

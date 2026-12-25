@@ -33,14 +33,9 @@ public readonly record struct Box3<T> where T : INumber<T>
 		MathGuard.ThrowIfNotFinite(maxY);
 		MathGuard.ThrowIfNotFinite(maxZ);
 
-		if (size.Width > T.Zero && maxX <= position.X)
-			throw new ArgumentOutOfRangeException(nameof(size));
-
-		if (size.Height > T.Zero && maxY <= position.Y)
-			throw new ArgumentOutOfRangeException(nameof(size));
-
-		if (size.Depth > T.Zero && maxZ <= position.Z)
-			throw new ArgumentOutOfRangeException(nameof(size));
+		MathGuard.ThrowIfOutOfRange(size.Width > T.Zero && maxX <= position.X, MathGuardExceptionKind.OutOfRangeDefault, nameof(size), null);
+		MathGuard.ThrowIfOutOfRange(size.Height > T.Zero && maxY <= position.Y, MathGuardExceptionKind.OutOfRangeDefault, nameof(size), null);
+		MathGuard.ThrowIfOutOfRange(size.Depth > T.Zero && maxZ <= position.Z, MathGuardExceptionKind.OutOfRangeDefault, nameof(size), null);
 
 		Position = position;
 		Size = size;

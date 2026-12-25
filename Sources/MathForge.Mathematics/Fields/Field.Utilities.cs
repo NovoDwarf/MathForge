@@ -1,5 +1,6 @@
 using System.Buffers;
 using System.Runtime.CompilerServices;
+using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Fields;
 
@@ -19,8 +20,7 @@ public sealed partial class Field<TValue>
 
 	public void CopyFrom(ReadOnlySpan<TValue> source)
 	{
-		if (source.Length != Length)
-			throw new ArgumentException("Source length must match field length.", nameof(source));
+		MathGuard.ThrowIfNotEquals(source.Length, Length, MathGuardExceptionKind.Argument, nameof(source), "Source length must match field length.");
 
 		source.CopyTo(Values);
 	}
@@ -29,8 +29,7 @@ public sealed partial class Field<TValue>
 	{
 		ArgumentNullException.ThrowIfNull(destination);
 
-		if (!HasSameDimensions(destination))
-			throw new ArgumentException("Field dimensions must match.", nameof(destination));
+		MathGuard.ThrowIfArgumentInvalid(!HasSameDimensions(destination), nameof(destination), "Field dimensions must match.");
 
 		Values.CopyTo(destination.Values);
 	}
@@ -129,8 +128,7 @@ public sealed partial class Field<TValue>
 		ArgumentNullException.ThrowIfNull(destination);
 		ArgumentNullException.ThrowIfNull(selector);
 
-		if (!HasSameDimensions(destination))
-			throw new ArgumentException("Field dimensions must match.", nameof(destination));
+		MathGuard.ThrowIfArgumentInvalid(!HasSameDimensions(destination), nameof(destination), "Field dimensions must match.");
 
 		var source = Values;
 		var target = destination.Values;
@@ -144,8 +142,7 @@ public sealed partial class Field<TValue>
 		ArgumentNullException.ThrowIfNull(other);
 		ArgumentNullException.ThrowIfNull(selector);
 
-		if (!HasSameDimensions(other))
-			throw new ArgumentException("Field dimensions must match.", nameof(other));
+		MathGuard.ThrowIfArgumentInvalid(!HasSameDimensions(other), nameof(other), "Field dimensions must match.");
 
 		var result = new Field<TResult>(Width, Height);
 
@@ -158,6 +155,7 @@ public sealed partial class Field<TValue>
 	{
 		EnsureSameDimensions(other);
 		EnsureSameDimensions(destination);
+		
 		ArgumentNullException.ThrowIfNull(selector);
 
 		var left = Values;
@@ -252,6 +250,7 @@ public sealed partial class Field<TValue>
 	public void MapParallel<TResult>(Field<TResult> destination, Func<TValue, TResult> selector, ParallelOptions? options = null)
 	{
 		EnsureSameDimensions(destination);
+		
 		ArgumentNullException.ThrowIfNull(selector);
 
 		var source = GetBuffer();
@@ -276,6 +275,7 @@ public sealed partial class Field<TValue>
 	{
 		EnsureSameDimensions(other);
 		EnsureSameDimensions(destination);
+		
 		ArgumentNullException.ThrowIfNull(selector);
 
 		var left = GetBuffer();
@@ -301,7 +301,6 @@ public sealed partial class Field<TValue>
 	{
 		ArgumentNullException.ThrowIfNull(other, paramName);
 
-		if (!HasSameDimensions(other))
-			throw new ArgumentException("Field dimensions must match.", paramName);
+		MathGuard.ThrowIfArgumentInvalid(!HasSameDimensions(other), paramName, "Field dimensions must match.");
 	}
 }

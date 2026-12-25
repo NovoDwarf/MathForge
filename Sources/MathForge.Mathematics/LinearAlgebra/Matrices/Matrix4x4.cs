@@ -4,6 +4,13 @@ using System.Runtime.InteropServices;
 
 namespace MathForge.LinearAlgebra.Matrices;
 
+/// <summary>A fixed 4-by-4 matrix with immutable entries.</summary>
+/// <typeparam name="T">The scalar type implementing generic math.</typeparam>
+/// <remarks>
+/// Entries Mij denote one-based row i and column j. The constructor accepts
+/// values in row-major order. Matrix multiplication uses column vectors.
+/// Arithmetic and determinants follow T's native arithmetic and overflow behavior.
+/// </remarks>
 [StructLayout(LayoutKind.Auto)]
 public readonly struct Matrix4x4<T> where T : INumber<T>
 {
@@ -59,8 +66,10 @@ public readonly struct Matrix4x4<T> where T : INumber<T>
             T.Zero, T.Zero, T.One, T.Zero,
             T.Zero, T.Zero, T.Zero, T.One);
 
+    /// <summary>Computes the determinant using the scalar type's arithmetic.</summary>
     public T Determinant => M11 * (M22 * (M33 * M44 - M34 * M43) - M23 * (M32 * M44 - M34 * M42) + M24 * (M32 * M43 - M33 * M42)) - M12 * (M21 * (M33 * M44 - M34 * M43) - M23 * (M31 * M44 - M34 * M41) + M24 * (M31 * M43 - M33 * M41)) + M13 * (M21 * (M32 * M44 - M34 * M42) - M22 * (M31 * M44 - M34 * M41) + M24 * (M31 * M42 - M32 * M41)) - M14 * (M21 * (M32 * M43 - M33 * M42) - M22 * (M31 * M43 - M33 * M41) + M23 * (M31 * M42 - M32 * M41));
 
+    /// <summary>Returns a matrix with rows and columns exchanged.</summary>
     public Matrix4x4<T> Transpose() => new(
             M11, M21, M31, M41,
             M12, M22, M32, M42,
@@ -103,5 +112,6 @@ public readonly struct Matrix4x4<T> where T : INumber<T>
             matrix.M31 * vector.X + matrix.M32 * vector.Y + matrix.M33 * vector.Z + matrix.M34 * vector.W,
             matrix.M41 * vector.X + matrix.M42 * vector.Y + matrix.M43 * vector.Z + matrix.M44 * vector.W);
 
+    /// <summary>Copies the entries to an independent mutable dense matrix.</summary>
     public Matrix<T> ToMatrix() => new(4, 4, [M11, M12, M13, M14, M21, M22, M23, M24, M31, M32, M33, M34, M41, M42, M43, M44]);
 }

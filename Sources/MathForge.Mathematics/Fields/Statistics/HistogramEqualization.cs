@@ -1,4 +1,5 @@
 using MathForge.Fields;
+using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Fields.Statistics;
 
@@ -12,14 +13,9 @@ public static class HistogramEqualization
 		ArgumentNullException.ThrowIfNull(source);
 		ArgumentNullException.ThrowIfNull(destination);
 
-		if (!source.HasSameDimensions(destination))
-			throw new ArgumentException("Field dimensions must match.", nameof(destination));
-
-		if (!float.IsFinite(strength) || strength < 0f || strength > 1f)
-			throw new ArgumentOutOfRangeException(nameof(strength));
-
-		if (!Enum.IsDefined(profile))
-			throw new ArgumentOutOfRangeException(nameof(profile));
+		MathGuard.ThrowIfArgumentInvalid(!source.HasSameDimensions(destination), nameof(destination), "Field dimensions must match.");
+		MathGuard.ThrowIfNotProbability(strength);
+		MathGuard.ThrowIfOutOfRange(!Enum.IsDefined(profile), MathGuardExceptionKind.OutOfRangeDefault, nameof(profile), null);
 
 		cancellationToken.ThrowIfCancellationRequested();
 
@@ -57,8 +53,7 @@ public static class HistogramEqualization
 
 			foreach (var value in row)
 			{
-				if (!float.IsFinite(value))
-					throw new ArgumentException("Field must contain only finite values.", nameof(source));
+				MathGuard.ThrowIfNotFinite(value, MathGuardExceptionKind.Argument, nameof(source), "Field must contain only finite values.");
 
 				var normalized = Math.Clamp(value, 0f, 1f);
 				var bin = (int)MathF.Round(normalized * LastBin);
@@ -136,7 +131,6 @@ public static class HistogramEqualization
 		for (var y = 0; y < source.Height; y++)
 		{
 			cancellationToken.ThrowIfCancellationRequested();
-
 			source.GetRowSpan(y).CopyTo(destination.GetRowSpan(y));
 		}
 	}

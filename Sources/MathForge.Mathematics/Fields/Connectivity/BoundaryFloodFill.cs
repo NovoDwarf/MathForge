@@ -1,5 +1,6 @@
 using System.Collections;
 using MathForge.Fields;
+using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Fields.Connectivity;
 
@@ -9,8 +10,8 @@ public static class BoundaryFloodFill
     {
         ArgumentNullException.ThrowIfNull(field);
         ArgumentNullException.ThrowIfNull(predicate);
-        if (connectivity is not (GridConnectivity.Four or GridConnectivity.Eight))
-            throw new ArgumentOutOfRangeException(nameof(connectivity));
+        
+        MathGuard.ThrowIfOutOfRange(connectivity is not (GridConnectivity.Four or GridConnectivity.Eight), MathGuardExceptionKind.OutOfRangeDefault, nameof(connectivity), null);
       
         cancellationToken.ThrowIfCancellationRequested();
 
@@ -45,8 +46,10 @@ public static class BoundaryFloodFill
             {
                 if ((dx == 0 && dy == 0) || (connectivity == GridConnectivity.Four && dx != 0 && dy != 0))
                     continue;
+               
                 var nx = x + dx;
                 var ny = y + dy;
+               
                 if ((uint)nx < (uint)width && (uint)ny < (uint)height)
                     Enqueue(nx, ny);
             }
@@ -56,12 +59,12 @@ public static class BoundaryFloodFill
         void Enqueue(int x, int y)
         {
             var index = y * width + x;
-           
-            if (!visited[index] && predicate(field[x, y]))
-            {
-                visited[index] = true;
-                queue.Enqueue(index);
-            }
+
+            if (visited[index] || !predicate(field[x, y])) 
+                return;
+            
+            visited[index] = true;
+            queue.Enqueue(index);
         }
     }
 }

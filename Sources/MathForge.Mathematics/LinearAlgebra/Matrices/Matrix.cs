@@ -13,8 +13,8 @@ public sealed class Matrix<T> where T : INumber<T>
 
     public Matrix(int rows, int columns)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(rows);
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(columns);
+        MathGuard.ThrowIfNegativeOrZero(rows);
+        MathGuard.ThrowIfNegativeOrZero(columns);
 
         Rows = rows;
         Columns = columns;
@@ -24,8 +24,7 @@ public sealed class Matrix<T> where T : INumber<T>
 
     public Matrix(int rows, int columns, ReadOnlySpan<T> elements) : this(rows, columns)
     {
-        if (elements.Length != _elements.Length)
-            throw new ArgumentException("Element count must equal rows times columns.", nameof(elements));
+        MathGuard.ThrowIfLengthMismatch(elements, _elements.Length, MathGuardExceptionKind.Argument, nameof(elements), "Element count must equal rows times columns.");
 
         elements.CopyTo(_elements);
     }
@@ -40,8 +39,8 @@ public sealed class Matrix<T> where T : INumber<T>
 
     public Span<T> GetRowSpan(int row)
     {
-        ArgumentOutOfRangeException.ThrowIfNegative(row);
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(row, Rows);
+        MathGuard.ThrowIfNegative(row);
+        MathGuard.ThrowIfGreaterThanOrEqual(row, Rows);
 
         return _elements.AsSpan(row * Columns, Columns);
     }
@@ -71,8 +70,7 @@ public sealed class Matrix<T> where T : INumber<T>
 
     public T[] Multiply(ReadOnlySpan<T> vector)
     {
-        if (vector.Length != Columns)
-            throw new ArgumentException("Vector length must match the column count.", nameof(vector));
+        MathGuard.ThrowIfLengthMismatch(vector, Columns, MathGuardExceptionKind.Argument, nameof(vector), "Vector length must match the column count.");
 
         var result = new T[Rows];
        
@@ -129,8 +127,7 @@ public sealed class Matrix<T> where T : INumber<T>
         ArgumentNullException.ThrowIfNull(left);
         ArgumentNullException.ThrowIfNull(right);
         
-        if (left.Columns != right.Rows)
-            throw new ArgumentException("Left columns must match right rows.", nameof(right));
+        MathGuard.ThrowIfNotEquals(left.Columns, right.Rows, MathGuardExceptionKind.Argument, nameof(right), "Left columns must match right rows.");
 
         var result = new Matrix<T>(left.Rows, right.Columns);
        
@@ -156,8 +153,7 @@ public sealed class Matrix<T> where T : INumber<T>
         ArgumentNullException.ThrowIfNull(left);
         ArgumentNullException.ThrowIfNull(right);
        
-        if (left.Rows != right.Rows || left.Columns != right.Columns)
-            throw new ArgumentException("Matrix dimensions must match.", nameof(right));
+        MathGuard.ThrowIfArgumentInvalid(left.Rows != right.Rows || left.Columns != right.Columns, nameof(right), "Matrix dimensions must match.");
     }
 
     private int GetIndex(int row, int column)

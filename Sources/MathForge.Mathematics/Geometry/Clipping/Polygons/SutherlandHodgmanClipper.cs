@@ -1,11 +1,12 @@
 using System.Numerics;
 using MathForge.Geometry.Primitives;
+using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Geometry.Clipping.Polygons;
 
 /// <summary>
 /// Clips polygon contours against a rectangular region
-/// using the Sutherland–Hodgman algorithm.
+/// using the Sutherland-Hodgman algorithm.
 /// </summary>
 public sealed class SutherlandHodgmanClipper<T> : IPolygonClipper<T> where T : IFloatingPointIeee754<T>
 {
@@ -39,8 +40,7 @@ public sealed class SutherlandHodgmanClipper<T> : IPolygonClipper<T> where T : I
 
 		foreach (var point in polygon)
 		{
-			if (!ClippingMath.IsFinite(point))
-				throw new ArgumentException("Polygon coordinates must be finite.", nameof(polygon));
+			MathGuard.ThrowIfArgumentInvalid(!ClippingMath.IsFinite(point), nameof(polygon), "Polygon coordinates must be finite.");
 			
 			AddDistinct(input, point);
 		}
