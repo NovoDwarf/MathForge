@@ -26,4 +26,15 @@ var displacement = new Double2(3, 4);
 var length = displacement.Length; // 5
 ```
 
+## 256-bit unsigned integers
+
+`UInt256` stores a fixed-width unsigned value as two `UInt128` halves (`Low` and `High`). It supports generic integer math, arithmetic and bitwise operations, parsing, formatting and endian-aware byte conversion. Unchecked arithmetic wraps modulo 2^256; checked arithmetic detects overflow.
+
+```csharp
+using MathForge.Numerics;
+
+var counter = new UInt256(UInt128.MaxValue);
+counter++; // Low = 0, High = 1
+```
+
 Part of [MathForge](https://github.com/NovoDwarf/MathForge).
