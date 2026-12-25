@@ -1,10 +1,8 @@
 # MathForge.Random
 
-## Overview
+Pseudo-random number generators, seed expansion, sampling primitives and shuffling. The available generators differ in native output width, state size and advancement capabilities. Record the algorithm and seed when reproducing a simulation; use the .NET cryptographic random-number APIs for secrets.
 
-MathForge.Random provides deterministic pseudo-random number generators (PRNGs), seed expansion, sampling and shuffling. Different algorithms have different state sizes, periods and ways of splitting a sequence into separate streams.
-
-## API
+## Selected APIs
 
 - **Generator contracts** - `IRandom`, `Random16`, `Random32`, `Random64`
 - **State advancement** - `IAdvanceableRandom<TSteps>`, `ICounterBasedRandom<TCounter>`, `IJumpableRandom`, `ILongJumpableRandom`

@@ -1,18 +1,14 @@
 # MathForge.Probability
 
-## Overview
+Analytical probability laws and distribution-specific sampling. Continuous and discrete distributions expose the operations supported by each law, such as density or mass, cumulative probability, quantiles and moments. Sampling accepts a random source; theoretical moments are distinct from statistics calculated from observed samples.
 
-MathForge.Probability focuses on the mathematical description of uncertainty. Events and random variables describe possible outcomes, while probability laws describe how likely those outcomes are and how they depend on one another.
+## Selected APIs
 
-The module connects analytical reasoning about a model with the generation of observations from it. These two perspectives support questions about likelihood, expected behavior, variability and the frequency of extreme outcomes.
-
-## API
-
-- **Continuous distributions** — `NormalDistribution<T>`, `ExponentialDistribution<T>`, `GammaDistribution<T>`, ...
-- **Discrete distributions** — `BernoulliDistribution<TInteger, TReal>`, `BinomialDistribution<TInteger, TReal>`, `PoissonDistribution<TInteger, TReal>`, ...
-- **Samplers** — `UniformSampler`, `GammaSampler<T>`, `CategoricalSampler<TReal>`, `GeometricSampler<TReal>`, ...
-- **Distribution functions** — `BetaFunctions<T>`, `PoissonBinomialFunctions`, `NormalMomentFunctions`, ...
-- **Characteristics** — `ICentralMoments<T>`, `ICumulants<T>`, `IDifferentialEntropy<T>`, ...
+- **Continuous distributions** — `NormalDistribution<T>`, `ExponentialDistribution<T>`, `GammaDistribution<T>`
+- **Discrete distributions** — `BernoulliDistribution<TInteger, TReal>`, `BinomialDistribution<TInteger, TReal>`, `PoissonDistribution<TInteger, TReal>`
+- **Samplers** — `UniformSampler`, `GammaSampler<T>`, `CategoricalSampler<TReal>`, `GeometricSampler<TReal>`
+- **Distribution functions** — `BetaFunctions<T>`, `PoissonBinomialFunctions`, `NormalMomentFunctions`
+- **Characteristics** — `ICentralMoments<T>`, `ICumulants<T>`, `IDifferentialEntropy<T>`
 - **Weighted sampling** — `ProbabilityWeights`, `CategoricalTable<T>`, `AliasTable<T>`
 
 ## Evaluate and sample a standard normal distribution

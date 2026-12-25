@@ -1,10 +1,8 @@
 # MathForge.Hashing
 
-## Overview
+Non-cryptographic fixed-width hashing for integer values and byte sequences. The hash interfaces distinguish 32-bit and 64-bit results. Hash values can collide and do not provide cryptographic authentication.
 
-MathForge.Hashing focuses on non-cryptographic hashing. It covers the transformation of keys and byte sequences into fixed-width values and the combination of several inputs into a single hash.
-
-## API
+## Selected APIs
 
 - **Hash contracts** — `IHash<T>`, `IHash32`, `IHash64`
 - **Integer and byte hashing** — `SplitMix32Hash`, `SplitMix64Hash`

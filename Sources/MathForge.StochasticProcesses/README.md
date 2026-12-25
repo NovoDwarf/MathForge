@@ -1,12 +1,8 @@
 # MathForge.StochasticProcesses
 
-## Overview
+Finite discrete-time Markov chains and transition matrices. Matrix rows describe transition probabilities from a current state to possible next states. This package does not currently implement a general continuous-time stochastic-process solver.
 
-MathForge.StochasticProcesses focuses on random phenomena that evolve over time or vary across space. A stochastic process describes a collection of related random variables together with the dependence between them.
-
-The field spans discrete and continuous models of change. Its questions concern entire trajectories as well as individual observations, including how a system reaches a state, how long it remains there and how its behavior changes over longer periods.
-
-## API
+## Selected APIs
 
 - **Transition matrices** — `TransitionMatrix<T>`
 - **Discrete Markov chains** — `DiscreteMarkovChain<TState, T>`

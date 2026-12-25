@@ -1,16 +1,14 @@
 # MathForge.Cryptography
 
-## Overview
+Classical cipher implementations for studying substitution and transposition. The package provides reversible transformations over byte sequences; these historical ciphers do not provide modern confidentiality, integrity or authentication.
 
-MathForge.Cryptography explores the mathematics of protecting information and establishing trust between communicating parties. Central questions include how to keep a message private, detect changes to it and verify who produced it.
+> **Security:** Do not use these algorithms to protect application secrets, passwords or sensitive data. Use the .NET cryptographic APIs for production security.
 
-The field connects individual primitives, such as ciphers and signatures, with the ways keys and messages are used in a protocol.
-
-## API
+## Selected APIs
 
 - **Cipher contracts** — `Cipher`
-- **Monoalphabetic substitution** — `CaesarCipher`, `AtbashCipher`, `AffineCipher`, ...
-- **Polyalphabetic substitution** — `VigenereCipher`, `BeaufortCipher`, `AutokeyCipher`, ...
+- **Monoalphabetic substitution** — `CaesarCipher`, `AtbashCipher`, `AffineCipher`
+- **Polyalphabetic substitution** — `VigenereCipher`, `BeaufortCipher`, `AutokeyCipher`
 - **Transposition** — `ColumnarTranspositionCipher`
 
 ## Round-trip three bytes

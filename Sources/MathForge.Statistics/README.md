@@ -1,12 +1,8 @@
 # MathForge.Statistics
 
-## Overview
+Descriptive statistics and paired-sample calculation, including five-number summaries, covariance and Pearson correlation. For the five-number summary use two or more finite observations; quartiles are the medians of the two halves, excluding the central observation from both halves when the count is odd. The package does not implement a general statistical-inference framework.
 
-MathForge.Statistics focuses on drawing conclusions from observed data. Descriptive statistics summarize patterns and variability within a dataset. Statistical inference asks what those observations suggest about a wider population and how uncertain those conclusions are.
-
-The field covers individual variables, relationships among variables and comparisons between groups. The meaning of a result depends on how observations were collected and which assumptions the analysis makes.
-
-## API
+## Selected APIs
 
 - **Descriptive statistics** — `FiveNumberSummary`, `ListExtensions`
 - **Correlation and covariance** — `PearsonCorrelation`, `Covariance`

@@ -1,12 +1,8 @@
 # MathForge.Optimization
 
-## Overview
+Bounded scalar optimization via golden-section search. It minimizes or maximizes a unimodal objective over a specified interval, with configurable convergence tolerance and iteration limits. The result reports the selected point and convergence state.
 
-MathForge.Optimization focuses on finding the best solution among a set of possible choices. An objective describes what to minimize or maximize, decision variables describe what can change, and constraints determine which solutions are feasible.
-
-The field spans continuous and discrete decisions, local and global optima, and problems with one or several competing objectives. The structure of a problem determines which search strategies make sense.
-
-## API
+## Selected APIs
 
 - **Scalar optimization** — `GoldenSectionSearch`
 - **Objective functions** — `SpanObjective<T>`

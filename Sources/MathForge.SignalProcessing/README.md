@@ -1,8 +1,6 @@
 # MathForge.SignalProcessing
 
-## Overview
-
-MathForge.SignalProcessing is dedicated to the mathematical analysis and transformation of signals. Its domain includes sampling, filtering and the relationship between time and frequency representations.
+Reserved project for signal-processing functionality.
 
 ## Implementation status
 

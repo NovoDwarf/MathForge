@@ -1,10 +1,6 @@
 # MathForge.Analyzers.CSharp
 
-## Overview
-
-MathForge.Analyzers.CodeFixes turns MathForge diagnostics into source edits that developers can review and apply in a Roslyn editor. Its scope covers transformations where the diagnostic and surrounding C# code provide enough information to propose a specific correction.
-
-The analyzer explains why a piece of code deserves attention. The code fix determines how to express the change in the current document and presents it through the editor.
+The MathForge.Analyzers.CSharp package provides Roslyn diagnostics and code fixes for numeric argument validation. It identifies supported explicit exception checks and proposes equivalent MathGuard calls when the condition and exception contract can be preserved.
 
 ## Installation
 
@@ -46,7 +42,7 @@ dotnet_diagnostic.MFA001.severity = warning
 - **Span elements** - simple foreach guards over Span<T> or ReadOnlySpan<T> become the corresponding ThrowIfAnyNotFinite / ThrowIfAnyNotPositiveFinite / ThrowIfAnyNotNonNegativeFinite call; enumeration remains single-pass and stops at the first invalid value.
 - **Compound conditions** — `ThrowIfOutOfRange` and `ThrowIfArgumentInvalid` preserve the original exception type without adding an actual value.
 
-For an original exception without an actual value, the fix uses the specific guard with a `MathGuardExceptionKind` overload when available. It preserves ArgumentException versus ArgumentOutOfRangeException, parameter name, custom or default message, and absent actual value. Expressions used in same-type comparisons can be passed directly when their evaluation order is preserved.
+For an original exception without an actual value, the fix uses a specific `MathGuardExceptionKind` overload when available. It must preserve the applicable exception contract: type, parameter name, custom or default message, and whether an actual value is included. Only the supported patterns should be replaced; an arbitrary compound condition requires review.
 
 The fix requires a single throw statement and a compatible guard in the referenced MathForge.Mathematics assembly. Small integral comparisons preserve the original boxed value even when C# promotes the operands to Int32. Supported concrete numeric types include Half, Int128, UInt128, BigInteger and MathForge.Numerics.UInt256, as well as the usual primitive numbers. It skips alternate branches, embedded comments, ref operands in specialized guards, and messages that would have to be evaluated before the check. Fix All can apply the safe replacements in a document, including nested scopes and aliased exception types. IDE support depends on its Roslyn host.
 
