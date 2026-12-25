@@ -1,6 +1,7 @@
-﻿using System.Numerics;
+using System.Numerics;
 using MathForge.Geometry.Primitives;
 using MathForge.LinearAlgebra.Vectors;
+using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Fractals.Geometric;
 
@@ -48,8 +49,7 @@ public class KochCurve
 	public IEnumerable<(Float2 A, Float2 B)> GenerateAdaptive(Float2 start, Float2 end, Func<Float2, Float2> worldToScreen, float minPixelLength = 1.0f)
 	{
 		ArgumentOutOfRangeException.ThrowIfNegativeOrZero(minPixelLength);
-		if (!float.IsFinite(minPixelLength))
-			throw new ArgumentOutOfRangeException(nameof(minPixelLength));
+		MathGuard.ThrowIfNotFinite(minPixelLength, MathGuardExceptionKind.OutOfRangeDefault, nameof(minPixelLength), null);
 
 		var stack = new Stack<(Float2 A, Float2 B)>();
 

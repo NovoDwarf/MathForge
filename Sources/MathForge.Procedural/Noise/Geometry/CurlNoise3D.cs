@@ -4,6 +4,7 @@ using MathForge.Noise.Abstractions.Scalar;
 using MathForge.Noise.Abstractions.Vector;
 using MathForge.Noise.Infrastructure;
 using MathForge.Numerics.Constants;
+using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Noise.Geometry;
 
@@ -33,8 +34,7 @@ public sealed class CurlNoise3D<T> : IVectorNoise3D<T>
 
         _epsilon = _options.Epsilon;
 
-        if (!T.IsFinite(_epsilon) || _epsilon <= T.Zero)
-            throw new ArgumentOutOfRangeException(nameof(options.Epsilon));
+        MathGuard.ThrowIfOutOfRange(!T.IsFinite(_epsilon) || _epsilon <= T.Zero, MathGuardExceptionKind.OutOfRangeDefault, nameof(options.Epsilon), null);
 
         _factor = _options.Amplitude * _options.Scale
                   / (Numbers<T>.Two * _epsilon);
