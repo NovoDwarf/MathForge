@@ -29,8 +29,7 @@ public sealed class DiscreteMarkovChain<TState, T>
 
         for (var i = 0; i < _states.Length; i++)
         {
-            if (!_indices.TryAdd(_states[i], i))
-                throw new ArgumentException("States must be unique.", nameof(states));
+            MathGuard.ThrowIfArgumentInvalid(!_indices.TryAdd(_states[i], i), nameof(states), "States must be unique.");
         }
     }
 

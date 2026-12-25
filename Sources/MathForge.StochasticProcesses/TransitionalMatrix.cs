@@ -13,13 +13,11 @@ public sealed class TransitionMatrix<T> where T : IFloatingPointIeee754<T>
     {
         ArgumentNullException.ThrowIfNull(values);
 
-        if (!T.IsFinite(tolerance) || tolerance < T.Zero || tolerance >= T.One)
-            throw new ArgumentOutOfRangeException(nameof(tolerance));
+        MathGuard.ThrowIfOutOfRange(!T.IsFinite(tolerance) || tolerance < T.Zero || tolerance >= T.One, MathGuardExceptionKind.OutOfRangeDefault, nameof(tolerance), null);
 
         Size = values.GetLength(0);
 
-        if (Size == 0 || Size != values.GetLength(1))
-            throw new ArgumentException("Transition matrix must be non-empty and square.", nameof(values));
+        MathGuard.ThrowIfArgumentInvalid(Size == 0 || Size != values.GetLength(1), nameof(values), "Transition matrix must be non-empty and square.");
 
         _values = new T[checked(Size * Size)];
 
@@ -31,8 +29,7 @@ public sealed class TransitionMatrix<T> where T : IFloatingPointIeee754<T>
             {
                 var value = values[i, j];
 
-                if (!T.IsFinite(value) || value < T.Zero || value > T.One)
-                    throw new ArgumentException("Invalid transition probability.", nameof(values));
+                MathGuard.ThrowIfArgumentInvalid(!T.IsFinite(value) || value < T.Zero || value > T.One, nameof(values), "Invalid transition probability.");
 
                 _values[i * Size + j] = value;
                 sum += value;
