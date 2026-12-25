@@ -37,8 +37,7 @@ public sealed class CholeskyDecomposition<T> where T : IFloatingPointIeee754<T>
 
             if (row == column)
             {
-                if (value <= T.Zero)
-                    throw new ArithmeticException("Matrix must be positive definite.");
+                MathGuard.ThrowIfNegativeOrZero(value, MathGuardExceptionKind.Arithmetic, null, "Matrix must be positive definite.");
 
                 value = T.Sqrt(value);
             }
@@ -47,8 +46,7 @@ public sealed class CholeskyDecomposition<T> where T : IFloatingPointIeee754<T>
                 value /= lower[column, column];
             }
 
-            if (!T.IsFinite(value))
-                throw new ArithmeticException("Cholesky factorization exceeded the numeric range.");
+            MathGuard.ThrowIfNotFinite(value, MathGuardExceptionKind.Arithmetic, null, "Cholesky factorization exceeded the numeric range.");
        
             lower[row, column] = value;
         }
@@ -96,8 +94,7 @@ public sealed class CholeskyDecomposition<T> where T : IFloatingPointIeee754<T>
 
             result[row] = value / _lower[row, row];
            
-            if (!T.IsFinite(result[row]))
-                throw new ArithmeticException("Solution exceeded the numeric range.");
+            MathGuard.ThrowIfNotFinite(result[row], MathGuardExceptionKind.Arithmetic, null, "Solution exceeded the numeric range.");
         }
 
         return result;

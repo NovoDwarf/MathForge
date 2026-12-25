@@ -43,8 +43,7 @@ public static class HurwitzZetaFunction<T> where T : IFloatingPointIeee754<T>
 
 			var next = a + T.One;
 
-			if (next == a)
-				throw new ArithmeticException("Hurwitz zeta argument cannot be shifted.");
+			MathGuard.ThrowIfEquals(next, a, MathGuardExceptionKind.Arithmetic, null, "Hurwitz zeta argument cannot be shifted.");
 
 			a = next;
 		}

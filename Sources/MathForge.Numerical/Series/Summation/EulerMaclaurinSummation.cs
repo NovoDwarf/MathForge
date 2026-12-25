@@ -12,11 +12,13 @@ public static class EulerMaclaurinSummation
 		ArgumentNullException.ThrowIfNull(integral);
 		ArgumentNullException.ThrowIfNull(derivative);
 
-		MathGuard.ThrowIfOutOfRange(!T.IsFinite(lower) || !T.IsFinite(upper) || lower > upper, MathGuardExceptionKind.OutOfRangeDefault, nameof(lower), null);
+		MathGuard.ThrowIfNotFinite(lower, MathGuardExceptionKind.OutOfRangeDefault, nameof(lower), null);
+		MathGuard.ThrowIfNotFinite(upper, MathGuardExceptionKind.OutOfRangeDefault, nameof(lower), null);
+		MathGuard.ThrowIfGreaterThan(lower, upper, MathGuardExceptionKind.OutOfRangeDefault, nameof(lower), null);
 
 		var coefficients = EulerMaclaurinCoefficients<T>.Values;
 
-		MathGuard.ThrowIfOutOfRange(correctionTerms < 0 || correctionTerms > coefficients.Length, MathGuardExceptionKind.OutOfRangeDefault, nameof(correctionTerms), null);
+		MathGuard.ThrowIfNotInRange(correctionTerms, 0, coefficients.Length, MathGuardExceptionKind.OutOfRangeDefault, nameof(correctionTerms), null);
 
 		if (lower == upper)
 			return function(lower);

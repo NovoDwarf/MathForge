@@ -71,8 +71,7 @@ public static class ExponentialSearch
 
 		while (!predicate(upper))
 		{
-			if (upper == maximum)
-				throw new OverflowException("The search exceeds the specified range.");
+			MathGuard.ThrowIfEquals(upper, maximum, MathGuardExceptionKind.Overflow, null, "The search exceeds the specified range.");
 
 			lower = upper;
 			upper = upper > maximum - upper ? maximum : upper + upper;

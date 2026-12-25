@@ -30,7 +30,7 @@ public sealed class QrDecomposition<T> where T : IFloatingPointIeee754<T>
 
         MathGuard.ThrowIfLessThan(matrix.Rows, matrix.Columns, MathGuardExceptionKind.Argument, nameof(matrix), "Matrix must have at least as many rows as columns.");
 
-        MathGuard.ThrowIfOutOfRange(!T.IsFinite(relativeTolerance) || relativeTolerance < T.Zero || relativeTolerance >= T.One, MathGuardExceptionKind.OutOfRangeDefault, nameof(relativeTolerance), null);
+        MathGuard.ThrowIfNotInRange(relativeTolerance, global::MathForge.Intervals.Interval.ClosedOpen(T.Zero, T.One), MathGuardExceptionKind.OutOfRangeDefault, nameof(relativeTolerance), null);
 
         var scale = T.Zero;
        
@@ -41,8 +41,7 @@ public sealed class QrDecomposition<T> where T : IFloatingPointIeee754<T>
             scale = T.Max(scale, T.Abs(value));
         }
 
-        if (scale == T.Zero)
-            throw new ArithmeticException("The matrix is rank deficient.");
+        MathGuard.ThrowIfZero(scale, MathGuardExceptionKind.Arithmetic, null, "The matrix is rank deficient.");
 
         var rows = matrix.Rows;
         var columns = matrix.Columns;
@@ -56,11 +55,10 @@ public sealed class QrDecomposition<T> where T : IFloatingPointIeee754<T>
             for (var row = column; row < rows; row++)
                 norm = T.Hypot(norm, work[row, column]);
 
-            if (!T.IsFinite(norm))
-                throw new ArithmeticException("QR factorization exceeded the numeric range.");
+            MathGuard.ThrowIfNotFinite(norm, MathGuardExceptionKind.Arithmetic, null, "QR factorization exceeded the numeric range.");
             
-            if (norm == T.Zero || norm / scale <= relativeTolerance)
-                throw new ArithmeticException("The matrix is rank deficient at the requested tolerance.");
+            MathGuard.ThrowIfZero(norm, MathGuardExceptionKind.Arithmetic, null, "The matrix is rank deficient at the requested tolerance.");
+            MathGuard.ThrowIfLessThanOrEqual(norm / scale, relativeTolerance, MathGuardExceptionKind.Arithmetic, null, "The matrix is rank deficient at the requested tolerance.");
 
             var sign = T.CopySign(T.One, work[column, column]);
            
@@ -130,8 +128,7 @@ public sealed class QrDecomposition<T> where T : IFloatingPointIeee754<T>
                 value = T.FusedMultiplyAdd(-_r[row, column], result[column], value);
 
             result[row] = value / _r[row, row];
-            if (!T.IsFinite(result[row]))
-                throw new ArithmeticException("Solution exceeded the numeric range.");
+            MathGuard.ThrowIfNotFinite(result[row], MathGuardExceptionKind.Arithmetic, null, "Solution exceeded the numeric range.");
         }
 
         return result;
@@ -150,8 +147,7 @@ public sealed class QrDecomposition<T> where T : IFloatingPointIeee754<T>
             var projection = component * dot;
             var value = (matrix[row, column] - projection) - projection;
             
-            if (!T.IsFinite(value))
-                throw new ArithmeticException("QR factorization exceeded the numeric range.");
+            MathGuard.ThrowIfNotFinite(value, MathGuardExceptionKind.Arithmetic, null, "QR factorization exceeded the numeric range.");
 
             matrix[row, column] = value;
         }

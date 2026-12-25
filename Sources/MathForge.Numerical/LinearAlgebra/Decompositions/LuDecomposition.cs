@@ -54,8 +54,7 @@ public sealed class LuDecomposition<T> where T : IFloatingPointIeee754<T>
                 pivotMagnitude = magnitude;
             }
 
-            if (pivotMagnitude == T.Zero)
-                throw new ArithmeticException("The matrix is singular.");
+            MathGuard.ThrowIfZero(pivotMagnitude, MathGuardExceptionKind.Arithmetic, null, "The matrix is singular.");
 
             if (pivotRow != column)
             {
@@ -76,8 +75,7 @@ public sealed class LuDecomposition<T> where T : IFloatingPointIeee754<T>
                 {
                     var value = T.FusedMultiplyAdd(-multiplier, factors[column, index], factors[row, index]);
                    
-                    if (!T.IsFinite(value))
-                        throw new ArithmeticException("LU factorization exceeded the numeric range.");
+                    MathGuard.ThrowIfNotFinite(value, MathGuardExceptionKind.Arithmetic, null, "LU factorization exceeded the numeric range.");
               
                     factors[row, index] = value;
                 }
@@ -147,8 +145,7 @@ public sealed class LuDecomposition<T> where T : IFloatingPointIeee754<T>
 
             result[row] = value / _factors[row, row];
            
-            if (!T.IsFinite(result[row]))
-                throw new ArithmeticException("Solution exceeded the numeric range.");
+            MathGuard.ThrowIfNotFinite(result[row], MathGuardExceptionKind.Arithmetic, null, "Solution exceeded the numeric range.");
         }
 
         return result;
