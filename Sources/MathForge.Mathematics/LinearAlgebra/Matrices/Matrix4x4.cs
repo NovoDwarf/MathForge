@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.LinearAlgebra.Vectors;
 using System.Runtime.InteropServices;
 
 namespace MathForge.LinearAlgebra.Matrices;
@@ -93,6 +94,14 @@ public readonly struct Matrix4x4<T> where T : INumber<T>
             matrix.M21 * scalar, matrix.M22 * scalar, matrix.M23 * scalar, matrix.M24 * scalar,
             matrix.M31 * scalar, matrix.M32 * scalar, matrix.M33 * scalar, matrix.M34 * scalar,
             matrix.M41 * scalar, matrix.M42 * scalar, matrix.M43 * scalar, matrix.M44 * scalar);
+
+    /// <summary>Multiplies this matrix by a column vector.</summary>
+    public static Vector4<T> operator *(Matrix4x4<T> matrix, Vector4<T> vector) =>
+        new(
+            matrix.M11 * vector.X + matrix.M12 * vector.Y + matrix.M13 * vector.Z + matrix.M14 * vector.W,
+            matrix.M21 * vector.X + matrix.M22 * vector.Y + matrix.M23 * vector.Z + matrix.M24 * vector.W,
+            matrix.M31 * vector.X + matrix.M32 * vector.Y + matrix.M33 * vector.Z + matrix.M34 * vector.W,
+            matrix.M41 * vector.X + matrix.M42 * vector.Y + matrix.M43 * vector.Z + matrix.M44 * vector.W);
 
     public Matrix<T> ToMatrix() => new(4, 4, [M11, M12, M13, M14, M21, M22, M23, M24, M31, M32, M33, M34, M41, M42, M43, M44]);
 }
