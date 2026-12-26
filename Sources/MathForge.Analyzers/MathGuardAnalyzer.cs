@@ -19,7 +19,7 @@ public sealed class MathGuardAnalyzer : DiagnosticAnalyzer
         DiagnosticId, "Use MathGuard",
         "Replace this guard with MathGuard.{0}", "Usage",
         DiagnosticSeverity.Info, isEnabledByDefault: true,
-        description: "Use a specific mathematical guard only when the condition and exception contract are preserved.");
+        description: "Use a dedicated MathGuard method to check the argument.");
 
     private static readonly DiagnosticDescriptor ArgumentOrderRule = new(
         ArgumentOrderDiagnosticId, "Check MathGuard argument order",
@@ -40,7 +40,7 @@ public sealed class MathGuardAnalyzer : DiagnosticAnalyzer
             if (helper is not null)
             {
                 start.RegisterSyntaxNodeAction(node => Analyze(node, helper), SyntaxKind.IfStatement, SyntaxKind.ForEachStatement);
-                start.RegisterSyntaxNodeAction(node => AnalyzeArgumentOrder(node, helper), SyntaxKind.InvocationExpression);
+                start.RegisterSyntaxNodeAction(node => AnalyzeInvocation(node, helper), SyntaxKind.InvocationExpression);
             }
         });
     }
@@ -53,9 +53,17 @@ public sealed class MathGuardAnalyzer : DiagnosticAnalyzer
             : null;
     }
 
-    private static void AnalyzeArgumentOrder(SyntaxNodeAnalysisContext context, INamedTypeSymbol helper)
+    private static void AnalyzeInvocation(SyntaxNodeAnalysisContext context, INamedTypeSymbol helper)
     {
-        if (MathGuardArgumentOrderReplacement.TryCreate((InvocationExpressionSyntax)context.Node, context.SemanticModel, helper, context.CancellationToken) is { } fix)
+        var invocation = (InvocationExpressionSyntax)context.Node;
+        if (StandardArgumentGuard.TryCreate(invocation, context.SemanticModel, helper, context.CancellationToken) is { } call)
+        {
+            var member = (MemberAccessExpressionSyntax)call.Expression;
+            context.ReportDiagnostic(Diagnostic.Create(Rule, invocation.Expression.GetLocation(), member.Name.Identifier.ValueText));
+            return;
+        }
+
+        if (MathGuardArgumentOrderReplacement.TryCreate(invocation, context.SemanticModel, helper, context.CancellationToken) is { } fix)
             context.ReportDiagnostic(Diagnostic.Create(ArgumentOrderRule, fix.Location));
     }
 
