@@ -1,3 +1,4 @@
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 
 namespace MathForge.StochasticProcesses.Diffusion;
@@ -19,7 +20,7 @@ public static class ItoStep
         MathGuard.ThrowIfNotFinite(diffusion);
 
         MathGuard.ThrowIfNegative(elapsed);
-        MathGuard.ThrowIfTrue(elapsed == 0 && increment != 0, nameof(increment));
+        MathGuard.ThrowIfTrue(NumericUtils.AreEqual(elapsed, 0) && !NumericUtils.AreEqual(increment, 0), nameof(increment));
      
         return Math.FusedMultiplyAdd(diffusion, increment, Math.FusedMultiplyAdd(drift, elapsed, current));
     }
@@ -33,7 +34,7 @@ public static class ItoStep
         
         var next = EulerMaruyama(current, elapsed, increment, drift, diffusion);
        
-        if (diffusionDerivative == 0 || diffusion == 0 || elapsed == 0)
+        if (NumericUtils.AreEqual(diffusionDerivative, 0) || NumericUtils.AreEqual(diffusion, 0) || NumericUtils.AreEqual(elapsed, 0))
             return next;
 
         return next + 0.5 * diffusion * diffusionDerivative * Math.FusedMultiplyAdd(increment, increment, -elapsed);

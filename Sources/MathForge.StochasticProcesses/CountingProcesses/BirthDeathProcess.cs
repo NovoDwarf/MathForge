@@ -1,4 +1,5 @@
 using MathForge.Distributions.Univariate.Continuous.Gamma;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 
@@ -14,16 +15,16 @@ public static class BirthDeathProcess
     /// </summary>
     public static (long State, double WaitingTime) Next(IRandom random, long current, double birthRate, double deathRate)
     {
-        ArgumentNullException.ThrowIfNull(random);
+        MathGuard.ThrowIfNull(random);
         MathGuard.ThrowIfNegative(current);
         MathGuard.ThrowIfNotNonNegativeFinite(birthRate);
         MathGuard.ThrowIfNotNonNegativeFinite(deathRate);
       
-        if (current == 0 && deathRate > 0)
+        if (current == 0 && NumericUtils.GreaterThan(deathRate, 0))
             throw new ArgumentOutOfRangeException(nameof(deathRate));
 
         var total = birthRate + deathRate;
-        if (total == 0)
+        if (NumericUtils.AreEqual(total, 0))
             return (current, double.PositiveInfinity);
        
         MathGuard.ThrowIfNotFinite(total);

@@ -1,6 +1,7 @@
 using System.Numerics;
 using MathForge.LinearAlgebra.Matrices;
 using MathForge.Numerical.LinearAlgebra.Decompositions;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 
 namespace MathForge.StochasticProcesses;
@@ -15,7 +16,7 @@ public static class MarkovChainAnalysis
     /// </summary>
     public static T[] StationaryDistribution<T>(this TransitionMatrix<T> transitions) where T : IFloatingPointIeee754<T>
     {
-        ArgumentNullException.ThrowIfNull(transitions);
+        MathGuard.ThrowIfNull(transitions);
        
         var n = transitions.Size;
         var system = new Matrix<T>(n + 1, n);
@@ -45,7 +46,7 @@ public static class MarkovChainAnalysis
     /// </summary>
     public static T[] MeanAbsorptionTimes<T>(this TransitionMatrix<T> transitions) where T : IFloatingPointIeee754<T>
     {
-        ArgumentNullException.ThrowIfNull(transitions);
+        MathGuard.ThrowIfNull(transitions);
         return SolveAbsorption(transitions, null);
     }
 
@@ -54,7 +55,7 @@ public static class MarkovChainAnalysis
     /// </summary>
     public static T[] AbsorptionProbabilities<T>(this TransitionMatrix<T> transitions, int destination) where T : IFloatingPointIeee754<T>
     {
-        ArgumentNullException.ThrowIfNull(transitions);
+        MathGuard.ThrowIfNull(transitions);
         MathGuard.ThrowIfNegative(destination);
         MathGuard.ThrowIfGreaterThanOrEqual(destination, transitions.Size);
        
@@ -75,7 +76,7 @@ public static class MarkovChainAnalysis
           
             for (var j = 0; j < n; j++)
             {
-                if (i != j && row[j] > T.Zero)
+                if (i != j && NumericUtils.GreaterThan(row[j], T.Zero))
                     absorbing = false;
             }
 

@@ -11,7 +11,7 @@ public sealed class TransitionMatrix<T> where T : IFloatingPointIeee754<T>
 
     public TransitionMatrix(T[,] values, T tolerance)
     {
-        ArgumentNullException.ThrowIfNull(values);
+        MathGuard.ThrowIfNull(values);
 
         MathGuard.ThrowIfNotInRange(tolerance, global::MathForge.Intervals.Interval.ClosedOpen(T.Zero, T.One), MathGuardExceptionKind.OutOfRangeDefault, nameof(tolerance), null);
 

@@ -1,4 +1,6 @@
 using MathForge.Distributions.Univariate.Continuous.Gamma;
+using MathForge.Numerics;
+using MathForge.Numerics.Comparers;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 
@@ -17,7 +19,7 @@ public sealed class ContinuousMarkovChain<TState> where TState : notnull
     /// </summary>
     public ContinuousMarkovChain(ReadOnlySpan<TState> states, double[,] rates)
     {
-        ArgumentNullException.ThrowIfNull(rates);
+        MathGuard.ThrowIfNull(rates);
         
         var n = states.Length;
 
@@ -37,7 +39,7 @@ public sealed class ContinuousMarkovChain<TState> where TState : notnull
                 MathGuard.ThrowIfNotFinite(rate, nameof(rates));
                 MathGuard.ThrowIfNegative(rate, nameof(rates));
                
-                if (i == j && rate != 0)
+                if (i == j && !NumericUtils.AreEqual(rate, 0))
                     throw new ArgumentOutOfRangeException(nameof(rates));
 
                 _rates[i] += rate;
@@ -45,7 +47,7 @@ public sealed class ContinuousMarkovChain<TState> where TState : notnull
 
             MathGuard.ThrowIfNotFinite(_rates[i], nameof(rates));
            
-            if (_rates[i] == 0)
+            if (NumericUtils.AreEqual(_rates[i], 0))
             {
                 probabilities[i, i] = 1;
                 continue;
@@ -55,7 +57,7 @@ public sealed class ContinuousMarkovChain<TState> where TState : notnull
                 probabilities[i, j] = rates[i, j] / _rates[i];
         }
 
-        _jumps = new DiscreteMarkovChain<TState, double>(states, new TransitionMatrix<double>(probabilities, 1e-12));
+        _jumps = new DiscreteMarkovChain<TState, double>(states, new TransitionMatrix<double>(probabilities, FloatingPointComparer.DoubleAbsoluteTolerance));
     }
 
     /// <summary>
@@ -63,12 +65,12 @@ public sealed class ContinuousMarkovChain<TState> where TState : notnull
     /// </summary>
     public (TState State, double WaitingTime) Next(TState current, IRandom random)
     {
-        ArgumentNullException.ThrowIfNull(random);
+        MathGuard.ThrowIfNull(random);
        
         var index = _jumps.GetIndex(current);
         var rate = _rates[index];
        
-        if (rate == 0)
+        if (NumericUtils.AreEqual(rate, 0))
             return (current, double.PositiveInfinity);
 
         var time = ExponentialSampler.Sample(random, rate);

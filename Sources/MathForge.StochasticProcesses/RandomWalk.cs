@@ -1,3 +1,4 @@
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 
@@ -13,10 +14,10 @@ public static class RandomWalk
     /// </summary>
     public static long Next(IRandom random, long current, double upProbability = 0.5)
     {
-        ArgumentNullException.ThrowIfNull(random);
+        MathGuard.ThrowIfNull(random);
         MathGuard.ThrowIfNotInRange(upProbability, 0, 1, MathGuardExceptionKind.OutOfRangeDefault, nameof(upProbability), null);
 
-        var up = upProbability == 1 || (upProbability > 0 && random.NextDouble() < upProbability);
+        var up = NumericUtils.AreEqual(upProbability, 1) || (NumericUtils.GreaterThan(upProbability, 0) && NumericUtils.LessThan(random.NextDouble(), upProbability));
         
         return checked(current + (up ? 1 : -1));
     }

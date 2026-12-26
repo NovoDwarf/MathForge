@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Distributions.Univariate.Continuous.Normal;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 
@@ -17,7 +18,7 @@ public static class DiffusionStep
     {
         Validate(random, current, elapsed, T.One);
         
-        return elapsed == T.Zero 
+        return NumericUtils.AreEqual(elapsed, T.Zero) 
             ? current 
             : current + T.Sqrt(elapsed) * NormalSampler<T>.Sample(random);
     }
@@ -32,12 +33,12 @@ public static class DiffusionStep
         MathGuard.ThrowIfNegative(current);
         MathGuard.ThrowIfNotFinite(drift);
 
-        if (elapsed == T.Zero || current == T.Zero)
+        if (NumericUtils.AreEqual(elapsed, T.Zero) || NumericUtils.AreEqual(current, T.Zero))
             return current;
 
         var exponent = (drift - volatility * volatility / (T.One + T.One)) * elapsed;
         
-        if (volatility > T.Zero)
+        if (NumericUtils.GreaterThan(volatility, T.Zero))
             exponent += volatility * T.Sqrt(elapsed) * NormalSampler<T>.Sample(random);
 
         return current * T.Exp(exponent);
@@ -53,22 +54,22 @@ public static class DiffusionStep
         MathGuard.ThrowIfNotFinite(mean);
         MathGuard.ThrowIfNotNonNegativeFinite(speed);
 
-        if (elapsed == T.Zero)
+        if (NumericUtils.AreEqual(elapsed, T.Zero))
             return current;
 
         var decay = speed * elapsed;
         var expected = T.Lerp(current, mean, -T.ExpM1(-decay));
-        if (volatility == T.Zero)
+        if (NumericUtils.AreEqual(volatility, T.Zero))
             return expected;
 
         var twiceSpeed = speed + speed;
-        var varianceTime = decay == T.Zero ? elapsed : -T.ExpM1(-decay - decay) / twiceSpeed;
+        var varianceTime = NumericUtils.AreEqual(decay, T.Zero) ? elapsed : -T.ExpM1(-decay - decay) / twiceSpeed;
         return expected + volatility * T.Sqrt(varianceTime) * NormalSampler<T>.Sample(random);
     }
 
     private static void Validate<T>(IRandom random, T current, T elapsed, T volatility) where T : IFloatingPointIeee754<T>
     {
-        ArgumentNullException.ThrowIfNull(random);
+        MathGuard.ThrowIfNull(random);
 
         MathGuard.ThrowIfNotFinite(current);
         MathGuard.ThrowIfNotNonNegativeFinite(elapsed);

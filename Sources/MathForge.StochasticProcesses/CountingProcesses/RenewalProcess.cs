@@ -13,8 +13,8 @@ public static class RenewalProcess
     /// </summary>
     public static double Fill(IRandom random, Func<IRandom, double> waitingTime, Span<double> arrivals, double start = 0)
     {
-        ArgumentNullException.ThrowIfNull(random);
-        ArgumentNullException.ThrowIfNull(waitingTime);
+        MathGuard.ThrowIfNull(random);
+        MathGuard.ThrowIfNull(waitingTime);
        
         MathGuard.ThrowIfNotFinite(start);
 
@@ -25,7 +25,7 @@ public static class RenewalProcess
             var next = time + waitingTime(random);
 
             MathGuard.ThrowIfNotFinite(next);
-            MathGuard.ThrowIfLessThanOrEqual(next, time);
+            MathGuard.ThrowIfLessThanOrEqual(next, time, MathGuardExceptionKind.Arithmetic, nameof(next), "Arrival time must increase.");
 
             arrival = next;
             time = next;

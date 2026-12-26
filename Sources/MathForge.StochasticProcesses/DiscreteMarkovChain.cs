@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 
@@ -13,7 +14,7 @@ public sealed class DiscreteMarkovChain<TState, T>
     
     public DiscreteMarkovChain(ReadOnlySpan<TState> states, TransitionMatrix<T> transitions)
     {
-        ArgumentNullException.ThrowIfNull(transitions);
+        MathGuard.ThrowIfNull(transitions);
         MathGuard.ThrowIfNotEquals(states.Length, transitions.Size, nameof(states), "State count must match matrix size.");
 
         _states = states.ToArray();
@@ -68,7 +69,7 @@ public sealed class DiscreteMarkovChain<TState, T>
           
             for (var from = 0; from < Count; from++)
             {
-                if (current[from] == T.Zero)
+                if (NumericUtils.AreEqual(current[from], T.Zero))
                     continue;
 
                 var row = Transitions.GetRow(from);
@@ -94,7 +95,7 @@ public sealed class DiscreteMarkovChain<TState, T>
 
     public int NextIndex(int current, IRandom random)
     {
-        ArgumentNullException.ThrowIfNull(random);
+        MathGuard.ThrowIfNull(random);
 
         var row = Transitions.GetRow(current);
         var total = 0.0;
@@ -108,13 +109,13 @@ public sealed class DiscreteMarkovChain<TState, T>
 
         for (var i = 0; i < row.Length; i++)
         {
-            if (row[i] == T.Zero)
+            if (NumericUtils.AreEqual(row[i], T.Zero))
                 continue;
 
             lastPositive = i;
             cumulative += double.CreateChecked(row[i]);
 
-            if (sample < cumulative)
+            if (NumericUtils.LessThan(sample, cumulative))
                 return i;
         }
 

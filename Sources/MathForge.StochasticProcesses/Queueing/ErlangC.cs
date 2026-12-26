@@ -1,3 +1,4 @@
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 
 namespace MathForge.StochasticProcesses.Queueing;
@@ -16,7 +17,7 @@ public static class ErlangC
         MathGuard.ThrowIfNotPositiveFinite(serviceRate);
         MathGuard.ThrowIfNotNonNegativeFinite(arrivalRate);
        
-        if (arrivalRate / serviceRate >= servers)
+        if (NumericUtils.GreaterThanOrEqual(arrivalRate / serviceRate, servers))
             throw new ArgumentOutOfRangeException(nameof(arrivalRate), "A stable queue requires load below capacity.");
 
         var load = arrivalRate / serviceRate;

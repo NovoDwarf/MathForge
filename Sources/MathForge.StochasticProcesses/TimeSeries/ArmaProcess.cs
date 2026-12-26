@@ -1,4 +1,5 @@
 using MathForge.Distributions.Univariate.Continuous.Normal;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 
@@ -59,10 +60,10 @@ public sealed class ArmaProcess
     /// </summary>
     public double Next(IRandom random, double standardDeviation = 1)
     {
-        ArgumentNullException.ThrowIfNull(random);
+        MathGuard.ThrowIfNull(random);
         MathGuard.ThrowIfNotNonNegativeFinite(standardDeviation);
 
-        return Next(standardDeviation == 0 ? 0 : standardDeviation * NormalSampler<double>.Sample(random));
+        return Next(NumericUtils.AreEqual(standardDeviation, 0) ? 0 : standardDeviation * NormalSampler<double>.Sample(random));
     }
 
     private static double[] Copy(ReadOnlySpan<double> coefficients)

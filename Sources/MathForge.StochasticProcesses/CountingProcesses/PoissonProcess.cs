@@ -15,7 +15,7 @@ public static class PoissonProcess
     /// </summary>
     public static long Increment<T>(IRandom random, T rate, T elapsed) where T : IFloatingPointIeee754<T>
     {
-        ArgumentNullException.ThrowIfNull(random);
+        MathGuard.ThrowIfNull(random);
         MathGuard.ThrowIfNotNonNegativeFinite(rate);
         MathGuard.ThrowIfNotNonNegativeFinite(elapsed);
 
