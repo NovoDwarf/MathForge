@@ -1,5 +1,6 @@
 using JetBrains.Annotations;
 using MathForge.LinearAlgebra.Vectors;
+using MathForge.Numerics;
 using MathForge.Physics.Quantities;
 
 namespace MathForge.Physics.Mechanics;
@@ -13,7 +14,7 @@ public static class ConstantAccelerationMotion
         PhysicsValidation.RequireFinite(acceleration, nameof(acceleration));
         PhysicsValidation.RequireNonNegative(elapsed.Seconds, nameof(elapsed));
 
-        if (elapsed.Seconds == 0.0)
+        if (NumericUtils.AreEqual(elapsed.Seconds, 0.0))
             return initialState;
 
         var velocity = PhysicsValidation.RequireFiniteResult(initialState.Velocity + acceleration * elapsed.Seconds);

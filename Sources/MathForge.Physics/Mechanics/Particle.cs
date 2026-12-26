@@ -13,7 +13,7 @@ public sealed class Particle
 
     public Particle(Mass mass, params IForceModel[] forces)
     {
-        ArgumentNullException.ThrowIfNull(forces);
+        MathGuard.ThrowIfNull(forces);
         PhysicsValidation.RequirePositive(mass.Kilograms, nameof(mass));
 
         _forces = (IForceModel[])forces.Clone();

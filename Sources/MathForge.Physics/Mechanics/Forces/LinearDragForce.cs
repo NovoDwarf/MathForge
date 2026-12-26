@@ -1,4 +1,5 @@
 using MathForge.LinearAlgebra.Vectors;
+using MathForge.Numerics;
 using MathForge.Physics.Abstractions;
 using MathForge.Physics.Quantities;
 
@@ -24,7 +25,7 @@ public sealed class LinearDragForce : IForceModel
     {
         PhysicsValidation.ValidateEvaluation(mass, time);
 
-        if (Coefficient == 0.0)
+        if (NumericUtils.AreEqual(Coefficient, 0.0))
             return Double3.Zero;
 
         return PhysicsValidation.RequireFiniteResult((MediumVelocity - state.Velocity) * Coefficient);

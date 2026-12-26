@@ -1,4 +1,5 @@
 using MathForge.LinearAlgebra.Vectors;
+using MathForge.Numerics;
 using MathForge.Physics.Abstractions;
 using MathForge.Physics.Quantities;
 
@@ -24,7 +25,7 @@ public sealed class SpringForce : IForceModel
     {
         PhysicsValidation.ValidateEvaluation(mass, time);
 
-        if (Stiffness == 0.0)
+        if (NumericUtils.AreEqual(Stiffness, 0.0))
             return Double3.Zero;
 
         return PhysicsValidation.RequireFiniteResult((Anchor - state.Position) * Stiffness);

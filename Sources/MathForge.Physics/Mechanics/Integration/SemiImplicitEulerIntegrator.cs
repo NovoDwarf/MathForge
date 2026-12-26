@@ -11,7 +11,7 @@ public sealed class SemiImplicitEulerIntegrator : IIntegrator<KinematicState>
 
     public SemiImplicitEulerIntegrator(Particle particle)
     {
-        ArgumentNullException.ThrowIfNull(particle);
+        MathGuard.ThrowIfNull(particle);
         _particle = particle;
     }
 
