@@ -8,6 +8,9 @@ internal sealed class VectorMathEmitter
 {
     public string Emit(VectorModel model, VectorTypeRegistry registry)
     {
+        if (model.IsGeneric)
+            return EmitGenericMath(model);
+
         var members = new List<string>
         {
             EmitDot(model),
@@ -27,6 +30,119 @@ internal sealed class VectorMathEmitter
 
         if (kind is NumericTypeKind.Float32 or NumericTypeKind.Float64)
             members.Add(EmitLerp(model));
+
+        return string.Join("\n\n", members);
+    }
+
+    private static string EmitGenericMath(VectorModel model)
+    {
+        var typeName = GeneratorUtils.GetTypeName(model.Symbol);
+        var scalar = GeneratorUtils.GetTypeName(model.ScalarType);
+        var resultScalar = scalar == "TResult" ? "TOutput" : "TResult";
+        var resultVector = $"{model.Symbol.Name}<{resultScalar}>";
+        var numericConstraint = $"where {resultScalar} : global::System.Numerics.INumber<{resultScalar}>";
+        var floatConstraint = $"where {resultScalar} : global::System.Numerics.IFloatingPointIeee754<{resultScalar}>";
+        var coordinates = model.Coordinates.Select(c => c.Name).ToArray();
+        string Sum(Func<string, string> term) => string.Join(" + ", coordinates.Select(term));
+        string Args(Func<string, string> term) => string.Join(", ", coordinates.Select(term));
+        string Hypot(IEnumerable<string> values) => values.Aggregate((left, right) => $"{resultScalar}.Hypot({left}, {right})");
+        var length = Hypot(coordinates.Select(c => $"{resultScalar}.Abs({resultScalar}.CreateChecked({c}))"));
+        var distance = Hypot(coordinates.Select(c => $"{resultScalar}.Abs({resultScalar}.CreateChecked(a.{c}) - {resultScalar}.CreateChecked(b.{c}))"));
+        var resultDot = Sum(c => $"({resultScalar}.CreateChecked(a.{c}) * {resultScalar}.CreateChecked(b.{c}))");
+        var members = new List<string>
+        {
+            $"/// <summary>Computes the sum of the products of corresponding coordinates.</summary>\npublic static {scalar} Dot({typeName} a, {typeName} b) => {Sum(c => $"(a.{c} * b.{c})")};",
+            $"/// <summary>Computes the dot product in the requested numeric type.</summary>\npublic static {resultScalar} Dot<{resultScalar}>({typeName} a, {typeName} b) {numericConstraint} => {resultDot};",
+            $"/// <summary>Gets the sum of squared coordinates without taking a square root.</summary>\npublic {scalar} LengthSquared => Dot(this, this);",
+            $"/// <summary>Computes the Euclidean norm in the requested floating-point type.</summary>\npublic {resultScalar} Length<{resultScalar}>() {floatConstraint} => {length};",
+            $"/// <summary>Computes the squared Euclidean distance between two points.</summary>\npublic static {scalar} DistanceSquared({typeName} a, {typeName} b) => (a - b).LengthSquared;",
+            $"/// <summary>Computes the Euclidean distance in the requested floating-point type.</summary>\npublic static {resultScalar} Distance<{resultScalar}>({typeName} a, {typeName} b) {floatConstraint} => {distance};",
+            $"/// <summary>Selects the smaller value on each axis.</summary>\npublic static {typeName} Min({typeName} a, {typeName} b) => new({Args(c => $"{scalar}.Min(a.{c}, b.{c})")});",
+            $"/// <summary>Selects the larger value on each axis.</summary>\npublic static {typeName} Max({typeName} a, {typeName} b) => new({Args(c => $"{scalar}.Max(a.{c}, b.{c})")});"
+        };
+
+        if (model.Dimension == 2)
+            members.Add($"/// <summary>Computes the signed two-dimensional determinant of the input vectors.</summary>\npublic static {scalar} Cross({typeName} a, {typeName} b) => a.X * b.Y - a.Y * b.X;");
+        else if (model.Dimension == 3)
+            members.Add($"/// <summary>Computes the signed two-dimensional determinant of the input vectors.</summary>\npublic static {typeName} Cross({typeName} a, {typeName} b) => new(a.Y * b.Z - a.Z * b.Y, a.Z * b.X - a.X * b.Z, a.X * b.Y - a.Y * b.X);");
+
+        foreach (var mode in new[] { "Checked", "Saturating", "Truncating" })
+            members.Add($"/// <summary>Converts each coordinate using Create{mode} on the destination type.</summary>\npublic {resultVector} Convert{mode}<{resultScalar}>() {numericConstraint} => new({Args(c => $"{resultScalar}.Create{mode}({c})")});");
+
+        var converted = string.Join("\n", coordinates.Select(c => $"    var {c.ToLowerInvariant()} = {resultScalar}.CreateChecked(value.{c});"));
+        var invalid = string.Join(" || ", coordinates.Select(c => $"!{resultScalar}.IsFinite({c.ToLowerInvariant()})"));
+        var scale = coordinates.Select(c => $"{resultScalar}.Abs({c.ToLowerInvariant()})").Aggregate((left, right) => $"{resultScalar}.Max({left}, {right})");
+        var scaled = string.Join("\n", coordinates.Select(c => $"    {c.ToLowerInvariant()} /= scale;"));
+        var norm = Hypot(coordinates.Select(c => c.ToLowerInvariant()));
+        var normalized = Args(c => $"{c.ToLowerInvariant()} / length");
+        var nan = Args(_ => $"{resultScalar}.NaN");
+        var zero = Args(_ => $"{resultScalar}.Zero");
+        var invalidSource = string.Join(" || ", coordinates.Select(c => $"!{resultScalar}.IsFinite({resultScalar}.CreateChecked(value.{c}))"));
+        members.Add($$"""
+            /// <summary>Returns the unit direction, zero for a zero vector, or NaN coordinates for nonfinite input.</summary>
+            public {{resultVector}} Normalize<{{resultScalar}}>() {{floatConstraint}} => Normalize<{{resultScalar}}>(this);
+
+            /// <summary>Returns the unit direction, zero for a zero vector, or NaN coordinates for nonfinite input.</summary>
+            public static {{resultVector}} Normalize<{{resultScalar}}>({{typeName}} value) {{floatConstraint}}
+            {
+                if (TryNormalize(value, out {{resultVector}} result))
+                    return result;
+
+                return {{invalidSource}} ? new({{nan}}) : new({{zero}});
+            }
+
+            /// <summary>Writes the unit direction or returns false for a zero or nonfinite vector.</summary>
+            public static bool TryNormalize<{{resultScalar}}>({{typeName}} value, out {{resultVector}} result) {{floatConstraint}}
+            {
+            {{converted}}
+                if ({{invalid}})
+                {
+                    result = new({{zero}});
+                    return false;
+                }
+
+                var scale = {{scale}};
+                if (scale == {{resultScalar}}.Zero)
+                {
+                    result = new({{zero}});
+                    return false;
+                }
+
+            {{scaled}}
+                var length = {{norm}};
+                result = new({{normalized}});
+                return true;
+            }
+            """);
+
+        var lerpArgs = Args(c => $"LerpComponent({resultScalar}.CreateChecked(a.{c}), {resultScalar}.CreateChecked(b.{c}), t)");
+        members.Add($$"""
+            /// <summary>Interpolates each coordinate at t, extrapolating outside [0, 1].</summary>
+            public static {{resultVector}} Lerp<{{resultScalar}}>({{typeName}} a, {{typeName}} b, {{resultScalar}} t) {{floatConstraint}}
+            {
+                if (t == {{resultScalar}}.Zero)
+                    return a.ConvertChecked<{{resultScalar}}>();
+                if (t == {{resultScalar}}.One)
+                    return b.ConvertChecked<{{resultScalar}}>();
+
+                return new({{lerpArgs}});
+            }
+
+            private static {{resultScalar}} LerpComponent<{{resultScalar}}>({{resultScalar}} a, {{resultScalar}} b, {{resultScalar}} t) {{floatConstraint}}
+            {
+                if (!{{resultScalar}}.IsFinite(a) || !{{resultScalar}}.IsFinite(b) || !{{resultScalar}}.IsFinite(t))
+                    return a + (b - a) * t;
+                if (a == b)
+                    return a;
+
+                var result = (a <= {{resultScalar}}.Zero && b >= {{resultScalar}}.Zero) || (a >= {{resultScalar}}.Zero && b <= {{resultScalar}}.Zero)
+                    ? ({{resultScalar}}.One - t) * a + t * b
+                    : {{resultScalar}}.FusedMultiplyAdd(t, b - a, a);
+                return t > {{resultScalar}}.Zero && t < {{resultScalar}}.One
+                    ? {{resultScalar}}.Clamp(result, {{resultScalar}}.Min(a, b), {{resultScalar}}.Max(a, b))
+                    : result;
+            }
+            """);
 
         return string.Join("\n\n", members);
     }
@@ -54,7 +170,7 @@ internal sealed class VectorMathEmitter
             _ => sum
         };
         
-        return $"public static {resultType} Dot({typeName} a, {typeName} b) => {expression};";
+        return $"/// <summary>Computes the sum of the products of corresponding coordinates.</summary>\npublic static {resultType} Dot({typeName} a, {typeName} b) => {expression};";
     }
 
     private static string EmitLengthSquared(VectorModel model)
@@ -62,7 +178,7 @@ internal sealed class VectorMathEmitter
         var lengthType = NumericTypeRules.GetLengthType(model);
         var expression = string.Join(" + ", model.Coordinates.Select(coordinate => $"(({lengthType}){coordinate.Name} * {coordinate.Name})"));
 
-        return $"public {lengthType} LengthSquared => {expression};";
+        return $"/// <summary>Gets the sum of squared coordinates without taking a square root.</summary>\npublic {lengthType} LengthSquared => {expression};";
     }
 
     private static string EmitLength(VectorModel model)
@@ -70,14 +186,14 @@ internal sealed class VectorMathEmitter
         var lengthType = NumericTypeRules.GetLengthType(model);
 
         if (NumericTypeRules.GetKind(model.ScalarType) == NumericTypeKind.Decimal)
-            return $"public {lengthType} Length => (global::System.Decimal)global::System.Math.Sqrt((double)LengthSquared);";
+            return $"/// <summary>Gets the Euclidean norm of this vector.</summary>\npublic {lengthType} Length => (global::System.Decimal)global::System.Math.Sqrt((double)LengthSquared);";
 
         var coordinates = string.Join(", ", model.Coordinates.Select(coordinate => $"({lengthType}){coordinate.Name}"));
         var expression = model.Dimension == 1
             ? $"global::System.Math.Abs({coordinates})"
             : $"global::MathForge.LinearAlgebra.Vectors.Internal.VectorNorm.Length({coordinates})";
        
-        return $"public {lengthType} Length => {expression};";
+        return $"/// <summary>Gets the Euclidean norm of this vector.</summary>\npublic {lengthType} Length => {expression};";
     }
 
     private static string EmitDistance(VectorModel model, bool squared)
@@ -103,6 +219,7 @@ internal sealed class VectorMathEmitter
                     : $"global::MathForge.LinearAlgebra.Vectors.Internal.VectorNorm.Length({coordinates})";
 
         return $$"""
+            /// <summary>Computes the {{(squared ? "squared " : "")}}Euclidean distance between the points.</summary>
             public static {{lengthType}} {{name}}({{typeName}} a, {{typeName}} b)
             {
             {{differences}}
@@ -134,7 +251,7 @@ internal sealed class VectorMathEmitter
         var typeName = GeneratorUtils.GetTypeName(model.Symbol);
         var arguments = string.Join(",\n        ", Enumerable.Range(0, model.Dimension).Select(i => $"global::System.Math.{operation}(a.{model.Coordinates[i].Name}, b.{model.Coordinates[i].Name})"));
 
-        return $"public static {typeName} {operation}({typeName} a, {typeName} b) => new({arguments});";
+        return $"/// <summary>Applies {operation} independently to each pair of coordinates.</summary>\npublic static {typeName} {operation}({typeName} a, {typeName} b) => new({arguments});";
     }
 
     private static string EmitCross(VectorModel model)
@@ -147,6 +264,7 @@ internal sealed class VectorMathEmitter
         var z = EmitCrossComponent(kind, scalarType, "X", "Y");
 
         return $"""
+            /// <summary>Computes the right-handed cross product of the two vectors.</summary>
             public static {typeName} Cross({typeName} a, {typeName} b)
                 => new(
                     {x},
@@ -184,8 +302,10 @@ internal sealed class VectorMathEmitter
         var nan = string.Join(", ", model.Coordinates.Select(_ => $"{scalarType}.NaN"));
 
         return $$"""
+            /// <summary>Returns the unit direction, zero for a zero vector, or NaN coordinates for nonfinite input.</summary>
             public {{resultType}} Normalize() => Normalize(this);
 
+            /// <summary>Returns the unit direction, zero for a zero vector, or NaN coordinates for nonfinite input.</summary>
             public static {{resultType}} Normalize({{sourceType}} value)
             {
                 if (TryNormalize(value, out var result))
@@ -194,6 +314,7 @@ internal sealed class VectorMathEmitter
                 return {{invalid}} ? new {{resultType}}({{nan}}) : default;
             }
 
+            /// <summary>Writes the unit direction or returns false for a zero or nonfinite vector.</summary>
             public static bool TryNormalize({{sourceType}} value, out {{resultType}} result)
             {
                 if (!global::MathForge.LinearAlgebra.Vectors.Internal.VectorNormalization.TryNormalize({{arguments}}, out var normalized))

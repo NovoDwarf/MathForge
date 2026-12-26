@@ -3,12 +3,15 @@ using MathForge.Characteristics.Moments;
 using MathForge.Distributions.Univariate.Continuous.Normal;
 using MathForge.Intervals;
 using MathForge.Numerical.SpecialFunctions.Error;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Distributions.Univariate.Continuous.Stable;
 
-/// <summary>Evaluates probability functions for the Lévy location-scale distribution.</summary>
+/// <summary>
+/// Evaluates probability functions for the Lévy location-scale distribution.
+/// </summary>
 public sealed partial class LevyFunctions<T> where T : IFloatingPointIeee754<T>
 {
 	private static readonly T LogSqrtTwoOverPi = Fractions<T>.Half * T.Log(Numbers<T>.Two / T.Pi);
@@ -31,7 +34,7 @@ public sealed partial class LevyFunctions<T> where T : IFloatingPointIeee754<T>
 		Scale = scale;
 
 		_logScale = T.Log(scale);
-		_logDensityNormalization = Fractions<T>.Half * _logScale - Maths<T>.SqrtTau;
+		_logDensityNormalization = Fractions<T>.Half * _logScale - T.Log(Maths<T>.SqrtTau);
 
 		Median = TransformNormal(NormalConstants<T>.UpperQuartile);
 		Moments = new UnivariateMoments<T>(
@@ -48,7 +51,7 @@ public sealed partial class LevyFunctions<T> where T : IFloatingPointIeee754<T>
 	public T Scale { get; }
 
 	/// <summary>Whether the parameters give the standard form of the law.</summary>
-	public bool IsStandard => Location == T.Zero && Scale == T.One;
+	public bool IsStandard => NumericUtils.AreEqual(Location, T.Zero) && NumericUtils.AreEqual(Scale, T.One);
 
 	#region Support
 
@@ -96,7 +99,7 @@ public sealed partial class LevyFunctions<T> where T : IFloatingPointIeee754<T>
 		if (T.IsNaN(z))
 			return T.NaN;
 
-		if (z == T.Zero)
+		if (NumericUtils.AreEqual(z, T.Zero))
 			return T.PositiveInfinity;
 
 		if (T.IsInfinity(z))
@@ -151,7 +154,7 @@ public sealed partial class LevyFunctions<T> where T : IFloatingPointIeee754<T>
 		// sqrt(2 / pi) * z *
 		// (1 - z² / 6 + z⁴ / 40 - z⁶ / 336 + ...)
 
-		if (logArgument < -Numbers<T>.Four)
+		if (NumericUtils.LessThan(logArgument, -Numbers<T>.Four))
 		{
 			var squared = T.Exp(Numbers<T>.Two * logArgument);
 			var correction = EvaluateSurvivalCorrection(squared);
@@ -161,7 +164,7 @@ public sealed partial class LevyFunctions<T> where T : IFloatingPointIeee754<T>
 
 		var argument = T.Exp(logArgument);
 
-		if (!(argument > T.One))
+		if (!NumericUtils.GreaterThan(argument, T.One))
 			return T.Log(ErrorFunction.Calculate(argument / Roots<T>.SquareTwo));
 
 		var logCumulative = Logs<T>.NaturalTwo + StandardNormalFunctions.LogSurvivalFunction(argument);
@@ -197,13 +200,13 @@ public sealed partial class LevyFunctions<T> where T : IFloatingPointIeee754<T>
 		{
 			var middle = low + (high - low) * Fractions<T>.Half;
 
-			if (middle == low || middle == high)
+			if (NumericUtils.AreEqual(middle, low) || NumericUtils.AreEqual(middle, high))
 				break;
 
 			var logSurvival =
 				StandardNormalFunctions.LogSurvivalFunction(middle);
 
-			if (logSurvival > logProbability)
+			if (NumericUtils.GreaterThan(logSurvival, logProbability))
 				low = middle;
 			else
 				high = middle;

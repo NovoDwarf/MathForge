@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Integers;
@@ -74,7 +75,7 @@ public sealed partial class IrwinHallFunctions<T>
 			{
 				var moment = moments[(int)k];
 
-				if (moment > T.Zero)
+				if (NumericUtils.GreaterThan(moment, T.Zero))
 					result += T.Exp(logCoefficient + T.Log(moment));
 			}
 
@@ -207,7 +208,7 @@ public sealed partial class IrwinHallFunctions<T>
 		if (T.IsNaN(t))
 			return T.NaN;
 
-		if (t == T.Zero)
+		if (NumericUtils.AreEqual(t, T.Zero))
 			return T.Zero;
 
 		if (T.IsInfinity(t))
@@ -216,7 +217,7 @@ public sealed partial class IrwinHallFunctions<T>
 		var absolute = T.Abs(t);
 
 		// Taylor expansion around zero.
-		if (absolute < Fractions<T>.Eighth)
+		if (NumericUtils.LessThan(absolute, Fractions<T>.Eighth))
 		{
 			var squared = t * t;
 
@@ -229,7 +230,7 @@ public sealed partial class IrwinHallFunctions<T>
 			return _n * (t * Fractions<T>.Half + correction);
 		}
 
-		if (t > T.Zero)
+		if (NumericUtils.GreaterThan(t, T.Zero))
 			return _n * (t + T.LogP1(-T.Exp(-t)) - T.Log(t));
 		
 		return _n * (T.Log(-T.ExpM1(t)) - T.Log(-t));

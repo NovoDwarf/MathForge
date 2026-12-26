@@ -1,30 +1,65 @@
-﻿using MathForge.Core;
-using MathForge.Core.Attributes;
+﻿using MathForge.Core.Attributes;
 using MathForge.Numerical.SpecialFunctions.Gamma;
+using MathForge.Distributions.Univariate.Continuous.Gamma;
+using MathForge.Distributions.Univariate.Continuous.Normal;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 
 namespace MathForge.Distributions.Multivariate.Continuous;
 
-[Categories("Distributions", "Multivariate", "Continious")]
-public partial class NormalGammaDistribution : MathEntity
+/// <summary>
+/// Models a normal location together with a gamma-distributed precision.
+/// </summary>
+[Categories("Distributions", "Multivariate", "Continuous")]
+public sealed class NormalGammaDistribution : Distribution<double[]>
 {
-    [EntityParameter(nameof(Mu))]
-    public double Mu { get; private set; } = 0.0;
+    /// <summary>
+    /// Creates a standard normal-gamma distribution.
+    /// </summary>
+    public NormalGammaDistribution() : this(0, 1, 1, 1) { }
 
-    [EntityParameter(nameof(Kappa))]
-    public double Kappa { get; private set; } = 1.0;
+    /// <summary>Creates a normal-gamma distribution parameterized by location, precision multiplier, shape and rate.</summary>
+    /// <param name="mu">Finite normal location.</param>
+    /// <param name="kappa">Positive precision multiplier.</param>
+    /// <param name="alpha">Positive gamma shape.</param>
+    /// <param name="beta">Positive gamma rate.</param>
+    public NormalGammaDistribution(double mu, double kappa, double alpha, double beta)
+    {
+        MathGuard.ThrowIfNotFinite(mu);
+        MathGuard.ThrowIfNotPositiveFinite(kappa);
+        MathGuard.ThrowIfNotPositiveFinite(alpha);
+        MathGuard.ThrowIfNotPositiveFinite(beta);
 
-    [EntityParameter(nameof(Alpha))]
-    public double Alpha { get; private set; } = 1.0;
+        Mu = mu;
+        Kappa = kappa;
+        Alpha = alpha;
+        Beta = beta;
+    }
 
-    [EntityParameter(nameof(Beta))]
-    public double Beta { get; private set; } = 1.0;
+    /// <summary>Gets the conditional normal location.</summary>
+    public double Mu { get; }
 
+    /// <summary>Gets the multiplier relating conditional precision to the gamma variate.</summary>
+    public double Kappa { get; }
+
+    /// <summary>Gets the gamma shape parameter.</summary>
+    public double Alpha { get; }
+
+    /// <summary>Gets the rate parameter of the gamma precision.</summary>
+    public double Beta { get; }
+
+    /// <summary>Gets the expected location and precision in that order.</summary>
     public double[] Mean => GetMean();
 
+    /// <summary>Gets the covariance matrix of the location and precision.</summary>
     public double[,] Covariance => GetCovariance();
 
+    /// <summary>
+    /// Evaluates the probability density at the supplied point.
+    /// </summary>
+    /// <param name="x">
+    /// Outcome at which to evaluate the distribution.
+    /// </param>
     public double ProbabilityDensity(double[] x)
     {
         ValidateVector(x);
@@ -32,37 +67,53 @@ public partial class NormalGammaDistribution : MathEntity
         var mu = x[0];
         var tau = x[1];
 
-        if (tau <= 0.0)
+        if (tau <= 0)
             return 0.0;
 
         return Math.Exp(GetLogProbabilityDensity(mu, tau));
     }
 
+    /// <summary>
+    /// Returns the natural logarithm of the density at the supplied point.
+    /// </summary>
+    /// <param name="x">
+    /// Outcome at which to evaluate the distribution.
+    /// </param>
     public double LogProbabilityDensity(double[] x)
     {
         ValidateVector(x);
-
         return GetLogProbabilityDensity(x[0], x[1]);
     }
 
-    public double[] Sample(IRandom random)
+    /// <summary>
+    /// Draws an outcome from this distribution using the supplied random stream.
+    /// </summary>
+    /// <param name="random">
+    /// Random stream from which to draw samples.
+    /// </param>
+    public override double[] Sample(IRandom random)
     {
-        ArgumentNullException.ThrowIfNull(random);
+        MathGuard.ThrowIfNull(random);
 
-        var tau = SampleGamma(random, Alpha, Beta);
-        var standardNormal = SampleStandardNormal(random);
+        var logTau = GammaSampler<double>.SampleLog(random, Alpha) - Math.Log(Beta);
+        var tau = Math.Exp(logTau);
+        var standardNormal = NormalSampler<double>.Sample(random);
 
-        var sigma = 1.0 / Math.Sqrt(Kappa * tau);
-        var mu = Mu + sigma * standardNormal;
+        var sigma = Math.Exp(-0.5 * (Math.Log(Kappa) + logTau));
+        var mu = Math.FusedMultiplyAdd(sigma, standardNormal, Mu);
 
         return [mu, tau];
     }
 
+    /// <summary>
+    /// Returns a textual representation of the value.
+    /// </summary>
     public override string ToString()
-    {
-        return $"Normal-Gamma Distribution [Mu = {Mu:F3}, Kappa = {Kappa:F3}, Alpha = {Alpha:F3}, Beta = {Beta:F3}]";
-    }
+        => $"Normal-Gamma Distribution [Mu = {Mu:F3}, Kappa = {Kappa:F3}, Alpha = {Alpha:F3}, Beta = {Beta:F3}]";
 
+    /// <summary>
+    /// Tests whether the supplied value is equal to this instance.
+    /// </summary>
     public override bool Equals(object? obj)
     {
         return obj is NormalGammaDistribution other &&
@@ -72,35 +123,15 @@ public partial class NormalGammaDistribution : MathEntity
                Beta.Equals(other.Beta);
     }
 
+    /// <summary>Computes a hash code consistent with value equality.</summary>
     public override int GetHashCode()
     {
         return HashCode.Combine(Mu, Kappa, Alpha, Beta);
     }
 
-    protected void Validate()
-    {
-        if (double.IsNaN(Mu) || double.IsInfinity(Mu))
-            throw new ArgumentException("Mu must be finite.", nameof(Mu));
-
-        if (double.IsNaN(Kappa) || double.IsInfinity(Kappa))
-            throw new ArgumentException("Kappa must be finite.", nameof(Kappa));
-
-        if (double.IsNaN(Alpha) || double.IsInfinity(Alpha))
-            throw new ArgumentException("Alpha must be finite.", nameof(Alpha));
-
-        if (double.IsNaN(Beta) || double.IsInfinity(Beta))
-            throw new ArgumentException("Beta must be finite.", nameof(Beta));
-
-        MathGuard.ThrowIfNegativeOrZero(Kappa, nameof(Kappa), "Kappa must be greater than 0.");
-
-        MathGuard.ThrowIfNegativeOrZero(Alpha, nameof(Alpha), "Alpha must be greater than 0.");
-
-        MathGuard.ThrowIfNegativeOrZero(Beta, nameof(Beta), "Beta must be greater than 0.");
-    }
-
     private double GetLogProbabilityDensity(double mu, double tau)
     {
-        if (tau <= 0.0)
+        if (tau <= 0)
             return double.NegativeInfinity;
 
         return
@@ -113,68 +144,25 @@ public partial class NormalGammaDistribution : MathEntity
             - 0.5 * Kappa * tau * Math.Pow(mu - Mu, 2.0);
     }
 
-    private double[] GetMean() => [Mu, Alpha / Beta];
+    private double[] GetMean() => [Alpha > 0.5 ? Mu : double.NaN, Alpha / Beta];
 
     private double[,] GetCovariance()
     {
-        var varianceTau = Alpha / Math.Pow(Beta, 2.0);
-        var varianceMu = Alpha > 1.0
+        var varianceTau = Alpha / Beta / Beta;
+        var varianceMu = Alpha > 1
             ? Beta / (Kappa * (Alpha - 1.0))
-            : double.PositiveInfinity;
+            : Alpha > 0.5 ? double.PositiveInfinity : double.NaN;
 
         return new[,]
         {
-            { varianceMu, 0.0 },
-            { 0.0, varianceTau }
+            { varianceMu, Alpha > 1 ? 0.0 : double.NaN },
+            { Alpha > 1 ? 0.0 : double.NaN, varianceTau }
         };
-    }
-
-    private static double SampleGamma(IRandom random, double shape, double rate)
-    {
-        if (shape < 1.0)
-        {
-            var u = random.NextDouble();
-
-            return SampleGamma(random, shape + 1.0, rate) * Math.Pow(u, 1.0 / shape);
-        }
-
-        var d = shape - 1.0 / 3.0;
-        var c = 1.0 / Math.Sqrt(9.0 * d);
-
-        while (true)
-        {
-            var x = SampleStandardNormal(random);
-            var v = 1.0 + c * x;
-
-            if (v <= 0.0)
-                continue;
-
-            v *= v * v;
-
-            var u = random.NextDouble();
-
-            if (u < 1.0 - 0.0331 * x * x * x * x)
-                return d * v / rate;
-
-            if (Math.Log(u) < 0.5 * x * x + d * (1.0 - v + Math.Log(v)))
-                return d * v / rate;
-        }
-    }
-
-    private static double SampleStandardNormal(IRandom random)
-    {
-        var u1 = random.NextDouble();
-        var u2 = random.NextDouble();
-
-        return Math.Sqrt(-2.0 * Math.Log(u1)) * Math.Cos(2.0 * Math.PI * u2);
     }
 
     private static void ValidateVector(double[] x)
     {
-        if (x is null || x.Length != 2)
-            throw new ArgumentException("Point must contain exactly 2 components.", nameof(x));
-
-        if (double.IsNaN(x[0]) || double.IsInfinity(x[0]) || double.IsNaN(x[1]) || double.IsInfinity(x[1]))
-            throw new ArgumentException("Point must contain finite values.", nameof(x));
+        MathGuard.ThrowIfNullOrLengthMismatch(x, 2, nameof(x), "Point must contain exactly 2 components.");
+        MathGuard.ThrowIfAnyNotFinite(x.AsSpan(), MathGuardExceptionKind.Argument, nameof(x), "Point must contain finite values.");
     }
 }

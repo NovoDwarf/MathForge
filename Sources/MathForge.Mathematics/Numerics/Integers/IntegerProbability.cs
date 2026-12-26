@@ -3,19 +3,21 @@ using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Numerics.Integers;
 
+/// <summary>Maps probabilities to integer count thresholds.</summary>
 public static class IntegerProbability
 {
+	/// <summary>Returns the least integer greater than or equal to the product of the size and probability.</summary>
+	/// <typeparam name="T">Numeric type of the components.</typeparam>
 	public static BigInteger CeilingProduct<T>(BigInteger size, T probability) where T : IFloatingPointIeee754<T>
 	{
         MathGuard.ThrowIfLessThan(size, BigInteger.Zero);
 
-        if (!T.IsFinite(probability) || probability < T.Zero || probability > T.One)
-	        throw new ArgumentOutOfRangeException(nameof(probability));
+		MathGuard.ThrowIfNotProbability(probability, MathGuardExceptionKind.OutOfRangeDefault, nameof(probability), null);
 
-        if (probability == T.Zero || size.IsZero)
+        if (NumericUtils.AreEqual(probability, T.Zero) || size.IsZero)
 			return BigInteger.Zero;
 
-		if (probability == T.One)
+		if (NumericUtils.AreEqual(probability, T.One))
 			return size;
 
 		// Exact for the built-in Half, float and double types.

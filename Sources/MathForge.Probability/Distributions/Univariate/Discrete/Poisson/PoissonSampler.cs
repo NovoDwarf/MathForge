@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
@@ -12,18 +13,17 @@ public static class PoissonSampler<TReal> where TReal : IFloatingPointIeee754<TR
 	/// <summary>Draws a sample using the supplied random source.</summary>
 	public static TInteger Sample<TInteger>(IRandom random, TReal lambda) where TInteger : IBinaryInteger<TInteger>
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		MathGuard.ThrowIfNotFinite(lambda);
 		MathGuard.ThrowIfNegative(lambda);
 
-		if (lambda == TReal.Zero)
+		if (NumericUtils.AreEqual(lambda, TReal.Zero))
 			return TInteger.Zero;
 
-		if (lambda > Floats<TReal>.MaxSafeInteger)
-			throw new ArithmeticException("Lambda exceeds the sampler's numerical range.");
+		MathGuard.ThrowIfGreaterThan(lambda, Floats<TReal>.MaxSafeInteger, MathGuardExceptionKind.Arithmetic, null, "Lambda exceeds the sampler's numerical range.");
 
-		var result = lambda < Numbers<TReal>.Ten
+		var result = NumericUtils.LessThan(lambda, Numbers<TReal>.Ten)
 			? SampleKnuth(random, lambda)
 			: SamplePtrs(random, lambda);
 
@@ -42,7 +42,7 @@ public static class PoissonSampler<TReal> where TReal : IFloatingPointIeee754<TR
 
 			product *= UniformSampler.NextOpenUnit<TReal>(random);
 		}
-		while (product > limit);
+		while (NumericUtils.GreaterThan(product, limit));
 
 		return TReal.CreateChecked(k - 1);
 	}
@@ -65,19 +65,19 @@ public static class PoissonSampler<TReal> where TReal : IFloatingPointIeee754<TR
 			var us = Fractions<TReal>.Half - TReal.Abs(u);
 			var k = TReal.Floor((Numbers<TReal>.Two * a / us + b) * u + lambda + Ptrs.CenterOffset);
 
-			if (k < TReal.Zero)
+			if (NumericUtils.LessThan(k, TReal.Zero))
 				continue;
 
-			if (us >= Ptrs.AcceptanceWidth && v <= vr)
+			if (NumericUtils.GreaterThanOrEqual(us, Ptrs.AcceptanceWidth) && NumericUtils.LessThanOrEqual(v, vr))
 				return k;
 
-			if (us < Ptrs.RejectionWidth && v > us)
+			if (NumericUtils.LessThan(us, Ptrs.RejectionWidth) && NumericUtils.GreaterThan(v, us))
 				continue;
 
 			var left = TReal.Log(v) + TReal.Log(inverseAlpha) - TReal.Log(a / (us * us) + b);
 			var right = PoissonFunctions.LogProbabilityMass(k, lambda);
 
-			if (left <= right)
+			if (NumericUtils.LessThanOrEqual(left, right))
 				return k;
 		}
 	}

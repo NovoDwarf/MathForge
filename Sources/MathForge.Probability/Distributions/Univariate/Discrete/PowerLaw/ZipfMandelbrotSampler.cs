@@ -1,3 +1,4 @@
+using MathForge.Numerics.Exceptions;
 using System.Numerics;
 using MathForge.Random.Abstractions;
 using MathForge.Sampling;
@@ -35,7 +36,7 @@ public sealed class ZipfMandelbrotSampler<TReal> where TReal : IFloatingPointIee
 	/// <summary>Draws a sample using the supplied random source.</summary>
 	internal static int Sample(IRandom random, ZipfMandelbrotFunctions<TReal> functions)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 		return functions.N == 1 ? 1 : functions.Quantile(UniformSampler.NextOpenUnit<TReal>(random));
 	}
 
@@ -46,7 +47,7 @@ public sealed class ZipfMandelbrotSampler<TReal> where TReal : IFloatingPointIee
 	/// <summary>Fills the destination with random samples.</summary>
 	public void Fill<TInteger>(IRandom random, Span<TInteger> destination) where TInteger : IBinaryInteger<TInteger>
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		for (var i = 0; i < destination.Length; i++)
 			destination[i] = TInteger.CreateChecked(Sample(random));

@@ -1,3 +1,4 @@
+using MathForge.Numerics.Exceptions;
 using System.Numerics;
 using MathForge.Numerics.Summation;
 
@@ -9,7 +10,7 @@ public static partial class MomentMath
 	[Pure]
 	public static T RawMomentFromFactorialMoments<T>(Func<int, T> factorialMoment, int order) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentNullException.ThrowIfNull(factorialMoment);
+		MathGuard.ThrowIfNull(factorialMoment);
 		return TransformFactorialMoments(factorialMoment, order, false);
 	}
 
@@ -17,7 +18,7 @@ public static partial class MomentMath
 	[Pure]
 	public static T FactorialMomentFromRawMoments<T>(Func<int, T> rawMoment, int order) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentNullException.ThrowIfNull(rawMoment);
+		MathGuard.ThrowIfNull(rawMoment);
 		return TransformFactorialMoments(rawMoment, order, true);
 	}
 
@@ -25,13 +26,13 @@ public static partial class MomentMath
 	[Pure]
 	public static T FactorialMomentFromCumulants<T>(Func<int, T> cumulant, int order) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentNullException.ThrowIfNull(cumulant);
+		MathGuard.ThrowIfNull(cumulant);
 		return FactorialMomentFromRawMoments<T>(k => RawMomentFromCumulants(cumulant, k), order);
 	}
 
 	private static T TransformFactorialMoments<T>(Func<int, T> moment, int order, bool inverse) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentOutOfRangeException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		switch (order)
 		{

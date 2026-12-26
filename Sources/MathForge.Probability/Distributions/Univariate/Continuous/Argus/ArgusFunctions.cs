@@ -1,6 +1,7 @@
 using System.Numerics;
 using MathForge.Characteristics.Moments;
 using MathForge.Numerical.Integration.Quadrature;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
@@ -39,7 +40,7 @@ public sealed partial class ArgusFunctions<T> where T : IFloatingPointIeee754<T>
 		Scale = scale;
 
 		_extent = T.Min(chi, MaximumExtent);
-		_ratio = chi <= MaximumExtent
+		_ratio = NumericUtils.LessThanOrEqual(chi, MaximumExtent)
 			? T.One
 			: MaximumExtent / chi;
 
@@ -54,7 +55,7 @@ public sealed partial class ArgusFunctions<T> where T : IFloatingPointIeee754<T>
 		_deficitVariance = DeficitCentralMoment(2);
 		_deficitDeviation = T.Sqrt(_deficitVariance);
 
-		StandardDeviation = (Scale * _ratio) * _ratio * _deficitDeviation;
+		StandardDeviation = Scale * _ratio * _ratio * _deficitDeviation;
 
 		_moments = CalculateMomentsCore();
 	}
@@ -68,7 +69,7 @@ public sealed partial class ArgusFunctions<T> where T : IFloatingPointIeee754<T>
 	#region Classification
 
 	/// <summary>Whether the shape corresponds to the limiting law.</summary>
-	public bool IsLimit => Chi == T.Zero;
+	public bool IsLimit => NumericUtils.AreEqual(Chi, T.Zero);
 
 	#endregion
 
@@ -94,7 +95,7 @@ public sealed partial class ArgusFunctions<T> where T : IFloatingPointIeee754<T>
 		{
 			T u2;
 
-			if (Chi <= T.One)
+			if (NumericUtils.LessThanOrEqual(Chi, T.One))
 			{
 				var a = Chi * Chi;
 
@@ -119,7 +120,7 @@ public sealed partial class ArgusFunctions<T> where T : IFloatingPointIeee754<T>
 	private T TransformToU(T x)
 	{
 		var y = x / Scale;
-		return T.Sqrt(((Scale - x) / Scale) * (T.One + y));
+		return T.Sqrt((Scale - x) / Scale * (T.One + y));
 	}
 
 	private T TransformToT(T x)
@@ -154,8 +155,8 @@ public sealed partial class ArgusFunctions<T> where T : IFloatingPointIeee754<T>
 	{
 		switch (t)
 		{
-			case var _ when t <= T.Zero: return T.NegativeInfinity;
-			case var _ when t >= T.One: return T.Zero;
+			case var _ when NumericUtils.LessThanOrEqual(t, T.Zero): return T.NegativeInfinity;
+			case var _ when NumericUtils.GreaterThanOrEqual(t, T.One): return T.Zero;
 			default:
 			{
 				var integral = Integrate(v =>

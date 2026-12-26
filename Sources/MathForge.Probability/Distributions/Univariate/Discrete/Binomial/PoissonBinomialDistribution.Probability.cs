@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 
 namespace MathForge.Distributions.Univariate.Discrete.Binomial;
 
@@ -56,10 +57,10 @@ public sealed partial class PoissonBinomialDistribution<TInteger, TReal>
 	{
 		ValidateProbability(p);
 
-		if (IsDegenerate || p == TReal.Zero)
+		if (IsDegenerate || NumericUtils.AreEqual(p, TReal.Zero))
 			return Minimum;
 
-		if (p == TReal.One)
+		if (NumericUtils.AreEqual(p, TReal.One))
 			return Maximum;
 
 		var index = _table.Value.Quantile(p);

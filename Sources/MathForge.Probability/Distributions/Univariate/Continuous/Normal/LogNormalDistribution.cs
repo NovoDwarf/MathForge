@@ -7,6 +7,7 @@ using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
 using MathForge.Intervals;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
@@ -59,7 +60,7 @@ public sealed class LogNormalDistribution<T> : ContinuousDistribution<T>,
 	public T Scale { get; }
 
 	/// <summary>Whether the parameters give the standard form of the law.</summary>
-	public bool IsStandard => Location == T.Zero && Scale == T.One;
+	public bool IsStandard => NumericUtils.AreEqual(Location, T.Zero) && NumericUtils.AreEqual(Scale, T.One);
 
 	#region Support
 
@@ -127,7 +128,7 @@ public sealed class LogNormalDistribution<T> : ContinuousDistribution<T>,
 	/// <inheritdoc />
 	public override T Sample(IRandom random)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 		return LogNormalSampler<T>.Sample(random, Location, Scale);
 	}
 
@@ -161,13 +162,13 @@ public sealed class LogNormalDistribution<T> : ContinuousDistribution<T>,
 	{
 		ValidateProbability(p);
 
-		if (p == T.Zero)
+		if (NumericUtils.AreEqual(p, T.Zero))
 			return Minimum;
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return Maximum;
 
-		return p == Half ? Median : _functions.Quantile(p);
+		return NumericUtils.AreEqual(p, Half) ? Median : _functions.Quantile(p);
 	}
 
 	#region Reliability

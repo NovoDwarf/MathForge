@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
@@ -12,7 +13,7 @@ public static class LogarithmicSampler<TReal> where TReal : IFloatingPointIeee75
 	/// <summary>Draws a sample using the supplied random source.</summary>
 	public static TInteger Sample<TInteger>(IRandom random, TReal p) where TInteger : IBinaryInteger<TInteger>
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		MathGuard.ThrowIfNotFinite(p);
 		MathGuard.ThrowIfNegativeOrZero(p);
@@ -25,23 +26,23 @@ public static class LogarithmicSampler<TReal> where TReal : IFloatingPointIeee75
 	{
 		var v = UniformSampler.NextOpenUnit<TReal>(random);
 
-		if (v >= p)
+		if (NumericUtils.GreaterThanOrEqual(v, p))
 			return TReal.One;
 
 		var u = UniformSampler.NextOpenUnit<TReal>(random);
 		var logComplement = TReal.LogP1(-p);
 		var q = -TReal.ExpM1(u * logComplement);
 
-		if (v <= q * q)
+		if (NumericUtils.LessThanOrEqual(v, q * q))
 			return TReal.One + TReal.Floor(TReal.Log(v) / TReal.Log(q));
 
-		return v >= q ? TReal.One : Numbers<TReal>.Two;
+		return NumericUtils.GreaterThanOrEqual(v, q) ? TReal.One : Numbers<TReal>.Two;
 	}
 
 	/// <summary>Fills the destination with random samples.</summary>
 	public static void Fill<TInteger>(IRandom random, TReal p, Span<TInteger> destination) where TInteger : IBinaryInteger<TInteger>
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		MathGuard.ThrowIfNotFinite(p);
 		MathGuard.ThrowIfNegativeOrZero(p);

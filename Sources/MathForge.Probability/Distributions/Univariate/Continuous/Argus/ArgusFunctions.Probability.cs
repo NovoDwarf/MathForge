@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Numerical.RootFinding;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
@@ -21,7 +22,7 @@ public sealed partial class ArgusFunctions<T> where T : IFloatingPointIeee754<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= Minimum || x >= Maximum)
+		if (NumericUtils.LessThanOrEqual(x, Minimum) || NumericUtils.GreaterThanOrEqual(x, Maximum))
 			return T.NegativeInfinity;
 
 		var y = x / Scale;
@@ -49,10 +50,10 @@ public sealed partial class ArgusFunctions<T> where T : IFloatingPointIeee754<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= Minimum)
+		if (NumericUtils.LessThanOrEqual(x, Minimum))
 			return T.NegativeInfinity;
 
-		if (x >= Maximum)
+		if (NumericUtils.GreaterThanOrEqual(x, Maximum))
 			return T.Zero;
 
 		return LogCumulativeFromT(TransformToT(x));
@@ -62,8 +63,8 @@ public sealed partial class ArgusFunctions<T> where T : IFloatingPointIeee754<T>
 	{
 		switch (t)
 		{
-			case var candidate when candidate <= T.Zero: return T.Zero;
-			case var candidate when candidate >= T.One: return T.NegativeInfinity;
+			case var candidate when NumericUtils.LessThanOrEqual(candidate, T.Zero): return T.Zero;
+			case var candidate when NumericUtils.GreaterThanOrEqual(candidate, T.One): return T.NegativeInfinity;
 			default:
 			{
 				var integral = Integrate(Weight, t, T.One);
@@ -84,16 +85,16 @@ public sealed partial class ArgusFunctions<T> where T : IFloatingPointIeee754<T>
 		MathGuard.ThrowIfNegative(p);
 		MathGuard.ThrowIfGreaterThan(p, T.One);
 
-		if (p == T.Zero)
+		if (NumericUtils.AreEqual(p, T.Zero))
 			return Minimum;
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return Maximum;
 
 		if (IsLimit)
 			return Scale * LimitQuantile(p);
 
-		var useSurvival = p > Fractions<T>.Half;
+		var useSurvival = NumericUtils.GreaterThan(p, Fractions<T>.Half);
 
 		var target = useSurvival
 			? T.LogP1(-p)
@@ -132,10 +133,10 @@ public sealed partial class ArgusFunctions<T> where T : IFloatingPointIeee754<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= Minimum)
+		if (NumericUtils.LessThanOrEqual(x, Minimum))
 			return T.Zero;
 
-		if (x >= Maximum)
+		if (NumericUtils.GreaterThanOrEqual(x, Maximum))
 			return T.NegativeInfinity;
 
 		return LogSurvivalFromT(TransformToT(x));
@@ -150,13 +151,13 @@ public sealed partial class ArgusFunctions<T> where T : IFloatingPointIeee754<T>
 	[Pure]
 	public T LogHazardFunction(T x)
 	{
-		if (T.IsNaN(x) || x > Maximum)
+		if (T.IsNaN(x) || NumericUtils.GreaterThan(x, Maximum))
 			return T.NaN;
 
-		if (x == Maximum)
+		if (NumericUtils.AreEqual(x, Maximum))
 			return T.PositiveInfinity;
 
-		if (x <= Minimum)
+		if (NumericUtils.LessThanOrEqual(x, Minimum))
 			return T.NegativeInfinity;
 
 		return LogProbabilityDensity(x) - LogSurvivalFunction(x);

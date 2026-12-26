@@ -10,7 +10,7 @@ internal static class LogNormalSampler<T> where T : IFloatingPointIeee754<T>
 	/// <summary>Draws a sample using the supplied random source.</summary>
 	public static T Sample(IRandom random, T location, T scale)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		MathGuard.ThrowIfNotFinite(location);
 

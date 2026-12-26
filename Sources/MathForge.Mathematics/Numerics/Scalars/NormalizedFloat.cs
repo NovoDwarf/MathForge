@@ -19,9 +19,15 @@ public readonly record struct NormalizedFloat
 		Value = value;
 	}
 
+	/// <summary>Gets the lower endpoint of the normalized range.</summary>
 	public static NormalizedFloat Zero => new(0f);
+	
+	/// <summary>Gets the upper endpoint of the normalized range.</summary>
 	public static NormalizedFloat One => new(1f);
 
+	/// <summary>Validates the input as a finite value between zero and one, inclusive.</summary>
 	public static implicit operator NormalizedFloat(float value) => new(value);
+	
+	/// <summary>Returns the underlying floating-point channel value.</summary>
 	public static implicit operator float(NormalizedFloat value) => value.Value;
 }

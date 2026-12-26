@@ -7,6 +7,8 @@ using MathForge.Random.Conversion;
 
 namespace MathForge.Noise.Spectral;
 
+/// <summary>Produces a hash-based noise value at the requested coordinates.</summary>
+/// <typeparam name="T">Numeric representation of sampling coordinates and values.</typeparam>
 public sealed class WhiteNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, INoise4D<T>
     where T : IFloatingPointIeee754<T>
 {
@@ -14,6 +16,7 @@ public sealed class WhiteNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, INois
     private readonly IHash64 _hash;
     private readonly ulong _seed;
 
+    /// <summary>Configures white noise with the supplied settings or the default options.</summary>
     public WhiteNoise(WhiteNoiseOptions<T>? options = null)
     {
         _options = options ?? new();
@@ -21,9 +24,11 @@ public sealed class WhiteNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, INois
         _hash = _options.Hash;
     }
 
+    /// <summary>Evaluates the noise field at the supplied 1D coordinates.</summary>
     public T Sample(T x) 
         => Output(Hash(_seed, x, _options.Offset.X));
 
+    /// <summary>Evaluates the noise field at the supplied 2D coordinates.</summary>
     public T Sample(T x, T y)
     {
         var hash = Hash(_seed, x, _options.Offset.X);
@@ -32,6 +37,7 @@ public sealed class WhiteNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, INois
         return Output(hash);
     }
 
+    /// <summary>Evaluates the noise field at the supplied 3D coordinates.</summary>
     public T Sample(T x, T y, T z)
     {
         var hash = Hash(_seed, x, _options.Offset.X);
@@ -41,6 +47,7 @@ public sealed class WhiteNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, INois
         return Output(hash);
     }
 
+    /// <summary>Evaluates the noise field at the supplied 4D coordinates.</summary>
     public T Sample(T x, T y, T z, T w)
     {
         var hash = Hash(_seed, x, _options.Offset.X);

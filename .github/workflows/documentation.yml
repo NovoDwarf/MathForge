@@ -1,0 +1,40 @@
+name: Documentation checks
+
+on:
+  push:
+    branches: [dev]
+    paths:
+      - 'Documentation/**'
+      - 'Sources/**'
+      - '.github/assets/**'
+      - '.github/scripts/release-projects.txt'
+      - '.github/workflows/documentation.yml'
+      - 'Directory.Build.*'
+      - 'MathForge.CI.slnx'
+      - 'global.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mathforge-dev-documentation
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - name: Restore DocFX
+        working-directory: Documentation
+        run: dotnet tool restore
+      - name: Build assemblies with XML comments
+        run: dotnet build MathForge.CI.slnx -c Release -p:GenerateDocumentationFile=true -p:GeneratePackageOnBuild=false -p:ContinuousIntegrationBuild=true
+      - name: Build documentation and verify examples
+        run: python3 Documentation/build.py "$GITHUB_REF_NAME" --verify-examples

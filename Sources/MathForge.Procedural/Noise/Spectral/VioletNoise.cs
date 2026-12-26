@@ -5,18 +5,22 @@ using MathForge.Numerics.Constants;
 
 namespace MathForge.Noise.Spectral;
 
+/// <summary>Combines octaves with an emphasis on higher frequencies.</summary>
+/// <typeparam name="T">Numeric representation of sampling coordinates and values.</typeparam>
 public sealed class VioletNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, INoise4D<T>
     where T : IFloatingPointIeee754<T>
 {
     private readonly VioletNoiseOptions<T> _options;
     private readonly WhiteNoise<T> _white;
 
+    /// <summary>Configures violet noise with the supplied settings or the default options.</summary>
     public VioletNoise(VioletNoiseOptions<T>? options = null)
     {
         _options = options ?? new();
         _white = new WhiteNoise<T>(new WhiteNoiseOptions<T> { Seed = _options.ResolveSeed(), });
     }
 
+    /// <summary>Evaluates the noise field at the supplied 1D coordinates.</summary>
     public T Sample(T x)
     {
         x = Coordinate(x, _options.Offset.X);
@@ -27,6 +31,7 @@ public sealed class VioletNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, INoi
         return Output(dx / Numbers<T>.Two);
     }
 
+    /// <summary>Evaluates the noise field at the supplied 2D coordinates.</summary>
     public T Sample(T x, T y)
     {
         x = Coordinate(x, _options.Offset.X);
@@ -40,6 +45,7 @@ public sealed class VioletNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, INoi
         return Output((dx + dy) / Numbers<T>.Four);
     }
 
+    /// <summary>Evaluates the noise field at the supplied 3D coordinates.</summary>
     public T Sample(T x, T y, T z)
     {
         x = Coordinate(x, _options.Offset.X);
@@ -55,6 +61,7 @@ public sealed class VioletNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, INoi
         return Output((dx + dy + dz) / Numbers<T>.Six);
     }
 
+    /// <summary>Evaluates the noise field at the supplied 4D coordinates.</summary>
     public T Sample(T x, T y, T z, T w)
     {
         x = Coordinate(x, _options.Offset.X);

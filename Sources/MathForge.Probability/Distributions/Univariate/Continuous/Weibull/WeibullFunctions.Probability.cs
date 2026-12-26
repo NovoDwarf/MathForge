@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
@@ -22,14 +23,14 @@ public sealed partial class WeibullFunctions<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x < T.Zero || T.IsPositiveInfinity(x))
+		if (NumericUtils.LessThan(x, T.Zero) || T.IsPositiveInfinity(x))
 			return T.NegativeInfinity;
 
 		if (IsExponential)
 			return -_logScale - x / Scale;
 
 		if (T.IsZero(x))
-			return Shape < T.One ? T.PositiveInfinity : T.NegativeInfinity;
+			return NumericUtils.LessThan(Shape, T.One) ? T.PositiveInfinity : T.NegativeInfinity;
 
 		var logRatio = CalculateLogScaleRatio(x);
 		var logPower = Shape * logRatio;
@@ -68,7 +69,7 @@ public sealed partial class WeibullFunctions<T>
 		if (T.IsZero(hazard))
 			return logHazard;
 
-		if (hazard > Constants.SmallHazardThreshold)
+		if (NumericUtils.GreaterThan(hazard, Constants.SmallHazardThreshold))
 			return LogMath.LogOneMinusExp(-hazard);
 
 		var correction = T.FusedMultiplyAdd( hazard / Constants.TwentyFour, hazard, -Fractions<T>.Half * hazard);
@@ -87,7 +88,7 @@ public sealed partial class WeibullFunctions<T>
 		if (T.IsZero(p))
 			return Minimum;
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return Maximum;
 
 		return TransformExponential(-T.LogP1(-p));
@@ -117,17 +118,17 @@ public sealed partial class WeibullFunctions<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x < T.Zero)
+		if (NumericUtils.LessThan(x, T.Zero))
 			return T.NegativeInfinity;
 
 		if (IsExponential)
 			return -_logScale;
 
 		if (T.IsZero(x))
-			return Shape < T.One ? T.PositiveInfinity : T.NegativeInfinity;
+			return NumericUtils.LessThan(Shape, T.One) ? T.PositiveInfinity : T.NegativeInfinity;
 
 		if (T.IsPositiveInfinity(x))
-			return Shape < T.One ? T.NegativeInfinity : T.PositiveInfinity;
+			return NumericUtils.LessThan(Shape, T.One) ? T.NegativeInfinity : T.PositiveInfinity;
 
 		return T.FusedMultiplyAdd(Shape - T.One, CalculateLogScaleRatio(x), _logShape - _logScale);
 	}
@@ -139,7 +140,7 @@ public sealed partial class WeibullFunctions<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= T.Zero)
+		if (NumericUtils.LessThanOrEqual(x, T.Zero))
 			return T.Zero;
 
 		return IsExponential ? x / Scale : T.Exp(LogCumulativeHazardFunction(x));
@@ -154,7 +155,7 @@ public sealed partial class WeibullFunctions<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= T.Zero)
+		if (NumericUtils.LessThanOrEqual(x, T.Zero))
 			return T.NegativeInfinity;
 
 		if (T.IsPositiveInfinity(x))

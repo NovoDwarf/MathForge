@@ -3,6 +3,7 @@ namespace MathForge.SourceGenerators.Vectors.Enums;
 internal enum NumericTypeKind
 {
 	Unknown,
+	Generic,
 	Byte,
 	Int32,
 	Int64,

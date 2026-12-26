@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
@@ -31,7 +32,7 @@ public static class Bisection
 	/// <returns>The approximate argument satisfying the target value.</returns>
 	public static T Solve<T>(Func<T, T> function, T target, T lower, T upper, bool increasing, int maxIterations) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentNullException.ThrowIfNull(function);
+		MathGuard.ThrowIfNull(function);
 
 		MathGuard.ThrowIfNotFinite(lower);
 		MathGuard.ThrowIfNotFinite(upper);
@@ -45,24 +46,23 @@ public static class Bisection
 		if (T.IsNaN(lowerValue) || T.IsNaN(upperValue))
 			return T.NaN;
 
-		if (lowerValue == target)
+		if (NumericUtils.AreEqual(lowerValue, target))
 			return lower;
 
-		if (upperValue == target)
+		if (NumericUtils.AreEqual(upperValue, target))
 			return upper;
 
 		var isIncreasing = increasing
-			? target < lowerValue || target > upperValue
-			: target > lowerValue || target < upperValue;
+			? NumericUtils.LessThan(target, lowerValue) || NumericUtils.GreaterThan(target, upperValue)
+			: NumericUtils.GreaterThan(target, lowerValue) || NumericUtils.LessThan(target, upperValue);
 		
-		if (isIncreasing)
-			throw new ArgumentException("The target is not bracketed by the function values.", nameof(target));
+		MathGuard.ThrowIfTrue(isIncreasing, MathGuardExceptionKind.Argument, nameof(target), "The target is not bracketed by the function values.");
 
 		for (var i = 0; i < maxIterations; i++)
 		{
 			var middle = Midpoint(lower, upper);
 
-			if (middle == lower || middle == upper)
+			if (NumericUtils.AreEqual(middle, lower) || NumericUtils.AreEqual(middle, upper))
 				return middle;
 
 			var value = function(middle);
@@ -70,10 +70,10 @@ public static class Bisection
 			if (T.IsNaN(value))
 				return T.NaN;
 
-			if (value == target)
+			if (NumericUtils.AreEqual(value, target))
 				return middle;
 
-			if (increasing ? value < target : value > target)
+			if (increasing ? NumericUtils.LessThan(value, target) : NumericUtils.GreaterThan(value, target))
 				lower = middle;
 			else
 				upper = middle;
@@ -89,11 +89,10 @@ public static class Bisection
 	[Pure]
 	public static T LowerBound<T>(Func<T, bool> predicate, T lower, T upper) where T : IBinaryInteger<T>
 	{
-		ArgumentNullException.ThrowIfNull(predicate);
+		MathGuard.ThrowIfNull(predicate);
+		
 		MathGuard.ThrowIfGreaterThan(lower, upper);
-
-		if (!predicate(upper))
-			throw new ArgumentException("The upper bound must satisfy the predicate.", nameof(upper));
+		MathGuard.ThrowIfArgumentInvalid(!predicate(upper), nameof(upper), "The upper bound must satisfy the predicate.");
 
 		return LowerBoundBits(predicate, lower, upper);
 	}
@@ -105,7 +104,7 @@ public static class Bisection
 	[Pure]
 	public static T LowerBound<T>(Func<T, bool> predicate, T lower, T upper, int maxIterations) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentNullException.ThrowIfNull(predicate);
+		MathGuard.ThrowIfNull(predicate);
 
 		MathGuard.ThrowIfNotFinite(lower);
 		MathGuard.ThrowIfNotFinite(upper);
@@ -113,8 +112,7 @@ public static class Bisection
 		MathGuard.ThrowIfNegativeOrZero(maxIterations);
         MathGuard.ThrowIfGreaterThan(lower, upper);
 
-        if (!predicate(upper))
-			throw new ArgumentException("The upper bound must satisfy the predicate.", nameof(upper));
+		MathGuard.ThrowIfArgumentInvalid(!predicate(upper), nameof(upper), "The upper bound must satisfy the predicate.");
 
 		if (predicate(lower))
 			return lower;
@@ -123,7 +121,7 @@ public static class Bisection
 		{
 			var middle = Midpoint(lower, upper);
 
-			if (middle == lower || middle == upper)
+			if (NumericUtils.AreEqual(middle, lower) || NumericUtils.AreEqual(middle, upper))
 				break;
 
 			if (predicate(middle))
@@ -141,7 +139,7 @@ public static class Bisection
 	/// </summary>
 	public static T LowerBound<T>(Func<T, T> function, T target, T lower, T upper, int maxIterations) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentNullException.ThrowIfNull(function);
+		MathGuard.ThrowIfNull(function);
 
 		MathGuard.ThrowIfNotFinite(lower);
 		MathGuard.ThrowIfNotFinite(upper);
@@ -155,17 +153,16 @@ public static class Bisection
 		if (T.IsNaN(lowerValue) || T.IsNaN(upperValue))
 			return T.NaN;
 
-		if (lowerValue >= target)
+		if (NumericUtils.GreaterThanOrEqual(lowerValue, target))
 			return lower;
 
-		if (upperValue < target)
-			throw new ArgumentException("The target is not bracketed by the function values.", nameof(target));
+		MathGuard.ThrowIfLessThan(upperValue, target, MathGuardExceptionKind.Argument, nameof(target), "The target is not bracketed by the function values.");
 
 		for (var i = 0; i < maxIterations; i++)
 		{
 			var middle = Midpoint(lower, upper);
 
-			if (middle == lower || middle == upper)
+			if (NumericUtils.AreEqual(middle, lower) || NumericUtils.AreEqual(middle, upper))
 				break;
 
 			var value = function(middle);
@@ -173,7 +170,7 @@ public static class Bisection
 			if (T.IsNaN(value))
 				return T.NaN;
 
-			if (value < target)
+			if (NumericUtils.LessThan(value, target))
 				lower = middle;
 			else
 				upper = middle;
@@ -188,24 +185,21 @@ public static class Bisection
 	/// </summary>
 	/// <remarks>
 	/// The predicate must transition from false to true.
-	/// Both boundaries must be finite and non-negative.
+	/// Both boundaries must be finite; negative and positive values are supported.
 	/// </remarks>
 	[Pure]
 	public static T LowerBoundRepresentable<T>(Func<T, bool> predicate, T lower, T upper) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentNullException.ThrowIfNull(predicate);
+		MathGuard.ThrowIfNull(predicate);
 
 		MathGuard.ThrowIfNotFinite(lower);
 		MathGuard.ThrowIfNotFinite(upper);
-		MathGuard.ThrowIfNegative(lower);
-		MathGuard.ThrowIfNegative(upper);
 		MathGuard.ThrowIfGreaterThan(lower, upper);
 
-		lower = T.Abs(lower);
-		upper = T.Abs(upper);
+		lower = T.IsZero(lower) ? T.Zero : lower;
+		upper = T.IsZero(upper) ? T.Zero : upper;
 
-		if (!predicate(upper))
-			throw new ArgumentException("The upper bound must satisfy the predicate.", nameof(upper));
+		MathGuard.ThrowIfArgumentInvalid(!predicate(upper), nameof(upper), "The upper bound must satisfy the predicate.");
 
 		if (predicate(lower))
 			return lower;
@@ -229,13 +223,13 @@ public static class Bisection
 	[Pure]
 	private static T LowerBoundFloatingPoint<T>(Func<T, bool> predicate, T lower, T upper) where T : IFloatingPointIeee754<T>
 	{
-		while (T.BitIncrement(lower) < upper)
+		while (NumericUtils.LessThan(T.BitIncrement(lower), upper))
 		{
 			var middle = Midpoint(lower, upper);
 
-			if (middle <= lower)
+			if (NumericUtils.LessThanOrEqual(middle, lower))
 				middle = T.BitIncrement(lower);
-			else if (middle >= upper)
+			else if (NumericUtils.GreaterThanOrEqual(middle, upper))
 				middle = T.BitDecrement(upper);
 
 			if (predicate(middle))
@@ -250,33 +244,50 @@ public static class Bisection
 	[Pure]
 	private static T LowerBoundDouble<T>(Func<T, bool> predicate, T lower, T upper) where T : IFloatingPointIeee754<T>
 	{
-		var lo = BitConverter.DoubleToUInt64Bits(double.CreateChecked(lower));
-		var hi = BitConverter.DoubleToUInt64Bits(double.CreateChecked(upper));
-		var result = LowerBoundBits(bits => predicate(T.CreateChecked(BitConverter.UInt64BitsToDouble(bits))), lo, hi);
-
-		return T.CreateChecked(BitConverter.UInt64BitsToDouble(result));
+		const ulong sign = 1UL << 63;
+		
+		var lo = ToOrderedBits(BitConverter.DoubleToUInt64Bits(double.CreateChecked(lower)), sign);
+		var hi = ToOrderedBits(BitConverter.DoubleToUInt64Bits(double.CreateChecked(upper)), sign);
+		var result = LowerBoundBits(bits => predicate(T.CreateChecked(BitConverter.UInt64BitsToDouble(FromOrderedBits(bits, sign)))), lo, hi);
+		var value = T.CreateChecked(BitConverter.UInt64BitsToDouble(FromOrderedBits(result, sign)));
+		
+		return T.IsZero(value) ? T.Zero : value;
 	}
 
 	[Pure]
 	private static T LowerBoundSingle<T>(Func<T, bool> predicate, T lower, T upper) where T : IFloatingPointIeee754<T>
 	{
-		var lo = BitConverter.SingleToUInt32Bits(float.CreateChecked(lower));
-		var hi = BitConverter.SingleToUInt32Bits(float.CreateChecked(upper));
-		var result = LowerBoundBits(bits => predicate(T.CreateChecked(BitConverter.UInt32BitsToSingle(bits))), lo, hi);
+		const uint sign = 1U << 31;
+		
+		var lo = ToOrderedBits(BitConverter.SingleToUInt32Bits(float.CreateChecked(lower)), sign);
+		var hi = ToOrderedBits(BitConverter.SingleToUInt32Bits(float.CreateChecked(upper)), sign);
+		var result = LowerBoundBits(bits => predicate(T.CreateChecked(BitConverter.UInt32BitsToSingle(FromOrderedBits(bits, sign)))), lo, hi);
+		var value = T.CreateChecked(BitConverter.UInt32BitsToSingle(FromOrderedBits(result, sign)));
 	
-		return T.CreateChecked(BitConverter.UInt32BitsToSingle(result));
+		return T.IsZero(value) ? T.Zero : value;
 	}
 
 	[Pure]
 	private static T LowerBoundHalf<T>(Func<T, bool> predicate, T lower, T upper) where T : IFloatingPointIeee754<T>
 	{
-		var lo = BitConverter.HalfToUInt16Bits(Half.CreateChecked(lower));
-		var hi = BitConverter.HalfToUInt16Bits(Half.CreateChecked(upper));
-		var result = LowerBoundBits(bits => predicate(T.CreateChecked(BitConverter.UInt16BitsToHalf(bits))), lo, hi);
-
-		return T.CreateChecked(BitConverter.UInt16BitsToHalf(result));
+		const ushort sign = 1 << 15;
+		
+		var lo = ToOrderedBits(BitConverter.HalfToUInt16Bits(Half.CreateChecked(lower)), sign);
+		var hi = ToOrderedBits(BitConverter.HalfToUInt16Bits(Half.CreateChecked(upper)), sign);
+		var result = LowerBoundBits(bits => predicate(T.CreateChecked(BitConverter.UInt16BitsToHalf(FromOrderedBits(bits, sign)))), lo, hi);
+		var value = T.CreateChecked(BitConverter.UInt16BitsToHalf(FromOrderedBits(result, sign)));
+		
+		return T.IsZero(value) ? T.Zero : value;
 	}
 	
+	// Reverse negative bit patterns and flip the sign bit for non-negative values.
+	// This makes unsigned ordering match numeric ordering across the sign boundary.
+	private static TBits ToOrderedBits<TBits>(TBits bits, TBits sign) where TBits : IBinaryInteger<TBits>
+		=> (bits & sign) != TBits.Zero ? ~bits : bits ^ sign;
+
+	private static TBits FromOrderedBits<TBits>(TBits bits, TBits sign) where TBits : IBinaryInteger<TBits>
+		=> (bits & sign) != TBits.Zero ? bits ^ sign : ~bits;
+
 	/// <summary>
 	/// Performs an integer lower-bound search
 	/// over a previously validated interval.

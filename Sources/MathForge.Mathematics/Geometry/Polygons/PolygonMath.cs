@@ -1,3 +1,5 @@
+using MathForge.Numerics;
+using MathForge.Numerics.Exceptions;
 using System.Numerics;
 using MathForge.Geometry.Predicates;
 using MathForge.Geometry.Primitives;
@@ -17,7 +19,7 @@ public static class PolygonMath
 	[Pure]
 	public static T SignedDoubleArea<T>(IReadOnlyList<Point2<T>> polygon) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentNullException.ThrowIfNull(polygon);
+		MathGuard.ThrowIfNull(polygon);
 
 		if (polygon.Count < 3)
 			return T.Zero;
@@ -58,13 +60,12 @@ public static class PolygonMath
 	{
 		var area = SignedDoubleArea(polygon);
 
-		if (!T.IsFinite(area))
-			throw new ArithmeticException("The polygon area is not finite.");
+		MathGuard.ThrowIfNotFinite(area, MathGuardExceptionKind.Arithmetic, null, "The polygon area is not finite.");
 
-		if (area > T.Zero)
+		if (NumericUtils.GreaterThan(area, T.Zero))
 			return Orientation.CounterClockwise;
 
-		if (area < T.Zero)
+		if (NumericUtils.LessThan(area, T.Zero))
 			return Orientation.Clockwise;
 
 		return Orientation.Collinear;

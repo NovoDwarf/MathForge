@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Characteristics.Moments;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
@@ -35,7 +36,7 @@ public sealed partial class ZipfMandelbrotFunctions<TReal>
 		{
 			var delta = TReal.CreateChecked(k) - TReal.One - mean;
 
-			if (delta == TReal.Zero)
+			if (NumericUtils.AreEqual(delta, TReal.Zero))
 				continue;
 
 			var logP = LogProbabilityMass(k);
@@ -48,7 +49,7 @@ public sealed partial class ZipfMandelbrotFunctions<TReal>
 
 		var variance = second.Value;
 
-		if (variance == TReal.Zero)
+		if (NumericUtils.AreEqual(variance, TReal.Zero))
 		{
 			return new UnivariateMoments<TReal>(
 				TReal.One + mean,
@@ -92,10 +93,10 @@ public sealed partial class ZipfMandelbrotFunctions<TReal>
 	{
 		MathGuard.ThrowIfNotProbability(z);
 
-		if (z == TReal.Zero)
+		if (NumericUtils.AreEqual(z, TReal.Zero))
 			return TReal.Zero;
 
-		if (z == TReal.One)
+		if (NumericUtils.AreEqual(z, TReal.One))
 			return TReal.One;
 
 		return MomentGeneratingFunction(TReal.Log(z));
@@ -113,7 +114,7 @@ public sealed partial class ZipfMandelbrotFunctions<TReal>
 		if (TReal.IsNaN(t))
 			return TReal.NaN;
 
-		if (t == TReal.Zero)
+		if (NumericUtils.AreEqual(t, TReal.Zero))
 			return TReal.Zero;
 
 		if (TReal.IsInfinity(t) || N == 1)
@@ -121,7 +122,7 @@ public sealed partial class ZipfMandelbrotFunctions<TReal>
 
 		// Anchor at the endpoint with the largest
 		// exponential multiplier.
-		var anchor = t > TReal.Zero ? N : 1;
+		var anchor = NumericUtils.GreaterThan(t, TReal.Zero) ? N : 1;
 		var logSum = TReal.NegativeInfinity;
 
 		for (var k = 1; k <= N; k++)

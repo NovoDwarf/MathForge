@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Summation;
 
@@ -24,8 +25,8 @@ public static class CenteredSeriesSummation
 	[Pure]
 	public static T Sum<T>(T center, T minimum, Func<T, T> rightRatio, Func<T, T> leftRatio, T tolerance, int maxIterations) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentNullException.ThrowIfNull(rightRatio);
-		ArgumentNullException.ThrowIfNull(leftRatio);
+		MathGuard.ThrowIfNull(rightRatio);
+		MathGuard.ThrowIfNull(leftRatio);
 
 		ValidateParameters(center, minimum, tolerance, maxIterations);
 
@@ -70,7 +71,7 @@ public static class CenteredSeriesSummation
 
 		for (var i = 0; i < maxIterations; i++)
 		{
-			if (index <= minimum)
+			if (NumericUtils.LessThanOrEqual(index, minimum))
 				return;
 
 			var ratio = ratioFunction(index);
@@ -82,12 +83,11 @@ public static class CenteredSeriesSummation
 
 			sum.Add(term);
 
-			if (index == minimum || HasConverged(term, ratio, sum.Value, tolerance))
+			if (NumericUtils.AreEqual(index, minimum) || HasConverged(term, ratio, sum.Value, tolerance))
 				return;
 		}
 
-		throw new ArithmeticException(
-			"Left series summation did not converge.");
+		throw new ArithmeticException("Left series summation did not converge.");
 	}
 
 	#endregion
@@ -104,7 +104,7 @@ public static class CenteredSeriesSummation
 	[Pure]
 	public static T LogSum<T>(Func<T, T> logTerm, T initial, T minimum, T tolerance, int maxIterations) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentNullException.ThrowIfNull(logTerm);
+		MathGuard.ThrowIfNull(logTerm);
 
 		ValidateParameters(initial, minimum, tolerance, maxIterations);
 
@@ -126,7 +126,7 @@ public static class CenteredSeriesSummation
 
 		for (var i = 0; i < maxIterations; i++)
 		{
-			if (!right && index <= minimum)
+			if (!right && NumericUtils.LessThanOrEqual(index, minimum))
 				return;
 
 			index = right
@@ -135,8 +135,8 @@ public static class CenteredSeriesSummation
 
 			var logarithm = logTerm(index);
 
-			if (T.IsNaN(logarithm) || T.IsPositiveInfinity(logarithm))
-				throw new ArithmeticException("Invalid logarithmic series term.");
+			MathGuard.ThrowIfIsNaN(logarithm, MathGuardExceptionKind.Arithmetic, null, "Invalid logarithmic series term.");
+			MathGuard.ThrowIfEquals(logarithm, T.PositiveInfinity, MathGuardExceptionKind.Arithmetic, null, "Invalid logarithmic series term.");
 
 			var term = T.Exp(logarithm - logCenter);
 
@@ -144,7 +144,7 @@ public static class CenteredSeriesSummation
 
 			var ratio = T.Exp(logarithm - previous);
 
-			if ((!right && index == minimum) || HasConverged(term, ratio, sum.Value, tolerance))
+			if ((!right && NumericUtils.AreEqual(index, minimum)) || HasConverged(term, ratio, sum.Value, tolerance))
 				return;
 			
 			previous = logarithm;
@@ -163,10 +163,10 @@ public static class CenteredSeriesSummation
 			var nextIndex = Increment(index);
 			var next = logTerm(nextIndex);
 
-			if (T.IsNaN(next) || T.IsPositiveInfinity(next))
-				throw new ArithmeticException("Invalid logarithmic series term.");
+			MathGuard.ThrowIfIsNaN(next, MathGuardExceptionKind.Arithmetic, nameof(next), "Invalid logarithmic series term.");
+			MathGuard.ThrowIfEquals(next, T.PositiveInfinity, MathGuardExceptionKind.Arithmetic, nameof(next), "Invalid logarithmic series term.");
 
-			if (next <= current && T.IsFinite(current))
+			if (NumericUtils.LessThanOrEqual(next, current) && T.IsFinite(current))
 				return (index, current);
 
 			index = nextIndex;
@@ -185,18 +185,18 @@ public static class CenteredSeriesSummation
 		if (T.IsZero(term))
 			return true;
 
-		if (!(ratio >= T.Zero && ratio < T.One))
+		if (!(NumericUtils.GreaterThanOrEqual(ratio, T.Zero) && NumericUtils.LessThan(ratio, T.One)))
 			return false;
 
-		return (term / sum) * ratio <= tolerance * (T.One - ratio);
+		return NumericUtils.LessThanOrEqual((term / sum) * ratio, tolerance * (T.One - ratio));
 	}
 
 	private static T Increment<T>(T value) where T : IFloatingPointIeee754<T>
 	{
 		var result = value + T.One;
 
-		if (!T.IsFinite(result) || result - value != T.One)
-			throw new ArithmeticException("Series index exceeds the numerical range.");
+		MathGuard.ThrowIfNotFinite(result, MathGuardExceptionKind.Arithmetic, nameof(result), "Series index exceeds the numerical range.");
+		MathGuard.ThrowIfNotEquals(result - value, T.One, MathGuardExceptionKind.Arithmetic, nameof(value), "Series index exceeds the numerical range.");
 
 		return result;
 	}
@@ -205,30 +205,26 @@ public static class CenteredSeriesSummation
 	{
 		var result = value - T.One;
 
-		if (!T.IsFinite(result) || value - result != T.One)
-			throw new ArithmeticException("Series index exceeds the numerical range.");
+		MathGuard.ThrowIfNotFinite(result, MathGuardExceptionKind.Arithmetic, nameof(result), "Series index exceeds the numerical range.");
+		MathGuard.ThrowIfNotEquals(value - result, T.One, MathGuardExceptionKind.Arithmetic, nameof(result), "Series index exceeds the numerical range.");
 
 		return result;
 	}
 
-	private static void ValidateRatio<T>(T ratio) where T : IFloatingPointIeee754<T>
-	{
-		if (!T.IsFinite(ratio) || ratio < T.Zero) 
-			throw new ArithmeticException("Invalid series term ratio.");
-	}
+	private static void ValidateRatio<T>(T ratio) where T : IFloatingPointIeee754<T> 
+		=> MathGuard.ThrowIfNotNonNegativeFinite(ratio, MathGuardExceptionKind.Arithmetic, null, "Invalid series term ratio.");
 
 	private static void ValidateParameters<T>(T center, T minimum, T tolerance, int maxIterations) where T : IFloatingPointIeee754<T>
 	{
 		MathGuard.ThrowIfNotFinite(center);
 		MathGuard.ThrowIfNotFinite(minimum);
 
-		if (center < minimum || !T.IsInteger(center) || !T.IsInteger(minimum))
-			throw new ArgumentOutOfRangeException(nameof(center));
+		MathGuard.ThrowIfLessThan(center, minimum, MathGuardExceptionKind.OutOfRangeDefault, nameof(center), null);
+		MathGuard.ThrowIfNotInteger(center, MathGuardExceptionKind.OutOfRangeDefault, nameof(center), null);
+		MathGuard.ThrowIfNotInteger(minimum, MathGuardExceptionKind.OutOfRangeDefault, nameof(center), null);
 
-		if (!T.IsFinite(tolerance) || tolerance <= T.Zero || tolerance >= T.One)
-			throw new ArgumentOutOfRangeException(nameof(tolerance));
-
-		ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxIterations);
+		MathGuard.ThrowIfNotOpenProbability(tolerance, MathGuardExceptionKind.OutOfRangeDefault, nameof(tolerance), null);
+		MathGuard.ThrowIfNegativeOrZero(maxIterations);
 	}
 
 	#endregion

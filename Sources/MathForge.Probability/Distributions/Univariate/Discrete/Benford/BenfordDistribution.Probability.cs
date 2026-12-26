@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 
 namespace MathForge.Distributions.Univariate.Discrete.Benford;
 
@@ -56,10 +57,10 @@ public sealed partial class BenfordDistribution<TInteger, TReal>
 	{
 		ValidateProbability(p);
 
-		if (p == TReal.Zero || IsDegenerate)
+		if (NumericUtils.AreEqual(p, TReal.Zero) || IsDegenerate)
 			return Minimum;
 
-		if (p == TReal.One)
+		if (NumericUtils.AreEqual(p, TReal.One))
 			return Maximum;
 
 		return TInteger.CreateChecked(BenfordFunctions<TReal>.Quantile(p, Radix));

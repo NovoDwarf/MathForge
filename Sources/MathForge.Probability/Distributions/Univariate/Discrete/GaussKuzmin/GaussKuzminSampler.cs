@@ -1,3 +1,4 @@
+using MathForge.Numerics.Exceptions;
 using System.Numerics;
 using MathForge.Random.Abstractions;
 using MathForge.Sampling;
@@ -10,7 +11,7 @@ public static class GaussKuzminSampler<TReal> where TReal : IFloatingPointIeee75
 	/// <summary>Draws a sample using the supplied random source.</summary>
 	public static TInteger Sample<TInteger>(IRandom random) where TInteger : IBinaryInteger<TInteger>
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		var u = UniformSampler.NextOpenUnit<TReal>(random);
 

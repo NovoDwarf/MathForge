@@ -2,10 +2,14 @@ using MathForge.Core.Attributes;
 
 namespace MathForge.Algorithms.Sorting.Exchange;
 
+/// <summary>Alternates forward and backward passes of adjacent exchanges.</summary>
+/// <typeparam name="T">Element type ordered by its natural comparison.</typeparam>
 [UsedImplicitly]
 [Categories("Sort", "Exchange")]
 public sealed class CocktailShakerSort<T> : SortingAlgorithm<T> where T : IComparable<T>
 {
+	/// <summary>Arranges the supplied array in ascending order in place.</summary>
+	/// <param name="array">Array modified by the algorithm.</param>
 	public override void Sort(T[] array)
 	{
 		var start = 0;

@@ -6,6 +6,7 @@ using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
 using MathForge.Distributions.Univariate.Discrete.Binomial;
 using MathForge.Distributions.Univariate.Discrete.Poisson;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
@@ -47,8 +48,7 @@ public sealed class PanjerDistribution<TInteger, TReal> : DiscreteDistribution<T
 
 		var sum = a + b;
 
-		if (!TReal.IsFinite(sum) || sum < TReal.Zero)
-			throw new ArgumentException("A + B must be finite and non-negative.", nameof(b));
+		MathGuard.ThrowIfNotNonNegativeFinite(sum, MathGuardExceptionKind.Argument, nameof(b), "A + B must be finite and non-negative.");
 
 		_functions = new PanjerFunctions<TInteger, TReal>(a, b, sum);
 
@@ -149,7 +149,7 @@ public sealed class PanjerDistribution<TInteger, TReal> : DiscreteDistribution<T
 	/// <inheritdoc />
 	public override TInteger Sample(IRandom random)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 		return UnderlyingDistribution.Sample(random);
 	}
 
@@ -221,19 +221,19 @@ public sealed class PanjerDistribution<TInteger, TReal> : DiscreteDistribution<T
 	{
 		var sum = a + b;
 
-		if (sum == TReal.Zero)
+		if (NumericUtils.AreEqual(sum, TReal.Zero))
 			return (new PoissonDistribution<TInteger, TReal>(TReal.Zero), PanjerFamily.Degenerate, TInteger.Zero);
 
-		if (a == TReal.Zero)
+		if (NumericUtils.AreEqual(a, TReal.Zero))
 			return (new PoissonDistribution<TInteger, TReal>(b), PanjerFamily.Poisson, null);
 
-		if (a > TReal.Zero)
+		if (NumericUtils.GreaterThan(a, TReal.Zero))
 		{
 			var shape = sum / a;
 			var probability = TReal.One - a;
 
-			if (!TReal.IsFinite(shape) || shape <= TReal.Zero || probability >= TReal.One)
-				throw new ArgumentException("Negative binomial parameters cannot be represented.", nameof(b));
+			MathGuard.ThrowIfNotPositiveFinite(shape, MathGuardExceptionKind.Argument, nameof(b), "Negative binomial parameters cannot be represented.");
+			MathGuard.ThrowIfGreaterThanOrEqual(probability, TReal.One, MathGuardExceptionKind.Argument, nameof(b), "Negative binomial parameters cannot be represented.");
 
 			return (new NegativeBinomialDistribution<TInteger, TReal>(shape, probability), PanjerFamily.NegativeBinomial, null);
 		}
@@ -243,14 +243,15 @@ public sealed class PanjerDistribution<TInteger, TReal> : DiscreteDistribution<T
 
 		var tolerance = Four * TReal.Abs(TReal.BitIncrement(trials) - trials);
 
-		if (!TReal.IsFinite(trials) || roundedTrials < TReal.One || TReal.Abs(trials - roundedTrials) > tolerance)
-			throw new ArgumentException("Negative A requires a non-negative integer trial count.", nameof(b));
+		MathGuard.ThrowIfNotFinite(trials, MathGuardExceptionKind.Argument, nameof(b), "Negative A requires a non-negative integer trial count.");
+		MathGuard.ThrowIfLessThan(roundedTrials, TReal.One, MathGuardExceptionKind.Argument, nameof(b), "Negative A requires a non-negative integer trial count.");
+		MathGuard.ThrowIfGreaterThan(TReal.Abs(trials - roundedTrials), tolerance, MathGuardExceptionKind.Argument, nameof(b), "Negative A requires a non-negative integer trial count.");
 
 		var n = TInteger.CreateChecked(roundedTrials);
 		var p = -a / (TReal.One - a);
 
-		if (p <= TReal.Zero || p >= TReal.One)
-			throw new ArgumentException("Binomial probability cannot be represented.", nameof(a));
+		MathGuard.ThrowIfNegativeOrZero(p, MathGuardExceptionKind.Argument, nameof(a), "Binomial probability cannot be represented.");
+		MathGuard.ThrowIfGreaterThanOrEqual(p, TReal.One, MathGuardExceptionKind.Argument, nameof(a), "Binomial probability cannot be represented.");
 
 		return (new BinomialDistribution<TInteger, TReal>(n, p), PanjerFamily.Binomial, n);
 	}

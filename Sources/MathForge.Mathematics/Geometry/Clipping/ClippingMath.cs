@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Geometry.Primitives;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
@@ -23,8 +24,8 @@ internal static class ClippingMath
 		MathGuard.ThrowIfNotFinite(rect.MaxX);
 		MathGuard.ThrowIfNotFinite(rect.MaxY);
 
-		if (rect.MinX > rect.MaxX || rect.MinY > rect.MaxY)
-			throw new ArgumentException("The clipping rectangle has invalid bounds.", nameof(rect));
+		MathGuard.ThrowIfGreaterThan(rect.MinX, rect.MaxX, MathGuardExceptionKind.Argument, nameof(rect), "The clipping rectangle has invalid bounds.");
+		MathGuard.ThrowIfGreaterThan(rect.MinY, rect.MaxY, MathGuardExceptionKind.Argument, nameof(rect), "The clipping rectangle has invalid bounds.");
 	}
 
 	/// <summary>
@@ -34,10 +35,10 @@ internal static class ClippingMath
 	[Pure]
 	public static T IntersectionParameter<T>(T start, T end, T boundary) where T : IFloatingPointIeee754<T>
 	{
-		if (boundary == start)
+		if (NumericUtils.AreEqual(boundary, start))
 			return T.Zero;
 
-		if (boundary == end)
+		if (NumericUtils.AreEqual(boundary, end))
 			return T.One;
 
 		var numerator = boundary - start;
@@ -64,7 +65,7 @@ internal static class ClippingMath
 		if (T.IsZero(t))
 			return start;
 
-		if (t == T.One)
+		if (NumericUtils.AreEqual(t, T.One))
 			return end;
 
 		return new Point2<T>(T.Lerp(start.X, end.X, t), T.Lerp(start.Y, end.Y, t));

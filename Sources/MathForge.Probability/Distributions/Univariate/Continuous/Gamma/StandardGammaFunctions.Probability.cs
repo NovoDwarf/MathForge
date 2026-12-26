@@ -2,6 +2,7 @@ using System.Numerics;
 using MathForge.Numerical.RootFinding;
 using MathForge.Numerical.SpecialFunctions.Gamma;
 using MathForge.Numerical.Stability;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
@@ -37,24 +38,24 @@ public static partial class StandardGammaFunctions
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x < T.Zero || T.IsPositiveInfinity(x))
+		if (NumericUtils.LessThan(x, T.Zero) || T.IsPositiveInfinity(x))
 			return T.NegativeInfinity;
 
 		if (T.IsZero(x) && T.IsNegativeInfinity(logX))
 		{
-			if (shape < T.One)
+			if (NumericUtils.LessThan(shape, T.One))
 				return T.PositiveInfinity;
 
-			if (shape > T.One)
+			if (NumericUtils.GreaterThan(shape, T.One))
 				return T.NegativeInfinity;
 
 			return T.Zero;
 		}
 
-		if (shape == T.One)
+		if (NumericUtils.AreEqual(shape, T.One))
 			return -x;
 
-		if (shape >= Constants<T>.AsymptoticThreshold && x > T.Zero)
+		if (NumericUtils.GreaterThanOrEqual(shape, Constants<T>.AsymptoticThreshold) && NumericUtils.GreaterThan(x, T.Zero))
 		{
 			var deviance = DevianceFunctions.Calculate(shape, x);
 
@@ -86,7 +87,7 @@ public static partial class StandardGammaFunctions
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= T.Zero)
+		if (NumericUtils.LessThanOrEqual(x, T.Zero))
 			return T.NegativeInfinity;
 
 		return RegularizedGamma.LogP(shape, x);
@@ -107,13 +108,13 @@ public static partial class StandardGammaFunctions
 		if (T.IsZero(p))
 			return T.Zero;
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return T.PositiveInfinity;
 
-		if (shape == T.One)
+		if (NumericUtils.AreEqual(shape, T.One))
 			return -T.LogP1(-p);
 
-		var upperTail = p > Fractions<T>.Half;
+		var upperTail = NumericUtils.GreaterThan(p, Fractions<T>.Half);
 
 		var target = upperTail
 			? T.LogP1(-p)
@@ -122,8 +123,8 @@ public static partial class StandardGammaFunctions
 		bool Predicate(T x)
 		{
 			return upperTail
-				? RegularizedGamma.LogQ(shape, x) <= target
-				: RegularizedGamma.LogP(shape, x) >= target;
+				? NumericUtils.LessThanOrEqual(RegularizedGamma.LogQ(shape, x), target)
+				: NumericUtils.GreaterThanOrEqual(RegularizedGamma.LogP(shape, x), target);
 		}
 
 		var (lower, upper) = ExponentialSearch.Bracket(Predicate, T.Max(T.One, shape));
@@ -154,7 +155,7 @@ public static partial class StandardGammaFunctions
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= T.Zero)
+		if (NumericUtils.LessThanOrEqual(x, T.Zero))
 			return T.Zero;
 
 		return RegularizedGamma.LogQ(shape, x);
@@ -178,20 +179,20 @@ public static partial class StandardGammaFunctions
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x < T.Zero)
+		if (NumericUtils.LessThan(x, T.Zero))
 			return T.NegativeInfinity;
 
-		if (shape == T.One || T.IsPositiveInfinity(x))
+		if (NumericUtils.AreEqual(shape, T.One) || T.IsPositiveInfinity(x))
 			return T.Zero;
 
 		if (T.IsZero(x))
 		{
-			return shape < T.One
+			return NumericUtils.LessThan(shape, T.One)
 				? T.PositiveInfinity
 				: T.NegativeInfinity;
 		}
 
-		if (x - shape <= T.One)
+		if (NumericUtils.LessThanOrEqual(x - shape, T.One))
 			return LogProbabilityDensity(shape, x) - LogSurvivalFunction(shape, x);
 
 		var fraction = RegularizedGamma.UpperContinuedFraction(shape, x);

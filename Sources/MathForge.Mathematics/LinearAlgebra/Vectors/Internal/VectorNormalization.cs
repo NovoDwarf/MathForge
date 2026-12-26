@@ -1,3 +1,5 @@
+using MathForge.Numerics;
+
 namespace MathForge.LinearAlgebra.Vectors.Internal;
 
 internal static class VectorNormalization
@@ -11,7 +13,7 @@ internal static class VectorNormalization
 
         var scale = double.Max(double.Max(double.Abs(x), double.Abs(y)), double.Max(double.Abs(z), double.Abs(w)));
        
-        if (scale == 0)
+        if (NumericUtils.AreEqual(scale, 0))
             return false;
 
         var sx = x / scale;

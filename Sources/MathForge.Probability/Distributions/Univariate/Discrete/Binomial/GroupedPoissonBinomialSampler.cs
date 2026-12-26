@@ -1,3 +1,4 @@
+using MathForge.Numerics.Exceptions;
 using System.Numerics;
 using MathForge.Random.Abstractions;
 
@@ -9,7 +10,7 @@ public static class GroupedPoissonBinomialSampler<TReal> where TReal : IFloating
 	/// <summary>Draws a sample using the supplied random source.</summary>
 	public static int Sample(IRandom random, ReadOnlySpan<BernoulliGroup<TReal>> groups)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		var result = 0;
 
@@ -22,7 +23,7 @@ public static class GroupedPoissonBinomialSampler<TReal> where TReal : IFloating
 	/// <summary>Groups trials with equal success probabilities.</summary>
 	public static BernoulliGroup<TReal>[] CreateGroups(IEnumerable<TReal> probabilities)
 	{
-		ArgumentNullException.ThrowIfNull(probabilities);
+		MathGuard.ThrowIfNull(probabilities);
 		return [.. probabilities.GroupBy(p => p).Select(group => new BernoulliGroup<TReal>(group.Count(), group.Key))];
 	}
 }

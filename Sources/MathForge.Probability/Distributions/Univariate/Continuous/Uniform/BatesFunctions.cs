@@ -1,6 +1,7 @@
 using System.Numerics;
 using MathForge.Characteristics.Moments;
 using MathForge.Intervals;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
@@ -11,6 +12,7 @@ public sealed class BatesFunctions<T>
 	where T : IFloatingPointIeee754<T>
 {
 	private static readonly Interval<T> ProbabilityInterval = Interval.Closed(T.Zero, T.One);
+	
 	private readonly IrwinHallFunctions<T> _functions;
 	private readonly T _n;
 	private readonly T _logN;
@@ -67,13 +69,13 @@ public sealed class BatesFunctions<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x < T.Zero || x > T.One)
+		if (NumericUtils.LessThan(x, T.Zero) || NumericUtils.GreaterThan(x, T.One))
 			return T.NegativeInfinity;
 
 		if (IsUniform)
 			return T.Zero;
 
-		if (x == T.Zero || x == T.One)
+		if (NumericUtils.AreEqual(x, T.Zero) || NumericUtils.AreEqual(x, T.One))
 			return T.NegativeInfinity;
 
 		var reflected = T.Min(x, T.One - x);
@@ -89,19 +91,19 @@ public sealed class BatesFunctions<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= T.Zero)
+		if (NumericUtils.LessThanOrEqual(x, T.Zero))
 			return T.Zero;
 
-		if (x >= T.One)
+		if (NumericUtils.GreaterThanOrEqual(x, T.One))
 			return T.One;
 
 		if (IsUniform)
 			return x;
 
-		if (x == Fractions<T>.Half)
+		if (NumericUtils.AreEqual(x, Fractions<T>.Half))
 			return Fractions<T>.Half;
 
-		return x < Fractions<T>.Half
+		return NumericUtils.LessThan(x, Fractions<T>.Half)
 			? _functions.CumulativeDistribution(x * _n)
 			: -T.ExpM1(_functions.LogCumulativeDistribution((T.One - x) * _n));
 	}
@@ -113,16 +115,16 @@ public sealed class BatesFunctions<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= T.Zero)
+		if (NumericUtils.LessThanOrEqual(x, T.Zero))
 			return T.NegativeInfinity;
 
-		if (x >= T.One)
+		if (NumericUtils.GreaterThanOrEqual(x, T.One))
 			return T.Zero;
 
 		if (IsUniform)
 			return T.Log(x);
 
-		return x <= Fractions<T>.Half
+		return NumericUtils.LessThanOrEqual(x, Fractions<T>.Half)
 			? _functions.LogCumulativeDistribution(x * _n)
 			: T.LogP1(-_functions.CumulativeDistribution((T.One - x) * _n));
 	}
@@ -136,13 +138,13 @@ public sealed class BatesFunctions<T>
 		MathGuard.ThrowIfNotFinite(p);
 		MathGuard.ThrowIfNotInRange(p, ProbabilityInterval);
 
-		if (p == T.Zero || p == T.One || IsUniform)
+		if (NumericUtils.AreEqual(p, T.Zero) || NumericUtils.AreEqual(p, T.One) || IsUniform)
 			return p;
 
-		if (p == Fractions<T>.Half)
+		if (NumericUtils.AreEqual(p, Fractions<T>.Half))
 			return Fractions<T>.Half;
 
-		return p < Fractions<T>.Half
+		return NumericUtils.LessThan(p, Fractions<T>.Half)
 			? _functions.Quantile(p) / _n
 			: T.One - _functions.Quantile(T.One - p) / _n;
 	}
@@ -156,19 +158,19 @@ public sealed class BatesFunctions<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= T.Zero)
+		if (NumericUtils.LessThanOrEqual(x, T.Zero))
 			return T.One;
 
-		if (x >= T.One)
+		if (NumericUtils.GreaterThanOrEqual(x, T.One))
 			return T.Zero;
 
 		if (IsUniform)
 			return T.One - x;
 
-		if (x == Fractions<T>.Half)
+		if (NumericUtils.AreEqual(x, Fractions<T>.Half))
 			return Fractions<T>.Half;
 
-		return x >= Fractions<T>.Half
+		return NumericUtils.GreaterThanOrEqual(x, Fractions<T>.Half)
 			? _functions.CumulativeDistribution((T.One - x) * _n)
 			: -T.ExpM1(_functions.LogCumulativeDistribution(x * _n));
 	}
@@ -180,16 +182,16 @@ public sealed class BatesFunctions<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= T.Zero)
+		if (NumericUtils.LessThanOrEqual(x, T.Zero))
 			return T.Zero;
 
-		if (x >= T.One)
+		if (NumericUtils.GreaterThanOrEqual(x, T.One))
 			return T.NegativeInfinity;
 
 		if (IsUniform)
 			return T.LogP1(-x);
 
-		return x >= Fractions<T>.Half
+		return NumericUtils.GreaterThanOrEqual(x, Fractions<T>.Half)
 			? _functions.LogCumulativeDistribution((T.One - x) * _n)
 			: T.LogP1(-_functions.CumulativeDistribution(x * _n));
 	}
@@ -203,19 +205,19 @@ public sealed class BatesFunctions<T>
 	[Pure]
 	public T LogHazardFunction(T x)
 	{
-		if (T.IsNaN(x) || x > T.One)
+		if (T.IsNaN(x) || NumericUtils.GreaterThan(x, T.One))
 			return T.NaN;
 
-		if (x < T.Zero)
+		if (NumericUtils.LessThan(x, T.Zero))
 			return T.NegativeInfinity;
 
-		if (x == T.One)
+		if (NumericUtils.AreEqual(x, T.One))
 			return T.PositiveInfinity;
 
 		var distance = T.One - x;
 
 		// Exact hazard on the last polynomial segment.
-		if (distance * _n <= T.One)
+		if (NumericUtils.LessThanOrEqual(distance * _n, T.One))
 			return _logN - T.Log(distance);
 
 		return LogProbabilityDensity(x) - LogSurvivalFunction(x);
@@ -296,12 +298,12 @@ public sealed class BatesFunctions<T>
 		if (T.IsInfinity(t))
 			return t;
 
-		if (t == T.Zero)
+		if (NumericUtils.AreEqual(t, T.Zero))
 			return T.Zero;
 
 		var scaled = t / _n;
 
-		if (!(T.Abs(scaled) < Fractions<T>.Eighth))
+		if (!NumericUtils.LessThan(T.Abs(scaled), Fractions<T>.Eighth))
 			return _functions.LogMomentGeneratingFunction(scaled);
 
 		var squared = scaled * scaled;

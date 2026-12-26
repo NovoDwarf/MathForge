@@ -1,6 +1,7 @@
 using System.Numerics;
 using MathForge.Characteristics.Moments;
 using MathForge.Numerical.SpecialFunctions.Gamma;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
@@ -23,7 +24,7 @@ public static partial class LogarithmicFunctions
 		var q = T.One - p;
 		var normalization = -T.LogP1(-p);
 
-		return (p / normalization) / q;
+		return p / normalization / q;
 	}
 
 	/// <summary>Calculates the univariate moment characteristics.</summary>
@@ -34,7 +35,7 @@ public static partial class LogarithmicFunctions
 		MathGuard.ThrowIfNegativeOrZero(p);
 		MathGuard.ThrowIfGreaterThanOrEqual(p, T.One);
 		
-		if (p < Constants<T>.SmallParameterThreshold)
+		if (NumericUtils.LessThan(p, Constants<T>.SmallParameterThreshold))
 			return CalculateSmallParameterMoments(p);
 
 		var q = T.One - p;
@@ -83,7 +84,7 @@ public static partial class LogarithmicFunctions
 
 			m4.Add(term);
 
-			if (T.IsZero(mass) || term <= Floats<T>.MachineEpsilon * m4.Value)
+			if (T.IsZero(mass) || NumericUtils.LessThanOrEqual(term, Floats<T>.MachineEpsilon * m4.Value))
 				break;
 
 			var current = T.CreateChecked(k);
@@ -112,8 +113,8 @@ public static partial class LogarithmicFunctions
 
 		var variance = p * varianceFactor;
 		var deviation = T.Sqrt(p) * T.Sqrt(varianceFactor);
-		var skewness = (thirdFactor / varianceFactor) / deviation;
-		var excessKurtosis = ((fourthFactor / varianceFactor) / varianceFactor) / p - Numbers<T>.Three;
+		var skewness = thirdFactor / varianceFactor / deviation;
+		var excessKurtosis = fourthFactor / varianceFactor / varianceFactor / p - Numbers<T>.Three;
 
 		return new UnivariateMoments<T>(T.One + mean, variance, skewness, excessKurtosis);
 	}

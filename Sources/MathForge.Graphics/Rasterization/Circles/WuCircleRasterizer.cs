@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Geometry.Primitives;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
@@ -16,6 +17,7 @@ public sealed class WuCircleRasterizer<TInput, TCoordinate, TCoverage> : ICircle
 {
 	private WuCircleRasterizer() { }
 
+	/// <summary>Gets the shared default implementation.</summary>
 	public static WuCircleRasterizer<TInput, TCoordinate, TCoverage> Default { get; } = new();
 
 	/// <inheritdoc />
@@ -69,7 +71,7 @@ public sealed class WuCircleRasterizer<TInput, TCoordinate, TCoverage> : ICircle
 
 	private static void Plot(Dictionary<Point2<TCoordinate>, TCoverage> pixels, Point2<TCoordinate> center, TCoordinate x, TCoordinate y, TCoverage coverage)
 	{
-		if (coverage <= TCoverage.Zero)
+		if (NumericUtils.LessThanOrEqual(coverage, TCoverage.Zero))
 			return;
 
 		foreach (var point in CircleSymmetry.Enumerate(center, x, y))

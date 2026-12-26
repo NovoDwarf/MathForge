@@ -1,11 +1,15 @@
+using MathForge.Numerics.Exceptions;
+
 namespace MathForge.Statistics.Correlation;
 
+/// <summary>Gets the covariance matrix of the location and precision.</summary>
 public static class Covariance
 {
+	/// <summary>Gets the covariance matrix of the location and precision.</summary>
 	public static double Calculate(IList<double> samplesX, IList<double> samplesY)
 	{
-		ArgumentNullException.ThrowIfNull(samplesX);
-		ArgumentNullException.ThrowIfNull(samplesY);
+		MathGuard.ThrowIfNull(samplesX);
+		MathGuard.ThrowIfNull(samplesY);
 
 		if (samplesX.Count != samplesY.Count)
 			throw new ArgumentException("Sample lists cannot be null and must have same length");

@@ -6,6 +6,7 @@ using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
 using MathForge.Intervals;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Distributions.Univariate.Continuous.Argus;
@@ -60,7 +61,7 @@ public sealed class ArgusDistribution<T> : ContinuousDistribution<T>,
 	public T Scale { get; }
 
 	/// <summary>Whether the shape corresponds to the limiting law.</summary>
-	public bool IsLimit => Chi == T.Zero;
+	public bool IsLimit => NumericUtils.AreEqual(Chi, T.Zero);
 
 	#region Support
 

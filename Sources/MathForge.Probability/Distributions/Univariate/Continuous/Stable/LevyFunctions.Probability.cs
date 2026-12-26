@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Distributions.Univariate.Continuous.Normal;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
@@ -21,7 +22,7 @@ public sealed partial class LevyFunctions<T> where T : IFloatingPointIeee754<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= Location || T.IsPositiveInfinity(x))
+		if (NumericUtils.LessThanOrEqual(x, Location) || T.IsPositiveInfinity(x))
 			return T.NegativeInfinity;
 
 		var logDistance = CalculateLogDistance(x);
@@ -42,7 +43,7 @@ public sealed partial class LevyFunctions<T> where T : IFloatingPointIeee754<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= Location)
+		if (NumericUtils.LessThanOrEqual(x, Location))
 			return T.NegativeInfinity;
 
 		if (T.IsPositiveInfinity(x))
@@ -50,7 +51,7 @@ public sealed partial class LevyFunctions<T> where T : IFloatingPointIeee754<T>
 
 		var logArgument = CalculateLogNormalArgument(x);
 
-		if (logArgument < -T.One)
+		if (NumericUtils.LessThan(logArgument, -T.One))
 			return T.LogP1(-T.Exp(EvaluateLogSurvival(logArgument)));
 
 		var argument = T.Exp(logArgument);
@@ -67,20 +68,20 @@ public sealed partial class LevyFunctions<T> where T : IFloatingPointIeee754<T>
 		MathGuard.ThrowIfNotFinite(p);
 		MathGuard.ThrowIfNotInRange(p, ProbabilityInterval);
 
-		if (p == T.Zero)
+		if (NumericUtils.AreEqual(p, T.Zero))
 			return Location;
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return T.PositiveInfinity;
 
-		if (p == Fractions<T>.Half)
+		if (NumericUtils.AreEqual(p, Fractions<T>.Half))
 			return Median;
 
 		// Near p = 1, use the inverse of the small central
 		// probability instead of subtracting nearly equal values.
 		var complement = T.One - p;
 
-		if (complement < T.CreateChecked(1e-5))
+		if (NumericUtils.LessThan(complement, T.CreateChecked(1e-5)))
 		{
 			var squared = complement * complement;
 			var z = complement * T.Sqrt(T.Pi / Numbers<T>.Two) * (T.One + T.Pi * squared / Numbers<T>.Twelve);
@@ -90,7 +91,7 @@ public sealed partial class LevyFunctions<T> where T : IFloatingPointIeee754<T>
 
 		var halfProbability = p * Fractions<T>.Half;
 
-		if (halfProbability == T.Zero)
+		if (NumericUtils.AreEqual(halfProbability, T.Zero))
 		{
 			// p / 2 underflows for the smallest positive value.
 			var logProbability = T.Log(p) - Logs<T>.NaturalTwo;
@@ -115,7 +116,7 @@ public sealed partial class LevyFunctions<T> where T : IFloatingPointIeee754<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= Location)
+		if (NumericUtils.LessThanOrEqual(x, Location))
 			return T.Zero;
 
 		if (T.IsPositiveInfinity(x))
@@ -136,7 +137,7 @@ public sealed partial class LevyFunctions<T> where T : IFloatingPointIeee754<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= Location || T.IsPositiveInfinity(x))
+		if (NumericUtils.LessThanOrEqual(x, Location) || T.IsPositiveInfinity(x))
 			return T.NegativeInfinity;
 
 		var logDistance = CalculateLogDistance(x);
@@ -150,7 +151,7 @@ public sealed partial class LevyFunctions<T> where T : IFloatingPointIeee754<T>
 		//
 		// R(z) = 1 - z² / 6 + z⁴ / 40 - z⁶ / 336 + ...
 
-		if (!(logArgument < -Numbers<T>.Four))
+		if (!NumericUtils.LessThan(logArgument, -Numbers<T>.Four))
 			return LogProbabilityDensity(x) - EvaluateLogSurvival(logArgument);
 
 		var squared = T.Exp(Numbers<T>.Two * logArgument);

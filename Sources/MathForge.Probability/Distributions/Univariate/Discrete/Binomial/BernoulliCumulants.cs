@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
@@ -56,7 +57,7 @@ public static class BernoulliCumulants
 		if (order == 1)
 			return probability;
 
-		if (T.IsZero(probability) || probability == T.One)
+		if (T.IsZero(probability) || NumericUtils.AreEqual(probability, T.One))
 			return T.Zero;
 
 		var p = probability;
@@ -72,10 +73,10 @@ public static class BernoulliCumulants
 
 		var odd = (order & 1) != 0;
 
-		if (p == Fractions<T>.Half && odd)
+		if (NumericUtils.AreEqual(p, Fractions<T>.Half) && odd)
 			return T.Zero;
 
-		var reflected = p > Fractions<T>.Half;
+		var reflected = NumericUtils.GreaterThan(p, Fractions<T>.Half);
 
 		if (reflected)
 			p = q;

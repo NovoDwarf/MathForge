@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Characteristics.Moments;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
@@ -33,8 +34,7 @@ public sealed partial class StandardTruncatedNormalFunctions<T>
 
 		LogNormalization = StandardNormalFunctions.LogIntervalProbability(minimum, maximum);
 
-		if (!T.IsFinite(LogNormalization))
-			throw new ArithmeticException("Unable to evaluate truncation probability.");
+		MathGuard.ThrowIfNotFinite(LogNormalization, MathGuardExceptionKind.Arithmetic, null, "Unable to evaluate truncation probability.");
 
 		_logLowerDensity = T.IsFinite(minimum) ? StandardNormalFunctions.LogProbabilityDensity(minimum) - LogNormalization : T.NegativeInfinity;
 		_logUpperDensity = T.IsFinite(maximum) ? StandardNormalFunctions.LogProbabilityDensity(maximum) - LogNormalization : T.NegativeInfinity;
@@ -63,7 +63,7 @@ public sealed partial class StandardTruncatedNormalFunctions<T>
 	public bool IsUntruncated => !IsLowerBounded && !IsUpperBounded;
 
 	/// <summary>Indicates whether the distribution is symmetric.</summary>
-	public bool IsSymmetric => Minimum == -Maximum;
+	public bool IsSymmetric => NumericUtils.AreEqual(Minimum, -Maximum);
 
 	#endregion
 

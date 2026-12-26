@@ -8,6 +8,7 @@ using MathForge.Characteristics.Moments;
 using MathForge.Characteristics.Quantiles;
 using MathForge.Characteristics.Reliability;
 using MathForge.Core.Attributes;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
@@ -62,7 +63,7 @@ public sealed partial class NormalDistribution<T> : ContinuousDistribution<T>,
 
 	/// <summary>Indicates whether the distribution is standard normal.</summary>
 	public bool IsStandard
-		=> T.IsZero(Mean) && StandardDeviation == T.One;
+		=> T.IsZero(Mean) && NumericUtils.AreEqual(StandardDeviation, T.One);
 
 	/// <summary>Indicates whether the distribution is symmetric.</summary>
 	public bool IsSymmetric => true;

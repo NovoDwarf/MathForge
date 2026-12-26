@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 
@@ -17,15 +18,15 @@ public static class BernoulliSampler<TReal>
 	/// <summary>Draws a sample using the supplied random source.</summary>
 	public static bool Sample(IRandom random, TReal probability)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 		MathGuard.ThrowIfNotProbability(probability);
 
-		if (probability == TReal.Zero)
+		if (NumericUtils.AreEqual(probability, TReal.Zero))
 			return false;
 
-		if (probability == TReal.One)
+		if (NumericUtils.AreEqual(probability, TReal.One))
 			return true;
 
-		return random.NextFloatingPoint<TReal>() < probability;
+		return NumericUtils.LessThan(random.NextFloatingPoint<TReal>(), probability);
 	}
 }

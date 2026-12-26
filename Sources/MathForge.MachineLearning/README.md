@@ -1,10 +1,8 @@
 # MathForge.MachineLearning
 
-## Overview
+> **Release status:** Deferred from MathForge 1.1.0. This source project is not packaged in that release.
 
-MathForge.MachineLearning is dedicated to methods that learn patterns from data. Its scope includes how observations are represented, how a model learns from examples and how its predictions are evaluated on new data.
-
-The field connects statistical reasoning with optimization. A learning problem defines what the model should capture, a training objective guides how it adapts, and evaluation measures how well it generalizes.
+Reserved project for machine-learning functionality.
 
 ## Implementation status
 

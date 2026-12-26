@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 
@@ -10,7 +11,7 @@ internal static class GeneralizedBetaFirstKindSampler<T> where T : IFloatingPoin
 	/// <summary>Draws a sample using the supplied random source.</summary>
 	public static T Sample(IRandom random, T alpha, T beta, T p, T scale)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		MathGuard.ThrowIfNotFinite(alpha);
 		MathGuard.ThrowIfNegativeOrZero(alpha);
@@ -24,7 +25,7 @@ internal static class GeneralizedBetaFirstKindSampler<T> where T : IFloatingPoin
 		MathGuard.ThrowIfNotFinite(scale);
 		MathGuard.ThrowIfNegativeOrZero(scale);
 
-		if (alpha * p == T.One && beta == T.One)
+		if (NumericUtils.AreEqual(alpha * p, T.One) && NumericUtils.AreEqual(beta, T.One))
 			return scale * random.NextFloatingPoint<T>();
 
 		var value = BetaSampler<T>.Sample(random, alpha, beta);

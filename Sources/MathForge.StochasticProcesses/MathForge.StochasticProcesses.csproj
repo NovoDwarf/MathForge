@@ -2,6 +2,8 @@
     
     <ItemGroup>
       <ProjectReference Include="..\MathForge.Random\MathForge.Random.csproj" />
+      <ProjectReference Include="..\MathForge.Probability\MathForge.Probability.csproj" />
+      <ProjectReference Include="..\MathForge.Numerical\MathForge.Numerical.csproj" />
     </ItemGroup>
 
 </Project>

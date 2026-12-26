@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 
 namespace MathForge.Distributions.Univariate.Continuous.Gamma;
 
@@ -35,15 +36,15 @@ public sealed partial class GammaDistribution<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x < T.Zero || T.IsPositiveInfinity(x))
+		if (NumericUtils.LessThan(x, T.Zero) || T.IsPositiveInfinity(x))
 			return T.NegativeInfinity;
 
-		if (x == T.Zero)
+		if (NumericUtils.AreEqual(x, T.Zero))
 		{
-			if (Shape < T.One)
+			if (NumericUtils.LessThan(Shape, T.One))
 				return T.PositiveInfinity;
 
-			if (Shape > T.One)
+			if (NumericUtils.GreaterThan(Shape, T.One))
 				return T.NegativeInfinity;
 
 			return -_logScale;
@@ -52,7 +53,7 @@ public sealed partial class GammaDistribution<T>
 		var value = x;
 		var z = value / _scale;
 
-		var logZ = z > T.Zero && T.IsFinite(z)
+		var logZ = NumericUtils.GreaterThan(z, T.Zero) && T.IsFinite(z)
 			? T.Log(z)
 			: T.Log(value) - _logScale;
 
@@ -67,10 +68,10 @@ public sealed partial class GammaDistribution<T>
 	{
 		ValidateProbability(p);
 
-		if (p == T.Zero)
+		if (NumericUtils.AreEqual(p, T.Zero))
 			return Minimum;
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return Maximum;
 
 		if (IsExponential)
@@ -113,7 +114,7 @@ public sealed partial class GammaDistribution<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x < T.Zero)
+		if (NumericUtils.LessThan(x, T.Zero))
 			return T.NegativeInfinity;
 
 		if (IsExponential || T.IsPositiveInfinity(x))

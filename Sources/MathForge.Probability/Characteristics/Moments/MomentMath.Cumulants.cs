@@ -1,3 +1,5 @@
+using MathForge.Numerics;
+using MathForge.Numerics.Exceptions;
 using System.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Logarithmic;
@@ -21,7 +23,7 @@ public static partial class MomentMath
 	[Pure]
 	public static T CumulantFromFactorialMoments<T>(Func<int, T> factorialMoment, int order) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentNullException.ThrowIfNull(factorialMoment);
+		MathGuard.ThrowIfNull(factorialMoment);
 		return CumulantFromRawMoments<T>(k => RawMomentFromFactorialMoments(factorialMoment, k), order);
 	}
 
@@ -29,12 +31,12 @@ public static partial class MomentMath
 	[Pure]
 	public static T StandardizedCumulantFromCumulants<T>(Func<int, T> cumulant, int order) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentNullException.ThrowIfNull(cumulant);
-		ArgumentOutOfRangeException.ThrowIfNegativeOrZero(order);
+		MathGuard.ThrowIfNull(cumulant);
+		MathGuard.ThrowIfNegativeOrZero(order);
 
 		var variance = cumulant(2);
 
-		if (!(variance > T.Zero))
+		if (!NumericUtils.GreaterThan(variance, T.Zero))
 			return T.NaN;
 
 		return order switch
@@ -47,8 +49,8 @@ public static partial class MomentMath
 
 	private static T CumulantFromMoments<T>(Func<int, T> moment, int order, bool centered) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentNullException.ThrowIfNull(moment);
-		ArgumentOutOfRangeException.ThrowIfNegativeOrZero(order);
+		MathGuard.ThrowIfNull(moment);
+		MathGuard.ThrowIfNegativeOrZero(order);
 
 		var length = checked(order + 1);
 
@@ -88,8 +90,8 @@ public static partial class MomentMath
 
 	private static T MomentFromCumulants<T>(Func<int, T> cumulant, int order, bool centered) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentNullException.ThrowIfNull(cumulant);
-		ArgumentOutOfRangeException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNull(cumulant);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0)
 			return T.One;

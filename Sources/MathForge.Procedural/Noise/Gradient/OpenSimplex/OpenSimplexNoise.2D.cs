@@ -1,5 +1,6 @@
 ﻿using System.Numerics;
 using System.Runtime.CompilerServices;
+using MathForge.Numerics;
 
 namespace MathForge.Noise.Gradient.OpenSimplex;
 
@@ -23,6 +24,7 @@ public sealed partial class OpenSimplexNoise<T> where T : IFloatingPointIeee754<
     private static readonly T AttenuationFactor2D = T.CreateChecked(2 * (1 + 2 * Unskew2DConstant) * (1 / Unskew2DConstant + 2));
     private static readonly T AttenuationBias2D = T.CreateChecked(-2 * (1 + 2 * Unskew2DConstant) * (1 + 2 * Unskew2DConstant));
 
+    /// <summary>Evaluates the noise field at the supplied 2D coordinates.</summary>
     public T Sample(T x, T y)
     {
         ApplyInput(ref x, ref y);
@@ -82,12 +84,12 @@ public sealed partial class OpenSimplexNoise<T> where T : IFloatingPointIeee754<
             
             var a0 = Half - dx0 * dx0 - dy0 * dy0;
 
-            if (a0 > T.Zero)
+            if (NumericUtils.GreaterThan(a0, T.Zero))
                 value = Attenuate(a0) * Grad(seed, xsbp, ysbp, dx0, dy0);
             
             var a1 = AttenuationFactor2D * t + (AttenuationBias2D + a0);
 
-            if (a1 > T.Zero)
+            if (NumericUtils.GreaterThan(a1, T.Zero))
             {
                 var dx1 = dx0 - DiagonalOffset2D;
                 var dy1 = dy0 - DiagonalOffset2D;
@@ -95,14 +97,14 @@ public sealed partial class OpenSimplexNoise<T> where T : IFloatingPointIeee754<
                 value += Attenuate(a1) * Grad(seed, xsbp + PrimeX, ysbp + PrimeY, dx1, dy1);
             }
 
-            if (dy0 > dx0)
+            if (NumericUtils.GreaterThan(dy0, dx0))
             {
                 var dx2 = dx0 - Unskew2D;
                 var dy2 = dy0 - UnskewOffset2D;
 
                 var a2 = Half - dx2 * dx2 - dy2 * dy2;
 
-                if (a2 > T.Zero) 
+                if (NumericUtils.GreaterThan(a2, T.Zero))
                     value += Attenuate(a2) * Grad(seed, xsbp, ysbp + PrimeY, dx2, dy2);
             }
             else
@@ -112,7 +114,7 @@ public sealed partial class OpenSimplexNoise<T> where T : IFloatingPointIeee754<
 
                 var a2 = Half - dx2 * dx2 - dy2 * dy2;
 
-                if (a2 > T.Zero)
+                if (NumericUtils.GreaterThan(a2, T.Zero))
                     value += Attenuate(a2) * Grad(seed, xsbp + PrimeX, ysbp, dx2, dy2);
             }
 

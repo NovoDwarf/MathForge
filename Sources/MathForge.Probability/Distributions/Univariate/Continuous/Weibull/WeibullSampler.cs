@@ -11,7 +11,7 @@ internal static class WeibullSampler<T> where T : IFloatingPointIeee754<T>
 	/// <summary>Draws a sample using the supplied random source.</summary>
 	public static T Sample(IRandom random, T shape, T scale)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		MathGuard.ThrowIfNotFinite(shape);
 		MathGuard.ThrowIfNegativeOrZero(shape);

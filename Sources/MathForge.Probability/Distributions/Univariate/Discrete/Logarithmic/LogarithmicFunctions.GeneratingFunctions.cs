@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
@@ -27,7 +28,7 @@ public static partial class LogarithmicFunctions
 		if (T.IsZero(z))
 			return T.NegativeInfinity;
 
-		if (z == T.One)
+		if (NumericUtils.AreEqual(z, T.One))
 			return T.Zero;
 
 		return LogMomentGeneratingFunctionCore(p, T.Log(z));
@@ -59,25 +60,25 @@ public static partial class LogarithmicFunctions
 
 		var logP = T.Log(p);
 
-		if (t >= -logP)
+		if (NumericUtils.GreaterThanOrEqual(t, -logP))
 			return T.PositiveInfinity;
 
 		var normalization = -T.LogP1(-p);
 		var logArgument = logP + t;
 
 		// Preserve the first-order variation near t = 0.
-		if (T.Abs(t) <= Constants<T>.MgfThreshold)
+		if (NumericUtils.LessThanOrEqual(T.Abs(t), Constants<T>.MgfThreshold))
 		{
-			var ratio = (p / (T.One - p)) * T.ExpM1(t);
+			var ratio = p / (T.One - p) * T.ExpM1(t);
 
-			if (T.Abs(ratio) <= Fractions<T>.Half)
+			if (NumericUtils.LessThanOrEqual(T.Abs(ratio), Fractions<T>.Half))
 			{
 				var delta = -T.LogP1(-ratio);
 				return T.LogP1(delta / normalization);
 			}
 		}
 
-		if (logArgument <= Constants<T>.LogMachineEpsilon)
+		if (NumericUtils.LessThanOrEqual(logArgument, Constants<T>.LogMachineEpsilon))
 			return logArgument - T.Log(normalization);
 
 		var logComplement = LogMath.LogOneMinusExp(logArgument);

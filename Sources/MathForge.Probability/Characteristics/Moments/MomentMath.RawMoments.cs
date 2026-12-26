@@ -1,3 +1,4 @@
+using MathForge.Numerics.Exceptions;
 using System.Numerics;
 using MathForge.Numerics.Integers;
 using MathForge.Numerics.Summation;
@@ -15,7 +16,7 @@ public static partial class MomentMath
 	[Pure]
 	public static T RawMomentFromCentralMoments<T>(Func<int, T> centralMoment, T mean, int order) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentNullException.ThrowIfNull(centralMoment);
+		MathGuard.ThrowIfNull(centralMoment);
 		ArgumentOutOfRangeException.ThrowIfNegative(order);
 
 		return AffineRawMoment(
@@ -31,7 +32,7 @@ public static partial class MomentMath
 	[Pure]
 	public static T AffineRawMoment<T>(Func<int, T> rawMoment, T scale, T offset, int order) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentNullException.ThrowIfNull(rawMoment);
+		MathGuard.ThrowIfNull(rawMoment);
 		ArgumentOutOfRangeException.ThrowIfNegative(order);
 
 		if (order == 0)

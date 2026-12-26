@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Characteristics.Moments;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
@@ -45,7 +46,7 @@ public sealed partial class TriangularFunctions<T> where T : IFloatingPointIeee7
 
 	private static T ScaleMoment(T moment, T logScale)
 	{
-		if (moment == T.Zero)
+		if (NumericUtils.AreEqual(moment, T.Zero))
 			return moment;
 
 		return T.CopySign(T.Exp(T.Log(T.Abs(moment)) + logScale), moment);
@@ -65,7 +66,7 @@ public sealed partial class TriangularFunctions<T> where T : IFloatingPointIeee7
 			case 1: return Mean;
 		}
 
-		if (IsSymmetric && Mean == T.Zero && (order & 1) != 0)
+		if (IsSymmetric && NumericUtils.AreEqual(Mean, T.Zero) && (order & 1) != 0)
 			return T.Zero;
 
 		var scale = T.Max(T.Abs(Minimum), T.Abs(Maximum));
@@ -183,14 +184,14 @@ public sealed partial class TriangularFunctions<T> where T : IFloatingPointIeee7
 		if (T.IsNaN(t))
 			return T.NaN;
 
-		if (t == T.Zero)
+		if (NumericUtils.AreEqual(t, T.Zero))
 			return T.Zero;
 
 		if (T.IsPositiveInfinity(t))
-			return Maximum > T.Zero ? T.PositiveInfinity : T.NegativeInfinity;
+			return NumericUtils.GreaterThan(Maximum, T.Zero) ? T.PositiveInfinity : T.NegativeInfinity;
 
 		if (T.IsNegativeInfinity(t))
-			return Minimum < T.Zero ? T.PositiveInfinity : T.NegativeInfinity;
+			return NumericUtils.LessThan(Minimum, T.Zero) ? T.PositiveInfinity : T.NegativeInfinity;
 
 		var absolute = T.Abs(t);
 
@@ -198,7 +199,7 @@ public sealed partial class TriangularFunctions<T> where T : IFloatingPointIeee7
 		var span = T.Exp(logSpan);
 
 		// Taylor expansion of the cumulant generating function.
-		if (span < T.CreateChecked(1e-3))
+		if (NumericUtils.LessThan(span, T.CreateChecked(1e-3)))
 		{
 			var scaledDeviation = span * _standardDeviationFactor;
 			var squared = scaledDeviation * scaledDeviation;
@@ -211,10 +212,10 @@ public sealed partial class TriangularFunctions<T> where T : IFloatingPointIeee7
 		}
 
 		// Reflect the distribution when t is negative.
-		var endpoint = t > T.Zero ? Maximum : Minimum;
+		var endpoint = NumericUtils.GreaterThan(t, T.Zero) ? Maximum : Minimum;
 
-		var logNearWidth = t > T.Zero ? _logRightWidth : _logLeftWidth;
-		var logFarWidth = t > T.Zero ? _logLeftWidth : _logRightWidth;
+		var logNearWidth = NumericUtils.GreaterThan(t, T.Zero) ? _logRightWidth : _logLeftWidth;
+		var logFarWidth = NumericUtils.GreaterThan(t, T.Zero) ? _logLeftWidth : _logRightWidth;
 
 		var logNear = T.Log(absolute) + logNearWidth;
 		var logFar = T.Log(absolute) + logFarWidth;
@@ -237,9 +238,9 @@ public sealed partial class TriangularFunctions<T> where T : IFloatingPointIeee7
 	{
 		switch (x)
 		{
-			case var _ when x == T.Zero: return T.Zero;
-			case var _ when x < Fractions<T>.Half: return LogBetaLaplaceSeries(x, true);
-			case var _ when x > T.CreateChecked(50): return LogTwo - Numbers<T>.Two * logX;
+			case var _ when NumericUtils.AreEqual(x, T.Zero): return T.Zero;
+			case var _ when NumericUtils.LessThan(x, Fractions<T>.Half): return LogBetaLaplaceSeries(x, true);
+			case var _ when NumericUtils.GreaterThan(x, T.CreateChecked(50)): return LogTwo - Numbers<T>.Two * logX;
 			default:
 			{
 				var numerator = -T.ExpM1(-x) - x * T.Exp(-x);
@@ -251,10 +252,10 @@ public sealed partial class TriangularFunctions<T> where T : IFloatingPointIeee7
 	// Laplace transform of Beta(1, 2).
 	private static T LogDecreasingBetaLaplace(T x, T logX)
 	{
-		if (x == T.Zero)
+		if (NumericUtils.AreEqual(x, T.Zero))
 			return T.Zero;
 
-		if (x < Fractions<T>.Half)
+		if (NumericUtils.LessThan(x, Fractions<T>.Half))
 			return LogBetaLaplaceSeries(x, false);
 
 		if (T.IsPositiveInfinity(x))
@@ -280,7 +281,7 @@ public sealed partial class TriangularFunctions<T> where T : IFloatingPointIeee7
 
 			var next = sum + term * moment;
 
-			if (next == sum)
+			if (NumericUtils.AreEqual(next, sum))
 				break;
 
 			sum = next;

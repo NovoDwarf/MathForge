@@ -1,6 +1,7 @@
 using System.Numerics;
 using MathForge.Characteristics.Moments;
 using MathForge.Intervals;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
@@ -47,16 +48,16 @@ public sealed partial class ParetoFunctions<T> where T : IFloatingPointIeee754<T
 	#region Classification
 
 	/// <summary>Whether the mean is finite.</summary>
-	public bool HasFiniteMean => Shape > T.One;
+	public bool HasFiniteMean => NumericUtils.GreaterThan(Shape, T.One);
 
 	/// <summary>Whether the variance is finite.</summary>
-	public bool HasFiniteVariance => Shape > Numbers<T>.Two;
+	public bool HasFiniteVariance => NumericUtils.GreaterThan(Shape, Numbers<T>.Two);
 
 	/// <summary>Whether the skewness is finite.</summary>
-	public bool HasFiniteSkewness => Shape > Numbers<T>.Three;
+	public bool HasFiniteSkewness => NumericUtils.GreaterThan(Shape, Numbers<T>.Three);
 
 	/// <summary>Whether the kurtosis is finite.</summary>
-	public bool HasFiniteKurtosis => Shape > Numbers<T>.Four;
+	public bool HasFiniteKurtosis => NumericUtils.GreaterThan(Shape, Numbers<T>.Four);
 
 	#endregion
 

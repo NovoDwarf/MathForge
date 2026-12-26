@@ -1,7 +1,9 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
     
     <ItemGroup>
-      <PackageReference Include="NovoDwarf.Utilities" Version="1.0.0" />
+      <PackageReference Include="NovoDwarf.Utilities" Version="1.0.1" />
+      <ProjectReference Include="..\MathForge.Probability\MathForge.Probability.csproj" />
+      <ProjectReference Include="..\MathForge.Random\MathForge.Random.csproj" />
     </ItemGroup>
 
 </Project>

@@ -1,23 +1,26 @@
 using MathForge.Fields;
+using MathForge.Numerics;
+using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Fields.Statistics;
 
+/// <summary>Rescales field values using the range of the source samples.</summary>
 public static class FieldNormalization
 {
+	/// <summary>Scales the source field relative to its minimum and maximum values.</summary>
 	public static void Normalize(Field<float> source, Field<float> destination, CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(source);
-		ArgumentNullException.ThrowIfNull(destination);
+		MathGuard.ThrowIfNull(source);
+		MathGuard.ThrowIfNull(destination);
 
-		if (!source.HasSameDimensions(destination))
-			throw new ArgumentException("Field dimensions must match.", nameof(destination));
+		MathGuard.ThrowIfDimensionsMismatch((destination.Width, destination.Height), (source.Width, source.Height), nameof(destination), "Field dimensions must match.");
 
 		cancellationToken.ThrowIfCancellationRequested();
 
 		var (min, max) = GetRange(
 			source, cancellationToken);
 
-		if (min == max)
+		if (NumericUtils.AreEqual(min, max))
 		{
 			destination.Clear();
 			return;
@@ -32,10 +35,8 @@ public static class FieldNormalization
 			var input = source.GetRowSpan(y);
 			var output = destination.GetRowSpan(y);
 
-			for (var x = 0; x < input.Length; x++)
-			{
+			for (var x = 0; x < input.Length; x++) 
 				output[x] = (float)(((double)input[x] - min) * inverseRange);
-			}
 		}
 	}
 
@@ -52,8 +53,7 @@ public static class FieldNormalization
 
 			foreach (var value in row)
 			{
-				if (!float.IsFinite(value))
-					throw new ArgumentException("Field must contain only finite values.", nameof(source));
+				MathGuard.ThrowIfNotFinite(value, MathGuardExceptionKind.Argument, nameof(source), "Field must contain only finite values.");
 
 				min = MathF.Min(min, value);
 				max = MathF.Max(max, value);

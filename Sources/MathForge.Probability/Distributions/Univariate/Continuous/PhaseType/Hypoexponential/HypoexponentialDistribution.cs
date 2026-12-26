@@ -7,6 +7,7 @@ using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
 using MathForge.Intervals;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
@@ -39,7 +40,7 @@ public sealed class HypoexponentialDistribution<T> : ContinuousDistribution<T>,
 	/// <summary>Initializes the sum of independent exponential waiting times with possibly repeated rates.</summary>
 	public HypoexponentialDistribution(IReadOnlyList<T> rates)
 	{
-		ArgumentNullException.ThrowIfNull(rates);
+		MathGuard.ThrowIfNull(rates);
 		MathGuard.ThrowIfZero(rates.Count);
 
 		_functions = new HypoexponentialFunctions<T>(rates);
@@ -160,10 +161,10 @@ public sealed class HypoexponentialDistribution<T> : ContinuousDistribution<T>,
 	{
 		ValidateProbability(p);
 
-		if (p == T.Zero)
+		if (NumericUtils.AreEqual(p, T.Zero))
 			return Minimum;
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return Maximum;
 
 		return _functions.Quantile(p);

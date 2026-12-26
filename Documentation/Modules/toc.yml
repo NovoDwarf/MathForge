@@ -1,0 +1,60 @@
+- name: Package catalog
+  href: index.md
+- name: Mathematical foundations
+  items:
+  - name: Core
+    href: MathForge.Core/README.md
+  - name: Mathematics
+    href: MathForge.Mathematics/README.md
+  - name: Measurements
+    href: MathForge.Measurements/README.md
+- name: Numerical computation and data
+  items:
+  - name: Numerical
+    href: MathForge.Numerical/README.md
+  - name: Optimization
+    href: MathForge.Optimization/README.md
+  - name: Statistics
+    href: MathForge.Statistics/README.md
+- name: Probability and simulation
+  items:
+  - name: Random
+    href: MathForge.Random/README.md
+  - name: Probability
+    href: MathForge.Probability/README.md
+  - name: StochasticProcesses
+    href: MathForge.StochasticProcesses/README.md
+- name: Algorithms and generation
+  items:
+  - name: Graphs
+    href: MathForge.Graphs/README.md
+  - name: Procedural
+    href: MathForge.Procedural/README.md
+  - name: Hashing
+    href: MathForge.Hashing/README.md
+- name: Compiler tooling
+  items:
+  - name: C# analyzer and code fixes
+    href: MathForge.Analyzers.CodeFixes/README.md
+  - name: Analyzer implementation (internal)
+    href: MathForge.Analyzers/README.md
+  - name: Source generation (internal)
+    href: MathForge.SourceGenerators/README.md
+- name: Experimental arithmetic (included)
+  items:
+  - name: Nonsense
+    href: MathForge.Nonsense/README.md
+- name: Deferred modules
+  items:
+  - name: Algorithms
+    href: MathForge.Algorithms/README.md
+  - name: Graphics
+    href: MathForge.Graphics/README.md
+  - name: Physics
+    href: MathForge.Physics/README.md
+  - name: Cryptography
+    href: MathForge.Cryptography/README.md
+  - name: MachineLearning (reserved)
+    href: MathForge.MachineLearning/README.md
+  - name: SignalProcessing (reserved)
+    href: MathForge.SignalProcessing/README.md

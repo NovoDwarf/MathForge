@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Distributions.Univariate.Discrete.Binomial;
@@ -53,7 +54,7 @@ public sealed partial class BetaBinomialDistribution<TInteger, TReal>
 		if (TReal.IsZero(p) || IsDegenerate)
 			return Minimum;
 
-		if (p == TReal.One)
+		if (NumericUtils.AreEqual(p, TReal.One))
 			return Maximum;
 
 		return TInteger.CreateChecked(BetaBinomialFunctions.Quantile(_trialCount, Alpha, Beta, p));

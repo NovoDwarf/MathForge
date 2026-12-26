@@ -2,10 +2,14 @@ using MathForge.Core.Attributes;
 
 namespace MathForge.Algorithms.Sorting.Exchange;
 
+/// <summary>Moves backward after each adjacent swap until the sorted prefix is restored.</summary>
+/// <typeparam name="T">Element type ordered by its natural comparison.</typeparam>
 [UsedImplicitly]
 [Categories("Sort", "Exchange")]
 public sealed class GnomeSort<T> : SortingAlgorithm<T> where T : IComparable<T>
 {
+	/// <summary>Arranges the supplied array in ascending order in place.</summary>
+	/// <param name="array">Array modified by the algorithm.</param>
 	public override void Sort(T[] array)
 	{
 		var i = 1;

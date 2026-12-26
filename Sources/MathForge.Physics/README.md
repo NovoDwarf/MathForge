@@ -1,12 +1,10 @@
 # MathForge.Physics
 
-## Overview
+> **Release status:** Deferred from MathForge 1.1.0. This source project is not packaged in that release.
 
-MathForge.Physics is dedicated to mathematical models of physical systems and their simulation. Its scope extends from the behavior of individual bodies to interactions among particles, materials and fields across space and time.
+Physical quantity types, analytical constant-acceleration kinematics, particle force models and time integration. These APIs are building blocks for simulation, not a complete physics engine with collision handling or contact resolution.
 
-A physical model identifies the quantities that describe a system, the laws that relate them and the conditions under which they apply. Those relationships form the basis for calculating observable behavior and studying how a system evolves.
-
-## API
+## Selected APIs
 
 - **Physical quantities** — `Mass`, `Length`, `Duration`, `Velocity`, `Acceleration`, `Force`
 - **Kinematics** — `KinematicState`, `ConstantAccelerationMotion`

@@ -4,6 +4,7 @@ using MathForge.Characteristics.Moments;
 using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Integers;
@@ -52,16 +53,16 @@ public sealed class YuleSimonDistribution<TInteger, TReal> : DiscreteDistributio
 	#region Classification
 
 	/// <summary>Whether the mean is finite.</summary>
-	public bool HasFiniteMean => Rho > TReal.One;
+	public bool HasFiniteMean => NumericUtils.GreaterThan(Rho, TReal.One);
 
 	/// <summary>Whether the variance is finite.</summary>
-	public bool HasFiniteVariance => Rho > Two;
+	public bool HasFiniteVariance => NumericUtils.GreaterThan(Rho, Two);
 
 	/// <summary>Whether the skewness is finite.</summary>
-	public bool HasFiniteSkewness => Rho > Three;
+	public bool HasFiniteSkewness => NumericUtils.GreaterThan(Rho, Three);
 
 	/// <summary>Whether the excess kurtosis is finite.</summary>
-	public bool HasFiniteExcessKurtosis => Rho > Four;
+	public bool HasFiniteExcessKurtosis => NumericUtils.GreaterThan(Rho, Four);
 
 	#endregion
 
@@ -82,7 +83,7 @@ public sealed class YuleSimonDistribution<TInteger, TReal> : DiscreteDistributio
 	public TInteger Mode => TInteger.One;
 
 	/// <summary>The expected value.</summary>
-	public TReal Mean => Rho <= TReal.One ? TReal.PositiveInfinity : TReal.One + TReal.One / (Rho - TReal.One);
+	public TReal Mean => NumericUtils.LessThanOrEqual(Rho, TReal.One) ? TReal.PositiveInfinity : TReal.One + TReal.One / (Rho - TReal.One);
 
 	/// <summary>The second central moment.</summary>
 	public TReal Variance => StandardDeviation * StandardDeviation;
@@ -92,10 +93,10 @@ public sealed class YuleSimonDistribution<TInteger, TReal> : DiscreteDistributio
 	{
 		get
 		{
-			if (Rho <= TReal.One)
+			if (NumericUtils.LessThanOrEqual(Rho, TReal.One))
 				return TReal.NaN;
 
-			if (Rho <= Two)
+			if (NumericUtils.LessThanOrEqual(Rho, Two))
 				return TReal.PositiveInfinity;
 
 			return Mean / TReal.Sqrt(Rho - Two);
@@ -107,10 +108,10 @@ public sealed class YuleSimonDistribution<TInteger, TReal> : DiscreteDistributio
 	{
 		get
 		{
-			if (Rho <= Two)
+			if (NumericUtils.LessThanOrEqual(Rho, Two))
 				return TReal.NaN;
 
-			if (Rho <= Three)
+			if (NumericUtils.LessThanOrEqual(Rho, Three))
 				return TReal.PositiveInfinity;
 
 			return TReal.Sqrt(Rho - Two)
@@ -124,10 +125,10 @@ public sealed class YuleSimonDistribution<TInteger, TReal> : DiscreteDistributio
 	{
 		get
 		{
-			if (Rho <= Two)
+			if (NumericUtils.LessThanOrEqual(Rho, Two))
 				return TReal.NaN;
 
-			if (Rho <= Four)
+			if (NumericUtils.LessThanOrEqual(Rho, Four))
 				return TReal.PositiveInfinity;
 
 			var r = TReal.One / Rho;
@@ -177,7 +178,7 @@ public sealed class YuleSimonDistribution<TInteger, TReal> : DiscreteDistributio
 
 		var logSurvival = LogSurvivalCore(BigInteger.CreateChecked(x));
 
-		var result = logSurvival < -Logs<TReal>.NaturalTwo
+		var result = NumericUtils.LessThan(logSurvival, -Logs<TReal>.NaturalTwo)
 			? TReal.LogP1(-TReal.Exp(logSurvival))
 			: TReal.Log(-TReal.ExpM1(logSurvival));
 
@@ -203,15 +204,22 @@ public sealed class YuleSimonDistribution<TInteger, TReal> : DiscreteDistributio
 	{
 		ValidateProbability(p);
 
-		if (p == TReal.Zero)
+		if (NumericUtils.AreEqual(p, TReal.Zero))
 			return Minimum;
 
-		if (p == TReal.One)
-			throw new OverflowException("The quantile at probability 1 is infinite.");
+		MathGuard.ThrowIfEquals(p, TReal.One, MathGuardExceptionKind.Overflow, null, "The quantile at probability 1 is infinite.");
 
 		var target = TReal.LogP1(-p);
 
-		return DiscreteProbability.Quantile<TInteger>(k => LogSurvivalCore(k) <= target, BigInteger.CreateChecked(TReal.BitDecrement(TReal.PositiveInfinity)));
+		return DiscreteProbability.Quantile<TInteger>(Reached, BigInteger.CreateChecked(TReal.BitDecrement(TReal.PositiveInfinity)));
+
+		bool Reached(BigInteger k)
+		{
+			var logSurvival = LogSurvivalCore(k);
+			
+			return NumericUtils.LessThanOrEqual(logSurvival, target) || (NumericUtils.LessThanOrEqual(logSurvival, TReal.BitIncrement(target)) &&
+				NumericUtils.GreaterThanOrEqual(-TReal.ExpM1(logSurvival), p));
+		}
 	}
 
 	#region Reliability

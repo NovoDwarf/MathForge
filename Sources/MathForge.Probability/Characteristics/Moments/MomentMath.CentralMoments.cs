@@ -1,3 +1,4 @@
+using MathForge.Numerics.Exceptions;
 using System.Numerics;
 using MathForge.Numerics.Constants;
 
@@ -30,8 +31,8 @@ public static partial class MomentMath
 	[Pure]
 	public static T CentralMomentFromRawMoments<T>(Func<int, T> rawMoment, int order) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentNullException.ThrowIfNull(rawMoment);
-		ArgumentOutOfRangeException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNull(rawMoment);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0)
 			return T.One;
@@ -59,7 +60,7 @@ public static partial class MomentMath
 	[Pure]
 	public static T CentralMomentFromFactorialMoments<T>(Func<int, T> factorialMoment, int order) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentNullException.ThrowIfNull(factorialMoment);
+		MathGuard.ThrowIfNull(factorialMoment);
 		return CentralMomentFromRawMoments<T>(k => RawMomentFromFactorialMoments(factorialMoment, k), order);
 	}
 }

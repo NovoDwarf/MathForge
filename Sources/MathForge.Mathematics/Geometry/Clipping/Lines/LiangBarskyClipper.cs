@@ -1,6 +1,7 @@
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using MathForge.Geometry.Primitives;
+using MathForge.Numerics;
 
 namespace MathForge.Geometry.Clipping.Lines;
 
@@ -10,6 +11,7 @@ namespace MathForge.Geometry.Clipping.Lines;
 /// </summary>
 public sealed class LiangBarskyClipper<T> : ILineClipper<T> where T : IFloatingPointIeee754<T>
 {
+	/// <summary>Sets the rectangle used to clip line segments.</summary>
 	public LiangBarskyClipper(Rect2<T> rect)
 	{
 		ClippingMath.ValidateRectangle(rect);
@@ -56,8 +58,8 @@ public sealed class LiangBarskyClipper<T> : ILineClipper<T> where T : IFloatingP
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private static bool ClipBoundary(T start, T end, T boundary, bool lowerBound, ref T enter, ref T leave)
 	{
-		var startInside = lowerBound ? start >= boundary : start <= boundary;
-		var endInside = lowerBound ? end >= boundary : end <= boundary;
+		var startInside = lowerBound ? NumericUtils.GreaterThanOrEqual(start, boundary) : NumericUtils.LessThanOrEqual(start, boundary);
+		var endInside = lowerBound ? NumericUtils.GreaterThanOrEqual(end, boundary) : NumericUtils.LessThanOrEqual(end, boundary);
 
 		switch (startInside)
 		{
@@ -75,6 +77,6 @@ public sealed class LiangBarskyClipper<T> : ILineClipper<T> where T : IFloatingP
 		else
 			leave = T.Min(leave, t);
 
-		return enter <= leave;
+		return NumericUtils.LessThanOrEqual(enter, leave);
 	}
 }

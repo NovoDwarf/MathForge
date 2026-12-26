@@ -1,50 +1,43 @@
-using System.Numerics;
 using System.Buffers.Binary;
 using System.Runtime.CompilerServices;
+using MathForge.Numerics.Constants;
+using MathForge.Random.Conversion;
 
 namespace MathForge.Random.Abstractions;
 
-public abstract class Random32 : IRandom
+/// <summary>Builds larger outputs and byte sequences from 32-bit generator output.</summary>
+public abstract class Random32 : RandomBase
 {
-    public abstract uint NextUInt32();
-
-    public T NextFloatingPoint<T>() where T : IFloatingPointIeee754<T>
-        => RandomFloatingPoint.Next<T>(this);
-
+    /// <summary>Returns the next unsigned 64-bit value.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public virtual ulong NextUInt64()
-    {
-        return ((ulong)NextUInt32() << 32) | NextUInt32();
-    }
+    public override ulong NextUInt64()
+        => ((ulong)NextUInt32() << 32) | NextUInt32();
 
-    public int Next()
-    {
-        return Next(int.MaxValue);
-    }
+    /// <summary>Returns the next unsigned 32-bit value.</summary>
+    public abstract override uint NextUInt32();
 
-    public int Next(int max)
-    {
-        ArgumentOutOfRangeException.ThrowIfNegative(max);
+    /// <summary>Returns the next unsigned 16-bit value.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public override ushort NextUInt16()
+        => (ushort)(NextUInt32() >> 16);
+    
+    /// <summary>Returns a single-precision sample in [0, 1).</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public override float NextSingle()
+        => RandomConvert.ToSingle(NextUInt32());
 
-        return (int)NextBounded((uint)max);
-    }
+    /// <summary>Returns a Boolean sample from the generator's random bits.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public override bool NextBoolean()
+        => (NextUInt32() >> 31) != 0;
 
-    public int Next(int min, int max)
-    {
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(min, max);
-
-        var range = (uint)((long)max - min);
-
-        return (int)(min + (long)NextBounded(range));
-    }
-
-    public void NextBytes(Span<byte> buffer)
+    /// <summary>Fills the supplied buffer with pseudorandom bytes.</summary>
+    /// <param name="buffer">Destination to fill.</param>
+    public override void NextBytes(Span<byte> buffer)
     {
         while (buffer.Length >= sizeof(uint))
         {
-            BinaryPrimitives.WriteUInt32LittleEndian(
-                buffer, NextUInt32());
-
+            BinaryPrimitives.WriteUInt32LittleEndian(buffer, NextUInt32());
             buffer = buffer[sizeof(uint)..];
         }
 
@@ -53,58 +46,10 @@ public abstract class Random32 : IRandom
 
         var value = NextUInt32();
 
-        for (var i = 0; i < buffer.Length; i++)
+        for (var index = 0; index < buffer.Length; index++)
         {
-            buffer[i] = unchecked((byte)value);
-            value >>= 8;
+            buffer[index] = unchecked((byte)value);
+            value >>= Bits.Bits8;
         }
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public double NextDouble()
-    {
-        return (NextUInt64() >> 11) * (1.0 / (1UL << 53));
-    }
-
-    public double NextDouble(double min, double max)
-    {
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(min, max);
-
-        return min + (max - min) * NextDouble();
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public float NextSingle()
-    {
-        return (NextUInt32() >> 8) * (1.0f / (1U << 24));
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public bool NextBoolean()
-    {
-        return (NextUInt32() >> 31) != 0;
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private uint NextBounded(uint bound)
-    {
-        if (bound == 0)
-            return 0;
-
-        var product = (ulong)NextUInt32() * bound;
-        var low = unchecked((uint)product);
-
-        if (low >= bound) 
-            return (uint)(product >> 32);
-        
-        var threshold = unchecked(0U - bound) % bound;
-
-        while (low < threshold)
-        {
-            product = (ulong)NextUInt32() * bound;
-            low = unchecked((uint)product);
-        }
-
-        return (uint)(product >> 32);
     }
 }

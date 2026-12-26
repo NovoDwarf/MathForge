@@ -1,6 +1,8 @@
 using System.Numerics;
 using MathForge.Geometry.Primitives;
 using MathForge.LinearAlgebra.Vectors;
+using MathForge.Numerics;
+using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Geometry.Clipping.Lines;
 
@@ -12,21 +14,23 @@ public sealed class CyrusBeckClipper<T> : ILineClipper<T> where T : IFloatingPoi
 {
 	private readonly HalfPlane2<T>[] _boundaries;
 
+	/// <summary>Sets the rectangle used to clip line segments.</summary>
 	public CyrusBeckClipper(Rect2<T> rect) : this(CreateBoundaries(rect)) { }
 	
+	/// <summary>Defines the convex clipping region by its bounding half-planes.</summary>
 	public CyrusBeckClipper(IEnumerable<HalfPlane2<T>> boundaries)
 	{
-		ArgumentNullException.ThrowIfNull(boundaries);
+		MathGuard.ThrowIfNull(boundaries);
 
 		_boundaries = boundaries.ToArray();
 
 		foreach (var boundary in _boundaries)
 		{
-			if (!ClippingMath.IsFinite(boundary.Point) || !T.IsFinite(boundary.Normal.X) || !T.IsFinite(boundary.Normal.Y))
-				throw new ArgumentException("Half-plane coordinates must be finite.", nameof(boundaries));
-			
-			if (T.IsZero(boundary.Normal.X) && T.IsZero(boundary.Normal.Y))
-				throw new ArgumentException("Half-plane normals must be non-zero.", nameof(boundaries));
+			MathGuard.ThrowIfNotFinite(boundary.Point.X, MathGuardExceptionKind.Argument, nameof(boundaries), "Half-plane coordinates must be finite.");
+			MathGuard.ThrowIfNotFinite(boundary.Point.Y, MathGuardExceptionKind.Argument, nameof(boundaries), "Half-plane coordinates must be finite.");
+			MathGuard.ThrowIfNotFinite(boundary.Normal.X, MathGuardExceptionKind.Argument, nameof(boundaries), "Half-plane coordinates must be finite.");
+			MathGuard.ThrowIfNotFinite(boundary.Normal.Y, MathGuardExceptionKind.Argument, nameof(boundaries), "Half-plane coordinates must be finite.");
+			MathGuard.ThrowIfArgumentInvalid(T.IsZero(boundary.Normal.X) && T.IsZero(boundary.Normal.Y), nameof(boundaries), "Half-plane normals must be non-zero.");
 		}
 	}
 	
@@ -56,8 +60,8 @@ public sealed class CyrusBeckClipper<T> : ILineClipper<T> where T : IFloatingPoi
 			if (!T.IsFinite(first) || !T.IsFinite(second))
 				return false;
 
-			var startInside = first <= T.Zero;
-			var endInside = second <= T.Zero;
+			var startInside = NumericUtils.LessThanOrEqual(first, T.Zero);
+			var endInside = NumericUtils.LessThanOrEqual(second, T.Zero);
 
 			switch (startInside)
 			{
@@ -75,7 +79,7 @@ public sealed class CyrusBeckClipper<T> : ILineClipper<T> where T : IFloatingPoi
 			else
 				leave = T.Min(leave, t);
 
-			if (enter > leave)
+			if (NumericUtils.GreaterThan(enter, leave))
 				return false;
 		}
 

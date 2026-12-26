@@ -1,6 +1,7 @@
 using System.Numerics;
 using MathForge.Characteristics.Moments;
 using MathForge.Numerical.RootFinding;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
@@ -18,7 +19,7 @@ public static class GaussKuzminFunctions
 	/// </summary>
 	[Pure]
 	private static bool IsSupported<T>(T k) where T : IFloatingPointIeee754<T>
-		=> T.IsFinite(k) && k >= T.One && T.IsInteger(k);
+		=> T.IsFinite(k) && NumericUtils.GreaterThanOrEqual(k, T.One) && T.IsInteger(k);
 
 	#region Probability Functions
 
@@ -32,7 +33,7 @@ public static class GaussKuzminFunctions
 		if (!IsSupported(k))
 			return T.Zero;
 
-		var inverse = (T.One / k) / (k + Numbers<T>.Two);
+		var inverse = T.One / k / (k + Numbers<T>.Two);
 
 		return T.LogP1(inverse) / Logs<T>.NaturalTwo;
 	}
@@ -93,22 +94,21 @@ public static class GaussKuzminFunctions
 	{
 		MathGuard.ThrowIfNotProbability(probability);
 
-		if (TReal.IsZero(probability))
-			throw new OverflowException("The quantile is infinite.");
+		MathGuard.ThrowIfZero(probability, MathGuardExceptionKind.Overflow, null, "The quantile is infinite.");
 
-		if (probability == TReal.One)
+		if (NumericUtils.AreEqual(probability, TReal.One))
 			return TInteger.One;
 
 		var denominator = TReal.ExpM1(probability * Logs<TReal>.NaturalTwo);
 		var estimate = TReal.Max(TReal.One, TReal.Ceiling(TReal.One / denominator - TReal.One));
 		var maximum = Floats<TReal>.MaxSafeInteger;
 
-		if (!TReal.IsFinite(estimate) || estimate > maximum)
-			throw new OverflowException("The quantile exceeds the numerical range.");
+		MathGuard.ThrowIfNotFinite(estimate, MathGuardExceptionKind.Overflow, null, "The quantile exceeds the numerical range.");
+		MathGuard.ThrowIfGreaterThan(estimate, maximum, MathGuardExceptionKind.Overflow, null, "The quantile exceeds the numerical range.");
 
 		var logProbability = TReal.Log(probability);
 
-		bool Predicate(BigInteger k) => LogSurvivalFunction(TReal.CreateChecked(k)) <= logProbability;
+		bool Predicate(BigInteger k) => NumericUtils.LessThanOrEqual(LogSurvivalFunction(TReal.CreateChecked(k)), logProbability);
 
 		var candidate = BigInteger.CreateChecked(estimate);
 
@@ -139,7 +139,7 @@ public static class GaussKuzminFunctions
 		if (T.IsNaN(k))
 			return T.NaN;
 
-		if (k < T.One)
+		if (NumericUtils.LessThan(k, T.One))
 			return T.One;
 
 		if (T.IsPositiveInfinity(k))
@@ -157,7 +157,7 @@ public static class GaussKuzminFunctions
 		if (T.IsNaN(k))
 			return T.NaN;
 
-		if (k < T.One)
+		if (NumericUtils.LessThan(k, T.One))
 			return T.Zero;
 
 		if (T.IsPositiveInfinity(k))

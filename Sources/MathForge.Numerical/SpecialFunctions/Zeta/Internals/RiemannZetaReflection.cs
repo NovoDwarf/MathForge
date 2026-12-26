@@ -1,4 +1,5 @@
 using MathForge.Numerical.SpecialFunctions.Gamma.Internals;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Numerical.SpecialFunctions.Zeta.Internals;
@@ -18,16 +19,16 @@ internal static class RiemannZetaReflection
 		if (double.IsNegativeInfinity(s))
 			return double.NaN;
 
-		if (s == 0.0)
+		if (NumericUtils.AreEqual(s, 0.0))
 			return -0.5;
 
-		if (s % 2.0 == 0.0)
+		if (NumericUtils.AreEqual(s % 2.0, 0.0))
 			return 0.0;
 
 		var sin = double.SinPi(s * 0.5);
 		var reflected = 1.0 - s;
 		
-		if (reflected == 1.0)
+		if (NumericUtils.AreEqual(reflected, 1.0))
 			return -0.5;
 
 		var zeta = RiemannZetaEulerMaclaurin.Calculate(reflected);

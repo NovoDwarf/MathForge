@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Numerical.SpecialFunctions.Zeta;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Integers;
@@ -40,16 +41,16 @@ internal sealed class ZetaFunctions<TInteger, TReal>
 	#region Classification
 
 	/// <summary>Whether the mean is finite.</summary>
-	public bool HasFiniteMean => _s > Numbers<TReal>.Two;
+	public bool HasFiniteMean => NumericUtils.GreaterThan(_s, Numbers<TReal>.Two);
 
 	/// <summary>Whether the variance is finite.</summary>
-	public bool HasFiniteVariance => _s > Numbers<TReal>.Three;
+	public bool HasFiniteVariance => NumericUtils.GreaterThan(_s, Numbers<TReal>.Three);
 
 	/// <summary>Whether the skewness is finite.</summary>
-	public bool HasFiniteSkewness => _s > Numbers<TReal>.Four;
+	public bool HasFiniteSkewness => NumericUtils.GreaterThan(_s, Numbers<TReal>.Four);
 
 	/// <summary>Whether the excess kurtosis is finite.</summary>
-	public bool HasFiniteExcessKurtosis => _s > Numbers<TReal>.Five;
+	public bool HasFiniteExcessKurtosis => NumericUtils.GreaterThan(_s, Numbers<TReal>.Five);
 
 	#endregion
 
@@ -129,16 +130,16 @@ internal sealed class ZetaFunctions<TInteger, TReal>
 	[Pure]
 	public TInteger Quantile(TReal p)
 	{
-		if (p == TReal.Zero)
+		if (NumericUtils.AreEqual(p, TReal.Zero))
 			return TInteger.One;
 
-		if (p == TReal.One)
+		if (NumericUtils.AreEqual(p, TReal.One))
 		{
 			throw new OverflowException("The quantile at probability 1 is infinite.");
 		}
 
 		var probability = p;
-		var upperTail = probability > Fractions<TReal>.Half;
+		var upperTail = NumericUtils.GreaterThan(probability, Fractions<TReal>.Half);
 		var target = upperTail
 			? TReal.LogP1(-probability)
 			: probability;
@@ -146,8 +147,8 @@ internal sealed class ZetaFunctions<TInteger, TReal>
 		bool IsBelowQuantile(BigInteger k)
 		{
 			return upperTail
-				? LogSurvivalCore(k) > target
-				: CumulativeCore(k) < target;
+				? NumericUtils.GreaterThan(LogSurvivalCore(k), target)
+				: NumericUtils.LessThan(CumulativeCore(k), target);
 		}
 
 		return DiscreteProbability.Quantile<TInteger>(k => !IsBelowQuantile(k), BigInteger.CreateChecked(TReal.BitDecrement(TReal.PositiveInfinity)));
@@ -184,13 +185,13 @@ internal sealed class ZetaFunctions<TInteger, TReal>
 
 	private TReal CalculateSkewness()
 	{
-		if (_s <= Numbers<TReal>.Three)
+		if (NumericUtils.LessThanOrEqual(_s, Numbers<TReal>.Three))
 			return TReal.NaN;
 
-		if (_s <= Numbers<TReal>.Four)
+		if (NumericUtils.LessThanOrEqual(_s, Numbers<TReal>.Four))
 			return TReal.PositiveInfinity;
 
-		if (!(_variance > TReal.Zero))
+		if (!NumericUtils.GreaterThan(_variance, TReal.Zero))
 			return TReal.NaN;
 
 		var second = RawMomentCore(2);
@@ -202,13 +203,13 @@ internal sealed class ZetaFunctions<TInteger, TReal>
 
 	private TReal CalculateExcessKurtosis()
 	{
-		if (_s <= Numbers<TReal>.Three)
+		if (NumericUtils.LessThanOrEqual(_s, Numbers<TReal>.Three))
 			return TReal.NaN;
 
-		if (_s <= Numbers<TReal>.Five)
+		if (NumericUtils.LessThanOrEqual(_s, Numbers<TReal>.Five))
 			return TReal.PositiveInfinity;
 
-		if (!(_variance > TReal.Zero))
+		if (!NumericUtils.GreaterThan(_variance, TReal.Zero))
 			return TReal.NaN;
 
 		var second = RawMomentCore(2);
@@ -238,7 +239,7 @@ internal sealed class ZetaFunctions<TInteger, TReal>
 		if (order == 0)
 			return TReal.One;
 
-		if (_s <= TReal.CreateChecked(order) + TReal.One)
+		if (NumericUtils.LessThanOrEqual(_s, TReal.CreateChecked(order) + TReal.One))
 			return TReal.PositiveInfinity;
 
 		return HurwitzZetaFunction<TReal>.Calculate(_s - TReal.CreateChecked(order), TReal.One) / _zeta;
@@ -264,10 +265,10 @@ internal sealed class ZetaFunctions<TInteger, TReal>
 
 	private TReal CalculateVariance()
 	{
-		if (_s <= Numbers<TReal>.Two)
+		if (NumericUtils.LessThanOrEqual(_s, Numbers<TReal>.Two))
 			return TReal.NaN;
 
-		if (_s <= Numbers<TReal>.Three)
+		if (NumericUtils.LessThanOrEqual(_s, Numbers<TReal>.Three))
 			return TReal.PositiveInfinity;
 
 		var second = RawMomentCore(2);

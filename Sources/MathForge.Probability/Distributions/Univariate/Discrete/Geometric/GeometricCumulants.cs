@@ -1,3 +1,4 @@
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 using System.Numerics;
 using MathForge.Numerical.Polynomials;
@@ -19,7 +20,7 @@ public static class GeometricCumulants
 		if (order == 1)
 			return T.One / probability;
 
-		if (probability == T.One)
+		if (NumericUtils.AreEqual(probability, T.One))
 			return T.Zero;
 
 		var q = T.One - probability;

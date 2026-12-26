@@ -29,8 +29,8 @@ public sealed partial class HyperexponentialFunctions<T> where T : IFloatingPoin
 	/// <summary>Initializes the hyperexponential functions.</summary>
 	public HyperexponentialFunctions(IReadOnlyList<T> probabilities, IReadOnlyList<T> rates)
 	{
-		ArgumentNullException.ThrowIfNull(probabilities);
-		ArgumentNullException.ThrowIfNull(rates);
+		MathGuard.ThrowIfNull(probabilities);
+		MathGuard.ThrowIfNull(rates);
 
 		MathGuard.ThrowIfZero(probabilities.Count);
 		MathGuard.ThrowIfNotEquals(probabilities.Count, rates.Count);
@@ -121,7 +121,7 @@ public sealed partial class HyperexponentialFunctions<T> where T : IFloatingPoin
 	/// <summary>
 	/// Indicates whether the mixture reduces to an exponential distribution.
 	/// </summary>
-	public bool IsExponential => MinimumRate == MaximumRate;
+	public bool IsExponential => NumericUtils.AreEqual(MinimumRate, MaximumRate);
 
 	#region Support
 
@@ -138,10 +138,10 @@ public sealed partial class HyperexponentialFunctions<T> where T : IFloatingPoin
 	/// <summary>The arithmetic mean.</summary>
 	public T Mean => Moments.Mean;
 
-	/// <summary>The median.</summary>
+	/// <summary>Gets the time at which the cumulative probability reaches one half.</summary>
 	public T Median => Quantile(Fractions<T>.Half);
 
-	/// <summary>The mode.</summary>
+	/// <summary>Gets zero, where the mixture density reaches its maximum.</summary>
 	public T Mode => T.Zero;
 
 	/// <summary>The standard deviation.</summary>

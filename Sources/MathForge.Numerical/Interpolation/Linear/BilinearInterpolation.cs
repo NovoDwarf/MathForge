@@ -2,9 +2,10 @@ using MathForge.LinearAlgebra.Vectors;
 
 namespace MathForge.Numerical.Interpolation.Linear;
 
-[UsedImplicitly]
+/// <summary>Interpolates between four corner values along two axes.</summary>
 public static class BilinearInterpolation
 {
+	/// <summary>Interpolates between four corner values along two axes.</summary>
 	[Pure]
 	public static float Interpolate(
 		float topLeft, float topRight,

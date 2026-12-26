@@ -1,3 +1,4 @@
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 using System.Numerics;
 using MathForge.Numerics.Constants;
@@ -11,7 +12,7 @@ public static class WignerSemicircleSampler
 	/// <summary>Draws a sample using the supplied random source.</summary>
 	public static T Sample<T>(IRandom random) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		var two = Numbers<T>.Two;
 
@@ -21,7 +22,7 @@ public static class WignerSemicircleSampler
 			var y = two * random.NextFloatingPoint<T>() - T.One;
 			var squaredRadius = T.FusedMultiplyAdd(x, x, y * y);
 
-			if (squaredRadius <= T.One)
+			if (NumericUtils.LessThanOrEqual(squaredRadius, T.One))
 				return x;
 		}
 	}
@@ -38,7 +39,7 @@ public static class WignerSemicircleSampler
 	/// <summary>Draws a sample using the polar method.</summary>
 	public static T SamplePolar<T>(IRandom random) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		var u = random.NextFloatingPoint<T>();
 		var v = random.NextFloatingPoint<T>();

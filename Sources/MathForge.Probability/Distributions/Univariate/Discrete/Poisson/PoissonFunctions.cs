@@ -3,6 +3,7 @@ using MathForge.Characteristics.Moments;
 using MathForge.Numerical.RootFinding;
 using MathForge.Numerical.SpecialFunctions.Gamma;
 using MathForge.Numerical.Stability;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Integers;
@@ -37,7 +38,7 @@ public static class PoissonFunctions
 		if (T.IsNaN(k))
 			return T.NaN;
 
-		if (k < T.Zero || !T.IsFinite(k) || !T.IsInteger(k))
+		if (NumericUtils.LessThan(k, T.Zero) || !T.IsFinite(k) || !T.IsInteger(k))
 			return T.NegativeInfinity;
 
 		if (T.IsZero(lambda))
@@ -46,7 +47,7 @@ public static class PoissonFunctions
 		if (T.IsZero(k))
 			return -lambda;
 
-		if (k < Constants<T>.AsymptoticThreshold)
+		if (NumericUtils.LessThan(k, Constants<T>.AsymptoticThreshold))
 			return T.Min(T.Zero, k * T.Log(lambda) - lambda - LogGammaFunction.Calculate(k + T.One));
 
 		var deviance = DevianceFunctions.Calculate(k, lambda);
@@ -78,7 +79,7 @@ public static class PoissonFunctions
 		if (T.IsNaN(k))
 			return T.NaN;
 
-		if (k < T.Zero)
+		if (NumericUtils.LessThan(k, T.Zero))
 			return T.NegativeInfinity;
 
 		if (T.IsZero(lambda) || T.IsPositiveInfinity(k))
@@ -110,16 +111,14 @@ public static class PoissonFunctions
 		if (TReal.IsZero(lambda) || TReal.IsZero(p))
 			return TInteger.Zero;
 
-		if (p == TReal.One)
-			throw new OverflowException("The quantile is infinite.");
+		MathGuard.ThrowIfEquals(p, TReal.One, MathGuardExceptionKind.Overflow, null, "The quantile is infinite.");
 
 		var maximum = BigInteger.CreateChecked(
 			Floats<TReal>.MaxSafeInteger);
 
-		if (lambda >= Floats<TReal>.MaxSafeInteger)
-			throw new ArithmeticException("Lambda exceeds the numerical range.");
+		MathGuard.ThrowIfGreaterThanOrEqual(lambda, Floats<TReal>.MaxSafeInteger, MathGuardExceptionKind.Arithmetic, null, "Lambda exceeds the numerical range.");
 
-		var upperTail = p > Fractions<TReal>.Half;
+		var upperTail = NumericUtils.GreaterThan(p, Fractions<TReal>.Half);
 
 		var target = upperTail
 			? TReal.LogP1(-p)
@@ -130,8 +129,8 @@ public static class PoissonFunctions
 			var value = TReal.CreateChecked(k);
 
 			return upperTail
-				? LogSurvivalFunction(value, lambda) <= target
-				: LogCumulativeDistribution(value, lambda) >= target;
+				? NumericUtils.LessThanOrEqual(LogSurvivalFunction(value, lambda), target)
+				: NumericUtils.GreaterThanOrEqual(LogCumulativeDistribution(value, lambda), target);
 		}
 
 		var initialUpper = BigInteger.CreateChecked(TReal.Clamp(TReal.Ceiling(lambda + TReal.Sqrt(lambda)), TReal.One, Floats<TReal>.MaxSafeInteger));
@@ -162,7 +161,7 @@ public static class PoissonFunctions
 		if (T.IsNaN(k))
 			return T.NaN;
 
-		if (k < T.Zero)
+		if (NumericUtils.LessThan(k, T.Zero))
 			return T.Zero;
 
 		if (T.IsZero(lambda) || T.IsPositiveInfinity(k))
@@ -210,7 +209,7 @@ public static class PoissonFunctions
 			0 => T.One,
 			1 => lambda,
 			2 => lambda * (lambda + T.One),
-			3 => lambda * (T.FusedMultiplyAdd(lambda, lambda + Numbers<T>.Three, T.One)),
+			3 => lambda * T.FusedMultiplyAdd(lambda, lambda + Numbers<T>.Three, T.One),
 			_ => MomentMath.RawMomentFromCumulants(_ => lambda, order)
 		};
 	}

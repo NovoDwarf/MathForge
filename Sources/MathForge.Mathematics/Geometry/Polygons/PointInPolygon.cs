@@ -1,3 +1,5 @@
+using MathForge.Numerics;
+using MathForge.Numerics.Exceptions;
 using System.Numerics;
 using MathForge.Geometry.Clipping;
 using MathForge.Geometry.Primitives;
@@ -18,7 +20,7 @@ public static class PointInPolygon
 		IReadOnlyList<Point2<T>> polygon)
 		where T : IFloatingPointIeee754<T>
 	{
-		ArgumentNullException.ThrowIfNull(polygon);
+		MathGuard.ThrowIfNull(polygon);
 
 		if (polygon.Count == 0)
 			return PointLocation.Outside;
@@ -32,8 +34,8 @@ public static class PointInPolygon
 				return PointLocation.Boundary;
 
 			var crosses =
-				(previous.Y > point.Y) !=
-				(current.Y > point.Y);
+				(NumericUtils.GreaterThan(previous.Y, point.Y)) !=
+				(NumericUtils.GreaterThan(current.Y, point.Y));
 
 			if (crosses)
 			{
@@ -44,7 +46,7 @@ public static class PointInPolygon
 
 				var x = T.Lerp(previous.X, current.X, t);
 
-				if (point.X < x)
+				if (NumericUtils.LessThan(point.X, x))
 					inside = !inside;
 			}
 
@@ -72,10 +74,10 @@ public static class PointInPolygon
 		Point2<T> end)
 		where T : IFloatingPointIeee754<T>
 	{
-		if (point.X < T.Min(start.X, end.X) ||
-		    point.X > T.Max(start.X, end.X) ||
-		    point.Y < T.Min(start.Y, end.Y) ||
-		    point.Y > T.Max(start.Y, end.Y))
+		if (NumericUtils.LessThan(point.X, T.Min(start.X, end.X)) ||
+		    NumericUtils.GreaterThan(point.X, T.Max(start.X, end.X)) ||
+		    NumericUtils.LessThan(point.Y, T.Min(start.Y, end.Y)) ||
+		    NumericUtils.GreaterThan(point.Y, T.Max(start.Y, end.Y)))
 		{
 			return false;
 		}

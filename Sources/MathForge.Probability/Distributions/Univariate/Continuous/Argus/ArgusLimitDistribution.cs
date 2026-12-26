@@ -7,6 +7,7 @@ using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
 using MathForge.Intervals;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
@@ -114,7 +115,7 @@ public sealed class ArgusLimitDistribution<T> : ContinuousDistribution<T>,
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= Minimum || x >= Maximum)
+		if (NumericUtils.LessThanOrEqual(x, Minimum) || NumericUtils.GreaterThanOrEqual(x, Maximum))
 			return T.Zero;
 
 		var y = x / Scale;
@@ -130,7 +131,7 @@ public sealed class ArgusLimitDistribution<T> : ContinuousDistribution<T>,
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= Minimum || x >= Maximum)
+		if (NumericUtils.LessThanOrEqual(x, Minimum) || NumericUtils.GreaterThanOrEqual(x, Maximum))
 			return T.NegativeInfinity;
 
 		return T.Log(Three) + LogNormalizedValue(x) + Half * LogComplementarySquare(x) - T.Log(Scale);
@@ -143,10 +144,10 @@ public sealed class ArgusLimitDistribution<T> : ContinuousDistribution<T>,
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= Minimum)
+		if (NumericUtils.LessThanOrEqual(x, Minimum))
 			return T.Zero;
 
-		if (x >= Maximum)
+		if (NumericUtils.GreaterThanOrEqual(x, Maximum))
 			return T.One;
 
 		var y = x / Scale;
@@ -164,10 +165,10 @@ public sealed class ArgusLimitDistribution<T> : ContinuousDistribution<T>,
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= Minimum)
+		if (NumericUtils.LessThanOrEqual(x, Minimum))
 			return T.NegativeInfinity;
 
-		if (x >= Maximum)
+		if (NumericUtils.GreaterThanOrEqual(x, Maximum))
 			return T.Zero;
 
 		var s = T.Sqrt(ComplementarySquare(x));
@@ -184,10 +185,10 @@ public sealed class ArgusLimitDistribution<T> : ContinuousDistribution<T>,
 	{
 		ValidateProbability(p);
 
-		if (p == T.Zero)
+		if (NumericUtils.AreEqual(p, T.Zero))
 			return Minimum;
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return Maximum;
 
 		var q = T.Cbrt(T.One - p);
@@ -205,10 +206,10 @@ public sealed class ArgusLimitDistribution<T> : ContinuousDistribution<T>,
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= Minimum)
+		if (NumericUtils.LessThanOrEqual(x, Minimum))
 			return T.One;
 
-		if (x >= Maximum)
+		if (NumericUtils.GreaterThanOrEqual(x, Maximum))
 			return T.Zero;
 
 		var u = ComplementarySquare(x);
@@ -223,10 +224,10 @@ public sealed class ArgusLimitDistribution<T> : ContinuousDistribution<T>,
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= Minimum)
+		if (NumericUtils.LessThanOrEqual(x, Minimum))
 			return T.Zero;
 
-		if (x >= Maximum)
+		if (NumericUtils.GreaterThanOrEqual(x, Maximum))
 			return T.NegativeInfinity;
 
 		return Three * Half * LogComplementarySquare(x);
@@ -241,13 +242,13 @@ public sealed class ArgusLimitDistribution<T> : ContinuousDistribution<T>,
 	[Pure]
 	public T LogHazardFunction(T x)
 	{
-		if (T.IsNaN(x) || x > Maximum)
+		if (T.IsNaN(x) || NumericUtils.GreaterThan(x, Maximum))
 			return T.NaN;
 
-		if (x == Maximum)
+		if (NumericUtils.AreEqual(x, Maximum))
 			return T.PositiveInfinity;
 
-		if (x <= Minimum)
+		if (NumericUtils.LessThanOrEqual(x, Minimum))
 			return T.NegativeInfinity;
 
 		return T.Log(Three) + LogNormalizedValue(x) - T.Log(Scale) - LogComplementarySquare(x);
@@ -287,7 +288,7 @@ public sealed class ArgusLimitDistribution<T> : ContinuousDistribution<T>,
 	{
 		var y = x / Scale;
 
-		if (y <= Half)
+		if (NumericUtils.LessThanOrEqual(y, Half))
 			return T.LogP1(-y * y);
 
 		return T.Log((Scale - x) / Scale) + T.LogP1(y);
@@ -296,7 +297,7 @@ public sealed class ArgusLimitDistribution<T> : ContinuousDistribution<T>,
 	private T LogNormalizedValue(T x)
 	{
 		var y = x / Scale;
-		return y > T.Zero ? T.Log(y) : T.Log(x) - T.Log(Scale);
+		return NumericUtils.GreaterThan(y, T.Zero) ? T.Log(y) : T.Log(x) - T.Log(Scale);
 	}
 
 	#endregion

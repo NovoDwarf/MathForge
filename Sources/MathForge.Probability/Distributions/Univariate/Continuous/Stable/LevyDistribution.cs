@@ -7,6 +7,7 @@ using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
 using MathForge.Intervals;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
@@ -58,7 +59,7 @@ public sealed class LevyDistribution<T> :
 	#region Classification
 
 	/// <summary>Whether the parameters give the standard form of the law.</summary>
-	public bool IsStandard => Location == T.Zero && Scale == T.One;
+	public bool IsStandard => NumericUtils.AreEqual(Location, T.Zero) && NumericUtils.AreEqual(Scale, T.One);
 
 	/// <summary>Whether the mean is finite.</summary>
 	public bool HasFiniteMean => false;
@@ -125,7 +126,7 @@ public sealed class LevyDistribution<T> :
 	/// <inheritdoc />
 	public override T Sample(IRandom random)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 		return LevySampler<T>.Sample(random, Location, Scale);
 	}
 
@@ -159,13 +160,13 @@ public sealed class LevyDistribution<T> :
 	{
 		ValidateProbability(p);
 
-		if (p == T.Zero)
+		if (NumericUtils.AreEqual(p, T.Zero))
 			return Minimum;
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return Maximum;
 
-		if (p == Half)
+		if (NumericUtils.AreEqual(p, Half))
 			return Median;
 
 		return _functions.Quantile(p);

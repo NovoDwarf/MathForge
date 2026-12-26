@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
@@ -18,7 +19,7 @@ public static class StirlingFunctions
 		MathGuard.ThrowIfNotFinite(x);
 		MathGuard.ThrowIfNegativeOrZero(x);
 
-		if (x < Constants<T>.AsymptoticThreshold)
+		if (NumericUtils.LessThan(x, Constants<T>.AsymptoticThreshold))
 		{
 			return LogGammaFunction.Calculate(x + T.One)
 			       - (x + Fractions<T>.Half) * T.Log(x)

@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
@@ -15,12 +16,12 @@ public static class GeometricSampler<TReal> where TReal : IFloatingPointIeee754<
 	public static TInteger Sample<TInteger>(IRandom random, TReal probability)
 		where TInteger : IBinaryInteger<TInteger>
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		MathGuard.ThrowIfNotProbability(probability);
 		MathGuard.ThrowIfNegativeOrZero(probability);
 
-		if (probability == TReal.One)
+		if (NumericUtils.AreEqual(probability, TReal.One))
 			return TInteger.One;
 
 		var failures = SampleFailuresCore(random, probability);
@@ -32,12 +33,12 @@ public static class GeometricSampler<TReal> where TReal : IFloatingPointIeee754<
 	public static TInteger SampleFailures<TInteger>(IRandom random, TReal probability)
 		where TInteger : IBinaryInteger<TInteger>
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		MathGuard.ThrowIfNotProbability(probability);
 		MathGuard.ThrowIfNegativeOrZero(probability);
 
-		if (probability == TReal.One)
+		if (NumericUtils.AreEqual(probability, TReal.One))
 			return TInteger.Zero;
 
 		return TInteger.CreateChecked(SampleFailuresCore(random, probability));
@@ -49,8 +50,8 @@ public static class GeometricSampler<TReal> where TReal : IFloatingPointIeee754<
 		var logQ = TReal.LogP1(-probability);
 		var result = TReal.Floor(TReal.Log(u) / logQ);
 
-		if (!TReal.IsFinite(result) || result > Floats<TReal>.MaxSafeInteger)
-			throw new OverflowException("Sample exceeds the numerical range.");
+		MathGuard.ThrowIfNotFinite(result, MathGuardExceptionKind.Overflow, null, "Sample exceeds the numerical range.");
+		MathGuard.ThrowIfGreaterThan(result, Floats<TReal>.MaxSafeInteger, MathGuardExceptionKind.Overflow, null, "Sample exceeds the numerical range.");
 
 		return BigInteger.CreateChecked(result);
 	}

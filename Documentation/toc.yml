@@ -1,10 +1,13 @@
 - name: Getting started
-  href: index.md
-- name: Modules
+  href: getting-started/
+- name: Concepts
+  href: concepts/
+- name: How-to guides
+  href: guides/
+- name: Packages
   href: modules/
 - name: API reference
   href: api/
-- name: Architecture
-  href: Architecture/SourceLayout.md
-- name: GitHub
-  href: https://github.com/NovoDwarf/MathForge
+  homepage: api/index.md
+- name: Contribute
+  href: Architecture/

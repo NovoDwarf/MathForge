@@ -7,6 +7,7 @@ using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
 using MathForge.Intervals;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 
@@ -71,7 +72,7 @@ public sealed class ZipfMandelbrotDistribution<TInteger, TReal> : DiscreteDistri
 	public bool IsDegenerate => N == TInteger.One;
 
 	/// <summary>Whether the rank shift is zero.</summary>
-	public bool IsZipf => Q == TReal.Zero;
+	public bool IsZipf => NumericUtils.AreEqual(Q, TReal.Zero);
 
 	#endregion
 
@@ -263,7 +264,7 @@ public sealed class ZipfMandelbrotDistribution<TInteger, TReal> : DiscreteDistri
 	/// <inheritdoc />
 	[Pure]
 	public override bool Equals(object? obj)
-		=> obj is ZipfMandelbrotDistribution<TInteger, TReal> other && N == other.N && S == other.S && Q == other.Q;
+		=> obj is ZipfMandelbrotDistribution<TInteger, TReal> other && N == other.N && NumericUtils.AreEqual(S, other.S) && NumericUtils.AreEqual(Q, other.Q);
 
 	/// <inheritdoc />
 	[Pure]

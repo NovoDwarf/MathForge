@@ -15,7 +15,7 @@ public static class UniformIntegerSampler
 	/// <summary>Draws a nonnegative integer strictly below the bound.</summary>
 	public static ulong NextBelow(IRandom random, ulong bound)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 		MathGuard.ThrowIfZero(bound);
 
 		if (bound == 1)
@@ -37,7 +37,7 @@ public static class UniformIntegerSampler
 	/// <summary>Draws a nonnegative integer strictly below the bound.</summary>
 	public static BigInteger NextBelow(IRandom random, BigInteger bound)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 		MathGuard.ThrowIfLessThanOrEqual(bound, BigInteger.Zero);
 
 		if (bound.IsOne)

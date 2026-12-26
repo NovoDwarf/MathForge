@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
@@ -23,7 +24,7 @@ public static partial class BenfordFunctions<TReal>
 		if (TReal.IsNaN(t))
 			return TReal.NaN;
 
-		if (t == TReal.Zero)
+		if (NumericUtils.AreEqual(t, TReal.Zero))
 			return TReal.Zero;
 
 		if (radix == 2 || TReal.IsInfinity(t))
@@ -33,7 +34,7 @@ public static partial class BenfordFunctions<TReal>
 		var logRadix = TReal.Log(TReal.CreateChecked(radix));
 
 		// Close to zero, evaluate M(t) - 1 directly.
-		if (TReal.Abs(t) <= Fractions<TReal>.Eighth / TReal.CreateChecked(maximum))
+		if (NumericUtils.LessThanOrEqual(TReal.Abs(t), Fractions<TReal>.Eighth / TReal.CreateChecked(maximum)))
 		{
 			var sum = new CompensatedSum<TReal>();
 
@@ -50,7 +51,7 @@ public static partial class BenfordFunctions<TReal>
 		//
 		// M(t) = exp(t * endpoint) * sum(p_k * exp(t * (k-endpoint))).
 
-		var endpoint = t > TReal.Zero ? maximum : 1;
+		var endpoint = NumericUtils.GreaterThan(t, TReal.Zero) ? maximum : 1;
 		var logLogRadix = TReal.Log(logRadix);
 		var logSum = TReal.NegativeInfinity;
 
@@ -75,10 +76,10 @@ public static partial class BenfordFunctions<TReal>
 		if (radix == 2)
 			return z;
 
-		if (z == TReal.Zero)
+		if (NumericUtils.AreEqual(z, TReal.Zero))
 			return TReal.Zero;
 
-		if (z == TReal.One)
+		if (NumericUtils.AreEqual(z, TReal.One))
 			return TReal.One;
 
 		if (TReal.IsPositiveInfinity(z))
@@ -89,7 +90,7 @@ public static partial class BenfordFunctions<TReal>
 		if (TReal.IsNegativeInfinity(z))
 			return (maximum & 1) == 0 ? TReal.PositiveInfinity : TReal.NegativeInfinity;
 
-		if (z > TReal.Zero)
+		if (NumericUtils.GreaterThan(z, TReal.Zero))
 			return TReal.Exp(LogProbabilityGeneratingFunction(radix, z));
 
 		// For negative arguments, separate positive
@@ -98,7 +99,7 @@ public static partial class BenfordFunctions<TReal>
 		var logAbsolute = TReal.Log(-z);
 		var logLogRadix = TReal.Log(TReal.Log(TReal.CreateChecked(radix)));
 
-		var endpoint = logAbsolute > TReal.Zero
+		var endpoint = NumericUtils.GreaterThan(logAbsolute, TReal.Zero)
 			? maximum
 			: 1;
 
@@ -117,7 +118,7 @@ public static partial class BenfordFunctions<TReal>
 
 		var (sign, logMagnitude) = EvaluateLogSignedDifference(positive, negative);
 
-		if (sign == TReal.Zero)
+		if (NumericUtils.AreEqual(sign, TReal.Zero))
 			return TReal.Zero;
 
 		return sign * TReal.Exp(logMagnitude + TReal.CreateChecked(endpoint) * logAbsolute);
@@ -132,16 +133,16 @@ public static partial class BenfordFunctions<TReal>
 		if (TReal.IsNaN(z))
 			return TReal.NaN;
 
-		if (z == TReal.Zero)
+		if (NumericUtils.AreEqual(z, TReal.Zero))
 			return TReal.NegativeInfinity;
 
-		if (z == TReal.One)
+		if (NumericUtils.AreEqual(z, TReal.One))
 			return TReal.Zero;
 
-		if (z < TReal.Zero)
+		if (NumericUtils.LessThan(z, TReal.Zero))
 			return TReal.Log(ProbabilityGeneratingFunction(radix, z));
 
-		var logarithm = z >= Fractions<TReal>.Half && z <= Fractions<TReal>.ThreeHalves
+		var logarithm = NumericUtils.GreaterThanOrEqual(z, Fractions<TReal>.Half) && NumericUtils.LessThanOrEqual(z, Fractions<TReal>.ThreeHalves)
 			? TReal.LogP1(z - TReal.One)
 			: TReal.Log(z);
 

@@ -10,6 +10,7 @@ using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
 using MathForge.Intervals;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
@@ -64,7 +65,7 @@ public sealed class UniformDistribution<T> :
 	#region Classification
 
 	/// <summary>Whether the parameters give the standard form of the law.</summary>
-	public bool IsStandard => Minimum == T.Zero && Maximum == T.One;
+	public bool IsStandard => NumericUtils.AreEqual(Minimum, T.Zero) && NumericUtils.AreEqual(Maximum, T.One);
 
 	/// <summary>Whether the distribution is symmetric.</summary>
 	public bool IsSymmetric => true;
@@ -137,7 +138,7 @@ public sealed class UniformDistribution<T> :
 	/// <inheritdoc />
 	public override T Sample(IRandom random)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		var u = random.NextFloatingPoint<T>();
 
@@ -177,16 +178,16 @@ public sealed class UniformDistribution<T> :
 	{
 		ValidateProbability(p);
 
-		if (p == T.Zero)
+		if (NumericUtils.AreEqual(p, T.Zero))
 			return Minimum;
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return Maximum;
 
 		if (IsStandard)
 			return p;
 
-		if (p == Half)
+		if (NumericUtils.AreEqual(p, Half))
 			return Mean;
 
 		return _functions.Quantile(p);

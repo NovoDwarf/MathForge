@@ -2,6 +2,7 @@ using System.Numerics;
 using MathForge.Characteristics.Moments;
 using MathForge.Numerical.SpecialFunctions.Beta;
 using MathForge.Numerical.Stability;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
@@ -48,7 +49,7 @@ public sealed partial class BetaFunctions<T> where T : IFloatingPointIeee754<T>
 		{
 			result *= RatioMath.FractionOfSum(Alpha + T.CreateChecked(i), Beta);
 
-			if (result == T.Zero)
+			if (NumericUtils.AreEqual(result, T.Zero))
 				break;
 		}
 

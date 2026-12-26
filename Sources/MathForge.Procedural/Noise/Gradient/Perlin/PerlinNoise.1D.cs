@@ -5,8 +5,11 @@ using MathForge.Numerical.Interpolation.Linear;
 
 namespace MathForge.Noise.Gradient.Perlin;
 
+/// <summary>Interpolates gradient contributions at the corners of a lattice cell.</summary>
+/// <typeparam name="T">Numeric representation of sampling coordinates and values.</typeparam>
 public sealed partial class PerlinNoise<T> where T : IFloatingPointIeee754<T>
 {
+	/// <summary>Evaluates the noise field at the supplied 1D coordinates.</summary>
 	public T Sample(T x)
 	{
 		var y = T.Zero;
@@ -22,7 +25,7 @@ public sealed partial class PerlinNoise<T> where T : IFloatingPointIeee754<T>
 		var a = _permutation.Hash(ix);
 		var b = _permutation.Hash(ix + 1);
 
-		var value = LinearInterpolation.Interpolate(u, Grad(a, x), Grad(b, x - T.One));
+		var value = LinearInterpolation.Interpolate(Grad(a, x), Grad(b, x - T.One), u);
 
 		return ApplyOutput(value, T.CreateChecked(0.5f));
 	}

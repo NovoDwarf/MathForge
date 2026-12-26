@@ -67,7 +67,7 @@ public sealed class PoissonBinomialTable<T> where T : IFloatingPointIeee754<T>
 
 		var upper = _logSurvival[k];
 
-		if (upper < -Logs<T>.NaturalTwo)
+		if (NumericUtils.LessThan(upper, -Logs<T>.NaturalTwo))
 			return LogMath.LogOneMinusExp(upper);
 
 		return _logCumulative[k];
@@ -90,7 +90,7 @@ public sealed class PoissonBinomialTable<T> where T : IFloatingPointIeee754<T>
 
 		var lower = _logCumulative[k];
 
-		if (lower < -Logs<T>.NaturalTwo)
+		if (NumericUtils.LessThan(lower, -Logs<T>.NaturalTwo))
 			return LogMath.LogOneMinusExp(lower);
 
 		return _logSurvival[k];
@@ -121,13 +121,13 @@ public sealed class PoissonBinomialTable<T> where T : IFloatingPointIeee754<T>
 	{
 		MathGuard.ThrowIfNotProbability(p);
 
-		if (p == T.Zero || TrialCount == 0)
+		if (NumericUtils.AreEqual(p, T.Zero) || TrialCount == 0)
 			return 0;
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return TrialCount;
 
-		var upperTail = p > Fractions<T>.Half;
+		var upperTail = NumericUtils.GreaterThan(p, Fractions<T>.Half);
 
 		var target = upperTail
 			? T.LogP1(-p)
@@ -140,8 +140,8 @@ public sealed class PoissonBinomialTable<T> where T : IFloatingPointIeee754<T>
 		{
 			var middle = low + (high - low) / 2;
 			var reached = upperTail
-				? LogSurvivalFunction(middle) <= target
-				: LogCumulativeDistribution(middle) >= target;
+				? NumericUtils.LessThanOrEqual(LogSurvivalFunction(middle), target)
+				: NumericUtils.GreaterThanOrEqual(LogCumulativeDistribution(middle), target);
 
 			if (reached)
 				high = middle;
@@ -167,7 +167,7 @@ public sealed class PoissonBinomialTable<T> where T : IFloatingPointIeee754<T>
 
 		for (var k = 0; k < _logMass.Length; k++)
 		{
-			if (T.Abs(_logMass[k] - maximum) <= tolerance)
+			if (NumericUtils.Approximately(_logMass[k], maximum, tolerance))
 				modes.Add(k);
 		}
 

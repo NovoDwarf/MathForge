@@ -2,6 +2,7 @@ using System.Numerics;
 using MathForge.Characteristics.Moments;
 using MathForge.Numerical.Series.Summation;
 using MathForge.Numerical.SpecialFunctions.Gamma;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
@@ -42,7 +43,7 @@ public static class SkellamFunctions
 		if (!T.IsFinite(k) || !T.IsInteger(k))
 			return T.NegativeInfinity;
 
-		if (k < T.Zero)
+		if (NumericUtils.LessThan(k, T.Zero))
 			return LogProbabilityMass(-k, mu2, mu1);
 
 		var logProduct = T.Log(mu1) + T.Log(mu2);
@@ -188,7 +189,7 @@ public static class SkellamFunctions
 		MathGuard.ThrowIfNotFinite(z);
 		MathGuard.ThrowIfNegativeOrZero(z);
 
-		if (z == T.One)
+		if (NumericUtils.AreEqual(z, T.One))
 			return T.Zero;
 
 		var delta = z - T.One;
@@ -213,7 +214,7 @@ public static class SkellamFunctions
 
 			var limit = k + j;
 
-			if (limit < T.Zero)
+			if (NumericUtils.LessThan(limit, T.Zero))
 				return T.NegativeInfinity;
 
 			EnsureIndexRepresentable(limit);
@@ -233,8 +234,8 @@ public static class SkellamFunctions
 
 	private static void EnsureIndexRepresentable<T>(T value) where T : IFloatingPointIeee754<T>
 	{
-		if (!T.IsFinite(value) || value > Floats<T>.MaxSafeInteger)
-			throw new ArithmeticException("Summation exceeds the numerical range.");
+		MathGuard.ThrowIfNotFinite(value, MathGuardExceptionKind.Arithmetic, null, "Summation exceeds the numerical range.");
+		MathGuard.ThrowIfGreaterThan(value, Floats<T>.MaxSafeInteger, MathGuardExceptionKind.Arithmetic, null, "Summation exceeds the numerical range.");
 	}
 
 	#endregion

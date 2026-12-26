@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 
 namespace MathForge.Distributions.Univariate.Discrete.Logarithmic;
@@ -11,7 +12,7 @@ public static partial class LogarithmicFunctions
 {
 	[Pure]
 	private static bool IsSupported<T>(T k) where T : IFloatingPointIeee754<T>
-		=> T.IsFinite(k) && k >= T.One && T.IsInteger(k);
+		=> T.IsFinite(k) && NumericUtils.GreaterThanOrEqual(k, T.One) && T.IsInteger(k);
 
 	/// <summary>Gets the mode of the distribution.</summary>
 	[Pure]

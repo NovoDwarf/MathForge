@@ -1,15 +1,13 @@
 # MathForge.Algorithms
 
-## Overview
+> **Release status:** Deferred from MathForge 1.1.0. This source project is not packaged in that release.
 
-MathForge.Algorithms focuses on general-purpose methods for organizing, searching and transforming data. It brings together techniques that apply across problem domains, from operations on individual sequences to strategies for breaking a computation into smaller problems.
+Generic sorting and searching algorithms, including execution traces for inspecting individual algorithm steps. Sorting operations act on caller-supplied data; binary search assumes the input is ordered according to its comparison. Select an algorithm based on its input assumptions rather than relying on a universal performance guarantee.
 
-Different algorithms can produce the same result while making very different demands on time, memory and the arrangement of the input. Understanding those trade-offs is part of the module’s purpose.
+## Selected APIs
 
-## API
-
-- **Sorting** — `BubbleSort<T>`, `InsertionSort<T>`, `HeapSort<T>`, ...
-- **Searching** — `BinarySearch<T>`, ...
+- **Sorting** — `BubbleSort<T>`, `InsertionSort<T>`, `HeapSort<T>`
+- **Searching** — `BinarySearch<T>`
 - **Execution tracing** — `SortingStep<T>`, `SearchStep<T>`
 
 ## Sort an array

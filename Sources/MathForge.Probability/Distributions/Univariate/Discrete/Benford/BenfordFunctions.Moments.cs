@@ -1,6 +1,7 @@
 using System.Numerics;
 using MathForge.Characteristics.Moments;
 using MathForge.Numerical.SpecialFunctions.Gamma;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Integers;
@@ -77,7 +78,7 @@ public static partial class BenfordFunctions<TReal> where TReal : IFloatingPoint
 		{
 			var delta = TReal.CreateChecked(k) - mean;
 
-			if (delta == TReal.Zero)
+			if (NumericUtils.AreEqual(delta, TReal.Zero))
 				continue;
 
 			var logAbsolute =
@@ -85,7 +86,7 @@ public static partial class BenfordFunctions<TReal> where TReal : IFloatingPoint
 
 			var term = LogProbabilityMassCore(k, logLogRadix) + TReal.CreateChecked(order) * logAbsolute;
 
-			if (isOdd && delta < TReal.Zero)
+			if (isOdd && NumericUtils.LessThan(delta, TReal.Zero))
 				negative = LogMath.LogAddExp(negative, term);
 			else
 				positive = LogMath.LogAddExp(positive, term);
@@ -95,7 +96,7 @@ public static partial class BenfordFunctions<TReal> where TReal : IFloatingPoint
 	}
 
 	private static TReal ScaleMoment(TReal moment, TReal logScale) 
-		=> moment == TReal.Zero 
+		=> NumericUtils.AreEqual(moment, TReal.Zero)
 			? moment 
 			: TReal.CopySign(TReal.Exp(TReal.Log(TReal.Abs(moment)) + logScale), moment);
 
@@ -205,7 +206,7 @@ public static partial class BenfordFunctions<TReal> where TReal : IFloatingPoint
 
 		var (sign, logMagnitude) = CalculateLogCenteredMoment(radix, order, moments.Mean, scale);
 
-		if (sign == TReal.Zero)
+		if (NumericUtils.AreEqual(sign, TReal.Zero))
 			return TReal.Zero;
 
 		return sign * TReal.Exp(logMagnitude + TReal.CreateChecked(order) * TReal.Log(scale));
@@ -262,7 +263,7 @@ public static partial class BenfordFunctions<TReal> where TReal : IFloatingPoint
 
 		var (sign, logMagnitude) = CalculateLogCenteredMoment(radix, order, moments.Mean, standardDeviation);
 
-		if (sign == TReal.Zero)
+		if (NumericUtils.AreEqual(sign, TReal.Zero))
 			return TReal.Zero;
 
 		return sign * TReal.Exp(logMagnitude);

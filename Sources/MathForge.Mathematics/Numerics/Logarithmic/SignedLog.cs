@@ -12,7 +12,7 @@ public readonly record struct SignedLog<T> where T : IFloatingPointIeee754<T>
 	public T Sign { get; }
 
 	/// <summary>The natural logarithm of the absolute value.</summary>
-	public T LogMagnitude { get; }
+	public T LogMagnitude => IsZero ? T.NegativeInfinity : field;
 
 	/// <summary>Indicates whether the represented value is zero.</summary>
 	public bool IsZero => T.IsZero(Sign);
@@ -21,21 +21,18 @@ public readonly record struct SignedLog<T> where T : IFloatingPointIeee754<T>
 	public bool IsNaN => T.IsNaN(Sign) || T.IsNaN(LogMagnitude);
 
 	/// <summary>The logarithmic representation of zero.</summary>
-	public static SignedLog<T> Zero 
-		=> new(T.Zero, T.NegativeInfinity);
+	public static SignedLog<T> Zero => default;
 
 	/// <summary>The logarithmic representation of one.</summary>
-	public static SignedLog<T> One 
-		=> new(T.One, T.Zero);
+	public static SignedLog<T> One => new(T.One, T.Zero);
 
 	/// <summary>The logarithmic representation of negative one.</summary>
-	public static SignedLog<T> NegativeOne 
-		=> new(-T.One, T.Zero);
+	public static SignedLog<T> NegativeOne => new(-T.One, T.Zero);
 
 	/// <summary>An undefined logarithmic value.</summary>
-	public static SignedLog<T> NaN 
-		=> new(T.NaN, T.NaN);
+	public static SignedLog<T> NaN => new(T.NaN, T.NaN);
 
+	/// <summary>Constructs a signed quantity from its sign and logarithmic magnitude.</summary>
 	public SignedLog(T sign, T logMagnitude)
 	{
 		if (T.IsNaN(sign) || T.IsNaN(logMagnitude))
@@ -48,7 +45,7 @@ public readonly record struct SignedLog<T> where T : IFloatingPointIeee754<T>
 		if (T.IsZero(sign) || T.IsNegativeInfinity(logMagnitude))
 		{
 			Sign = T.Zero;
-			LogMagnitude = T.NegativeInfinity;
+			LogMagnitude = T.Zero;
 			return;
 		}
 
@@ -103,9 +100,11 @@ public readonly record struct SignedLog<T> where T : IFloatingPointIeee754<T>
 
 	#region Operators
 
+	/// <summary>Returns the additive inverse of the operand.</summary>
 	public static SignedLog<T> operator -(SignedLog<T> value)
 		=> new(-value.Sign, value.LogMagnitude);
 
+	/// <summary>Adds the two operands.</summary>
 	public static SignedLog<T> operator +(SignedLog<T> left, SignedLog<T> right)
 	{
 		if (left.IsNaN || right.IsNaN)
@@ -117,20 +116,22 @@ public readonly record struct SignedLog<T> where T : IFloatingPointIeee754<T>
 		if (right.IsZero)
 			return left;
 
-		if (left.Sign == right.Sign)
+		if (NumericUtils.AreEqual(left.Sign, right.Sign))
 			return new SignedLog<T>(left.Sign, LogMath.LogAddExp(left.LogMagnitude, right.LogMagnitude));
 		
-		if (left.LogMagnitude == right.LogMagnitude)
+		if (NumericUtils.AreEqual(left.LogMagnitude, right.LogMagnitude))
 			return T.IsPositiveInfinity(left.LogMagnitude) ? NaN : Zero;
 		
-		return left.LogMagnitude > right.LogMagnitude
+		return NumericUtils.GreaterThan(left.LogMagnitude, right.LogMagnitude)
 			? new SignedLog<T>(left.Sign, LogMath.LogSubtractExp(left.LogMagnitude, right.LogMagnitude))
 			: new SignedLog<T>(right.Sign, LogMath.LogSubtractExp(right.LogMagnitude, left.LogMagnitude));
 	}
 
+	/// <summary>Subtracts the right operand from the left.</summary>
 	public static SignedLog<T> operator -(SignedLog<T> left, SignedLog<T> right) 
 		=> left + (-right);
 
+	/// <summary>Multiplies the two operands.</summary>
 	public static SignedLog<T> operator *(SignedLog<T> left, SignedLog<T> right)
 	{
 		if (left.IsNaN || right.IsNaN)
@@ -146,6 +147,7 @@ public readonly record struct SignedLog<T> where T : IFloatingPointIeee754<T>
 		return new SignedLog<T>(left.Sign * right.Sign, left.LogMagnitude + right.LogMagnitude);
 	}
 
+	/// <summary>Divides the left operand by the right.</summary>
 	public static SignedLog<T> operator /(SignedLog<T> left, SignedLog<T> right)
 	{
 		if (left.IsNaN || right.IsNaN)

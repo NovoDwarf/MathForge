@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Characteristics.Moments;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
@@ -25,7 +26,7 @@ public sealed partial class StandardTruncatedNormalFunctions<T> where T : IFloat
 
 		var variance = EvaluateMoment(2, mean, T.One, T.Zero);
 
-		if (!(variance > T.Zero) || !T.IsFinite(variance))
+		if (!NumericUtils.GreaterThan(variance, T.Zero) || !T.IsFinite(variance))
 			return new UnivariateMoments<T>(mean, T.NaN, T.NaN, T.NaN);
 
 		var deviation = T.Sqrt(variance);
@@ -104,7 +105,7 @@ public sealed partial class StandardTruncatedNormalFunctions<T> where T : IFloat
 
 		logMagnitude = T.FusedMultiplyAdd(T.CreateChecked(power), T.Log(T.Abs(value)), logMagnitude);
 
-		var sign = value < T.Zero && (power & 1) != 0
+		var sign = NumericUtils.LessThan(value, T.Zero) && (power & 1) != 0
 			? -T.One
 			: T.One;
 
@@ -166,7 +167,7 @@ public sealed partial class StandardTruncatedNormalFunctions<T> where T : IFloat
 		if (order == 0)
 			return T.One;
 
-		if (!(Variance > T.Zero))
+		if (!NumericUtils.GreaterThan(Variance, T.Zero))
 			return T.NaN;
 
 		switch (order)
@@ -212,7 +213,7 @@ public sealed partial class StandardTruncatedNormalFunctions<T> where T : IFloat
 	{
 		MathGuard.ThrowIfNegativeOrZero(order);
 
-		if (!(Variance > T.Zero))
+		if (!NumericUtils.GreaterThan(Variance, T.Zero))
 			return T.NaN;
 
 		switch (order)
@@ -252,14 +253,14 @@ public sealed partial class StandardTruncatedNormalFunctions<T> where T : IFloat
 			return StandardNormalFunctions.LogMomentGeneratingFunction(t);
 
 		if (T.IsPositiveInfinity(t))
-			return Maximum > T.Zero ? T.PositiveInfinity : T.NegativeInfinity;
+			return NumericUtils.GreaterThan(Maximum, T.Zero) ? T.PositiveInfinity : T.NegativeInfinity;
 
 		if (T.IsNegativeInfinity(t))
-			return Minimum < T.Zero ? T.PositiveInfinity : T.NegativeInfinity;
+			return NumericUtils.LessThan(Minimum, T.Zero) ? T.PositiveInfinity : T.NegativeInfinity;
 
 		var scaled = t * StandardDeviation;
 
-		if (T.Abs(scaled) < Constants.GeneratingFunctionThreshold && T.IsFinite(Skewness) && T.IsFinite(ExcessKurtosis))
+		if (NumericUtils.LessThan(T.Abs(scaled), Constants.GeneratingFunctionThreshold) && T.IsFinite(Skewness) && T.IsFinite(ExcessKurtosis))
 			return EvaluateCumulantExpansion(t, scaled);
 
 		var logProbability = StandardNormalFunctions.LogIntervalProbability(Minimum - t, Maximum - t);

@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Numerical.SpecialFunctions.Gamma;
+using MathForge.Numerics;
 
 namespace MathForge.Distributions.Univariate.Continuous.Gamma;
 
@@ -29,12 +30,12 @@ public sealed partial class ErlangDistribution<T> where T : IFloatingPointIeee75
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= T.Zero)
+		if (NumericUtils.LessThanOrEqual(x, T.Zero))
 			return T.NegativeInfinity;
 
 		var z = StandardizeCore(x);
 
-		if (z != T.Zero)
+		if (!NumericUtils.AreEqual(z, T.Zero))
 			return StandardGammaFunctions.LogCumulativeDistribution(_shape, z);
 
 		var logZ = _logRate + T.Log(x);
@@ -48,10 +49,10 @@ public sealed partial class ErlangDistribution<T> where T : IFloatingPointIeee75
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x < T.Zero || T.IsPositiveInfinity(x))
+		if (NumericUtils.LessThan(x, T.Zero) || T.IsPositiveInfinity(x))
 			return T.NegativeInfinity;
 
-		if (x == T.Zero)
+		if (NumericUtils.AreEqual(x, T.Zero))
 			return IsExponential ? _logRate : T.NegativeInfinity;
 
 		var value = x;
@@ -63,7 +64,7 @@ public sealed partial class ErlangDistribution<T> where T : IFloatingPointIeee75
 		if (IsExponential)
 			return _logRate - z;
 
-		var logZ = z > T.Zero ? T.Log(z) : _logRate + T.Log(value);
+		var logZ = NumericUtils.GreaterThan(z, T.Zero) ? T.Log(z) : _logRate + T.Log(value);
 
 		return _logRate + StandardGammaFunctions.LogProbabilityDensity(_shape, z, logZ, _logGamma);
 	}
@@ -76,10 +77,10 @@ public sealed partial class ErlangDistribution<T> where T : IFloatingPointIeee75
 	{
 		ValidateProbability(p);
 
-		if (p == T.Zero)
+		if (NumericUtils.AreEqual(p, T.Zero))
 			return Minimum;
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return Maximum;
 
 		if (IsExponential)
@@ -109,7 +110,7 @@ public sealed partial class ErlangDistribution<T> where T : IFloatingPointIeee75
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x < T.Zero)
+		if (NumericUtils.LessThan(x, T.Zero))
 			return T.Zero;
 
 		if (IsExponential || T.IsPositiveInfinity(x))
@@ -133,18 +134,18 @@ public sealed partial class ErlangDistribution<T> where T : IFloatingPointIeee75
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x < T.Zero)
+		if (NumericUtils.LessThan(x, T.Zero))
 			return T.NegativeInfinity;
 
 		if (IsExponential || T.IsPositiveInfinity(x))
 			return _logRate;
 
-		if (x == T.Zero)
+		if (NumericUtils.AreEqual(x, T.Zero))
 			return T.NegativeInfinity;
 
 		var z = StandardizeCore(x);
 
-		if (z == T.Zero)
+		if (NumericUtils.AreEqual(z, T.Zero))
 			return EvaluateLogDensity(x);
 
 		return _logRate + StandardGammaFunctions.LogHazardFunction(_shape, z);

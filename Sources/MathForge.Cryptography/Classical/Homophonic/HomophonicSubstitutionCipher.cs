@@ -8,6 +8,7 @@ using MathForge.Random.Generators.Xoroshiro;
 
 namespace MathForge.Cryptography.Classical.Homophonic;
 
+/// <summary>Represents each input byte by one of several two-byte symbols.</summary>
 public sealed class HomophonicSubstitutionCipher : Cipher
 {
     private readonly ushort[] _encryptionMap;
@@ -15,12 +16,14 @@ public sealed class HomophonicSubstitutionCipher : Cipher
 
     private readonly IRandom _random;
 
+    /// <summary>Initializes the symbol permutation and the random selection among equivalent symbols.</summary>
     public HomophonicSubstitutionCipher(ulong seed) : this(new SplitMix64(seed), new Xoroshiro128PlusPlus(seed)) { }
 
+    /// <summary>Initializes the symbol permutation and the random selection among equivalent symbols.</summary>
     public HomophonicSubstitutionCipher(IRandom permutationRandom, IRandom homophoneRandom)
     {
-        ArgumentNullException.ThrowIfNull(permutationRandom);
-        ArgumentNullException.ThrowIfNull(homophoneRandom);
+        MathGuard.ThrowIfNull(permutationRandom);
+        MathGuard.ThrowIfNull(homophoneRandom);
 
         _random = homophoneRandom;
 
@@ -28,6 +31,8 @@ public sealed class HomophonicSubstitutionCipher : Cipher
         _decryptionMap = CreateInverseMap(_encryptionMap);
     }
 
+    /// <summary>Returns the required ciphertext buffer length in bytes for the given plaintext length.</summary>
+    /// <param name="length">Input length in bytes.</param>
     public override int GetEncryptedLength(int length)
     {
         MathGuard.ThrowIfNegative(length);
@@ -35,6 +40,8 @@ public sealed class HomophonicSubstitutionCipher : Cipher
         return checked(length * Bits.Bytes16);
     }
 
+    /// <summary>Returns the required plaintext buffer length in bytes for the given ciphertext length.</summary>
+    /// <param name="length">Input length in bytes.</param>
     public override int GetDecryptedLength(int length)
     {
         MathGuard.ThrowIfNegative(length);
@@ -43,6 +50,9 @@ public sealed class HomophonicSubstitutionCipher : Cipher
         return length >> 1;
     }
 
+    /// <summary>Encrypts the input bytes into the caller-provided destination buffer.</summary>
+    /// <param name="source">Input bytes to transform.</param>
+    /// <param name="destination">Writable buffer sized for the transformed message.</param>
     public override void Encrypt(ReadOnlySpan<byte> source, Span<byte> destination)
     {
         var length = GetEncryptedLength(source.Length);
@@ -76,6 +86,9 @@ public sealed class HomophonicSubstitutionCipher : Cipher
         }
     }
 
+    /// <summary>Decrypts the input bytes into the caller-provided destination buffer.</summary>
+    /// <param name="source">Input bytes to transform.</param>
+    /// <param name="destination">Writable buffer sized for the transformed message.</param>
     public override void Decrypt(ReadOnlySpan<byte> source, Span<byte> destination)
     {
         var length = GetDecryptedLength(source.Length);

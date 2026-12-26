@@ -27,7 +27,7 @@ public static class ProbabilityMath
 	/// its complementary probability when appropriate.
 	/// </summary>
 	public static T LogProbability<T>(T probability, T complement) where T : IFloatingPointIeee754<T> 
-		=> probability <= Fractions<T>.Half
+		=> NumericUtils.LessThanOrEqual(probability, Fractions<T>.Half)
 			? T.Log(probability)
 			: T.LogP1(-complement);
 }

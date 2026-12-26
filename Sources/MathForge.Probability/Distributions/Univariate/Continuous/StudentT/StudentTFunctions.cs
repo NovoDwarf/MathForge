@@ -1,6 +1,7 @@
 using System.Numerics;
 using MathForge.Characteristics.Moments;
 using MathForge.Numerical.SpecialFunctions.Gamma;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
@@ -52,22 +53,22 @@ public sealed partial class StudentTFunctions<T> where T : IFloatingPointIeee754
 	#region Classification
 
 	/// <summary>Whether the mean is finite.</summary>
-	public bool HasFiniteMean => DegreesOfFreedom > T.One;
+	public bool HasFiniteMean => NumericUtils.GreaterThan(DegreesOfFreedom, T.One);
 
 	/// <summary>Whether the variance is finite.</summary>
-	public bool HasFiniteVariance => DegreesOfFreedom > Numbers<T>.Two;
+	public bool HasFiniteVariance => NumericUtils.GreaterThan(DegreesOfFreedom, Numbers<T>.Two);
 
 	/// <summary>Whether the skewness is finite.</summary>
-	public bool HasFiniteSkewness => DegreesOfFreedom > Numbers<T>.Three;
+	public bool HasFiniteSkewness => NumericUtils.GreaterThan(DegreesOfFreedom, Numbers<T>.Three);
 
 	/// <summary>Whether the kurtosis is finite.</summary>
-	public bool HasFiniteKurtosis => DegreesOfFreedom > Numbers<T>.Four;
+	public bool HasFiniteKurtosis => NumericUtils.GreaterThan(DegreesOfFreedom, Numbers<T>.Four);
 
 	/// <summary>Whether the parameters give the standard form of the law.</summary>
-	public bool IsStandard => Location == T.Zero && Scale == T.One;
+	public bool IsStandard => NumericUtils.AreEqual(Location, T.Zero) && NumericUtils.AreEqual(Scale, T.One);
 
 	/// <summary>Whether the law reduces to a Cauchy distribution.</summary>
-	public bool IsCauchy => DegreesOfFreedom == T.One;
+	public bool IsCauchy => NumericUtils.AreEqual(DegreesOfFreedom, T.One);
 
 	#endregion
 
@@ -94,7 +95,7 @@ public sealed partial class StudentTFunctions<T> where T : IFloatingPointIeee754
 			var shifted = half + Fractions<T>.Half;
 
 			// Asymptotic expansion for large degrees of freedom.
-			if (DegreesOfFreedom < AsymptoticThreshold)
+			if (NumericUtils.LessThan(DegreesOfFreedom, AsymptoticThreshold))
 				return _logScale - _logNormalization + shifted * (DigammaFunction.Calculate(shifted) - DigammaFunction.Calculate(half));
 			
 			var inverse = T.One / DegreesOfFreedom;
@@ -136,12 +137,12 @@ public sealed partial class StudentTFunctions<T> where T : IFloatingPointIeee754
 	{
 		ValidateDegreesOfFreedom(nu);
 
-		if (nu == T.One)
+		if (NumericUtils.AreEqual(nu, T.One))
 			return -Maths<T>.LnPi;
 
 		// Asymptotic expansion avoids cancellation
 		// between large log-gamma values.
-		if (nu >= AsymptoticThreshold)
+		if (NumericUtils.GreaterThanOrEqual(nu, AsymptoticThreshold))
 		{
 			var inverse = T.One / nu;
 			return -Maths<T>.LnSqrtTau - inverse / Numbers<T>.Four + inverse * inverse * inverse / T.CreateChecked(24);

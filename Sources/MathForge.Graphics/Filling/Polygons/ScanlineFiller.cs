@@ -2,6 +2,7 @@ using System.Numerics;
 using System.Runtime.InteropServices;
 using MathForge.Geometry.Primitives;
 using MathForge.Graphics.Rasterization;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
@@ -19,13 +20,14 @@ public sealed class ScanlineFiller<TInput, TCoordinate, TCoverage> :
 {
 	private ScanlineFiller() { }
 
+	/// <summary>Gets the shared default implementation.</summary>
 	public static ScanlineFiller<TInput, TCoordinate, TCoverage>
 		Default { get; } = new();
 
 	/// <inheritdoc />
 	public IEnumerable<RasterPixel<TCoordinate, TCoverage>> Fill(IReadOnlyList<Point2<TInput>> polygon, Size2<TCoordinate> size)
 	{
-		ArgumentNullException.ThrowIfNull(polygon);
+		MathGuard.ThrowIfNull(polygon);
 
 		MathGuard.ThrowIfNegative(size.Width);
 		MathGuard.ThrowIfNegative(size.Height);
@@ -118,16 +120,16 @@ public sealed class ScanlineFiller<TInput, TCoordinate, TCoverage> :
 			var first = polygon[i];
 			var second = polygon[(i + 1) % polygon.Count];
 
-			if (first.Y == second.Y)
+			if (NumericUtils.AreEqual(first.Y, second.Y))
 				continue;
 
-			var top = first.Y < second.Y ? first : second;
-			var bottom = first.Y < second.Y ? second : first;
+			var top = NumericUtils.LessThan(first.Y, second.Y) ? first : second;
+			var bottom = NumericUtils.LessThan(first.Y, second.Y) ? second : first;
 
 			var yStart = TInput.Clamp(TInput.Ceiling(top.Y - half), TInput.Zero, height);
 			var yEnd = TInput.Clamp(TInput.Ceiling(bottom.Y - half), TInput.Zero, height);
 
-			if (yStart >= yEnd)
+			if (NumericUtils.GreaterThanOrEqual(yStart, yEnd))
 				continue;
 
 			var inverseSlope = (bottom.X - top.X) / (bottom.Y - top.Y);

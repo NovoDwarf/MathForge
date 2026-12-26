@@ -1,3 +1,4 @@
+using MathForge.Numerics.Exceptions;
 using System.Numerics;
 using MathForge.Random.Abstractions;
 
@@ -11,7 +12,7 @@ public static class SkellamSampler
 		where TInteger : IBinaryInteger<TInteger>, ISignedNumber<TInteger>
 		where TReal : IFloatingPointIeee754<TReal>
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		var first = PoissonSampler<TReal>.Sample<BigInteger>(random, mu1);
 		var second = PoissonSampler<TReal>.Sample<BigInteger>(random, mu2);

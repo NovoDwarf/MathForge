@@ -1,6 +1,7 @@
 using System.Numerics;
 using MathForge.Characteristics.Moments;
 using MathForge.Intervals;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
@@ -93,13 +94,13 @@ public sealed partial class TriangularFunctions<T> where T : IFloatingPointIeee7
 	#region Classification
 
 	/// <summary>Whether the distribution is symmetric.</summary>
-	public bool IsSymmetric => ModeProbability == ComplementaryModeProbability;
+	public bool IsSymmetric => NumericUtils.AreEqual(ModeProbability, ComplementaryModeProbability);
 
 	/// <summary>Whether the density increases over its support.</summary>
-	public bool IsIncreasing => Mode == Maximum;
+	public bool IsIncreasing => NumericUtils.AreEqual(Mode, Maximum);
 
 	/// <summary>Whether the density decreases over its support.</summary>
-	public bool IsDecreasing => Mode == Minimum;
+	public bool IsDecreasing => NumericUtils.AreEqual(Mode, Minimum);
 
 	#endregion
 

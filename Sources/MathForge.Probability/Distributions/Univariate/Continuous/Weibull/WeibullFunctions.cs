@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Characteristics.Moments;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
@@ -60,16 +61,16 @@ public sealed partial class WeibullFunctions<T> where T : IFloatingPointIeee754<
 	#region Classification
 
 	/// <summary>Indicates whether the distribution is exponential.</summary>
-	public bool IsExponential => Shape == T.One;
+	public bool IsExponential => NumericUtils.AreEqual(Shape, T.One);
 
 	/// <summary>Indicates whether the scale parameter equals one.</summary>
-	public bool IsStandard => Scale == T.One;
+	public bool IsStandard => NumericUtils.AreEqual(Scale, T.One);
 
 	/// <summary>Indicates whether the distribution is standard exponential.</summary>
 	public bool IsStandardExponential => IsExponential && IsStandard;
 
 	/// <summary>Indicates whether the distribution is Rayleigh.</summary>
-	public bool IsRayleigh => Shape == Numbers<T>.Two;
+	public bool IsRayleigh => NumericUtils.AreEqual(Shape, Numbers<T>.Two);
 
 	#endregion
 
@@ -92,7 +93,7 @@ public sealed partial class WeibullFunctions<T> where T : IFloatingPointIeee754<
 	public T Median => TransformExponential(Logs<T>.NaturalTwo);
 
 	/// <summary>Gets the mode.</summary>
-	public T Mode => Shape <= T.One ? T.Zero : ScaleByExponent(T.LogP1(-T.One / Shape) / Shape);
+	public T Mode => NumericUtils.LessThanOrEqual(Shape, T.One) ? T.Zero : ScaleByExponent(T.LogP1(-T.One / Shape) / Shape);
 
 	/// <summary>Gets the variance.</summary>
 	public T Variance => Moments.Variance;
@@ -146,13 +147,13 @@ public sealed partial class WeibullFunctions<T> where T : IFloatingPointIeee754<
 	[Pure]
 	internal static T TransformExponential(T value, T shape, T scale, T logScale)
 	{
-		if (T.IsNaN(value) || value < T.Zero)
+		if (T.IsNaN(value) || NumericUtils.LessThan(value, T.Zero))
 			return T.NaN;
 
 		if (T.IsZero(value))
 			return T.Zero;
 
-		if (shape == T.One)
+		if (NumericUtils.AreEqual(shape, T.One))
 			return scale * value;
 
 		var exponent = T.Log(value) / shape;
@@ -199,7 +200,7 @@ public sealed partial class WeibullFunctions<T> where T : IFloatingPointIeee754<
 
 		public static readonly T LargeShapeThreshold = T.CreateChecked(100);
 
-		public static readonly T SmallHazardThreshold = T.Sqrt(Floats<T>.MachineEpsilon);
+		public static readonly T SmallHazardThreshold = Floats<T>.SqrtMachineEpsilon;
 
 		public static readonly T TwentyFour = Numbers<T>.Four * Numbers<T>.Six;
 	}

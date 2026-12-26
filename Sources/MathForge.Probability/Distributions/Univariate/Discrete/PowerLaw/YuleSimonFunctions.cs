@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Numerical.SpecialFunctions.Gamma;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Distributions.Univariate.Discrete.PowerLaw;
@@ -24,7 +25,7 @@ public static class YuleSimonFunctions<TReal> where TReal : IFloatingPointIeee75
 		if (TReal.IsNaN(k))
 			return TReal.NaN;
 
-		if (k < TReal.One || !TReal.IsFinite(k) || k != TReal.Floor(k))
+		if (NumericUtils.LessThan(k, TReal.One) || !TReal.IsFinite(k) || !NumericUtils.AreEqual(k, TReal.Floor(k)))
 			return TReal.NegativeInfinity;
 
 		return TReal.Log(rho) - TReal.Log(k) + LogSurvival(k, rho);
@@ -54,7 +55,7 @@ public static class YuleSimonFunctions<TReal> where TReal : IFloatingPointIeee75
 		if (TReal.IsNaN(k))
 			return TReal.NaN;
 
-		if (k < TReal.One)
+		if (NumericUtils.LessThan(k, TReal.One))
 			return TReal.Zero;
 
 		if (TReal.IsPositiveInfinity(k))
@@ -64,7 +65,7 @@ public static class YuleSimonFunctions<TReal> where TReal : IFloatingPointIeee75
 
 		// S(k) = product(i / (i + rho)), i = 1..k.
 		// Stable and inexpensive for small k.
-		if (k <= TReal.CreateChecked(64))
+		if (NumericUtils.LessThanOrEqual(k, TReal.CreateChecked(64)))
 		{
 			var sum = TReal.Zero;
 

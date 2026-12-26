@@ -85,6 +85,8 @@ jobs:
 
   documentation:
     needs: publish
+    # Prereleases still publish packages, but must not overwrite stable documentation.
+    if: ${{ !contains(github.ref_name, '-') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -97,9 +99,9 @@ jobs:
         working-directory: Documentation
         run: dotnet tool restore
       - name: Build assemblies with XML comments
-        run: dotnet build MathForge.CI.slnx -c Release -p:GenerateDocumentationFile=true -p:Version="${GITHUB_REF_NAME#v}"
+        run: dotnet build MathForge.CI.slnx -c Release -p:GenerateDocumentationFile=true -p:GeneratePackageOnBuild=false -p:ContinuousIntegrationBuild=true -p:Version="${GITHUB_REF_NAME#v}"
       - name: Generate the release documentation
-        run: python3 Documentation/build.py "$GITHUB_REF_NAME"
+        run: python3 Documentation/build.py "$GITHUB_REF_NAME" --verify-examples
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
           path: Documentation/_site

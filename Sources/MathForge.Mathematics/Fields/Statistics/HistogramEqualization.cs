@@ -1,29 +1,28 @@
 using MathForge.Fields;
+using MathForge.Numerics;
+using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Fields.Statistics;
 
+/// <summary>Remaps field intensities using their cumulative histogram.</summary>
 public static class HistogramEqualization
 {
 	private const int BinCount = 256;
 	private const int LastBin = BinCount - 1;
 
+	/// <summary>Writes the histogram-adjusted field to the destination with the requested strength.</summary>
 	public static void Apply(Field<float> source, Field<float> destination, EqualizerProfile profile, float strength = 1f, CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(source);
-		ArgumentNullException.ThrowIfNull(destination);
+		MathGuard.ThrowIfNull(source);
+		MathGuard.ThrowIfNull(destination);
 
-		if (!source.HasSameDimensions(destination))
-			throw new ArgumentException("Field dimensions must match.", nameof(destination));
-
-		if (!float.IsFinite(strength) || strength < 0f || strength > 1f)
-			throw new ArgumentOutOfRangeException(nameof(strength));
-
-		if (!Enum.IsDefined(profile))
-			throw new ArgumentOutOfRangeException(nameof(profile));
+		MathGuard.ThrowIfDimensionsMismatch((destination.Width, destination.Height), (source.Width, source.Height), nameof(destination), "Field dimensions must match.");
+		MathGuard.ThrowIfNotProbability(strength);
+		MathGuard.ThrowIfNotDefined(profile, MathGuardExceptionKind.OutOfRangeDefault, nameof(profile), null);
 
 		cancellationToken.ThrowIfCancellationRequested();
 
-		if (strength == 0f)
+		if (NumericUtils.AreEqual(strength, 0f))
 		{
 			Copy(source, destination, cancellationToken);
 			return;
@@ -57,8 +56,7 @@ public static class HistogramEqualization
 
 			foreach (var value in row)
 			{
-				if (!float.IsFinite(value))
-					throw new ArgumentException("Field must contain only finite values.", nameof(source));
+				MathGuard.ThrowIfNotFinite(value, MathGuardExceptionKind.Argument, nameof(source), "Field must contain only finite values.");
 
 				var normalized = Math.Clamp(value, 0f, 1f);
 				var bin = (int)MathF.Round(normalized * LastBin);
@@ -136,7 +134,6 @@ public static class HistogramEqualization
 		for (var y = 0; y < source.Height; y++)
 		{
 			cancellationToken.ThrowIfCancellationRequested();
-
 			source.GetRowSpan(y).CopyTo(destination.GetRowSpan(y));
 		}
 	}

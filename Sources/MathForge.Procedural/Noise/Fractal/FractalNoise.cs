@@ -1,3 +1,4 @@
+using MathForge.Numerics.Exceptions;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using MathForge.Noise.Abstractions.Scalar;
@@ -6,6 +7,8 @@ using MathForge.Numerics.Constants;
 
 namespace MathForge.Noise.Fractal;
 
+/// <summary>Combines scaled octaves of a source noise field.</summary>
+/// <typeparam name="T">Numeric representation of sampling coordinates and values.</typeparam>
 public sealed class FractalNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, INoise4D<T>
     where T : IFloatingPointIeee754<T>
 {
@@ -19,9 +22,10 @@ public sealed class FractalNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, INo
     private readonly INoise3D<T>? _noise3D;
     private readonly INoise4D<T>? _noise4D;
 
+    /// <summary>Configures fractal noise using the supplied source and options.</summary>
     public FractalNoise(INoise<T> noise, FractalNoiseOptions<T>? options = null)
     {
-        ArgumentNullException.ThrowIfNull(noise);
+        MathGuard.ThrowIfNull(noise);
 
         _options = options ?? new();
 
@@ -62,6 +66,7 @@ public sealed class FractalNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, INo
         return octaves;
     }
 
+    /// <summary>Evaluates the noise field at the supplied 1D coordinates.</summary>
     public T Sample(T x)
     {
         var noise = _noise1D ?? throw new NotSupportedException();
@@ -79,6 +84,7 @@ public sealed class FractalNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, INo
         return Output(total);
     }
 
+    /// <summary>Evaluates the noise field at the supplied 2D coordinates.</summary>
     public T Sample(T x, T y)
     {
         var noise = _noise2D ?? throw new NotSupportedException();
@@ -98,6 +104,7 @@ public sealed class FractalNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, INo
         return Output(total);
     }
 
+    /// <summary>Evaluates the noise field at the supplied 3D coordinates.</summary>
     public T Sample(T x, T y, T z)
     {
         var noise = _noise3D ?? throw new NotSupportedException();
@@ -118,6 +125,7 @@ public sealed class FractalNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, INo
         return Output(total);
     }
 
+    /// <summary>Evaluates the noise field at the supplied 4D coordinates.</summary>
     public T Sample(T x, T y, T z, T w)
     {
         var noise = _noise4D ?? throw new NotSupportedException();

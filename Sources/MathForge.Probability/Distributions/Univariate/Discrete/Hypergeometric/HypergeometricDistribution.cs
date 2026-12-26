@@ -5,6 +5,7 @@ using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
 using MathForge.Intervals;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
@@ -132,7 +133,7 @@ public sealed class HypergeometricDistribution<TInteger, TReal> :
 	/// <inheritdoc />
 	public override TInteger Sample(IRandom random)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		if (IsDegenerate)
 			return Minimum;
@@ -202,10 +203,10 @@ public sealed class HypergeometricDistribution<TInteger, TReal> :
 	{
 		ValidateProbability(p);
 
-		if (IsDegenerate || p == TReal.Zero)
+		if (IsDegenerate || NumericUtils.AreEqual(p, TReal.Zero))
 			return Minimum;
 
-		if (p == TReal.One)
+		if (NumericUtils.AreEqual(p, TReal.One))
 			return Maximum;
 
 		return TInteger.CreateChecked(HypergeometricFunctions.Quantile(p, _populationSize, _successStates, _draws));

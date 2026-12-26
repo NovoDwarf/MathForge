@@ -1,8 +1,12 @@
 namespace MathForge.Algorithms.Sorting;
 
+/// <summary>Builds a heap and repeatedly moves the largest remaining element to the end.</summary>
+/// <typeparam name="T">Element type ordered by its natural comparison.</typeparam>
 [UsedImplicitly]
 public sealed class HeapSort<T> : SortingAlgorithm<T> where T : IComparable<T>
 {
+	/// <summary>Arranges the supplied array in ascending order in place.</summary>
+	/// <param name="array">Array modified by the algorithm.</param>
 	public override void Sort(T[] array)
 	{
 		var length = array.Length;

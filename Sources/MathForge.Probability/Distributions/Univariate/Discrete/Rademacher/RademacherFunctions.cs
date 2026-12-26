@@ -1,6 +1,7 @@
 using System.Numerics;
 using MathForge.Characteristics.Moments;
 using MathForge.Distributions.Univariate.Discrete.Binomial;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
@@ -47,10 +48,10 @@ public sealed partial class RademacherFunctions<T> where T : IFloatingPointIeee7
 	#region Classification
 
 	/// <summary>Indicates whether the distribution is degenerate.</summary>
-	public bool IsDegenerate => T.IsZero(P) || P == T.One;
+	public bool IsDegenerate => T.IsZero(P) || NumericUtils.AreEqual(P, T.One);
 
 	/// <summary>Indicates whether the distribution is symmetric.</summary>
-	public bool IsSymmetric => P == Fractions<T>.Half;
+	public bool IsSymmetric => NumericUtils.AreEqual(P, Fractions<T>.Half);
 
 	/// <summary>Indicates whether the distribution is standard Rademacher.</summary>
 	public bool IsStandard => IsSymmetric;
@@ -65,7 +66,7 @@ public sealed partial class RademacherFunctions<T> where T : IFloatingPointIeee7
 	/// <summary>Gets the smallest possible outcome.</summary>
 	[Pure]
 	public TInteger Minimum<TInteger>() where TInteger : IBinaryInteger<TInteger>, ISignedNumber<TInteger>
-		=> P == T.One ? TInteger.One : TInteger.NegativeOne;
+		=> NumericUtils.AreEqual(P, T.One) ? TInteger.One : TInteger.NegativeOne;
 
 	/// <summary>Gets the largest possible outcome.</summary>
 	[Pure]
@@ -75,7 +76,7 @@ public sealed partial class RademacherFunctions<T> where T : IFloatingPointIeee7
 	/// <summary>Determines whether an outcome belongs to the support.</summary>
 	[Pure]
 	public bool Contains<TInteger>(TInteger x) where TInteger : IBinaryInteger<TInteger>, ISignedNumber<TInteger>
-		=> (x == TInteger.NegativeOne && Q > T.Zero) || (x == TInteger.One && P > T.Zero);
+		=> (x == TInteger.NegativeOne && NumericUtils.GreaterThan(Q, T.Zero)) || (x == TInteger.One && NumericUtils.GreaterThan(P, T.Zero));
 
 	#endregion
 

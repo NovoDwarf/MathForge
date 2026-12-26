@@ -6,13 +6,17 @@ using MathForge.Numerics.Summation;
 
 namespace MathForge.Numerical.Combinatorics;
 
+/// <summary>Evaluates the natural logarithm of the number of ways to choose a subset.</summary>
 public static class LogBinomialCoefficient
 {
 	private const int DirectThreshold = 128;
 
+	/// <summary>Evaluates the natural logarithm of the number of ways to choose a subset.</summary>
+	/// <typeparam name="T">Numeric representation used for the calculation.</typeparam>
 	public static T Calculate<T>(long n, long k) where T : IFloatingPointIeee754<T> 
 		=> T.CreateSaturating(Calculate(n, k));
 
+	/// <summary>Evaluates the natural logarithm of the number of ways to choose a subset.</summary>
 	public static double Calculate(long n, long k)
 	{
 		MathGuard.ThrowIfNegative(n);

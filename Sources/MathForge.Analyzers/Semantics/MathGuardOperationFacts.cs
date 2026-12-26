@@ -5,8 +5,10 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace MathForge.Analyzers.Semantics;
 
+/// <summary>Normalizes Roslyn operations for matching guard conditions.</summary>
 public static class MathGuardOperationFacts
 {
+    /// <summary>Removes transparent operation wrappers before inspecting an expression.</summary>
     public static IOperation Unwrap(IOperation operation)
     {
         while (operation is IParenthesizedOperation parenthesized)
@@ -15,6 +17,25 @@ public static class MathGuardOperationFacts
         return operation;
     }
 
+    // C# promotes small integral operands to Int32 without changing their values.
+    /// <summary>Removes wrappers that do not affect how a comparison operand is matched.</summary>
+    public static IOperation UnwrapComparisonOperand(IOperation operation)
+    {
+        operation = Unwrap(operation);
+        if (operation is IConversionOperation
+            {
+                IsImplicit: true,
+                OperatorMethod: null,
+                Type.SpecialType: SpecialType.System_Int32
+            } conversion &&
+            conversion.Operand.Type?.SpecialType is SpecialType.System_Byte or SpecialType.System_SByte
+                or SpecialType.System_Int16 or SpecialType.System_UInt16)
+            return Unwrap(conversion.Operand);
+
+        return operation;
+    }
+
+    /// <summary>Extracts the operand of a logical negation when present.</summary>
     public static IOperation UnwrapNegation(
         IOperation operation,
         out bool negated)
@@ -35,6 +56,7 @@ public static class MathGuardOperationFacts
         return operation;
     }
 
+    /// <summary>Tests whether two operations refer to the same checked value.</summary>
     public static bool Same(IOperation left, IOperation right)
     {
         left = Unwrap(left);
@@ -61,6 +83,7 @@ public static class MathGuardOperationFacts
         };
     }
 
+    /// <summary>Returns the equivalent comparison when the operands exchange places.</summary>
     public static BinaryOperatorKind ReverseComparison(
         BinaryOperatorKind kind)
     {
@@ -82,6 +105,7 @@ public static class MathGuardOperationFacts
         };
     }
 
+    /// <summary>Tests whether the operation represents a supported comparison.</summary>
     public static bool IsComparison(BinaryOperatorKind kind)
     {
         return kind is
@@ -93,6 +117,7 @@ public static class MathGuardOperationFacts
             BinaryOperatorKind.NotEquals;
     }
 
+    /// <summary>Enumerates the alternatives in a chain of logical disjunctions.</summary>
     public static IEnumerable<IOperation> FlattenOr(
         IOperation operation)
     {

@@ -7,6 +7,7 @@ using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
 using MathForge.Intervals;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
@@ -77,10 +78,10 @@ public sealed class GeneralizedBetaFirstKindDistribution<T> : ContinuousDistribu
 	#region Classification
 
 	/// <summary>Whether the parameters give a beta distribution.</summary>
-	public bool IsBeta => P == T.One && Scale == T.One;
+	public bool IsBeta => NumericUtils.AreEqual(P, T.One) && NumericUtils.AreEqual(Scale, T.One);
 
 	/// <summary>Whether the law reduces to a scaled beta distribution.</summary>
-	public bool IsScaledBeta => P == T.One;
+	public bool IsScaledBeta => NumericUtils.AreEqual(P, T.One);
 
 	/// <summary>Whether all supported values have the same density or mass.</summary>
 	public bool IsUniform => _functions.IsUniform;
@@ -144,7 +145,7 @@ public sealed class GeneralizedBetaFirstKindDistribution<T> : ContinuousDistribu
 	/// <inheritdoc />
 	public override T Sample(IRandom random)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 		return IsUniform ? Scale * random.NextFloatingPoint<T>() : GeneralizedBetaFirstKindSampler<T>.Sample(random, Alpha, Beta, P, Scale);
 	}
 
@@ -178,10 +179,10 @@ public sealed class GeneralizedBetaFirstKindDistribution<T> : ContinuousDistribu
 	{
 		ValidateProbability(p);
 
-		if (p == T.Zero)
+		if (NumericUtils.AreEqual(p, T.Zero))
 			return Minimum;
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return Maximum;
 
 		if (IsUniform)
@@ -250,9 +251,9 @@ public sealed class GeneralizedBetaFirstKindDistribution<T> : ContinuousDistribu
 
 		return _functions.AlphaP switch
 		{
-			var product when product < T.One && Beta < T.One => new FiniteModalSet<T>([Minimum, Maximum]),
-			var product when product <= T.One && Beta >= T.One => new SingletonModalSet<T>(Minimum),
-			var product when product >= T.One && Beta <= T.One => new SingletonModalSet<T>(Maximum),
+			var product when NumericUtils.LessThan(product, T.One) && NumericUtils.LessThan(Beta, T.One) => new FiniteModalSet<T>([Minimum, Maximum]),
+			var product when NumericUtils.LessThanOrEqual(product, T.One) && NumericUtils.GreaterThanOrEqual(Beta, T.One) => new SingletonModalSet<T>(Minimum),
+			var product when NumericUtils.GreaterThanOrEqual(product, T.One) && NumericUtils.LessThanOrEqual(Beta, T.One) => new SingletonModalSet<T>(Maximum),
 			_ => new SingletonModalSet<T>(_functions.InteriorMode)
 		};
 	}

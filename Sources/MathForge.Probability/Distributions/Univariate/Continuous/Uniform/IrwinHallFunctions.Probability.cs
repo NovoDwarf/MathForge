@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
@@ -22,13 +23,13 @@ public sealed partial class IrwinHallFunctions<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x < T.Zero || x > _n)
+		if (NumericUtils.LessThan(x, T.Zero) || NumericUtils.GreaterThan(x, _n))
 			return T.NegativeInfinity;
 
 		if (IsUniform)
 			return T.Zero;
 
-		if (x == T.Zero || x == _n)
+		if (NumericUtils.AreEqual(x, T.Zero) || NumericUtils.AreEqual(x, _n))
 			return T.NegativeInfinity;
 
 		var reflected = T.Min(x, _n - x);
@@ -43,19 +44,19 @@ public sealed partial class IrwinHallFunctions<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= T.Zero)
+		if (NumericUtils.LessThanOrEqual(x, T.Zero))
 			return T.Zero;
 
-		if (x >= _n)
+		if (NumericUtils.GreaterThanOrEqual(x, _n))
 			return T.One;
 
 		if (IsUniform)
 			return x;
 
-		if (x == Mean)
+		if (NumericUtils.AreEqual(x, Mean))
 			return Fractions<T>.Half;
 
-		return x < Mean
+		return NumericUtils.LessThan(x, Mean)
 			? T.Exp(EvaluateLogLowerCdf(x))
 			: -T.ExpM1(EvaluateLogLowerCdf(_n - x));
 	}
@@ -67,23 +68,23 @@ public sealed partial class IrwinHallFunctions<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= T.Zero)
+		if (NumericUtils.LessThanOrEqual(x, T.Zero))
 			return T.NegativeInfinity;
 
-		if (x >= _n)
+		if (NumericUtils.GreaterThanOrEqual(x, _n))
 			return T.Zero;
 
 		if (IsUniform)
 			return T.Log(x);
 
-		return x <= Mean
+		return NumericUtils.LessThanOrEqual(x, Mean)
 			? EvaluateLogLowerCdf(x)
 			: T.LogP1(-T.Exp(EvaluateLogLowerCdf(_n - x)));
 	}
 
 	private T EvaluateLogDensity(T x)
 	{
-		if (x <= T.One)
+		if (NumericUtils.LessThanOrEqual(x, T.One))
 			return (_n - T.One) * T.Log(x) - _logGammaN;
 
 		var values = EvaluateLogCardinalSplines(N, x);
@@ -93,13 +94,13 @@ public sealed partial class IrwinHallFunctions<T>
 
 	private T EvaluateLogLowerCdf(T x)
 	{
-		if (x <= T.Zero)
+		if (NumericUtils.LessThanOrEqual(x, T.Zero))
 			return T.NegativeInfinity;
 
-		if (x >= Mean)
+		if (NumericUtils.GreaterThanOrEqual(x, Mean))
 			return -Logs<T>.NaturalTwo;
 
-		if (x <= T.One)
+		if (NumericUtils.LessThanOrEqual(x, T.One))
 			return _n * T.Log(x) - _logGammaNPlusOne;
 
 		var values = EvaluateLogCardinalSplines((long)N + 1, x);
@@ -129,7 +130,7 @@ public sealed partial class IrwinHallFunctions<T>
 			{
 				var t = x - T.CreateChecked(j);
 
-				if (t <= T.Zero || t >= T.CreateChecked(k))
+				if (NumericUtils.LessThanOrEqual(t, T.Zero) || NumericUtils.GreaterThanOrEqual(t, T.CreateChecked(k)))
 				{
 					values[j] = T.NegativeInfinity;
 					continue;
@@ -156,19 +157,19 @@ public sealed partial class IrwinHallFunctions<T>
 		MathGuard.ThrowIfNotFinite(p);
 		MathGuard.ThrowIfNotInRange(p, ProbabilityInterval);
 
-		if (p == T.Zero)
+		if (NumericUtils.AreEqual(p, T.Zero))
 			return T.Zero;
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return _n;
 
 		if (IsUniform)
 			return p;
 
-		if (p == Fractions<T>.Half)
+		if (NumericUtils.AreEqual(p, Fractions<T>.Half))
 			return Mean;
 
-		return p < Fractions<T>.Half
+		return NumericUtils.LessThan(p, Fractions<T>.Half)
 			? InverseLowerCdf(p)
 			: _n - InverseLowerCdf(T.One - p);
 	}
@@ -178,7 +179,7 @@ public sealed partial class IrwinHallFunctions<T>
 		var logProbability = T.Log(probability);
 
 		// Analytical inverse on the first polynomial segment.
-		if (logProbability <= -_logGammaNPlusOne)
+		if (NumericUtils.LessThanOrEqual(logProbability, -_logGammaNPlusOne))
 			return T.Exp((logProbability + _logGammaNPlusOne) / _n);
 
 		var low = T.Zero;
@@ -188,12 +189,12 @@ public sealed partial class IrwinHallFunctions<T>
 		{
 			var middle = low + (high - low) * Fractions<T>.Half;
 
-			if (middle == low || middle == high)
+			if (NumericUtils.AreEqual(middle, low) || NumericUtils.AreEqual(middle, high))
 				break;
 
 			var cumulative = EvaluateLogLowerCdf(middle);
 
-			if (cumulative < logProbability)
+			if (NumericUtils.LessThan(cumulative, logProbability))
 				low = middle;
 			else
 				high = middle;
@@ -213,19 +214,19 @@ public sealed partial class IrwinHallFunctions<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= T.Zero)
+		if (NumericUtils.LessThanOrEqual(x, T.Zero))
 			return T.One;
 
-		if (x >= _n)
+		if (NumericUtils.GreaterThanOrEqual(x, _n))
 			return T.Zero;
 
 		if (IsUniform)
 			return T.One - x;
 
-		if (x == Mean)
+		if (NumericUtils.AreEqual(x, Mean))
 			return Fractions<T>.Half;
 
-		return x >= Mean
+		return NumericUtils.GreaterThanOrEqual(x, Mean)
 			? T.Exp(EvaluateLogLowerCdf(_n - x))
 			: -T.ExpM1(EvaluateLogLowerCdf(x));
 	}
@@ -237,16 +238,16 @@ public sealed partial class IrwinHallFunctions<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= T.Zero)
+		if (NumericUtils.LessThanOrEqual(x, T.Zero))
 			return T.Zero;
 
-		if (x >= _n)
+		if (NumericUtils.GreaterThanOrEqual(x, _n))
 			return T.NegativeInfinity;
 
 		if (IsUniform)
 			return T.LogP1(-x);
 
-		return x >= Mean
+		return NumericUtils.GreaterThanOrEqual(x, Mean)
 			? EvaluateLogLowerCdf(_n - x)
 			: T.LogP1(-T.Exp(EvaluateLogLowerCdf(x)));
 	}
@@ -260,17 +261,17 @@ public sealed partial class IrwinHallFunctions<T>
 	[Pure]
 	public T LogHazardFunction(T x)
 	{
-		if (T.IsNaN(x) || x > _n)
+		if (T.IsNaN(x) || NumericUtils.GreaterThan(x, _n))
 			return T.NaN;
 
-		if (x < T.Zero)
+		if (NumericUtils.LessThan(x, T.Zero))
 			return T.NegativeInfinity;
 
-		if (x == _n)
+		if (NumericUtils.AreEqual(x, _n))
 			return T.PositiveInfinity;
 
 		// Exact hazard on the last polynomial segment.
-		if (x >= _n - T.One)
+		if (NumericUtils.GreaterThanOrEqual(x, _n - T.One))
 			return T.Log(_n) - T.Log(_n - x);
 
 		return LogProbabilityDensity(x) - LogSurvivalFunction(x);

@@ -1,15 +1,11 @@
 # MathForge.Core
 
-## Overview
+Shared mathematical-entity metadata and category attributes. The domain libraries define each mathematical object's behavior; Core supplies the metadata types used to categorize and describe those objects.
 
-MathForge.Core defines the concepts that libraries across MathForge share. Its role is to give mathematical objects and algorithms a consistent way to describe themselves, expose their parameters and participate in applications that combine several modules.
-
-Domain libraries own the meaning and behavior of each object. Core provides the common vocabulary that lets tools and applications work with those objects across domains.
-
-## API
+## Selected APIs
 
 - **Entities** — `MathEntity`
-- **Metadata** — `CategoriesAttribute`, `EntityParameterAttribute`
+- **Metadata** — `CategoriesAttribute`
 
 ## Describe a category hierarchy
 

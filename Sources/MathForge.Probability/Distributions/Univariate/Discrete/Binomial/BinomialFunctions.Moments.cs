@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Characteristics.Moments;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Integers;
@@ -24,7 +25,7 @@ public static partial class BinomialFunctions
 
 		var mean = trials * p;
 
-		if (n == 0 || T.IsZero(p) || p == T.One)
+		if (n == 0 || T.IsZero(p) || NumericUtils.AreEqual(p, T.One))
 			return UnivariateMoments<T>.Degenerate(mean);
 
 		var variance = mean * q;
@@ -46,10 +47,10 @@ public static partial class BinomialFunctions
 		if (order == 0)
 			return T.One;
 
-		if (n == 0 || p == T.Zero)
+		if (n == 0 || NumericUtils.AreEqual(p, T.Zero))
 			return T.Zero;
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return IntegerPower.Calculate(T.CreateChecked(n), order);
 
 		var mean = T.CreateChecked(n) * p;
@@ -74,10 +75,10 @@ public static partial class BinomialFunctions
 		if (order == 0)
 			return T.One;
 
-		if (order == 1 || n == 0 || p == T.Zero || p == T.One)
+		if (order == 1 || n == 0 || NumericUtils.AreEqual(p, T.Zero) || NumericUtils.AreEqual(p, T.One))
 			return T.Zero;
 
-		if (p == Fractions<T>.Half && (order & 1) != 0)
+		if (NumericUtils.AreEqual(p, Fractions<T>.Half) && (order & 1) != 0)
 			return T.Zero;
 
 		var variance = T.CreateChecked(n) * p * (T.One - p);
@@ -102,7 +103,7 @@ public static partial class BinomialFunctions
 		if (order == 0)
 			return T.One;
 
-		if (n == 0 || p == T.Zero || p == T.One)
+		if (n == 0 || NumericUtils.AreEqual(p, T.Zero) || NumericUtils.AreEqual(p, T.One))
 			return T.NaN;
 
 		switch (order)
@@ -111,7 +112,7 @@ public static partial class BinomialFunctions
 			case 2: return T.One;
 		}
 
-		if (p == Fractions<T>.Half && (order & 1) != 0)
+		if (NumericUtils.AreEqual(p, Fractions<T>.Half) && (order & 1) != 0)
 			return T.Zero;
 
 		var moments = CalculateMoments(n, p);
@@ -163,7 +164,7 @@ public static partial class BinomialFunctions
 		if (order == 0)
 			return T.Zero;
 
-		if (order > n || p == T.Zero)
+		if (order > n || NumericUtils.AreEqual(p, T.Zero))
 			return T.NegativeInfinity;
 
 		var sum = new CompensatedSum<T>();
@@ -207,15 +208,15 @@ public static partial class BinomialFunctions
 		MathGuard.ThrowIfNotProbability(p);	
 		MathGuard.ThrowIfNotProbability(z);
 
-		if (n == 0 || p == T.Zero || z == T.One)
+		if (n == 0 || NumericUtils.AreEqual(p, T.Zero) || NumericUtils.AreEqual(z, T.One))
 			return T.Zero;
 
 		var trials = T.CreateChecked(n);
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return trials * T.Log(z);
 
-		if (z == T.Zero)
+		if (NumericUtils.AreEqual(z, T.Zero))
 			return trials * T.LogP1(-p);
 
 		var logValue = LogMath.LogAddExp(T.LogP1(-p), T.Log(p) + T.Log(z));
@@ -238,15 +239,15 @@ public static partial class BinomialFunctions
 		if (T.IsNaN(t))
 			return T.NaN;
 
-		if (n == 0 || p == T.Zero || t == T.Zero)
+		if (n == 0 || NumericUtils.AreEqual(p, T.Zero) || NumericUtils.AreEqual(t, T.Zero))
 			return T.Zero;
 
 		var trials = T.CreateChecked(n);
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return trials * t;
 
-		if (T.Abs(t) <= Fractions<T>.Half)
+		if (NumericUtils.LessThanOrEqual(T.Abs(t), Fractions<T>.Half))
 			return trials * T.LogP1(p * T.ExpM1(t));
 
 		return trials * LogMath.LogAddExp(T.LogP1(-p), T.Log(p) + t);

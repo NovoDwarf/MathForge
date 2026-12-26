@@ -8,6 +8,7 @@ using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
 using MathForge.Intervals;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
@@ -95,7 +96,7 @@ public sealed class TruncatedNormalDistribution<T> :
 	public bool IsUntruncated => !IsLowerBounded && !IsUpperBounded;
 
 	/// <summary>Whether the parameters give the standard form of the law.</summary>
-	public bool IsStandard => Location == T.Zero && Scale == T.One;
+	public bool IsStandard => NumericUtils.AreEqual(Location, T.Zero) && NumericUtils.AreEqual(Scale, T.One);
 
 	/// <summary>Whether the distribution is symmetric.</summary>
 	public bool IsSymmetric => _functions.IsSymmetric;
@@ -162,7 +163,7 @@ public sealed class TruncatedNormalDistribution<T> :
 	/// <inheritdoc />
 	public override T Sample(IRandom random)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		var p = UniformSampler.NextOpenUnit<T>(random);
 
@@ -199,13 +200,13 @@ public sealed class TruncatedNormalDistribution<T> :
 	{
 		ValidateProbability(p);
 
-		if (p == T.Zero)
+		if (NumericUtils.AreEqual(p, T.Zero))
 			return Minimum;
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return Maximum;
 
-		if (IsSymmetric && p == Half)
+		if (IsSymmetric && NumericUtils.AreEqual(p, Half))
 			return Location;
 
 		return _functions.Quantile(p);

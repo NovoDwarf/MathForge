@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Characteristics.Moments;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
@@ -25,7 +26,7 @@ public static class NormalMomentFunctions
 	public static SignedLog<T> SignedLogRawMoment<T>(T mean, T standardDeviation, int order) where T : IFloatingPointIeee754<T>
 	{
 		var magnitude = LogAbsoluteRawMoment(mean, standardDeviation, order);
-		var sign = mean < T.Zero && (order & 1) != 0
+		var sign = NumericUtils.LessThan(mean, T.Zero) && (order & 1) != 0
 			? -T.One
 			: T.One;
 
@@ -184,7 +185,7 @@ public static class NormalMomentFunctions
 		if (!T.IsInfinity(z))
 			return t * T.FusedMultiplyAdd(standardDeviation, half * z, mean);
 
-		var halfZ = (half * t) * standardDeviation;
+		var halfZ = half * t * standardDeviation;
 
 		if (T.IsInfinity(halfZ))
 			return T.PositiveInfinity;

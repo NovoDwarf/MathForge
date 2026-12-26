@@ -1,7 +1,9 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Tables;
 using MathForge.Random.Abstractions;
 using MathForge.Sampling.Tables;
+using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Distributions.Univariate.Discrete.Categorical;
 
@@ -21,10 +23,9 @@ public sealed class CategoricalSampler<TReal> where TReal : IFloatingPointIeee75
 	/// <summary>Draws a sample using the supplied random source.</summary>
 	public static int Sample(IRandom random, ReadOnlySpan<TReal> cumulativeProbabilities)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
-		if (cumulativeProbabilities.IsEmpty)
-			throw new ArgumentException("Cumulative probabilities cannot be empty.", nameof(cumulativeProbabilities));
+		MathGuard.ThrowIfEmpty(cumulativeProbabilities, nameof(cumulativeProbabilities), "Cumulative probabilities cannot be empty.");
 
 		var value = random.NextFloatingPoint<TReal>();
 		var low = 0;
@@ -34,14 +35,13 @@ public sealed class CategoricalSampler<TReal> where TReal : IFloatingPointIeee75
 		{
 			var middle = low + (high - low) / 2;
 
-			if (value < cumulativeProbabilities[middle])
+			if (NumericUtils.LessThan(value, cumulativeProbabilities[middle]))
 				high = middle;
 			else
 				low = middle + 1;
 		}
 
-		if (low == cumulativeProbabilities.Length)
-			throw new InvalidOperationException("Invalid cumulative probability table.");
+		MathGuard.ThrowIfEquals(low, cumulativeProbabilities.Length, MathGuardExceptionKind.InvalidOperation, null, "Invalid cumulative probability table.");
 
 		return low;
 	}

@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
@@ -13,7 +14,7 @@ public static class ZetaSampler<TReal> where TReal : IFloatingPointIeee754<TReal
 	public static TInteger Sample<TInteger>(IRandom random, TReal s)
 		where TInteger : IBinaryInteger<TInteger>
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		MathGuard.ThrowIfNotFinite(s);
 		MathGuard.ThrowIfLessThanOrEqual(s, TReal.One);
@@ -29,18 +30,17 @@ public static class ZetaSampler<TReal> where TReal : IFloatingPointIeee754<TReal
 
 			var logCandidate = -TReal.Log(u) / exponent;
 
-			if (logCandidate > TReal.Log(TReal.BitDecrement(TReal.PositiveInfinity)))
-				throw new OverflowException("Sample exceeds the numerical range.");
+			MathGuard.ThrowIfGreaterThan(logCandidate, TReal.Log(TReal.BitDecrement(TReal.PositiveInfinity)), MathGuardExceptionKind.Overflow, null, "Sample exceeds the numerical range.");
 
 			var x = TReal.Floor(TReal.Exp(logCandidate));
 
-			if (x < TReal.One)
+			if (NumericUtils.LessThan(x, TReal.One))
 				continue;
 
 			var logT = exponent * TReal.LogP1(TReal.One / x);
 			var logAcceptance = TReal.Log(x) + TReal.Log(-TReal.ExpM1(-logT)) - logOneMinusInverseB;
 
-			if (TReal.Log(v) <= logAcceptance)
+			if (NumericUtils.LessThanOrEqual(TReal.Log(v), logAcceptance))
 				return TInteger.CreateChecked(x);
 		}
 	}

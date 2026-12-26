@@ -4,6 +4,7 @@ using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Numerical.SpecialFunctions.Beta;
 
+/// <summary>Evaluates ratios of beta functions in logarithmic form.</summary>
 public static class LogBetaRatioFunction
 {
 	/// <summary>

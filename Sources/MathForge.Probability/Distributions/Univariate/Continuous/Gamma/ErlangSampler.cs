@@ -15,7 +15,7 @@ public static class ErlangSampler<T> where T : IFloatingPointIeee754<T>
 	/// <summary>Draws a sample using the supplied random source.</summary>
 	public static T Sample(IRandom random, int shape, T rate)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		MathGuard.ThrowIfNegativeOrZero(shape);
 		MathGuard.ThrowIfNotFinite(rate);
@@ -36,7 +36,7 @@ public static class ErlangSampler<T> where T : IFloatingPointIeee754<T>
 	/// <summary>Fills the destination with random samples.</summary>
 	public static void Fill(IRandom random, Span<T> destination, int shape, T rate)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		MathGuard.ThrowIfNegativeOrZero(shape);
 		MathGuard.ThrowIfNotFinite(rate);
@@ -57,7 +57,7 @@ public static class ErlangSampler<T> where T : IFloatingPointIeee754<T>
 	/// <summary>Generates a sample by summing independent draws.</summary>
 	public static T SampleBySummation(IRandom random, int shape, T rate)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		MathGuard.ThrowIfNegativeOrZero(shape);
 		MathGuard.ThrowIfNotFinite(rate);

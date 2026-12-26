@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
@@ -30,12 +31,12 @@ public static class LogGammaRatioFunction
 		if (T.IsZero(a))
 			return T.Zero;
 
-		if (a == T.One)
+		if (NumericUtils.AreEqual(a, T.One))
 			return T.Log(x);
 
 		var correction = T.Zero;
 
-		while (x < Constants<T>.AsymptoticThreshold)
+		while (NumericUtils.LessThan(x, Constants<T>.AsymptoticThreshold))
 		{
 			correction -= T.LogP1(a / x);
 			x += T.One;

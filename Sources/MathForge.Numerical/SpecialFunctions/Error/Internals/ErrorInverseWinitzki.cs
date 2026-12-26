@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Intervals;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
@@ -27,16 +28,16 @@ internal static class ErrorInverseWinitzki
 
 		var absolute = T.Abs(y);
 
-		if (absolute == T.One)
+		if (NumericUtils.AreEqual(absolute, T.One))
 			return T.CopySign(T.PositiveInfinity, y);
 
 		var squared = absolute * absolute;
 
 		// Avoids underflow for arguments close to zero.
-		if (squared == T.Zero)
+		if (NumericUtils.AreEqual(squared, T.Zero))
 			return y * Constants<T>.LinearFactor;
 
-		var logarithm = squared <= Fractions<T>.Half
+		var logarithm = NumericUtils.LessThanOrEqual(squared, Fractions<T>.Half)
 			? T.LogP1(-squared)
 			: T.LogP1(-absolute) + T.LogP1(absolute);
 
@@ -44,7 +45,7 @@ internal static class ErrorInverseWinitzki
 		var correction = -logarithm / Constants<T>.A;
 		var root = T.Sqrt(T.FusedMultiplyAdd(inner, inner, correction));
 
-		var result = inner >= T.Zero
+		var result = NumericUtils.GreaterThanOrEqual(inner, T.Zero)
 			? correction / (root + inner)
 			: root - inner;
 

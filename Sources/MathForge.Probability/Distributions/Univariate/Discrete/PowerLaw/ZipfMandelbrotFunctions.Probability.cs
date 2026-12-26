@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
@@ -38,7 +39,7 @@ public sealed partial class ZipfMandelbrotFunctions<TReal>
 
 		var logCdf = _logPrefix[k] - _logScaledNormalization;
 
-		if (logCdf <= -Logs<TReal>.NaturalTwo)
+		if (NumericUtils.LessThanOrEqual(logCdf, -Logs<TReal>.NaturalTwo))
 			return logCdf;
 
 		return LogMath.LogOneMinusExp(LogSurvivalFunction(k));
@@ -57,13 +58,13 @@ public sealed partial class ZipfMandelbrotFunctions<TReal>
 	{
 		MathGuard.ThrowIfNotProbability(p);
 
-		if (p == TReal.Zero || N == 1)
+		if (NumericUtils.AreEqual(p, TReal.Zero) || N == 1)
 			return 1;
 
-		if (p == TReal.One)
+		if (NumericUtils.AreEqual(p, TReal.One))
 			return N;
 
-		var upperTail = p > Fractions<TReal>.Half;
+		var upperTail = NumericUtils.GreaterThan(p, Fractions<TReal>.Half);
 		var target = upperTail ? TReal.LogP1(-p) : TReal.Log(p);
 
 		var low = 1;
@@ -72,7 +73,7 @@ public sealed partial class ZipfMandelbrotFunctions<TReal>
 		while (low < high)
 		{
 			var middle = low + (high - low) / 2;
-			var reached = upperTail ? LogSurvivalFunction(middle) <= target : LogCumulativeDistribution(middle) >= target;
+			var reached = upperTail ? NumericUtils.LessThanOrEqual(LogSurvivalFunction(middle), target) : NumericUtils.GreaterThanOrEqual(LogCumulativeDistribution(middle), target);
 
 			if (reached)
 				high = middle;

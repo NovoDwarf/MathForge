@@ -3,12 +3,15 @@ using System.Runtime.CompilerServices;
 using MathForge.Hashing.Abstractions;
 using MathForge.Noise.Abstractions.Scalar;
 using MathForge.Noise.Infrastructure;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Conversion;
 
 namespace MathForge.Noise.Cellular;
 
+/// <summary>Derives noise from distances to jittered feature points in nearby cells.</summary>
+/// <typeparam name="T">Numeric representation of sampling coordinates and values.</typeparam>
 [UsedImplicitly]
 public sealed class CellularNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, INoise4D<T>
     where T : IFloatingPointIeee754<T>
@@ -20,17 +23,18 @@ public sealed class CellularNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, IN
     private readonly ulong _seed;
     private readonly IHash64 _hash;
 
+    /// <summary>Configures cellular noise with the supplied settings or the default options.</summary>
     public CellularNoise(CellularNoiseOptions<T>? options = null)
     {
         _options = options ?? new();
 
-        if (!T.IsFinite(_options.Jitter) || _options.Jitter < T.Zero || _options.Jitter > T.One)
-            throw new ArgumentOutOfRangeException(nameof(options.Jitter));
+        MathGuard.ThrowIfNotProbability(_options.Jitter, MathGuardExceptionKind.OutOfRangeDefault, nameof(options.Jitter), null);
 
         _seed = _options.ResolveSeed();
         _hash = _options.Hash;
     }
 
+    /// <summary>Evaluates the noise field at the supplied 1D coordinates.</summary>
     public T Sample(T x)
     {
         Coordinates coordinates = default;
@@ -40,6 +44,7 @@ public sealed class CellularNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, IN
         return Evaluate(coordinates[..1]);
     }
 
+    /// <summary>Evaluates the noise field at the supplied 2D coordinates.</summary>
     public T Sample(T x, T y)
     {
         Coordinates coordinates = default;
@@ -50,6 +55,7 @@ public sealed class CellularNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, IN
         return Evaluate(coordinates[..2]);
     }
 
+    /// <summary>Evaluates the noise field at the supplied 3D coordinates.</summary>
     public T Sample(T x, T y, T z)
     {
         Coordinates coordinates = default;
@@ -61,6 +67,7 @@ public sealed class CellularNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, IN
         return Evaluate(coordinates[..3]);
     }
 
+    /// <summary>Evaluates the noise field at the supplied 4D coordinates.</summary>
     public T Sample(T x, T y, T z, T w)
     {
         Coordinates coordinates = default;
@@ -144,13 +151,13 @@ public sealed class CellularNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, IN
 
                 var distance = CalculateDistance(delta[..dimensions]);
 
-                if (distance < f1)
+                if (NumericUtils.LessThan(distance, f1))
                 {
                     f2 = f1;
                     f1 = distance;
                     nearestHash = hash;
                 }
-                else if (distance < f2)
+                else if (NumericUtils.LessThan(distance, f2))
                 {
                     f2 = distance;
                 }
@@ -161,7 +168,7 @@ public sealed class CellularNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, IN
             if (_options.Distance == CellularDistance.EuclideanSquared) 
                 bound *= bound;
 
-            if (f2 <= bound)
+            if (NumericUtils.LessThanOrEqual(f2, bound))
                 break;
 
             radius++;
@@ -212,7 +219,7 @@ public sealed class CellularNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, IN
             CellularType.F2MinusF1 => f2 - f1,
             CellularType.F1PlusF2 => f1 + f2,
             CellularType.F1MultiplyF2 => f1 * f2,
-            CellularType.F1DivideF2 => f2 == T.Zero ? T.Zero : f1 / f2,
+            CellularType.F1DivideF2 => NumericUtils.AreEqual(f2, T.Zero) ? T.Zero : f1 / f2,
             CellularType.CellValue => RandomConvert.ToSigned<T>(hash),
             _ => throw new ArgumentOutOfRangeException()
         };

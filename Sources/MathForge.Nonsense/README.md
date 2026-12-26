@@ -1,10 +1,8 @@
 # MathForge.Nonsense
 
-## Overview
+Experimental arithmetic based on pleccative numbers, which separate magnitude from a three-state sign. A sign rotation preserves magnitude. This module is separate from conventional signed-number arithmetic.
 
-MathForge.Nonsense explores experimental number systems and alternative arithmetic rules. Its pleccative numbers separate magnitude from a three-state sign. A rotation changes the sign while preserving the magnitude.
-
-## API
+## Selected APIs
 
 - **Numbers and signs** — `Pleccative<T>`, `PleccativeSign`
 - **Value factories** — `Pleccative`

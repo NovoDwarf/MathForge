@@ -11,6 +11,7 @@ internal sealed record VectorModel(
 {
 	public INamedTypeSymbol Symbol { get; } = Symbol;
 	public int Dimension { get; } = Dimension;
+	public bool IsGeneric => Symbol.Arity == 1;
 	public ITypeSymbol ScalarType { get; } = ScalarType;
 	public ImmutableArray<IPropertySymbol> Coordinates { get; } = Coordinates;
 }

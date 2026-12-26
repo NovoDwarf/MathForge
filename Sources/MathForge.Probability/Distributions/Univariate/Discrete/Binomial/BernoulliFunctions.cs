@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Characteristics.Moments;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
@@ -50,20 +51,20 @@ public sealed partial class BernoulliFunctions<T> where T : IFloatingPointIeee75
 
 	/// <summary>Whether all probability is concentrated at one value.</summary>
 	public bool IsDegenerate =>
-		P == T.Zero || P == T.One;
+		NumericUtils.AreEqual(P, T.Zero) || NumericUtils.AreEqual(P, T.One);
 
 	/// <summary>Whether the distribution is symmetric.</summary>
-	public bool IsSymmetric => P == Half;
+	public bool IsSymmetric => NumericUtils.AreEqual(P, Half);
 
 	#endregion
 
 	#region Support
 
 	/// <summary>The lower support bound.</summary>
-	public int Minimum => P == T.One ? 1 : 0;
+	public int Minimum => NumericUtils.AreEqual(P, T.One) ? 1 : 0;
 
 	/// <summary>The upper support bound.</summary>
-	public int Maximum => P == T.Zero ? 0 : 1;
+	public int Maximum => NumericUtils.AreEqual(P, T.Zero) ? 0 : 1;
 
 	#endregion
 
@@ -73,7 +74,7 @@ public sealed partial class BernoulliFunctions<T> where T : IFloatingPointIeee75
 	public T Mean => P;
 
 	/// <summary>The 0.5 quantile.</summary>
-	public int Median => P > Half ? 1 : 0;
+	public int Median => NumericUtils.GreaterThan(P, Half) ? 1 : 0;
 
 	/// <summary>The square root of the variance.</summary>
 	public T StandardDeviation { get; }

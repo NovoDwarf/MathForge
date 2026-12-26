@@ -5,6 +5,7 @@ using MathForge.Characteristics.Moments;
 using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Tables;
@@ -40,7 +41,7 @@ public sealed class CategoricalDistribution<TInteger, TReal> : DiscreteDistribut
 	/// <summary>Initializes a category index drawn according to the supplied weights.</summary>
 	public CategoricalDistribution(IEnumerable<TReal> weights)
 	{
-		ArgumentNullException.ThrowIfNull(weights);
+		MathGuard.ThrowIfNull(weights);
 
 		var values = weights
 			.Select(static w => w)
@@ -81,7 +82,7 @@ public sealed class CategoricalDistribution<TInteger, TReal> : DiscreteDistribut
 
 	/// <summary>Checks whether the value belongs to the support.</summary>
 	[Pure]
-	public bool Contains(TInteger value) => value >= Minimum && value <= Maximum && _table.ProbabilityMass(int.CreateChecked(value)) > TReal.Zero;
+	public bool Contains(TInteger value) => value >= Minimum && value <= Maximum && NumericUtils.GreaterThan(_table.ProbabilityMass(int.CreateChecked(value)), TReal.Zero);
 
 	#endregion
 
@@ -110,7 +111,7 @@ public sealed class CategoricalDistribution<TInteger, TReal> : DiscreteDistribut
 	/// <inheritdoc />
 	public override TInteger Sample(IRandom random)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		return IsDegenerate ? Minimum : TInteger.CreateChecked(_sampler.Sample(random));
 	}

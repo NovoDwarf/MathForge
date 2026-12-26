@@ -8,6 +8,7 @@ using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
 using MathForge.Numerical.SpecialFunctions.Gamma;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
@@ -75,10 +76,10 @@ public sealed partial class GammaDistribution<T> : ContinuousDistribution<T>,
 	#region Classification
 
 	/// <summary>Whether the parameters give the standard form of the law.</summary>
-	public bool IsStandard => Scale == T.One;
+	public bool IsStandard => NumericUtils.AreEqual(Scale, T.One);
 
 	/// <summary>Whether the law reduces to one exponential waiting time.</summary>
-	public bool IsExponential => Shape == T.One;
+	public bool IsExponential => NumericUtils.AreEqual(Shape, T.One);
 
 	#endregion
 
@@ -92,7 +93,7 @@ public sealed partial class GammaDistribution<T> : ContinuousDistribution<T>,
 
 	/// <summary>Checks whether the value belongs to the support.</summary>
 	[Pure]
-	public bool Contains(T value) => T.IsFinite(value) && value >= T.Zero;
+	public bool Contains(T value) => T.IsFinite(value) && NumericUtils.GreaterThanOrEqual(value, T.Zero);
 
 	#endregion
 
@@ -105,7 +106,7 @@ public sealed partial class GammaDistribution<T> : ContinuousDistribution<T>,
 	public override T Median => IsExponential ? Scale * T.Log(Two) : base.Median;
 
 	/// <summary>A point at which the density or mass is maximal.</summary>
-	public T Mode => Shape > T.One ? (Shape - T.One) * Scale : T.Zero;
+	public T Mode => NumericUtils.GreaterThan(Shape, T.One) ? (Shape - T.One) * Scale : T.Zero;
 
 	/// <summary>The second central moment.</summary>
 	public T Variance => StandardDeviation * StandardDeviation;
@@ -136,7 +137,7 @@ public sealed partial class GammaDistribution<T> : ContinuousDistribution<T>,
 	/// <inheritdoc />
 	public override T Sample(IRandom random)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 		return GammaSampler<T>.Sample(random, Shape, Scale);
 	}
 
@@ -174,7 +175,7 @@ public sealed partial class GammaDistribution<T> : ContinuousDistribution<T>,
 		if (T.IsNaN(t))
 			return T.NaN;
 
-		if (t == T.Zero)
+		if (NumericUtils.AreEqual(t, T.Zero))
 			return T.Zero;
 
 		if (T.IsNegativeInfinity(t))
@@ -185,7 +186,7 @@ public sealed partial class GammaDistribution<T> : ContinuousDistribution<T>,
 
 		var argument = _scale * t;
 
-		if (argument >= T.One)
+		if (NumericUtils.GreaterThanOrEqual(argument, T.One))
 			return T.PositiveInfinity;
 
 		if (!T.IsNegativeInfinity(argument))

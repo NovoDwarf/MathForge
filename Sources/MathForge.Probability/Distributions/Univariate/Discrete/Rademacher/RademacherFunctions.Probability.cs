@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Distributions.Univariate.Discrete.Rademacher;
@@ -65,10 +66,10 @@ public sealed partial class RademacherFunctions<T>
 		if (IsDegenerate || T.IsZero(probability))
 			return Minimum<TInteger>();
 
-		if (probability == T.One)
+		if (NumericUtils.AreEqual(probability, T.One))
 			return Maximum<TInteger>();
 
-		return probability <= Q
+		return NumericUtils.LessThanOrEqual(probability, Q)
 			? TInteger.NegativeOne
 			: TInteger.One;
 	}

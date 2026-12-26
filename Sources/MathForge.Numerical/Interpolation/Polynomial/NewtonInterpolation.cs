@@ -4,15 +4,17 @@ using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Numerical.Interpolation.Polynomial;
 
-[UsedImplicitly]
+/// <summary>Evaluates an interpolating polynomial using divided differences.</summary>
 public static class NewtonInterpolation
 {
 	// TODO: recalculating coefficients every interpolation
 
+	/// <summary>Evaluates an interpolating polynomial using divided differences.</summary>
+	/// <typeparam name="T">Numeric representation used for the calculation.</typeparam>
 	[Pure]
 	public static T Interpolate<T>(ReadOnlySpan<Point2<T>> values, T x) where T : INumber<T>
 	{
-		MathGuard.ThrowIfZero(values.Length);
+		MathGuard.ThrowIfZero(values.Length, nameof(values));
 		
 		var coefficients = CalculateCoefficients(values);
 		var result = coefficients[^1];

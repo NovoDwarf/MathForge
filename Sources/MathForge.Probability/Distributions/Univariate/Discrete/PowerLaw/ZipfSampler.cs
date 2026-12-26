@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Numerical.SpecialFunctions.Harmonic;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
@@ -41,7 +42,8 @@ public sealed class ZipfSampler<TReal> where TReal : IFloatingPointIeee754<TReal
 
 		_squeeze = Numbers<TReal>.Two - InverseIntegral(Integral(TReal.CreateChecked(2.5)) - Density(Numbers<TReal>.Two));
 
-		_useFallback = !TReal.IsFinite(_integralLower) || !TReal.IsFinite(_integralUpper) || !TReal.IsFinite(_squeeze) || _integralUpper <= _integralLower;
+		_useFallback = !TReal.IsFinite(_integralLower) || !TReal.IsFinite(_integralUpper) ||
+			!TReal.IsFinite(_squeeze) || NumericUtils.LessThanOrEqual(_integralUpper, _integralLower);
 	}
 
 	#region Sampling
@@ -49,7 +51,7 @@ public sealed class ZipfSampler<TReal> where TReal : IFloatingPointIeee754<TReal
 	/// <summary>Draws a sample using the supplied random source.</summary>
 	public long Sample(IRandom random)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		if (_n == 1)
 			return 1;
@@ -68,7 +70,8 @@ public sealed class ZipfSampler<TReal> where TReal : IFloatingPointIeee754<TReal
 			var rounded = TReal.Floor(x + Fractions<TReal>.Half);
 			var k = long.CreateChecked(TReal.Clamp(rounded, TReal.One, TReal.CreateChecked(_n)));
 
-			if (TReal.CreateChecked(k) - x <= _squeeze || u >= Integral(TReal.CreateChecked(k) + Fractions<TReal>.Half) - Density(TReal.CreateChecked(k)))
+			if (NumericUtils.LessThanOrEqual(TReal.CreateChecked(k) - x, _squeeze) ||
+				NumericUtils.GreaterThanOrEqual(u, Integral(TReal.CreateChecked(k) + Fractions<TReal>.Half) - Density(TReal.CreateChecked(k))))
 				return k;
 		}
 	}
@@ -76,7 +79,7 @@ public sealed class ZipfSampler<TReal> where TReal : IFloatingPointIeee754<TReal
 	/// <summary>Fills the destination with random samples.</summary>
 	public void Fill(IRandom random, Span<long> destination)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		if (_n == 1)
 		{
@@ -111,7 +114,7 @@ public sealed class ZipfSampler<TReal> where TReal : IFloatingPointIeee754<TReal
 		var exponent = TReal.One - _s;
 		var value = exponent * x;
 
-		if (value <= -TReal.One)
+		if (NumericUtils.LessThanOrEqual(value, -TReal.One))
 			return TReal.PositiveInfinity;
 
 		return TReal.Exp(x * Log1POverX(value));
@@ -119,7 +122,7 @@ public sealed class ZipfSampler<TReal> where TReal : IFloatingPointIeee754<TReal
 
 	private static TReal ExpM1OverX(TReal x)
 	{
-		if (TReal.Abs(x) < SeriesThreshold)
+		if (NumericUtils.LessThan(TReal.Abs(x), SeriesThreshold))
 			return TReal.One + x * (Fractions<TReal>.Half + x * (TReal.One / Numbers<TReal>.Six + x * (TReal.One / TReal.CreateChecked(24) + x / TReal.CreateChecked(120))));
 
 		return TReal.ExpM1(x) / x;
@@ -127,7 +130,7 @@ public sealed class ZipfSampler<TReal> where TReal : IFloatingPointIeee754<TReal
 
 	private static TReal Log1POverX(TReal x)
 	{
-		if (TReal.Abs(x) < SeriesThreshold)
+		if (NumericUtils.LessThan(TReal.Abs(x), SeriesThreshold))
 			return TReal.One - x * (Fractions<TReal>.Half - x * (Fractions<TReal>.Third - x * (Fractions<TReal>.Quarter - x / Numbers<TReal>.Five)));
 
 		return TReal.LogP1(x) / x;

@@ -1,6 +1,7 @@
 using System.Numerics;
 using MathForge.Numerical.Integration.Adaptive;
 using MathForge.Numerical.RootFinding;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
@@ -55,7 +56,7 @@ public static partial class LogarithmicFunctions
 		if (T.IsNaN(k))
 			return T.NaN;
 
-		if (k < T.One)
+		if (NumericUtils.LessThan(k, T.One))
 			return T.NegativeInfinity;
 
 		if (T.IsPositiveInfinity(k))
@@ -63,12 +64,12 @@ public static partial class LogarithmicFunctions
 
 		k = T.Floor(k);
 
-		if (k == T.One)
+		if (NumericUtils.AreEqual(k, T.One))
 			return LogProbabilityMass(T.One, p);
 
 		var logSurvival = LogSurvivalFunctionCore(k, p);
 
-		if (logSurvival <= Logs<T>.NegativeNaturalTwo)
+		if (NumericUtils.LessThanOrEqual(logSurvival, Logs<T>.NegativeNaturalTwo))
 			return LogMath.LogOneMinusExp(logSurvival);
 
 		var normalization = -T.LogP1(-p);
@@ -109,10 +110,9 @@ public static partial class LogarithmicFunctions
 		if (TReal.IsZero(probability))
 			return TInteger.One;
 
-		if (probability == TReal.One)
-			throw new OverflowException("The quantile is infinite.");
+		MathGuard.ThrowIfEquals(probability, TReal.One, MathGuardExceptionKind.Overflow, null, "The quantile is infinite.");
 
-		var upperTail = probability > Fractions<TReal>.Half;
+		var upperTail = NumericUtils.GreaterThan(probability, Fractions<TReal>.Half);
 
 		var target = upperTail
 			? TReal.LogP1(-probability)
@@ -123,8 +123,8 @@ public static partial class LogarithmicFunctions
 			var value = TReal.CreateChecked(k);
 
 			return upperTail
-				? LogSurvivalFunction(value, p) <= target
-				: LogCumulativeDistribution(value, p) >= target;
+				? NumericUtils.LessThanOrEqual(LogSurvivalFunction(value, p), target)
+				: NumericUtils.GreaterThanOrEqual(LogCumulativeDistribution(value, p), target);
 		}
 
 		if (Predicate(BigInteger.One))
@@ -155,7 +155,7 @@ public static partial class LogarithmicFunctions
 		if (T.IsNaN(k))
 			return T.NaN;
 
-		if (k < T.One)
+		if (NumericUtils.LessThan(k, T.One))
 			return T.Zero;
 
 		if (T.IsPositiveInfinity(k))
@@ -185,7 +185,7 @@ public static partial class LogarithmicFunctions
 			var offset = t / scale;
 			var u = normalization * (T.One - offset);
 
-			if (u <= T.Zero)
+			if (NumericUtils.LessThanOrEqual(u, T.Zero))
 				return T.Zero;
 
 			var logBase = LogMath.LogOneMinusExp(-u);
@@ -218,7 +218,7 @@ public static partial class LogarithmicFunctions
 		if (!IsSupported(k))
 			return T.NaN;
 
-		if (k == T.One)
+		if (NumericUtils.AreEqual(k, T.One))
 			return LogProbabilityMass(k, p);
 
 		return T.Min(T.Zero, LogProbabilityMass(k, p) - LogSurvivalFunctionCore(k - T.One, p));

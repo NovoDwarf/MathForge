@@ -1,6 +1,7 @@
 using System.Numerics;
 using MathForge.Characteristics.Moments;
 using MathForge.Numerical.SpecialFunctions.Gamma;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
@@ -161,10 +162,10 @@ public static partial class StandardGammaFunctions
 	{
 		ValidateShape(shape);
 
-		if (shape == T.One)
+		if (NumericUtils.AreEqual(shape, T.One))
 			return T.One;
 
-		if (shape >= Constants<T>.AsymptoticThreshold)
+		if (NumericUtils.GreaterThanOrEqual(shape, Constants<T>.AsymptoticThreshold))
 			return AsymptoticEntropy(shape);
 
 		return shape

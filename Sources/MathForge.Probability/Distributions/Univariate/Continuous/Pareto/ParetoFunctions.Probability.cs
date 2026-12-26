@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Distributions.Univariate.Continuous.Pareto;
@@ -11,7 +12,7 @@ public sealed partial class ParetoFunctions<T> where T : IFloatingPointIeee754<T
 	[Pure]
 	public T ProbabilityDensity(T x)
 	{
-		if (x == Scale)
+		if (NumericUtils.AreEqual(x, Scale))
 			return Shape / Scale;
 
 		return T.Exp(LogProbabilityDensity(x));
@@ -24,10 +25,10 @@ public sealed partial class ParetoFunctions<T> where T : IFloatingPointIeee754<T
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x < Scale || T.IsPositiveInfinity(x))
+		if (NumericUtils.LessThan(x, Scale) || T.IsPositiveInfinity(x))
 			return T.NegativeInfinity;
 
-		if (x == Scale)
+		if (NumericUtils.AreEqual(x, Scale))
 			return _logShape - _logScale;
 
 		return _logShape - T.Log(x) - Shape * LogScaleRatio(x);
@@ -45,7 +46,7 @@ public sealed partial class ParetoFunctions<T> where T : IFloatingPointIeee754<T
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= Scale)
+		if (NumericUtils.LessThanOrEqual(x, Scale))
 			return T.NegativeInfinity;
 
 		if (T.IsPositiveInfinity(x))
@@ -53,7 +54,7 @@ public sealed partial class ParetoFunctions<T> where T : IFloatingPointIeee754<T
 
 		var logSurvival = LogSurvivalFunction(x);
 
-		return logSurvival > -LogTwo
+		return NumericUtils.GreaterThan(logSurvival, -LogTwo)
 			? T.Log(-T.ExpM1(logSurvival))
 			: T.LogP1(-T.Exp(logSurvival));
 	}
@@ -67,10 +68,10 @@ public sealed partial class ParetoFunctions<T> where T : IFloatingPointIeee754<T
 		MathGuard.ThrowIfNotFinite(p);
 		MathGuard.ThrowIfNotInRange(p, ProbabilityInterval);
 
-		if (p == T.Zero)
+		if (NumericUtils.AreEqual(p, T.Zero))
 			return Scale;
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return T.PositiveInfinity;
 
 		return ScaleByExponent(-T.LogP1(-p) / Shape);
@@ -90,7 +91,7 @@ public sealed partial class ParetoFunctions<T> where T : IFloatingPointIeee754<T
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= Scale)
+		if (NumericUtils.LessThanOrEqual(x, Scale))
 			return T.Zero;
 
 		if (T.IsPositiveInfinity(x))
@@ -106,7 +107,7 @@ public sealed partial class ParetoFunctions<T> where T : IFloatingPointIeee754<T
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x < Scale)
+		if (NumericUtils.LessThan(x, Scale))
 			return T.Zero;
 
 		return Shape / x;
@@ -119,7 +120,7 @@ public sealed partial class ParetoFunctions<T> where T : IFloatingPointIeee754<T
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x < Scale)
+		if (NumericUtils.LessThan(x, Scale))
 			return T.NegativeInfinity;
 
 		return _logShape - T.Log(x);

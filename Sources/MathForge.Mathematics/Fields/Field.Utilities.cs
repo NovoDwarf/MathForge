@@ -1,54 +1,71 @@
 using System.Buffers;
 using System.Runtime.CompilerServices;
+using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Fields;
 
 public sealed partial class Field<TValue>
 {
+	/// <summary>Returns a writable view of the underlying storage without copying it.</summary>
 	public Span<TValue> AsSpan() => Values;
 
+	/// <summary>Returns a read-only view over the field's active cells.</summary>
 	public ReadOnlySpan<TValue> AsReadOnlySpan() => Values;
 
+	/// <summary>Copies the elements into an independent array.</summary>
 	public TValue[] ToArray() => Values.ToArray();
 	
+	/// <summary>Assigns the supplied value to every cell.</summary>
+	/// <param name="value">Cell value written by the operation.</param>
 	public void Fill(TValue value) => Values.Fill(value);
 
+	/// <summary>Resets every cell to the element type's default value.</summary>
 	public void Clear() => Values.Clear();
 	
+	/// <summary>Copies the active cells into the destination in row-major order.</summary>
+	/// <param name="destination">Storage for the resulting cells.</param>
 	public void CopyTo(Span<TValue> destination) => Values.CopyTo(destination);
 
+	/// <summary>Replaces the active cells with the supplied row-major data.</summary>
+	/// <param name="source">Source cells in row-major order.</param>
 	public void CopyFrom(ReadOnlySpan<TValue> source)
 	{
-		if (source.Length != Length)
-			throw new ArgumentException("Source length must match field length.", nameof(source));
+		MathGuard.ThrowIfNotEquals(source.Length, Length, MathGuardExceptionKind.Argument, nameof(source), "Source length must match field length.");
 
 		source.CopyTo(Values);
 	}
 
+	/// <summary>Copies the active cells into the destination in row-major order.</summary>
+	/// <param name="destination">Storage for the resulting cells.</param>
 	public void CopyTo(Field<TValue> destination)
 	{
-		ArgumentNullException.ThrowIfNull(destination);
+		MathGuard.ThrowIfNull(destination);
 
-		if (!HasSameDimensions(destination))
-			throw new ArgumentException("Field dimensions must match.", nameof(destination));
+		MathGuard.ThrowIfDimensionsMismatch((destination.Width, destination.Height), (Width, Height), nameof(destination), "Field dimensions must match.");
 
 		Values.CopyTo(destination.Values);
 	}
 
+	/// <summary>Replaces the active cells with the supplied row-major data.</summary>
+	/// <param name="source">Source cells in row-major order.</param>
 	public void CopyFrom(Field<TValue> source)
 	{
-		ArgumentNullException.ThrowIfNull(source);
+		MathGuard.ThrowIfNull(source);
 		
 		source.CopyTo(this);
 	}
 	
+	/// <summary>Tests whether both fields have the same width and height.</summary>
+	/// <typeparam name="TOther">Element type of the other operand.</typeparam>
+	/// <param name="other">Second field with matching dimensions.</param>
 	public bool HasSameDimensions<TOther>(Field<TOther> other)
 	{
-		ArgumentNullException.ThrowIfNull(other);
+		MathGuard.ThrowIfNull(other);
 
 		return Width == other.Width && Height == other.Height;
 	}
 	
+	/// <summary>Creates an independent copy of the stored values.</summary>
 	public Field<TValue> Clone()
 	{
 		var values = Values;
@@ -59,6 +76,8 @@ public sealed partial class Field<TValue>
 		return result;
 	}
 
+	/// <summary>Copies the cells into a rented field that the caller must dispose.</summary>
+	/// <param name="pool">Array pool to rent from. Null selects the shared pool.</param>
 	public Field<TValue> ClonePooled(ArrayPool<TValue>? pool = null)
 	{
 		var values = Values;
@@ -76,9 +95,11 @@ public sealed partial class Field<TValue>
 		}
 	}
 	
+	/// <summary>Computes each cell from its column and row.</summary>
+	/// <param name="generator">Computes a value from the column and row.</param>
 	public void Generate(Func<int, int, TValue> generator)
 	{
-		ArgumentNullException.ThrowIfNull(generator);
+		MathGuard.ThrowIfNull(generator);
 
 		var values = Values;
 		var index = 0;
@@ -88,9 +109,11 @@ public sealed partial class Field<TValue>
 			values[index++] = generator(x, y);
 	}
 	
+	/// <summary>Replaces each cell with the result of the transformation.</summary>
+	/// <param name="transform">Computes the replacement value for a cell.</param>
 	public void Transform(Func<TValue, TValue> transform)
 	{
-		ArgumentNullException.ThrowIfNull(transform);
+		MathGuard.ThrowIfNull(transform);
 
 		var values = Values;
 
@@ -98,9 +121,11 @@ public sealed partial class Field<TValue>
 			values[i] = transform(values[i]);
 	}
 	
+	/// <summary>Replaces each cell with the result of the transformation.</summary>
+	/// <param name="transform">Computes the replacement value for a cell.</param>
 	public void Transform(Func<int, int, TValue, TValue> transform)
 	{
-		ArgumentNullException.ThrowIfNull(transform);
+		MathGuard.ThrowIfNull(transform);
 
 		var values = Values;
 		var index = 0;
@@ -113,9 +138,12 @@ public sealed partial class Field<TValue>
 		}
 	}
 	
+	/// <summary>Projects each cell to a result value in a new field.</summary>
+	/// <typeparam name="TResult">Type of the resulting elements.</typeparam>
+	/// <param name="selector">Maps the input cells to the output value.</param>
 	public Field<TResult> Map<TResult>(Func<TValue, TResult> selector)
 	{
-		ArgumentNullException.ThrowIfNull(selector);
+		MathGuard.ThrowIfNull(selector);
 
 		var result = new Field<TResult>(Width, Height);
 
@@ -124,13 +152,16 @@ public sealed partial class Field<TValue>
 		return result;
 	}
 	
+	/// <summary>Projects each cell to a result value in the supplied destination.</summary>
+	/// <typeparam name="TResult">Type of the resulting elements.</typeparam>
+	/// <param name="destination">Storage for the resulting cells.</param>
+	/// <param name="selector">Maps the input cells to the output value.</param>
 	public void Map<TResult>(Field<TResult> destination, Func<TValue, TResult> selector)
 	{
-		ArgumentNullException.ThrowIfNull(destination);
-		ArgumentNullException.ThrowIfNull(selector);
+		MathGuard.ThrowIfNull(destination);
+		MathGuard.ThrowIfNull(selector);
 
-		if (!HasSameDimensions(destination))
-			throw new ArgumentException("Field dimensions must match.", nameof(destination));
+		MathGuard.ThrowIfDimensionsMismatch((destination.Width, destination.Height), (Width, Height), nameof(destination), "Field dimensions must match.");
 
 		var source = Values;
 		var target = destination.Values;
@@ -139,13 +170,17 @@ public sealed partial class Field<TValue>
 			target[i] = selector(source[i]);
 	}
 	
+	/// <summary>Combines corresponding cells of two fields in a new field.</summary>
+	/// <typeparam name="TOther">Element type of the other operand.</typeparam>
+	/// <typeparam name="TResult">Type of the resulting elements.</typeparam>
+	/// <param name="other">Second field with matching dimensions.</param>
+	/// <param name="selector">Maps the input cells to the output value.</param>
 	public Field<TResult> Zip<TOther, TResult>(Field<TOther> other, Func<TValue, TOther, TResult> selector)
 	{
-		ArgumentNullException.ThrowIfNull(other);
-		ArgumentNullException.ThrowIfNull(selector);
+		MathGuard.ThrowIfNull(other);
+		MathGuard.ThrowIfNull(selector);
 
-		if (!HasSameDimensions(other))
-			throw new ArgumentException("Field dimensions must match.", nameof(other));
+		MathGuard.ThrowIfDimensionsMismatch((other.Width, other.Height), (Width, Height), nameof(other), "Field dimensions must match.");
 
 		var result = new Field<TResult>(Width, Height);
 
@@ -154,11 +189,18 @@ public sealed partial class Field<TValue>
 		return result;
 	}
 	
+	/// <summary>Combines corresponding cells of two fields in the supplied destination.</summary>
+	/// <typeparam name="TOther">Element type of the other operand.</typeparam>
+	/// <typeparam name="TResult">Type of the resulting elements.</typeparam>
+	/// <param name="other">Second field with matching dimensions.</param>
+	/// <param name="destination">Storage for the resulting cells.</param>
+	/// <param name="selector">Maps the input cells to the output value.</param>
 	public void Zip<TOther, TResult>(Field<TOther> other, Field<TResult> destination, Func<TValue, TOther, TResult> selector)
 	{
 		EnsureSameDimensions(other);
 		EnsureSameDimensions(destination);
-		ArgumentNullException.ThrowIfNull(selector);
+		
+		MathGuard.ThrowIfNull(selector);
 
 		var left = Values;
 		var right = other.Values;
@@ -168,17 +210,21 @@ public sealed partial class Field<TValue>
 			target[i] = selector(left[i], right[i]);
 	}
 	
+	/// <summary>Invokes the callback once per cell.</summary>
+	/// <param name="action">Callback invoked for each cell.</param>
 	public void ForEach(Action<TValue> action)
 	{
-		ArgumentNullException.ThrowIfNull(action);
+		MathGuard.ThrowIfNull(action);
 
 		foreach (var value in Values) 
 			action(value);
 	}
 	
+	/// <summary>Invokes the callback once per cell.</summary>
+	/// <param name="action">Callback invoked for each cell.</param>
 	public void ForEach(Action<int, int, TValue> action)
 	{
-		ArgumentNullException.ThrowIfNull(action);
+		MathGuard.ThrowIfNull(action);
 
 		var values = Values;
 		var index = 0;
@@ -188,17 +234,21 @@ public sealed partial class Field<TValue>
 			action(x, y, values[index++]);
 	}
 	
+	/// <summary>Passes each cell by reference to the callback.</summary>
+	/// <param name="action">Callback invoked for each cell.</param>
 	public void ForEachRef(FieldRefAction<TValue> action)
 	{
-		ArgumentNullException.ThrowIfNull(action);
+		MathGuard.ThrowIfNull(action);
 
 		foreach (ref var value in Values) 
 			action(ref value);
 	}
 	
+	/// <summary>Passes each cell by reference to the callback.</summary>
+	/// <param name="action">Callback invoked for each cell.</param>
 	public void ForEachRef(FieldIndexedRefAction<TValue> action)
 	{
-		ArgumentNullException.ThrowIfNull(action);
+		MathGuard.ThrowIfNull(action);
 
 		var values = Values;
 		var index = 0;
@@ -208,9 +258,12 @@ public sealed partial class Field<TValue>
 			action(x, y, ref values[index++]);
 	}
 	
+	/// <summary>Computes each cell from its column and row in parallel. The callback must support concurrent calls.</summary>
+	/// <param name="generator">Computes a value from the column and row.</param>
+	/// <param name="options">Parallel execution options, including cancellation and concurrency limits.</param>
 	public void GenerateParallel(Func<int, int, TValue> generator, ParallelOptions? options = null)
 	{
-		ArgumentNullException.ThrowIfNull(generator);
+		MathGuard.ThrowIfNull(generator);
 
 		var buffer = GetBuffer();
 		var width = Width;
@@ -228,9 +281,12 @@ public sealed partial class Field<TValue>
 		}
 	}
 	
+	/// <summary>Replaces each cell with the result of the transformation in parallel. The callback must support concurrent calls.</summary>
+	/// <param name="transform">Computes the replacement value for a cell.</param>
+	/// <param name="options">Parallel execution options, including cancellation and concurrency limits.</param>
 	public void TransformParallel(Func<TValue, TValue> transform, ParallelOptions? options = null)
 	{
-		ArgumentNullException.ThrowIfNull(transform);
+		MathGuard.ThrowIfNull(transform);
 
 		var buffer = GetBuffer();
 		var width = Width;
@@ -249,10 +305,16 @@ public sealed partial class Field<TValue>
 		}
 	}
 	
+	/// <summary>Projects each cell to a result value in the supplied destination in parallel. The callback must support concurrent calls.</summary>
+	/// <typeparam name="TResult">Type of the resulting elements.</typeparam>
+	/// <param name="destination">Storage for the resulting cells.</param>
+	/// <param name="selector">Maps the input cells to the output value.</param>
+	/// <param name="options">Parallel execution options, including cancellation and concurrency limits.</param>
 	public void MapParallel<TResult>(Field<TResult> destination, Func<TValue, TResult> selector, ParallelOptions? options = null)
 	{
 		EnsureSameDimensions(destination);
-		ArgumentNullException.ThrowIfNull(selector);
+		
+		MathGuard.ThrowIfNull(selector);
 
 		var source = GetBuffer();
 		var target = destination.GetBuffer();
@@ -272,11 +334,19 @@ public sealed partial class Field<TValue>
 		}
 	}
 	
+	/// <summary>Combines corresponding cells of two fields in the supplied destination in parallel. The callback must support concurrent calls.</summary>
+	/// <typeparam name="TOther">Element type of the other operand.</typeparam>
+	/// <typeparam name="TResult">Type of the resulting elements.</typeparam>
+	/// <param name="other">Second field with matching dimensions.</param>
+	/// <param name="destination">Storage for the resulting cells.</param>
+	/// <param name="selector">Maps the input cells to the output value.</param>
+	/// <param name="options">Parallel execution options, including cancellation and concurrency limits.</param>
 	public void ZipParallel<TOther, TResult>(Field<TOther> other, Field<TResult> destination, Func<TValue, TOther, TResult> selector, ParallelOptions? options = null)
 	{
 		EnsureSameDimensions(other);
 		EnsureSameDimensions(destination);
-		ArgumentNullException.ThrowIfNull(selector);
+		
+		MathGuard.ThrowIfNull(selector);
 
 		var left = GetBuffer();
 		var right = other.GetBuffer();
@@ -299,9 +369,8 @@ public sealed partial class Field<TValue>
 	
 	internal void EnsureSameDimensions<TOther>(Field<TOther> other, [CallerArgumentExpression(nameof(other))] string? paramName = null)
 	{
-		ArgumentNullException.ThrowIfNull(other, paramName);
+		MathGuard.ThrowIfNull(other, paramName);
 
-		if (!HasSameDimensions(other))
-			throw new ArgumentException("Field dimensions must match.", paramName);
+		MathGuard.ThrowIfDimensionsMismatch((other.Width, other.Height), (Width, Height), paramName, "Field dimensions must match.");
 	}
 }

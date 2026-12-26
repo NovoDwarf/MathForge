@@ -1,12 +1,8 @@
 # MathForge.Measurements
 
-## Overview
+Dimensional arithmetic, measurement values and unit conversion. Quantities describe what is measured, dimensions describe relationships between quantities, and units define how values are expressed. Catalogs and schemas support definition and validation of measurement systems.
 
-MathForge.Measurements connects physical quantities with their numerical representations. A quantity describes what is measured, a dimension describes how it relates to other quantities, and a unit determines how a value is expressed.
-
-The module brings together dimensional arithmetic, conversion between units and the definition of measurement systems through catalogs and schemas.
-
-## API
+## Selected APIs
 
 - **Quantities and dimensions** — `Dimension`, `Quantity`, `Measurement<T>`
 - **Units and prefixes** — `Unit<T>`, `UnitSystem`, `Prefix`, `UnitPrefix`

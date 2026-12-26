@@ -1,6 +1,7 @@
 using System.Numerics;
 using MathForge.Characteristics.Moments;
 using MathForge.Intervals;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
@@ -46,7 +47,7 @@ public sealed partial class WignerSemicircleFunctions<T> where T : IFloatingPoin
 	#region Classification
 
 	/// <summary>Whether the parameters give the standard form of the law.</summary>
-	public bool IsStandard => Radius == T.One;
+	public bool IsStandard => NumericUtils.AreEqual(Radius, T.One);
 
 	/// <summary>Whether the distribution is symmetric.</summary>
 	public bool IsSymmetric => true;
@@ -109,7 +110,7 @@ public sealed partial class WignerSemicircleFunctions<T> where T : IFloatingPoin
 		var distance = Radius - absolute;
 		var delta = distance / Radius;
 
-		if (delta >= TailExpansionThreshold)
+		if (NumericUtils.GreaterThanOrEqual(delta, TailExpansionThreshold))
 			return StandardWignerSemicircleFunctions<T>.LogSurvivalFunction(absolute / Radius);
 		
 		// For delta = 1 - abs(x)/R:

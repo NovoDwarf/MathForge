@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
 
@@ -16,7 +17,7 @@ internal sealed class ExponentialRates<T> where T : IFloatingPointIeee754<T>
 	/// <summary>Initializes the exponential rates.</summary>
 	public ExponentialRates(IReadOnlyList<T> rates)
 	{
-		ArgumentNullException.ThrowIfNull(rates);
+		MathGuard.ThrowIfNull(rates);
 		MathGuard.ThrowIfZero(rates.Count);
 
 		_values = new T[rates.Count];
@@ -77,7 +78,7 @@ internal sealed class ExponentialRates<T> where T : IFloatingPointIeee754<T>
 	public T this[int index] => _values[index];
 
 	/// <summary>Indicates whether all rates are equal.</summary>
-	public bool IsUniform => Minimum == Maximum;
+	public bool IsUniform => NumericUtils.AreEqual(Minimum, Maximum);
 
 	#region Support
 

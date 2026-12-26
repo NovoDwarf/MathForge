@@ -1,6 +1,7 @@
 using System.Numerics;
 using MathForge.Characteristics.Moments;
 using MathForge.Numerical.SpecialFunctions.Harmonic;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Summation;
@@ -55,7 +56,7 @@ public static class ZipfFunctions<TReal>
 
 		var cdf = CumulativeDistribution(x, n, s, normalization);
 
-		if (cdf <= Fractions<TReal>.Half)
+		if (NumericUtils.LessThanOrEqual(cdf, Fractions<TReal>.Half))
 			return TReal.Log(cdf);
 
 		return TReal.LogP1(-SurvivalFunction(x, n, s, normalization));
@@ -69,16 +70,16 @@ public static class ZipfFunctions<TReal>
 	{
 		MathGuard.ThrowIfNotProbability(p);
 
-		if (p == TReal.Zero || n == 1)
+		if (NumericUtils.AreEqual(p, TReal.Zero) || n == 1)
 			return 1;
 
-		if (p == TReal.One)
+		if (NumericUtils.AreEqual(p, TReal.One))
 			return n;
 
-		if (p <= TReal.One / normalization)
+		if (NumericUtils.LessThanOrEqual(p, TReal.One / normalization))
 			return 1;
 
-		var upperTail = p > Fractions<TReal>.Half;
+		var upperTail = NumericUtils.GreaterThan(p, Fractions<TReal>.Half);
 		var target = upperTail ? TReal.LogP1(-p) : TReal.Log(p);
 
 		var low = 1L;
@@ -89,8 +90,8 @@ public static class ZipfFunctions<TReal>
 			var middle = low + (high - low) / 2;
 
 			var reached = upperTail
-				? LogSurvivalFunction(middle, n, s, normalization) <= target
-				: LogCumulativeDistribution(middle, n, s, normalization) >= target;
+				? NumericUtils.LessThanOrEqual(LogSurvivalFunction(middle, n, s, normalization), target)
+				: NumericUtils.GreaterThanOrEqual(LogCumulativeDistribution(middle, n, s, normalization), target);
 
 			if (reached)
 				high = middle;
@@ -162,7 +163,7 @@ public static class ZipfFunctions<TReal>
 
 		// Raw moments can lose precision when
 		// the distribution is concentrated at one.
-		if (variance <= TReal.Sqrt(Floats<TReal>.MachineEpsilon) * m2)
+		if (NumericUtils.LessThanOrEqual(variance, Floats<TReal>.SqrtMachineEpsilon * m2))
 			return CalculateCenteredMoments(n, s, normalization);
 
 		var third = m3 - Numbers<TReal>.Three * m1 * m2 + Numbers<TReal>.Two * meanSquared * m1;
@@ -206,7 +207,7 @@ public static class ZipfFunctions<TReal>
 
 		var variance = second.Value;
 
-		if (variance == TReal.Zero)
+		if (NumericUtils.AreEqual(variance, TReal.Zero))
 			return new UnivariateMoments<TReal>(TReal.One + mean, TReal.Zero, TReal.NaN, TReal.NaN);
 		
 		return new UnivariateMoments<TReal>(
@@ -238,10 +239,10 @@ public static class ZipfFunctions<TReal>
 	{
 		MathGuard.ThrowIfNotProbability(z);
 
-		if (z == TReal.Zero)
+		if (NumericUtils.AreEqual(z, TReal.Zero))
 			return TReal.Zero;
 
-		if (z == TReal.One)
+		if (NumericUtils.AreEqual(z, TReal.One))
 			return TReal.One;
 
 		var logZ = TReal.Log(z);
@@ -255,7 +256,7 @@ public static class ZipfFunctions<TReal>
 
 			var remainingBound = term * z / (TReal.One - z);
 
-			if (remainingBound <= sum.Value * Numbers<TReal>.Four * Floats<TReal>.MachineEpsilon)
+			if (NumericUtils.LessThanOrEqual(remainingBound, sum.Value * Numbers<TReal>.Four * Floats<TReal>.MachineEpsilon))
 				break;
 		}
 

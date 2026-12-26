@@ -1,16 +1,19 @@
 using System.Numerics;
 using MathForge.Geometry.Primitives;
+using MathForge.Numerics;
+using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Geometry.Clipping.Polygons;
 
 /// <summary>
 /// Clips polygon contours against a rectangular region
-/// using the Sutherland–Hodgman algorithm.
+/// using the Sutherland-Hodgman algorithm.
 /// </summary>
 public sealed class SutherlandHodgmanClipper<T> : IPolygonClipper<T> where T : IFloatingPointIeee754<T>
 {
 	private SutherlandHodgmanClipper() { }
 
+	/// <summary>Gets the shared default implementation.</summary>
 	public static SutherlandHodgmanClipper<T> Default { get; } = new();
 
 	/// <inheritdoc />
@@ -27,7 +30,7 @@ public sealed class SutherlandHodgmanClipper<T> : IPolygonClipper<T> where T : I
 	/// </summary>
 	public IReadOnlyList<Point2<T>> ClipContour(IReadOnlyList<Point2<T>> polygon, Rect2<T> clipRegion)
 	{
-		ArgumentNullException.ThrowIfNull(polygon);
+		MathGuard.ThrowIfNull(polygon);
 
 		ClippingMath.ValidateRectangle(clipRegion);
 
@@ -39,8 +42,8 @@ public sealed class SutherlandHodgmanClipper<T> : IPolygonClipper<T> where T : I
 
 		foreach (var point in polygon)
 		{
-			if (!ClippingMath.IsFinite(point))
-				throw new ArgumentException("Polygon coordinates must be finite.", nameof(polygon));
+			MathGuard.ThrowIfNotFinite(point.X, MathGuardExceptionKind.Argument, nameof(polygon), "Polygon coordinates must be finite.");
+			MathGuard.ThrowIfNotFinite(point.Y, MathGuardExceptionKind.Argument, nameof(polygon), "Polygon coordinates must be finite.");
 			
 			AddDistinct(input, point);
 		}
@@ -102,10 +105,10 @@ public sealed class SutherlandHodgmanClipper<T> : IPolygonClipper<T> where T : I
 	{
 		return side switch
 		{
-			Boundary.Left => point.X >= boundary,
-			Boundary.Right => point.X <= boundary,
-			Boundary.Bottom => point.Y >= boundary,
-			Boundary.Top => point.Y <= boundary,
+			Boundary.Left => NumericUtils.GreaterThanOrEqual(point.X, boundary),
+			Boundary.Right => NumericUtils.LessThanOrEqual(point.X, boundary),
+			Boundary.Bottom => NumericUtils.GreaterThanOrEqual(point.Y, boundary),
+			Boundary.Top => NumericUtils.LessThanOrEqual(point.Y, boundary),
 			_ => throw new ArgumentOutOfRangeException(nameof(side))
 		};
 	}

@@ -1,0 +1,2 @@
+.github/scripts/pack.sh text eol=lf
+.github/scripts/release-projects.txt text eol=lf

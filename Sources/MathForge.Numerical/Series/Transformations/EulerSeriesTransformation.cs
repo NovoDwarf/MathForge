@@ -1,11 +1,15 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Summation;
 
 namespace MathForge.Numerical.Series.Transformations;
 
+/// <summary>Accelerates convergence of an alternating series using successive differences.</summary>
 public static class EulerSeriesTransformation
 {
+	/// <summary>Accelerates convergence of an alternating series using successive differences.</summary>
+	/// <typeparam name="T">Numeric representation used for the calculation.</typeparam>
 	public static T Calculate<T>(ReadOnlySpan<T> terms) where T : IFloatingPointIeee754<T>
 	{
 		if (terms.IsEmpty)
@@ -16,6 +20,8 @@ public static class EulerSeriesTransformation
 		return CalculateInPlace(differences);
 	}
 
+	/// <summary>Evaluates the Euler transform, reusing the supplied terms as working storage.</summary>
+	/// <typeparam name="T">Numeric representation used for the calculation.</typeparam>
 	public static T CalculateInPlace<T>(Span<T> differences) where T : IFloatingPointIeee754<T>
 	{
 		var sum = new CompensatedSum<T>();
@@ -33,7 +39,7 @@ public static class EulerSeriesTransformation
 
 			weight *= half;
 
-			if (weight == T.Zero)
+			if (NumericUtils.AreEqual(weight, T.Zero))
 				break;
 		}
 

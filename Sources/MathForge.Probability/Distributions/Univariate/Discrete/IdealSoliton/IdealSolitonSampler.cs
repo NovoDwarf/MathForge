@@ -1,3 +1,4 @@
+using MathForge.Numerics.Exceptions;
 using System.Numerics;
 using MathForge.Random.Abstractions;
 
@@ -12,7 +13,7 @@ public static class IdealSolitonSampler<TReal> where TReal : IFloatingPointIeee7
 	/// <summary>Draws a sample using the supplied random source.</summary>
 	public static long Sample(IRandom random, long k)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		IdealSolitonFunctions<TReal>.ValidateK(k);
 	
@@ -25,7 +26,7 @@ public static class IdealSolitonSampler<TReal> where TReal : IFloatingPointIeee7
 	/// <summary>Fills the destination with random samples.</summary>
 	public static void Fill<TInteger>(IRandom random, TInteger k, Span<TInteger> destination) where TInteger : IBinaryInteger<TInteger>
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		var size = long.CreateChecked(k);
 

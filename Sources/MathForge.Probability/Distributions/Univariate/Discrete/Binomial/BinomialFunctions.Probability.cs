@@ -3,6 +3,7 @@ using MathForge.Numerical.RootFinding;
 using MathForge.Numerical.SpecialFunctions.Beta;
 using MathForge.Numerical.SpecialFunctions.Gamma;
 using MathForge.Numerical.Stability;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
@@ -38,7 +39,7 @@ public static partial class BinomialFunctions
 		if (T.IsZero(p))
 			return k == 0 ? T.Zero : T.NegativeInfinity;
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return k == n ? T.Zero : T.NegativeInfinity;
 
 		var trials = T.CreateChecked(n);
@@ -90,7 +91,7 @@ public static partial class BinomialFunctions
 		if (k >= n || T.IsZero(p))
 			return T.Zero;
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return T.NegativeInfinity;
 
 		if (k == 0)
@@ -115,25 +116,25 @@ public static partial class BinomialFunctions
 		if (n == 0 || T.IsZero(p))
 			return 0;
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return n;
 
 		if (T.IsZero(probability))
 			return 0;
 
-		if (probability == T.One)
+		if (NumericUtils.AreEqual(probability, T.One))
 			return n;
 
-		if (probability <= Fractions<T>.Half)
+		if (NumericUtils.LessThanOrEqual(probability, Fractions<T>.Half))
 		{
 			var target = T.Log(probability);
 
-			return Bisection.LowerBound(k => LogCumulativeDistribution(n, k, p) >= target, 0, n);
+			return Bisection.LowerBound(k => NumericUtils.GreaterThanOrEqual(LogCumulativeDistribution(n, k, p), target), 0, n);
 		}
 
 		var tail = T.LogP1(-probability);
 
-		return Bisection.LowerBound(k => LogSurvivalFunction(n, k, p) <= tail, 0, n);
+		return Bisection.LowerBound(k => NumericUtils.LessThanOrEqual(LogSurvivalFunction(n, k, p), tail), 0, n);
 	}
 
 	#region Reliability
@@ -160,7 +161,7 @@ public static partial class BinomialFunctions
 		if (k >= n || T.IsZero(p))
 			return T.NegativeInfinity;
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return T.Zero;
 
 		if (k == 0)

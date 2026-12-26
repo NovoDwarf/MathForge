@@ -5,6 +5,7 @@ using MathForge.Characteristics.Moments;
 using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Random.Abstractions;
 
@@ -117,9 +118,9 @@ public sealed  partial class RademacherDistribution<TInteger, TReal> : DiscreteD
 	public UnivariateMoments<TReal> Moments => _functions.Moments;
 
 	/// <summary>Gets the modes of the distribution.</summary>
-	public IReadOnlyList<TInteger> Modes => P < Fractions<TReal>.Half
+	public IReadOnlyList<TInteger> Modes => NumericUtils.LessThan(P, Fractions<TReal>.Half)
 			? Constants.NegativeModes
-			: P > Fractions<TReal>.Half ? Constants.PositiveModes : Constants.SymmetricModes;
+			: NumericUtils.GreaterThan(P, Fractions<TReal>.Half) ? Constants.PositiveModes : Constants.SymmetricModes;
 
 	/// <summary>Gets the first quartile.</summary>
 	public TInteger FirstQuartile => Quantile(Fractions<TReal>.Quarter);

@@ -6,9 +6,11 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace MathForge.SourceGenerators.Core;
 
+/// <summary>Generates properties from annotated source declarations.</summary>
 [Generator]
 public class PropertiesGenerator : IIncrementalGenerator
 {
+	/// <summary>Registers the incremental pipeline for generated property declarations.</summary>
 	public void Initialize(IncrementalGeneratorInitializationContext context)
 	{
 		var classDeclarations = context.SyntaxProvider

@@ -3,6 +3,8 @@ using MathForge.Geometry.Primitives;
 
 namespace MathForge.Topology;
 
+/// <summary>Selects neighbors one step away along a single axis.</summary>
+/// <typeparam name="T">Numeric type of the components.</typeparam>
 public sealed class VonNeumannNeighborhood<T> : Neighborhood<T> where T : IBinaryInteger<T>, ISignedNumber<T>
 {
 	private static readonly T Zero = T.Zero;
@@ -31,7 +33,9 @@ public sealed class VonNeumannNeighborhood<T> : Neighborhood<T> where T : IBinar
 
 	private VonNeumannNeighborhood() { }
 
+	/// <summary>Gets relative coordinate offsets for the planar neighborhood.</summary>
 	public override ReadOnlySpan<Point2<T>> Offsets2D => OffsetsInternal2D;
 
+	/// <summary>Gets relative coordinate offsets for the spatial neighborhood.</summary>
 	public override ReadOnlySpan<Point3<T>> Offsets3D => OffsetsInternal3D;
 }

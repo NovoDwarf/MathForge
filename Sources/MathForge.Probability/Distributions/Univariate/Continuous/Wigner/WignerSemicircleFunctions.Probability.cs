@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
@@ -23,10 +24,10 @@ public sealed partial class WignerSemicircleFunctions<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= Minimum || x >= Maximum)
+		if (NumericUtils.LessThanOrEqual(x, Minimum) || NumericUtils.GreaterThanOrEqual(x, Maximum))
 			return T.NegativeInfinity;
 
-		if (x == T.Zero)
+		if (NumericUtils.AreEqual(x, T.Zero))
 			return _logPeakDensity;
 
 		// f(x) = 2 / (pi * R) * sqrt(1 - (x/R)^2).
@@ -55,16 +56,16 @@ public sealed partial class WignerSemicircleFunctions<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= Minimum)
+		if (NumericUtils.LessThanOrEqual(x, Minimum))
 			return T.Zero;
 
-		if (x >= Maximum)
+		if (NumericUtils.GreaterThanOrEqual(x, Maximum))
 			return T.One;
 
-		if (x == T.Zero)
+		if (NumericUtils.AreEqual(x, T.Zero))
 			return Fractions<T>.Half;
 
-		return x < T.Zero
+		return NumericUtils.LessThan(x, T.Zero)
 			? T.Exp(EvaluateLogTail(-x))
 			: -T.ExpM1(EvaluateLogTail(x));
 	}
@@ -76,16 +77,16 @@ public sealed partial class WignerSemicircleFunctions<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= Minimum)
+		if (NumericUtils.LessThanOrEqual(x, Minimum))
 			return T.NegativeInfinity;
 
-		if (x >= Maximum)
+		if (NumericUtils.GreaterThanOrEqual(x, Maximum))
 			return T.Zero;
 
-		if (x == T.Zero)
+		if (NumericUtils.AreEqual(x, T.Zero))
 			return -LogTwo;
 
-		return x < T.Zero
+		return NumericUtils.LessThan(x, T.Zero)
 			? EvaluateLogTail(-x)
 			: T.LogP1(-T.Exp(EvaluateLogTail(x)));
 	}
@@ -99,13 +100,13 @@ public sealed partial class WignerSemicircleFunctions<T>
 		MathGuard.ThrowIfNotFinite(p);
 		MathGuard.ThrowIfNotInRange(p, ProbabilityInterval);
 
-		if (p == T.Zero)
+		if (NumericUtils.AreEqual(p, T.Zero))
 			return Minimum;
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return Maximum;
 
-		if (p == Fractions<T>.Half)
+		if (NumericUtils.AreEqual(p, Fractions<T>.Half))
 			return T.Zero;
 
 		return Denormalize(
@@ -121,16 +122,16 @@ public sealed partial class WignerSemicircleFunctions<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= Minimum)
+		if (NumericUtils.LessThanOrEqual(x, Minimum))
 			return T.One;
 
-		if (x >= Maximum)
+		if (NumericUtils.GreaterThanOrEqual(x, Maximum))
 			return T.Zero;
 
-		if (x == T.Zero)
+		if (NumericUtils.AreEqual(x, T.Zero))
 			return Fractions<T>.Half;
 
-		return x > T.Zero
+		return NumericUtils.GreaterThan(x, T.Zero)
 			? T.Exp(EvaluateLogTail(x))
 			: -T.ExpM1(EvaluateLogTail(-x));
 	}
@@ -142,16 +143,16 @@ public sealed partial class WignerSemicircleFunctions<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= Minimum)
+		if (NumericUtils.LessThanOrEqual(x, Minimum))
 			return T.Zero;
 
-		if (x >= Maximum)
+		if (NumericUtils.GreaterThanOrEqual(x, Maximum))
 			return T.NegativeInfinity;
 
-		if (x == T.Zero)
+		if (NumericUtils.AreEqual(x, T.Zero))
 			return -LogTwo;
 
-		return x > T.Zero
+		return NumericUtils.GreaterThan(x, T.Zero)
 			? EvaluateLogTail(x)
 			: T.LogP1(-T.Exp(EvaluateLogTail(-x)));
 	}
@@ -167,21 +168,21 @@ public sealed partial class WignerSemicircleFunctions<T>
 	[Pure]
 	public T LogHazardFunction(T x)
 	{
-		if (T.IsNaN(x) || x > Maximum)
+		if (T.IsNaN(x) || NumericUtils.GreaterThan(x, Maximum))
 			return T.NaN;
 
-		if (x <= Minimum)
+		if (NumericUtils.LessThanOrEqual(x, Minimum))
 			return T.NegativeInfinity;
 
-		if (x == Maximum)
+		if (NumericUtils.AreEqual(x, Maximum))
 			return T.PositiveInfinity;
 
-		if (x > T.Zero)
+		if (NumericUtils.GreaterThan(x, T.Zero))
 		{
 			var distance = Radius - x;
 			var delta = distance / Radius;
 
-			if (delta < TailExpansionThreshold)
+			if (NumericUtils.LessThan(delta, TailExpansionThreshold))
 			{
 				// Near the upper boundary:
 				//

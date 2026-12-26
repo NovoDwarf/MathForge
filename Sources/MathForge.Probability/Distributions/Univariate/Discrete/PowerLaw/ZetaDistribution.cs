@@ -4,6 +4,7 @@ using MathForge.Characteristics.Moments;
 using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
@@ -120,7 +121,7 @@ public sealed class ZetaDistribution<TInteger, TReal> : DiscreteDistribution<TIn
 	public override TReal LogCumulativeDistribution(TInteger x)
 	{
 		var cdf = CumulativeDistribution(x);
-		return cdf <= Fractions<TReal>.Half ? TReal.Log(cdf) : TReal.LogP1(-SurvivalFunction(x));
+		return NumericUtils.LessThanOrEqual(cdf, Fractions<TReal>.Half) ? TReal.Log(cdf) : TReal.LogP1(-SurvivalFunction(x));
 	}
 
 	#endregion

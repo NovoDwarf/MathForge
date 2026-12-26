@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
@@ -40,14 +41,14 @@ internal sealed class PanjerFunctions<TInteger, TReal>
 			if (IsDegenerate)
 				return TReal.Zero;
 
-			if (A == TReal.Zero)
+			if (NumericUtils.AreEqual(A, TReal.Zero))
 				return -B;
 
 			return _sum * (TReal.LogP1(-A) / A);
 		}
 	}
 
-	private bool IsDegenerate => _sum == TReal.Zero;
+	private bool IsDegenerate => NumericUtils.AreEqual(_sum, TReal.Zero);
 
 	#region Characteristics
 

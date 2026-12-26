@@ -7,6 +7,7 @@ using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
 using MathForge.Intervals;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
@@ -109,7 +110,7 @@ public sealed class BatesDistribution<T> : ContinuousDistribution<T>,
 	/// <inheritdoc />
 	public override T Sample(IRandom random)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		if (IsUniform)
 			return random.NextFloatingPoint<T>();
@@ -147,10 +148,10 @@ public sealed class BatesDistribution<T> : ContinuousDistribution<T>,
 	{
 		ValidateProbability(p);
 
-		if (p == T.Zero || p == T.One || IsUniform)
+		if (NumericUtils.AreEqual(p, T.Zero) || NumericUtils.AreEqual(p, T.One) || IsUniform)
 			return p;
 
-		if (p == Half)
+		if (NumericUtils.AreEqual(p, Half))
 			return Half;
 
 		return _functions.Quantile(p);

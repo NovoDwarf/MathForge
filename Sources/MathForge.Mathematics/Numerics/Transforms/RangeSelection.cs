@@ -1,23 +1,23 @@
 namespace MathForge.Numerics.Transforms;
 
+/// <summary>Selects a scalar interval with optional smooth transitions at its boundaries.</summary>
 public static class RangeSelection
 {
+	/// <summary>Computes a range membership weight with smooth transitions over the specified falloff.</summary>
 	public static float Evaluate(float value, float min, float max, float falloff)
 	{
-		if (falloff <= 0f)
-			return value >= min && value <= max ? 1f : 0f;
+		if (NumericUtils.LessThanOrEqual(falloff, 0f))
+			return NumericUtils.GreaterThanOrEqual(value, min) && NumericUtils.LessThanOrEqual(value, max) ? 1f : 0f;
+		
+		var enter = SmoothStep(1d + ((double)value - min) / falloff);
+		var exit = SmoothStep(1d + ((double)max - value) / falloff);
 
-		var enter = SmoothStep(min - falloff, min, value);
-		var exit = 1f - SmoothStep(max, max + falloff, value);
-		return Math.Clamp(enter * exit, 0f, 1f);
+		return (float)(enter * exit);
 	}
 
-	private static float SmoothStep(float edge0, float edge1, float value)
+	private static double SmoothStep(double value)
 	{
-		if (MathF.Abs(edge1 - edge0) < 0.00001f)
-			return value >= edge1 ? 1f : 0f;
-
-		var t = Math.Clamp((value - edge0) / (edge1 - edge0), 0f, 1f);
-		return t * t * (3f - 2f * t);
+		var t = Math.Clamp(value, 0d, 1d);
+		return t * t * (3d - 2d * t);
 	}
 }

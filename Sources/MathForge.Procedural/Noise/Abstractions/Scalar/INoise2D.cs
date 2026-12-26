@@ -2,8 +2,11 @@
 
 namespace MathForge.Noise.Abstractions.Scalar;
 
+/// <summary>Defines scalar noise sampling in 2D space.</summary>
+/// <typeparam name="T">Numeric representation of sampling coordinates and values.</typeparam>
 public interface INoise2D<T> : INoise<T>
 	where T : IFloatingPointIeee754<T>
 {
+	/// <summary>Evaluates the noise field at the supplied 2D coordinates.</summary>
 	public T Sample(T x, T y);
 }

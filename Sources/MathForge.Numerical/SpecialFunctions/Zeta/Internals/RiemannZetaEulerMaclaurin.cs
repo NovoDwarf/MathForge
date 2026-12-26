@@ -1,10 +1,12 @@
+using MathForge.Numerics;
+
 namespace MathForge.Numerical.SpecialFunctions.Zeta.Internals;
 
 internal static class RiemannZetaEulerMaclaurin
 {
 	public static double Calculate(double s)
 	{
-		if (s <= 1.0)
+		if (NumericUtils.LessThanOrEqual(s, 1.0))
 			return double.PositiveInfinity;
 
 		const int n = 32;

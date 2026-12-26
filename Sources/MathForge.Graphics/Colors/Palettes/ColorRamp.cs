@@ -1,16 +1,20 @@
 using MathForge.Fields;
 using MathForge.Graphics.Imaging.Bitmaps;
+using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Graphics.Colors.Palettes;
 
+/// <summary>Maps scalar samples to colors along a gradient.</summary>
 public static class ColorRamp
 {
+    /// <summary>Interpolates between the endpoint colors for each scalar sample and writes the result to the destination bitmap.</summary>
     public static void Apply(Field<float> source, RgbaBitmap destination, ColorF start, ColorF end, bool invert, CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(source);
-        ArgumentNullException.ThrowIfNull(destination);
-        if (source.Width != destination.Width || source.Height != destination.Height)
-            throw new ArgumentException("Field and bitmap dimensions must match.", nameof(destination));
+        MathGuard.ThrowIfNull(source);
+        MathGuard.ThrowIfNull(destination);
+        
+        MathGuard.ThrowIfDimensionsMismatch((destination.Width, destination.Height), (source.Width, source.Height), nameof(destination), "Field and bitmap dimensions must match.");
+       
         cancellationToken.ThrowIfCancellationRequested();
 
         for (var y = 0; y < source.Height; y++)

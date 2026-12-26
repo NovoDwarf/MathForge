@@ -6,6 +6,7 @@ namespace MathForge.Noise.Value;
 
 public sealed partial class ValueNoise<T> where T : IFloatingPointIeee754<T>
 {
+	/// <summary>Evaluates the noise field at the supplied 3D coordinates.</summary>
 	public T Sample(T x, T y, T z)
 	{
 		var ix = GetCell(ref x, _options.Offset.X);
@@ -39,15 +40,15 @@ public sealed partial class ValueNoise<T> where T : IFloatingPointIeee754<T>
 		var c011 = Value(Hash(ab, iz1));
 		var c111 = Value(Hash(bb, iz1));
 
-		var x00 = LinearInterpolation.Interpolate(u, c000, c100);
-		var x10 = LinearInterpolation.Interpolate(u, c010, c110);
-		var x01 = LinearInterpolation.Interpolate(u, c001, c101);
-		var x11 = LinearInterpolation.Interpolate(u, c011, c111);
+		var x00 = LinearInterpolation.Interpolate(c000, c100, u);
+		var x10 = LinearInterpolation.Interpolate(c010, c110, u);
+		var x01 = LinearInterpolation.Interpolate(c001, c101, u);
+		var x11 = LinearInterpolation.Interpolate(c011, c111, u);
 
-		var y0 = LinearInterpolation.Interpolate(v, x00, x10);
-		var y1 = LinearInterpolation.Interpolate(v, x01, x11);
+		var y0 = LinearInterpolation.Interpolate(x00, x10, v);
+		var y1 = LinearInterpolation.Interpolate(x01, x11, v);
 
-		var value = LinearInterpolation.Interpolate(w, y0, y1);
+		var value = LinearInterpolation.Interpolate(y0, y1, w);
 
 		return Output(value);
 	}

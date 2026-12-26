@@ -22,23 +22,37 @@
           "index.md",
           "toc.yml",
           "Architecture/**/*.md",
+          "Architecture/toc.yml",
+          "getting-started/**/*.md",
+          "getting-started/toc.yml",
+          "concepts/**/*.md",
+          "concepts/toc.yml",
           "api/**/*.yml",
+          "api/index.md",
+          "modules/index.md",
           "modules/toc.yml",
-          "modules/*/README.md"
+          "modules/*/README.md",
+          "guides/**/*.md",
+          "guides/toc.yml"
         ]
       }
     ],
+    "resource": [ { "files": [ "assets/MathForge.png" ] } ],
     "output": "_site",
     "template": [
       "default",
-      "modern"
+      "modern",
+      "theme"
     ],
     "globalMetadata": {
       "_appTitle": "MathForge",
+      "_lang": "en",
+      "_appLogoPath": "assets/MathForge.png",
+      "_appFaviconPath": "assets/MathForge.png",
       "_appName": "MathForge",
       "_enableSearch": true,
       "_disableContribution": true,
-      "_appFooter": "MathForge | MIT"
+      "_appFooter": "<a href=\"https://github.com/NovoDwarf/MathForge\">MathForge</a> | MIT"
     }
   }
 }

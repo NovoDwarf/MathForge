@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Distributions.Univariate.Continuous.Normal;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 
@@ -11,7 +12,7 @@ internal static class LevySampler<T> where T : IFloatingPointIeee754<T>
 	/// <summary>Draws a sample using the supplied random source.</summary>
 	public static T Sample(IRandom random, T location, T scale)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		MathGuard.ThrowIfNotFinite(location);
 
@@ -24,7 +25,7 @@ internal static class LevySampler<T> where T : IFloatingPointIeee754<T>
 		{
 			z = StandardNormalSampler<T>.Sample(random);
 		}
-		while (z == T.Zero);
+		while (NumericUtils.AreEqual(z, T.Zero));
 
 		var result = LevyFunctions<T>.TransformNormal(location, scale, T.Log(scale), z);
 

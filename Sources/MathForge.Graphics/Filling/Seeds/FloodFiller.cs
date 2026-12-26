@@ -1,3 +1,4 @@
+using MathForge.Numerics.Exceptions;
 using System.Numerics;
 using MathForge.Geometry.Primitives;
 using MathForge.Graphics.Rasterization;
@@ -12,13 +13,15 @@ public sealed class FloodFiller<TCoordinate, TCoverage> : ISeedFiller<TCoordinat
 	where TCoordinate : IBinaryInteger<TCoordinate>, ISignedNumber<TCoordinate>
 	where TCoverage : IFloatingPoint<TCoverage>
 {
+	/// <summary>Selects the neighborhood used to expand a connected region.</summary>
 	public FloodFiller(INeighborhood2D<TCoordinate> neighborhood)
 	{
-		ArgumentNullException.ThrowIfNull(neighborhood);
+		MathGuard.ThrowIfNull(neighborhood);
 
 		Neighborhood = neighborhood;
 	}
 
+	/// <summary>Gets the shared default implementation.</summary>
 	public static FloodFiller<TCoordinate, TCoverage> Default { get; } = new(Neighborhoods.Moore<TCoordinate>());
 
 	/// <summary>The neighborhood defining raster connectivity.</summary>
@@ -27,7 +30,7 @@ public sealed class FloodFiller<TCoordinate, TCoverage> : ISeedFiller<TCoordinat
 	/// <inheritdoc />
 	public IEnumerable<RasterPixel<TCoordinate, TCoverage>> Fill(Point2<TCoordinate> seed, Size2<TCoordinate> size, Func<TCoordinate, TCoordinate, bool> isTarget)
 	{
-		ArgumentNullException.ThrowIfNull(isTarget);
+		MathGuard.ThrowIfNull(isTarget);
 
 		var visited = new RasterMask<TCoordinate>(size);
 

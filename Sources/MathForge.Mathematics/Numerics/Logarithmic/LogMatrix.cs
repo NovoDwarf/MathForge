@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Numerics.Logarithmic;
 
@@ -45,6 +46,8 @@ public static class LogMatrix
 	{
 		ValidateSize(destination.Length, size);
 		ValidateSize(source.Length, size);
+	
+		MathGuard.ThrowIfArgumentInvalid(source.Overlaps(destination, out var offset) && offset != 0, nameof(destination), "The destination may overlap the source only when both refer to the same matrix.");
 
 		for (var i = 0; i < size; i++)
 		{
@@ -54,7 +57,7 @@ public static class LogMatrix
 			{
 				var index = row + j;
 
-				destination[index] = LogMath.LogAddExp(destination[index], source[index] + logScale);
+				destination[index] = LogMath.LogAddExp(destination[index], LogMultiply(source[index], logScale));
 			}
 		}
 	}
@@ -75,8 +78,8 @@ public static class LogMatrix
 		ValidateSize(right.Length, size);
 		ValidateSize(destination.Length, size);
 
-		if (left.Overlaps(destination) || right.Overlaps(destination))
-			throw new ArgumentException("The destination must not overlap input matrices.", nameof(destination));
+		MathGuard.ThrowIfTrue(left.Overlaps(destination), nameof(destination), "The destination must not overlap input matrices.");
+		MathGuard.ThrowIfTrue(right.Overlaps(destination), nameof(destination), "The destination must not overlap input matrices.");
 
 		for (var i = 0; i < size; i++)
 		{
@@ -86,10 +89,8 @@ public static class LogMatrix
 			{
 				var sum = T.NegativeInfinity;
 
-				for (var k = i; k <= j; k++)
-				{
-					sum = LogMath.LogAddExp(sum, left[row + k] + right[k * size + j]);
-				}
+				for (var k = i; k <= j; k++) 
+					sum = LogMath.LogAddExp(sum, LogMultiply(left[row + k], right[k * size + j]));
 
 				destination[row + j] = sum;
 			}
@@ -114,8 +115,7 @@ public static class LogMatrix
 
 			var logSum = LogMath.LogSumExp<T>(row);
 
-			if (!T.IsFinite(logSum))
-				throw new ArithmeticException("Unable to normalize the matrix row.");
+			MathGuard.ThrowIfNotFinite(logSum, MathGuardExceptionKind.Arithmetic, null, "Unable to normalize the matrix row.");
 
 			for (var j = 0; j < row.Length; j++)
 				row[j] -= logSum;
@@ -126,12 +126,20 @@ public static class LogMatrix
 
 	#region Internals
 
+	private static T LogMultiply<T>(T left, T right) where T : IFloatingPointIeee754<T>
+	{
+		if (T.IsNaN(left) || T.IsNaN(right))
+			return T.NaN;
+		
+		return T.IsNegativeInfinity(left) || T.IsNegativeInfinity(right)
+			? T.NegativeInfinity
+			: left + right;
+	}
+
 	private static void ValidateSize(int length, int size)
 	{
-		ArgumentOutOfRangeException.ThrowIfNegativeOrZero(size);
-
-		if (length != checked(size * size))
-			throw new ArgumentException("Invalid matrix dimensions.", nameof(length));
+		MathGuard.ThrowIfNegativeOrZero(size);
+		MathGuard.ThrowIfNotEquals(length, checked(size * size));
 	}
 
 	#endregion

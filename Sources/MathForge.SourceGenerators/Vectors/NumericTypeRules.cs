@@ -8,6 +8,9 @@ internal static class NumericTypeRules
 {
     internal static NumericTypeKind GetKind(ITypeSymbol type)
     {
+        if (type is ITypeParameterSymbol)
+            return NumericTypeKind.Generic;
+
         return type.SpecialType switch
         {
             SpecialType.System_Byte => NumericTypeKind.Byte,
@@ -63,6 +66,7 @@ internal static class NumericTypeRules
     {
         return kind switch
         {
+            NumericTypeKind.Generic => "generic number",
             NumericTypeKind.Byte => "global::System.Byte",
             NumericTypeKind.Int32 => "global::System.Int32",
             NumericTypeKind.Int64 => "global::System.Int64",
@@ -108,7 +112,7 @@ internal static class NumericTypeRules
     {
         result = NumericTypeKind.Unknown;
 
-        if (left == NumericTypeKind.Unknown || right == NumericTypeKind.Unknown)
+        if (left is NumericTypeKind.Unknown or NumericTypeKind.Generic || right is NumericTypeKind.Unknown or NumericTypeKind.Generic)
             return false;
 
         if (IsDecimal(left) != IsDecimal(right) && (IsFloatingPoint(left) || IsFloatingPoint(right)))

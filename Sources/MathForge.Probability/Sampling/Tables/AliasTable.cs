@@ -1,3 +1,4 @@
+using MathForge.Numerics.Exceptions;
 using System.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics;
@@ -29,7 +30,7 @@ public sealed class AliasTable<T> where T : IFloatingPointIeee754<T>
 		{
 			scaled[i] = probabilities[i] * T.CreateChecked(n);
 
-			if (scaled[i] < T.One)
+			if (NumericUtils.LessThan(scaled[i], T.One))
 				small.Push(i);
 			else
 				large.Push(i);
@@ -45,7 +46,7 @@ public sealed class AliasTable<T> where T : IFloatingPointIeee754<T>
 
 			scaled[l] -= T.One - scaled[s];
 
-			if (scaled[l] < T.One)
+			if (NumericUtils.LessThan(scaled[l], T.One))
 				small.Push(l);
 			else
 				large.Push(l);
@@ -74,7 +75,7 @@ public sealed class AliasTable<T> where T : IFloatingPointIeee754<T>
 	/// <summary>Draws one index from the distribution.</summary>
 	public int Sample(IRandom random)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		if (Count == 1)
 			return 0;
@@ -82,7 +83,7 @@ public sealed class AliasTable<T> where T : IFloatingPointIeee754<T>
 		var column = random.Next(Count);
 		var threshold = random.NextFloatingPoint<T>();
 
-		return threshold < _thresholds[column]
+		return NumericUtils.LessThan(threshold, _thresholds[column])
 			? column
 			: _aliases[column];
 	}

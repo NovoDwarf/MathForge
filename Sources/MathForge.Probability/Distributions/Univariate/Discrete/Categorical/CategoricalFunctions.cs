@@ -1,6 +1,7 @@
 using System.Numerics;
 using MathForge.Characteristics.Moments;
 using MathForge.Numerical.Polynomials;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
 using MathForge.Numerics.Summation;
@@ -114,7 +115,7 @@ public static class CategoricalFunctions
 				p,
 				exponent * T.Log(T.Abs(delta)));
 
-			sum.Add(odd && delta < T.Zero ? -term : term);
+			sum.Add(odd && NumericUtils.LessThan(delta, T.Zero) ? -term : term);
 		}
 
 		return sum.Value;
@@ -166,13 +167,12 @@ public static class CategoricalFunctions
 	{
 		MathGuard.ThrowIfNotProbability(z);
 
-		if (probabilities.IsEmpty)
-			throw new ArgumentException("The probability span must not be empty.", nameof(probabilities));
+		MathGuard.ThrowIfEmpty(probabilities, nameof(probabilities), "The probability span must not be empty.");
 
 		if (T.IsZero(z))
 			return probabilities[0];
 
-		if (z == T.One)
+		if (NumericUtils.AreEqual(z, T.One))
 			return T.One;
 
 		return HornerPolynomial.Evaluate<T, T>(probabilities, z);

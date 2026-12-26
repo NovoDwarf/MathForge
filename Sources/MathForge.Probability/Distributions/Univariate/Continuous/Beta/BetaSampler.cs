@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Distributions.Univariate.Continuous.Gamma;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 
@@ -12,7 +13,7 @@ public static class BetaSampler<T>
 	/// <summary>Draws a sample using the supplied random source.</summary>
 	public static T Sample(IRandom random, T alpha, T beta)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		MathGuard.ThrowIfNotFinite(alpha);
 		MathGuard.ThrowIfNotFinite(beta);
@@ -20,7 +21,7 @@ public static class BetaSampler<T>
 		MathGuard.ThrowIfNegativeOrZero(alpha);
 		MathGuard.ThrowIfNegativeOrZero(beta);
 
-		if (alpha == T.One && beta == T.One)
+		if (NumericUtils.AreEqual(alpha, T.One) && NumericUtils.AreEqual(beta, T.One))
 			return random.NextFloatingPoint<T>();
 
 		return SampleCore(random, alpha, beta);
@@ -29,7 +30,7 @@ public static class BetaSampler<T>
 	/// <summary>Fills the destination with random samples.</summary>
 	public static void Fill(IRandom random, Span<T> destination, T alpha, T beta)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		MathGuard.ThrowIfNotFinite(alpha);
 		MathGuard.ThrowIfNegativeOrZero(alpha);
@@ -46,7 +47,7 @@ public static class BetaSampler<T>
 
 	private static T SampleCore(IRandom random, T alpha, T beta)
 	{
-		if (alpha == T.One && beta == T.One)
+		if (NumericUtils.AreEqual(alpha, T.One) && NumericUtils.AreEqual(beta, T.One))
 			return random.NextFloatingPoint<T>();
 
 		var logX = GammaSampler<T>.SampleLog(random, alpha);
@@ -61,7 +62,7 @@ public static class BetaSampler<T>
 				var functions = new BetaFunctions<T>(alpha, beta);
 				return functions.Quantile(random.NextFloatingPoint<T>());
 			}
-			case var candidate when candidate >= T.Zero: return T.One / (T.One + T.Exp(-difference));
+			case var candidate when NumericUtils.GreaterThanOrEqual(candidate, T.Zero): return T.One / (T.One + T.Exp(-difference));
 			default:
 			{
 				var exp = T.Exp(difference);

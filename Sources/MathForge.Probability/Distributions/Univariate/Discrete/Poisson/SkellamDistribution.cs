@@ -5,6 +5,7 @@ using MathForge.Characteristics.Moments;
 using MathForge.Characteristics.Reliability;
 using MathForge.Core.Attributes;
 using MathForge.Numerical.RootFinding;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
@@ -57,7 +58,7 @@ public sealed class SkellamDistribution<TInteger, TReal> : DiscreteDistribution<
 	public TReal Mu2 { get; }
 
 	/// <summary>Whether the distribution is symmetric.</summary>
-	public bool IsSymmetric => Mu1 == Mu2;
+	public bool IsSymmetric => NumericUtils.AreEqual(Mu1, Mu2);
 
 	#region Characteristics
 
@@ -82,7 +83,7 @@ public sealed class SkellamDistribution<TInteger, TReal> : DiscreteDistribution<
 		get
 		{
 			var sigma = StandardDeviation;
-			return ((Mu1 / sigma - Mu2 / sigma) / sigma) / sigma;
+			return (Mu1 / sigma - Mu2 / sigma) / sigma / sigma;
 		}
 	}
 
@@ -135,14 +136,14 @@ public sealed class SkellamDistribution<TInteger, TReal> : DiscreteDistribution<
 	{
 		ValidateProbability(p);
 
-		if (p == TReal.Zero || p == TReal.One)
-			throw new OverflowException("The endpoint quantile is infinite.");
+		MathGuard.ThrowIfZero(p, MathGuardExceptionKind.Overflow, null, "The endpoint quantile is infinite.");
+		MathGuard.ThrowIfEquals(p, TReal.One, MathGuardExceptionKind.Overflow, null, "The endpoint quantile is infinite.");
 
-		if (IsSymmetric && p == Fractions<TReal>.Half)
+		if (IsSymmetric && NumericUtils.AreEqual(p, Fractions<TReal>.Half))
 			return TInteger.Zero;
 
 		var probability = p;
-		var upperTail = probability > Fractions<TReal>.Half;
+		var upperTail = NumericUtils.GreaterThan(probability, Fractions<TReal>.Half);
 
 		var target = upperTail
 			? TReal.LogP1(-probability)
@@ -153,8 +154,8 @@ public sealed class SkellamDistribution<TInteger, TReal> : DiscreteDistribution<
 			var x = TReal.CreateChecked(k);
 
 			return upperTail
-				? SkellamFunctions.LogSurvivalFunction(x, _mu1, _mu2) > target
-				: SkellamFunctions.CumulativeDistribution(x, _mu1, _mu2) < target;
+				? NumericUtils.GreaterThan(SkellamFunctions.LogSurvivalFunction(x, _mu1, _mu2), target)
+				: NumericUtils.LessThan(SkellamFunctions.CumulativeDistribution(x, _mu1, _mu2), target);
 		}
 
 		var center = BigInteger.CreateChecked(TReal.Floor(_mu1 - _mu2));
@@ -250,14 +251,14 @@ public sealed class SkellamDistribution<TInteger, TReal> : DiscreteDistribution<
 			var left = LogMass(k - BigInteger.One);
 			var right = LogMass(k + BigInteger.One);
 
-			if (left > current && left >= right)
+			if (NumericUtils.GreaterThan(left, current) && NumericUtils.GreaterThanOrEqual(left, right))
 			{
 				k -= BigInteger.One;
 				current = left;
 				continue;
 			}
 
-			if (right > current)
+			if (NumericUtils.GreaterThan(right, current))
 			{
 				k += BigInteger.One;
 				current = right;

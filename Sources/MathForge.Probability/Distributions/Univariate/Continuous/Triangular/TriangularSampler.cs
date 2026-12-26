@@ -1,3 +1,4 @@
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 using System.Numerics;
 using MathForge.Numerics.Constants;
@@ -13,7 +14,7 @@ public static class TriangularSampler
 	/// <summary>Draws a sample using the supplied random source.</summary>
 	public static T Sample<T>(IRandom random) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		var u = random.NextFloatingPoint<T>();
 		var v = random.NextFloatingPoint<T>();
@@ -26,12 +27,12 @@ public static class TriangularSampler
 	/// <summary>Draws a sample using the supplied random source.</summary>
 	public static T Sample<T>(IRandom random, T mode) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		MathGuard.ThrowIfNotProbability(mode);
 
 		var u = random.NextFloatingPoint<T>();
-		return u < mode
+		return NumericUtils.LessThan(u, mode)
 			? T.Sqrt(u) * T.Sqrt(mode)
 			: T.One - T.Sqrt(T.One - u) * T.Sqrt(T.One - mode);
 	}

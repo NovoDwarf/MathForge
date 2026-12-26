@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Intervals;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Distributions.Univariate.Discrete.Binomial;
@@ -61,13 +62,13 @@ public sealed partial class BernoulliFunctions<T> where T : IFloatingPointIeee75
 		MathGuard.ThrowIfNotFinite(p);
 		MathGuard.ThrowIfNotInRange(p, Interval.Normalized<T>());
 
-		if (IsDegenerate || p == T.Zero)
+		if (IsDegenerate || NumericUtils.AreEqual(p, T.Zero))
 			return Minimum;
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return Maximum;
 
-		return p <= Q ? 0 : 1;
+		return NumericUtils.LessThanOrEqual(p, Q) ? 0 : 1;
 	}
 
 	#region Reliability

@@ -1,4 +1,5 @@
 using MathForge.Numerical.Series.Summation;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Constants;
 using System.Numerics;
@@ -31,20 +32,19 @@ public static class HurwitzZetaFunction<T> where T : IFloatingPointIeee754<T>
 		var a = q;
 		var sum = T.Zero;
 
-		while (a < T.CreateChecked(16) || s / a > Fractions<T>.Half)
+		while (NumericUtils.LessThan(a, T.CreateChecked(16)) || NumericUtils.GreaterThan(s / a, Fractions<T>.Half))
 		{
 			var logRatio = T.Log(a) - logQ;
 			var term = T.Exp(-s * logRatio);
 
 			sum += term;
 
-			if (term <= sum * Floats<T>.MachineEpsilon && sum > T.Zero)
+			if (NumericUtils.LessThanOrEqual(term, sum * Floats<T>.MachineEpsilon) && NumericUtils.GreaterThan(sum, T.Zero))
 				return -s * logQ + T.Log(sum);
 
 			var next = a + T.One;
 
-			if (next == a)
-				throw new ArithmeticException("Hurwitz zeta argument cannot be shifted.");
+			MathGuard.ThrowIfEquals(next, a, MathGuardExceptionKind.Arithmetic, null, "Hurwitz zeta argument cannot be shifted.");
 
 			a = next;
 		}
@@ -52,7 +52,7 @@ public static class HurwitzZetaFunction<T> where T : IFloatingPointIeee754<T>
 		var logFactor = -s * (T.Log(a) - logQ);
 		var tail = EvaluateScaledTail(s, a);
 		var logTail = logFactor + T.Log(tail);
-		var logSum = sum > T.Zero
+		var logSum = NumericUtils.GreaterThan(sum, T.Zero)
 			? T.Log(sum)
 			: T.NegativeInfinity;
 
@@ -74,12 +74,12 @@ public static class HurwitzZetaFunction<T> where T : IFloatingPointIeee754<T>
 
 			var magnitude = T.Abs(term);
 
-			if (magnitude > previousMagnitude)
+			if (NumericUtils.GreaterThan(magnitude, previousMagnitude))
 				break;
 
 			tail += term;
 
-			if (magnitude <= T.Abs(tail) * Floats<T>.MachineEpsilon)
+			if (NumericUtils.LessThanOrEqual(magnitude, T.Abs(tail) * Floats<T>.MachineEpsilon))
 				break;
 
 			previousMagnitude = magnitude;

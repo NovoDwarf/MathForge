@@ -1,3 +1,4 @@
+using MathForge.Numerics.Exceptions;
 using System.Numerics;
 using MathForge.Numerics.Summation;
 using MathForge.Random.Abstractions;
@@ -10,7 +11,7 @@ internal static class IrwinHallSampler
 	/// <summary>Draws a sample using the supplied random source.</summary>
 	public static T Sample<T>(IRandom random, int n) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		var sum = new CompensatedSum<T>();
 		

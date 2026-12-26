@@ -1,6 +1,7 @@
 using System.Numerics;
 using MathForge.Characteristics.Moments;
 using MathForge.Numerical.SpecialFunctions.Gamma;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
@@ -40,7 +41,7 @@ internal sealed class GeometricFunctions<TInteger, TReal>
 	/// <summary>
 	/// Indicates whether the distribution is concentrated at one.
 	/// </summary>
-	public bool IsDegenerate => P == TReal.One;
+	public bool IsDegenerate => NumericUtils.AreEqual(P, TReal.One);
 
 	#region Characteristics
 
@@ -48,7 +49,7 @@ internal sealed class GeometricFunctions<TInteger, TReal>
 	public TReal Mean => TReal.One / P;
 
 	/// <summary>The variance of the distribution.</summary>
-	public TReal Variance => (Q / P) / P;
+	public TReal Variance => Q / P / P;
 
 	/// <summary>The standard deviation of the distribution.</summary>
 	public TReal StandardDeviation => TReal.Sqrt(Q) / P;
@@ -129,8 +130,7 @@ internal sealed class GeometricFunctions<TInteger, TReal>
 		if (IsDegenerate || TReal.IsZero(p))
 			return TInteger.One;
 
-		if (p == TReal.One)
-			throw new OverflowException("The quantile at probability one is infinite.");
+		MathGuard.ThrowIfEquals(p, TReal.One, MathGuardExceptionKind.Overflow, null, "The quantile at probability one is infinite.");
 
 		var target = TReal.LogP1(-p);
 		var result = TReal.Max(TReal.One, TReal.Ceiling(target / _logQ));
@@ -138,9 +138,9 @@ internal sealed class GeometricFunctions<TInteger, TReal>
 		EnsureQuantileRepresentable(result);
 
 		// Correct rounding near integer boundaries.
-		if (result > TReal.One && (result - TReal.One) * _logQ <= target)
+		if (NumericUtils.GreaterThan(result, TReal.One) && NumericUtils.LessThanOrEqual((result - TReal.One) * _logQ, target))
 			result -= TReal.One;
-		else if (result * _logQ > target) result += TReal.One;
+		else if (NumericUtils.GreaterThan(result * _logQ, target)) result += TReal.One;
 
 		EnsureQuantileRepresentable(result);
 
@@ -149,8 +149,8 @@ internal sealed class GeometricFunctions<TInteger, TReal>
 
 	private static void EnsureQuantileRepresentable(TReal value)
 	{
-		if (!TReal.IsFinite(value) || value > Floats<TReal>.MaxSafeInteger)
-			throw new OverflowException("Quantile exceeds the numerical range.");
+		MathGuard.ThrowIfNotFinite(value, MathGuardExceptionKind.Overflow, null, "Quantile exceeds the numerical range.");
+		MathGuard.ThrowIfGreaterThan(value, Floats<TReal>.MaxSafeInteger, MathGuardExceptionKind.Overflow, null, "Quantile exceeds the numerical range.");
 	}
 
 	#endregion
@@ -242,14 +242,14 @@ internal sealed class GeometricFunctions<TInteger, TReal>
 		if (TReal.IsZero(z))
 			return TReal.Zero;
 
-		if (z == TReal.One)
+		if (NumericUtils.AreEqual(z, TReal.One))
 			return TReal.One;
 
 		if (IsDegenerate)
 			return z;
 
 		var numerator = P * z;
-		var denominator = (TReal.One - z) + numerator;
+		var denominator = TReal.One - z + numerator;
 
 		return numerator / denominator;
 	}

@@ -1,6 +1,7 @@
 using System.Numerics;
 using MathForge.Geometry.Clipping;
 using MathForge.Geometry.Primitives;
+using MathForge.Numerics;
 
 namespace MathForge.Geometry.Intersections;
 
@@ -50,8 +51,8 @@ public static class SegmentIntersections
 		if (!T.IsFinite(t) || !T.IsFinite(u))
 			return false;
 
-		if (t <= T.Zero || t >= T.One ||
-		    u <= T.Zero || u >= T.One)
+		if (NumericUtils.LessThanOrEqual(t, T.Zero) || NumericUtils.GreaterThanOrEqual(t, T.One) ||
+		    NumericUtils.LessThanOrEqual(u, T.Zero) || NumericUtils.GreaterThanOrEqual(u, T.One))
 		{
 			return false;
 		}

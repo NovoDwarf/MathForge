@@ -1,30 +1,37 @@
-# MathForge
+---
+title: MathForge documentation
+_layout: landing
+---
 
-MathForge is a collection of educational .NET libraries for mathematics, algorithms and simulation. The libraries target .NET 10 and 11. Choose the package that owns the operation you need. NuGet resolves its dependencies.
+# MathForge documentation
 
-## Interpolate between two samples
+MathForge is a collection of .NET libraries for numerical computation, mathematics, probability, random number generation and simulation. The runtime packages target .NET 10 and .NET 11.
 
-Install [MathForge.Numerical](modules/MathForge.Numerical/README.md) in a console project. Include prerelease versions when evaluating a release candidate.
+## Start here
 
-```sh
-dotnet add package MathForge.Numerical --prerelease
-```
+| Resource | Purpose |
+| --- | --- |
+| [Install MathForge](getting-started/PackageInstallation.md) | Choose a NuGet package, target framework and release version. |
+| [Quickstart: interpolate a value](getting-started/InterpolationQuickstart.md) | Build and run a minimal numerical example. |
+| [Package catalog](modules/index.md) | Compare the available runtime libraries and compiler tools. |
+| [API reference](api/index.md) | Browse namespaces, types, methods and overloads. |
 
-The third argument gives the fraction of the distance from the first value to the second. A quarter of the way from 10 to 30 is 15.
+## Documentation by subject
 
-```csharp
-using MathForge.Numerical.Interpolation.Linear;
+| Subject | Concepts | How-to guides |
+| --- | --- | --- |
+| Mathematical and numerical computing | [Numerical conventions](concepts/NumericalConventions.md), [linear algebra](concepts/LinearAlgebra.md) | [Solve a linear system](guides/LinearSystem.md), [vectors and grids](guides/VectorsAndGrids.md) |
+| Probability and simulation | [Random streams](concepts/RandomStreams.md), [probability distributions](concepts/ProbabilityDistributions.md) | [Reproduce a random stream](guides/RandomSequences.md), [evaluate a probability law](guides/ProbabilityLaw.md) |
+| Discrete structures | [Graph semantics](concepts/Graphs.md) | [Find a shortest path](guides/ShortestPath.md) |
+| Procedural generation | [Terrain and drainage](concepts/TerrainOverview.md) | [Compute terrain drainage](guides/TerrainDrainage.md) |
+| Input contracts | [Argument validation](concepts/ArgumentContracts.md) | [Validate numeric arguments](guides/ArgumentValidation.md) |
 
-double value = LinearInterpolation.Interpolate(10.0, 30.0, 0.25);
-System.Console.WriteLine(value);
-```
+## Version and scope
 
-## Explore the libraries
+The [package catalog](modules/index.md) identifies the 14 packages selected for 1.1.0, including the experimental Nonsense module. Deferred modules remain documented at the project level but are not part of this release. The API reference covers only the selected runtime packages.
 
-- **Mathematical models**. Start with [vectors and geometry](modules/MathForge.Mathematics/README.md), [units and dimensions](modules/MathForge.Measurements/README.md) or [physical systems](modules/MathForge.Physics/README.md).
-- **Data and uncertainty**. Explore [distributions](modules/MathForge.Probability/README.md), [random generators](modules/MathForge.Random/README.md) and [sample statistics](modules/MathForge.Statistics/README.md).
-- **Algorithms**. Work with [graphs](modules/MathForge.Graphs/README.md), [image rasterization](modules/MathForge.Graphics/README.md) and [procedural generation](modules/MathForge.Procedural/README.md).
+Assess numerical error, algorithm assumptions and package suitability for your application.
 
-Use the API reference to look up signatures and overloads. For argument validation, the [Roslyn package](modules/MathForge.Analyzers.CodeFixes/README.md) includes diagnostics and code fixes.
+The published site follows stable release tags only; release candidates do not replace it. A released documentation build displays its release version in the navigation bar. A local build without a version label reflects the local checkout. For the available package releases, see [NuGet](https://www.nuget.org/profiles/d1rknwh1te3) and [GitHub releases](https://github.com/NovoDwarf/MathForge/releases).
 
-These libraries are under development. Check the [release tags](https://github.com/NovoDwarf/MathForge/tags) and the limitations in each module guide before relying on numerical results.
+[Source repository](https://github.com/NovoDwarf/MathForge) · [MIT license](https://github.com/NovoDwarf/MathForge/blob/master/LICENSE)

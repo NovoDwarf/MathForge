@@ -1,6 +1,7 @@
 using System.Numerics;
 using JetBrains.Annotations;
 using MathForge.Intervals;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Optimization.Results;
@@ -26,9 +27,9 @@ public static class GoldenSectionSearch
 	[Pure]
 	public static OptimizationResult<T> Minimize<T>(Func<T, T> objective, Interval<T> bound, T? tolerance = null, int maxIterations = DefaultMaxIterations) where T : struct, IFloatingPointIeee754<T>
 	{
-		ArgumentNullException.ThrowIfNull(objective);
+		MathGuard.ThrowIfNull(objective);
 
-		return Optimize((_, x) => objective(x), ReadOnlySpan<T>.Empty, bound, tolerance ?? Constants<T>.Tolerance, maxIterations, false);
+		return Optimize((_, x) => objective(x), ReadOnlySpan<T>.Empty, bound, tolerance ?? Floats<T>.SqrtMachineEpsilon, maxIterations, false);
 	}
 
 	/// <summary>
@@ -36,8 +37,8 @@ public static class GoldenSectionSearch
 	/// with contiguous read-only state.
 	/// </summary>
 	[Pure]
-	public static OptimizationResult<T> Minimize<T>(SpanObjective<T> objective, ReadOnlySpan<T> state, Interval<T> bound, T? tolerance = null, int maxIterations = DefaultMaxIterations) where T : struct, IFloatingPointIeee754<T> 
-		=> Optimize(objective, state, bound, tolerance ?? Constants<T>.Tolerance, maxIterations, false);
+	public static OptimizationResult<T> Minimize<T>(SpanObjective<T> objective, ReadOnlySpan<T> state, Interval<T> bound, T? tolerance = null, int maxIterations = DefaultMaxIterations) where T : struct, IFloatingPointIeee754<T>
+		=> Optimize(objective, state, bound, tolerance ?? Floats<T>.SqrtMachineEpsilon, maxIterations, false);
 
 	#endregion
 
@@ -49,9 +50,9 @@ public static class GoldenSectionSearch
 	[Pure]
 	public static OptimizationResult<T> Maximize<T>(Func<T, T> objective, Interval<T> bound, T? tolerance = null, int maxIterations = DefaultMaxIterations) where T : struct, IFloatingPointIeee754<T>
 	{
-		ArgumentNullException.ThrowIfNull(objective);
+		MathGuard.ThrowIfNull(objective);
 
-		return Optimize((_, x) => objective(x), ReadOnlySpan<T>.Empty, bound, tolerance ?? Constants<T>.Tolerance, maxIterations, true);
+		return Optimize((_, x) => objective(x), ReadOnlySpan<T>.Empty, bound, tolerance ?? Floats<T>.SqrtMachineEpsilon, maxIterations, true);
 	}
 
 	/// <summary>
@@ -60,7 +61,7 @@ public static class GoldenSectionSearch
 	/// </summary>
 	[Pure]
 	public static OptimizationResult<T> Maximize<T>(SpanObjective<T> objective, ReadOnlySpan<T> state, Interval<T> bound, T? tolerance = null, int maxIterations = DefaultMaxIterations) where T : struct, IFloatingPointIeee754<T>
-		=> Optimize(objective, state, bound, tolerance ?? Constants<T>.Tolerance, maxIterations, true);
+		=> Optimize(objective, state, bound, tolerance ?? Floats<T>.SqrtMachineEpsilon, maxIterations, true);
 
 	#endregion
 
@@ -68,16 +69,16 @@ public static class GoldenSectionSearch
 
 	private static OptimizationResult<T> Optimize<T>(SpanObjective<T> objective, ReadOnlySpan<T> state, Interval<T> bound, T tolerance, int maxIterations, bool maximize) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentNullException.ThrowIfNull(objective);
+		MathGuard.ThrowIfNull(objective);
 
 		ValidateParameters(bound, tolerance, maxIterations);
 
 		var a = bound.Start;
 		var b = bound.End;
 
-		if (a == b)
+		if (NumericUtils.Approximately(a, b, T.Zero))
 			return new OptimizationResult<T>(a, Evaluate(objective, state, a), 0, true);
-		
+
 		var ratio = Maths<T>.InverseGoldenRatio;
 		var complement = T.One - ratio;
 
@@ -87,41 +88,28 @@ public static class GoldenSectionSearch
 		var f1 = Evaluate(objective, state, x1);
 		var f2 = Evaluate(objective, state, x2);
 
+		// Each step reuses one sample and evaluates only the new interior point.
 		var iterations = 0;
-		var converged = false;
-
-		while (iterations < maxIterations)
+		while (iterations < maxIterations && !HasConverged(a, b, tolerance))
 		{
-			if (b - a <= tolerance ||
-			    T.BitIncrement(a) >= b)
-			{
-				converged = true;
-				break;
-			}
-
-			if (x1 <= a || x2 >= b || x1 >= x2)
+			if (NumericUtils.LessThanOrEqual(x1, a, T.Zero) || NumericUtils.GreaterThanOrEqual(x2, b, T.Zero) ||
+			    NumericUtils.GreaterThanOrEqual(x1, x2, T.Zero))
 				break;
 
 			var preferLeft = maximize
-				? f1 >= f2
-				: f1 <= f2;
+				? NumericUtils.GreaterThanOrEqual(f1, f2, T.Zero)
+				: NumericUtils.LessThanOrEqual(f1, f2, T.Zero);
 
 			if (preferLeft)
 			{
-				b = x2;
-
-				x2 = x1;
-				f2 = f1;
+				(b, x2, f2) = (x2, x1, f1);
 
 				x1 = T.Lerp(a, b, complement);
 				f1 = Evaluate(objective, state, x1);
 			}
 			else
 			{
-				a = x1;
-
-				x1 = x2;
-				f1 = f2;
+				(a, x1, f1) = (x1, x2, f2);
 
 				x2 = T.Lerp(a, b, ratio);
 				f2 = Evaluate(objective, state, x2);
@@ -130,26 +118,25 @@ public static class GoldenSectionSearch
 			iterations++;
 		}
 
-		converged |= b - a <= tolerance || T.BitIncrement(a) >= b;
-
 		var point = T.Lerp(a, b, Fractions<T>.Half);
 		var value = Evaluate(objective, state, point);
-		
+
 		SelectBetter(x1, f1, maximize, ref point, ref value);
 		SelectBetter(x2, f2, maximize, ref point, ref value);
 		SelectBetter(a, Evaluate(objective, state, a), maximize, ref point, ref value);
 		SelectBetter(b, Evaluate(objective, state, b), maximize, ref point, ref value);
 
-		return new OptimizationResult<T>(point, value, iterations, converged);
+		return new OptimizationResult<T>(point, value, iterations, HasConverged(a, b, tolerance));
 	}
+
+	private static bool HasConverged<T>(T a, T b, T tolerance) where T : IFloatingPointIeee754<T>
+		=> NumericUtils.Approximately(a, b, tolerance) || NumericUtils.GreaterThanOrEqual(T.BitIncrement(a), b, T.Zero);
 
 	private static T Evaluate<T>(SpanObjective<T> objective, ReadOnlySpan<T> state, T point) where T : IFloatingPointIeee754<T>
 	{
 		var value = objective(state, point);
 
-		if (T.IsNaN(value)) 
-			throw new ArithmeticException("The objective function returned NaN.");
-		
+		MathGuard.ThrowIfIsNaN(value);
 
 		return value;
 	}
@@ -157,8 +144,8 @@ public static class GoldenSectionSearch
 	private static void SelectBetter<T>(T candidate, T candidateValue, bool maximize, ref T point, ref T value) where T : IFloatingPointIeee754<T>
 	{
 		var better = maximize
-			? candidateValue > value 
-			: candidateValue < value;
+			? NumericUtils.GreaterThan(candidateValue, value, T.Zero)
+			: NumericUtils.LessThan(candidateValue, value, T.Zero);
 
 		if (!better)
 			return;
@@ -172,18 +159,10 @@ public static class GoldenSectionSearch
 		MathGuard.ThrowIfNotFinite(bound.Start);
 		MathGuard.ThrowIfNotFinite(bound.End);
 
-		if (bound.Start > bound.End)
-			throw new ArgumentOutOfRangeException(nameof(bound));
+		MathGuard.ThrowIfGreaterThan(bound.Start, bound.End, MathGuardExceptionKind.OutOfRangeDefault, nameof(bound), null);
 
-		MathGuard.ThrowIfNotFinite(tolerance);
-		MathGuard.ThrowIfNegative(tolerance);
+		MathGuard.ThrowIfNotNonNegativeFinite(tolerance);
 		MathGuard.ThrowIfNegativeOrZero(maxIterations);
-	}
-
-	private static class Constants<T> where T : IFloatingPointIeee754<T>
-	{
-		/// <summary>The default absolute optimization tolerance.</summary>
-		public static readonly T Tolerance = T.Sqrt(Floats<T>.MachineEpsilon);
 	}
 
 	#endregion

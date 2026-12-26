@@ -1,11 +1,14 @@
-﻿using System.Numerics;
+using System.Numerics;
 using MathForge.Noise.Abstractions.Scalar;
 using MathForge.Noise.Abstractions.Vector;
 using MathForge.Noise.Infrastructure;
 using MathForge.Numerics.Constants;
+using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Noise.Geometry;
 
+/// <summary>Builds a planar vector field from perpendicular derivatives of a scalar noise field.</summary>
+/// <typeparam name="T">Numeric representation of sampling coordinates and values.</typeparam>
 public sealed class CurlNoise2D<T> : IVectorNoise2D<T>
 	where T : IFloatingPointIeee754<T>
 {
@@ -15,27 +18,25 @@ public sealed class CurlNoise2D<T> : IVectorNoise2D<T>
 	private readonly T _epsilon;
 	private readonly T _factor;
 
+	/// <summary>Builds a planar curl field from a scalar noise potential.</summary>
 	public CurlNoise2D(
 		INoise2D<T> noise,
 		CurlNoiseOptions<T>? options = null)
 	{
-		ArgumentNullException.ThrowIfNull(noise);
+		MathGuard.ThrowIfNull(noise);
 
 		_noise = noise;
 		_options = options ?? new();
 
 		_epsilon = _options.Epsilon;
 
-		if (!T.IsFinite(_epsilon) || _epsilon <= T.Zero)
-		{
-			throw new ArgumentOutOfRangeException(
-				nameof(options.Epsilon));
-		}
+		MathGuard.ThrowIfNotPositiveFinite(_epsilon, MathGuardExceptionKind.OutOfRangeDefault, nameof(options.Epsilon), null);
 
 		_factor = _options.Amplitude * _options.Scale
 		          / (Numbers<T>.Two * _epsilon);
 	}
 
+	/// <summary>Evaluates the vector field at the supplied 2D coordinates.</summary>
 	public (T X, T Y) Sample(T x, T y)
 	{
 		x = NoiseTransform<T>.Coordinate(

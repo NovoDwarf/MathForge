@@ -1,6 +1,7 @@
 using System.Numerics;
 using MathForge.Intervals;
 using MathForge.Numerical.SpecialFunctions.Beta;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
@@ -53,11 +54,11 @@ public sealed partial class StudentTFunctions<T>
 
 		var absoluteX = T.Abs(x);
 
-		if (absoluteX == T.Zero)
+		if (NumericUtils.AreEqual(absoluteX, T.Zero))
 			return logNormalization;
 
 		var logRatio = Numbers<T>.Two * T.Log(absoluteX) - T.Log(nu);
-		var logTerm = logRatio > T.Zero
+		var logTerm = NumericUtils.GreaterThan(logRatio, T.Zero)
 			? logRatio + T.LogP1(T.Exp(-logRatio))
 			: T.LogP1(T.Exp(logRatio));
 
@@ -73,11 +74,11 @@ public sealed partial class StudentTFunctions<T>
 		switch (x)
 		{
 			case var _ when T.IsNaN(x): return T.NaN;
-			case var _ when x == T.Zero: return Fractions<T>.Half;
+			case var _ when NumericUtils.AreEqual(x, T.Zero): return Fractions<T>.Half;
 			default:
 			{
 				var tail = TailProbability(nu, T.Abs(x));
-				return x < T.Zero ? tail : T.One - tail;
+				return NumericUtils.LessThan(x, T.Zero) ? tail : T.One - tail;
 			}
 		}
 	}
@@ -93,7 +94,7 @@ public sealed partial class StudentTFunctions<T>
 
 		var logTail = LogTailProbability(nu, T.Abs(x));
 
-		return x <= T.Zero
+		return NumericUtils.LessThanOrEqual(x, T.Zero)
 			? logTail
 			: T.LogP1(-T.Exp(logTail));
 	}
@@ -103,15 +104,15 @@ public sealed partial class StudentTFunctions<T>
 
 	private static T LogTailProbability(T nu, T absoluteX)
 	{
-		if (absoluteX == T.Zero)
+		if (NumericUtils.AreEqual(absoluteX, T.Zero))
 			return -Logs<T>.NaturalTwo;
 
 		if (T.IsPositiveInfinity(absoluteX))
 			return T.NegativeInfinity;
 
-		if (nu == T.One)
+		if (NumericUtils.AreEqual(nu, T.One))
 		{
-			var tail = absoluteX > T.One
+			var tail = NumericUtils.GreaterThan(absoluteX, T.One)
 				? T.AtanPi(T.One / absoluteX)
 				: Fractions<T>.Half - T.AtanPi(absoluteX);
 
@@ -123,7 +124,7 @@ public sealed partial class StudentTFunctions<T>
 
 		// For small arguments use the complementary
 		// beta representation to preserve precision.
-		if (logRatio < T.Zero)
+		if (NumericUtils.LessThan(logRatio, T.Zero))
 		{
 			var ratio = T.Exp(logRatio);
 			var y = ratio / (T.One + ratio);
@@ -139,7 +140,7 @@ public sealed partial class StudentTFunctions<T>
 		var u = T.Exp(logU);
 
 		// Small-u asymptotic approximation.
-		if (u == T.Zero || u < T.CreateChecked(1e-100))
+		if (NumericUtils.AreEqual(u, T.Zero) || NumericUtils.LessThan(u, T.CreateChecked(1e-100)))
 		{
 			var logBeta = LogBetaFunction.Calculate(halfNu, Fractions<T>.Half);
 			return halfNu * logU - T.Log(halfNu) - logBeta - Logs<T>.NaturalTwo;
@@ -160,13 +161,13 @@ public sealed partial class StudentTFunctions<T>
 		MathGuard.ThrowIfNotFinite(p);
 		MathGuard.ThrowIfNotInRange(p, Interval.Closed(T.Zero, T.One));
 
-		if (p == T.Zero)
+		if (NumericUtils.AreEqual(p, T.Zero))
 			return T.NegativeInfinity;
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return T.PositiveInfinity;
 
-		if (p == Fractions<T>.Half)
+		if (NumericUtils.AreEqual(p, Fractions<T>.Half))
 			return Location;
 
 		return Destandardize(Quantile(DegreesOfFreedom, p));
@@ -180,26 +181,26 @@ public sealed partial class StudentTFunctions<T>
 
 		MathGuard.ThrowIfNotProbability(p);
 
-		if (p == T.Zero)
+		if (NumericUtils.AreEqual(p, T.Zero))
 			return T.NegativeInfinity;
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return T.PositiveInfinity;
 
-		if (p == Fractions<T>.Half)
+		if (NumericUtils.AreEqual(p, Fractions<T>.Half))
 			return T.Zero;
 
-		var tail = p < Fractions<T>.Half
+		var tail = NumericUtils.LessThan(p, Fractions<T>.Half)
 			? p
 			: T.One - p;
 
-		if (nu == T.One)
+		if (NumericUtils.AreEqual(nu, T.One))
 		{
-			var value = tail < Fractions<T>.Quarter
+			var value = NumericUtils.LessThan(tail, Fractions<T>.Quarter)
 				? T.One / T.TanPi(tail)
 				: T.TanPi(Fractions<T>.Half - tail);
 
-			return p < Fractions<T>.Half ? -value : value;
+			return NumericUtils.LessThan(p, Fractions<T>.Half) ? -value : value;
 		}
 
 		var logTarget = T.Log(tail);
@@ -207,16 +208,16 @@ public sealed partial class StudentTFunctions<T>
 		var low = T.Zero;
 		var high = T.One;
 
-		while (LogTailProbability(nu, high) > logTarget)
+		while (NumericUtils.GreaterThan(LogTailProbability(nu, high), logTarget))
 		{
 			low = high;
 
-			if (high >= T.BitDecrement(T.PositiveInfinity) / Numbers<T>.Two)
+			if (NumericUtils.GreaterThanOrEqual(high, T.BitDecrement(T.PositiveInfinity) / Numbers<T>.Two))
 			{
 				high = T.BitDecrement(T.PositiveInfinity);
 
-				if (LogTailProbability(nu, high) > logTarget)
-					return p < Fractions<T>.Half ? T.NegativeInfinity : T.PositiveInfinity;
+				if (NumericUtils.GreaterThan(LogTailProbability(nu, high), logTarget))
+					return NumericUtils.LessThan(p, Fractions<T>.Half) ? T.NegativeInfinity : T.PositiveInfinity;
 
 				break;
 			}
@@ -228,18 +229,18 @@ public sealed partial class StudentTFunctions<T>
 		{
 			var middle = low + (high - low) * Fractions<T>.Half;
 
-			if (middle == low || middle == high)
+			if (NumericUtils.AreEqual(middle, low) || NumericUtils.AreEqual(middle, high))
 				break;
 
 			var logTail = LogTailProbability(nu, middle);
 
-			if (logTail > logTarget)
+			if (NumericUtils.GreaterThan(logTail, logTarget))
 				low = middle;
 			else
 				high = middle;
 		}
 
-		return p < Fractions<T>.Half ? -high : high;
+		return NumericUtils.LessThan(p, Fractions<T>.Half) ? -high : high;
 	}
 
 	#endregion

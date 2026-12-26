@@ -1,3 +1,4 @@
+using MathForge.Numerics.Exceptions;
 using System.Numerics;
 using MathForge.Distributions.Univariate.Continuous.Gamma;
 using MathForge.Distributions.Univariate.Discrete.Categorical;
@@ -51,7 +52,7 @@ internal sealed class HyperexponentialSampler<T> where T : IFloatingPointIeee754
 	/// <summary>Draws a component and then its exponential waiting time.</summary>
 	public T Sample(IRandom random)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 		var index = _rates.Length == 1 ? 0 : CategoricalSampler<T>.Sample(random, _cumulativeProbabilities);
 		return ExponentialSampler.Sample(random, _rates[index]);
 	}

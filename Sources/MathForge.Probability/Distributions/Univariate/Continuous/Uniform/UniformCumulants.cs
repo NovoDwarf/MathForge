@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Numerical.SpecialFunctions.Gamma;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
@@ -67,7 +68,7 @@ public static class UniformCumulants<T> where T : IFloatingPointIeee754<T>
 			var term = T.Pow(T.CreateChecked(k), -T.CreateChecked(order));
 			var next = result + term;
 
-			if (next == result)
+			if (NumericUtils.AreEqual(next, result))
 				return result;
 
 			result = next;

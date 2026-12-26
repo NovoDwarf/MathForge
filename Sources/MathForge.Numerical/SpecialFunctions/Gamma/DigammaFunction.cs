@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 
 namespace MathForge.Numerical.SpecialFunctions.Gamma;
@@ -27,7 +28,7 @@ public static class DigammaFunction
 		if (T.IsZero(x))
 			return T.CopySign(T.PositiveInfinity, -x);
 
-		if (x < T.Zero)
+		if (NumericUtils.LessThan(x, T.Zero))
 		{
 			if (T.IsInteger(x))
 				return T.NaN;
@@ -37,7 +38,7 @@ public static class DigammaFunction
 
 		var result = T.Zero;
 
-		while (x < Constants<T>.AsymptoticThreshold)
+		while (NumericUtils.LessThan(x, Constants<T>.AsymptoticThreshold))
 		{
 			result -= T.One / x;
 			x += T.One;

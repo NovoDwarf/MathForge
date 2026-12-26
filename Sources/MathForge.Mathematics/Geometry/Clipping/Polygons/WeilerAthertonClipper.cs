@@ -3,6 +3,8 @@ using MathForge.Geometry.Intersections;
 using MathForge.Geometry.Polygons;
 using MathForge.Geometry.Predicates;
 using MathForge.Geometry.Primitives;
+using MathForge.Numerics;
+using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Geometry.Clipping.Polygons;
 
@@ -17,6 +19,7 @@ public sealed class WeilerAthertonClipper<T> : IPolygonClipper<T> where T : IFlo
 {
 	private WeilerAthertonClipper() { }
 
+	/// <summary>Gets the shared default implementation.</summary>
 	public static WeilerAthertonClipper<T> Default { get; } = new();
 
 	/// <inheritdoc />
@@ -24,7 +27,7 @@ public sealed class WeilerAthertonClipper<T> : IPolygonClipper<T> where T : IFlo
 	{
 		ClippingMath.ValidateRectangle(clipRegion);
 
-		if (clipRegion.MinX == clipRegion.MaxX || clipRegion.MinY == clipRegion.MaxY)
+		if (NumericUtils.AreEqual(clipRegion.MinX, clipRegion.MaxX) || NumericUtils.AreEqual(clipRegion.MinY, clipRegion.MaxY))
 			return [];
 		
 		Point2<T>[] clipPolygon =
@@ -43,8 +46,8 @@ public sealed class WeilerAthertonClipper<T> : IPolygonClipper<T> where T : IFlo
 	/// </summary>
 	public IEnumerable<IReadOnlyList<Point2<T>>> Clip(IReadOnlyList<Point2<T>> polygon, IReadOnlyList<Point2<T>> clipPolygon)
 	{
-		ArgumentNullException.ThrowIfNull(polygon);
-		ArgumentNullException.ThrowIfNull(clipPolygon);
+		MathGuard.ThrowIfNull(polygon);
+		MathGuard.ThrowIfNull(clipPolygon);
 
 		var subject = Normalize(polygon);
 		var clip = Normalize(clipPolygon);
@@ -73,8 +76,8 @@ public sealed class WeilerAthertonClipper<T> : IPolygonClipper<T> where T : IFlo
 
 		foreach (var point in polygon)
 		{
-			if (!ClippingMath.IsFinite(point))
-				throw new ArgumentException("Polygon coordinates must be finite.", nameof(polygon));
+			MathGuard.ThrowIfNotFinite(point.X, MathGuardExceptionKind.Argument, nameof(polygon), "Polygon coordinates must be finite.");
+			MathGuard.ThrowIfNotFinite(point.Y, MathGuardExceptionKind.Argument, nameof(polygon), "Polygon coordinates must be finite.");
 			
 			if (result.Count == 0 || !result[^1].Equals(point)) 
 				result.Add(point);

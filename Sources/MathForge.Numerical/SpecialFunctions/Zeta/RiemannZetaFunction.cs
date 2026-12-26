@@ -1,10 +1,13 @@
 using MathForge.Numerical.SpecialFunctions.Zeta.Internals;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Numerical.SpecialFunctions.Zeta;
 
+/// <summary>Evaluates the Riemann zeta function for a real argument.</summary>
 public static class RiemannZetaFunction
 {
+	/// <summary>Evaluates the Riemann zeta function for a real argument.</summary>
 	[Pure]
 	public static double Calculate(double s, RiemannZetaAlgorithm algorithm = RiemannZetaAlgorithm.Auto)
 	{
@@ -33,7 +36,7 @@ public static class RiemannZetaFunction
 
 	private static double CalculateAuto(double s)
 	{
-		return s > 1.0 
+		return NumericUtils.GreaterThan(s, 1.0)
 			? RiemannZetaEulerMaclaurin.Calculate(s) 
 			: CalculateAnalyticContinuation(s);
 	}

@@ -19,10 +19,10 @@ public sealed class CategoricalTable<T> where T : IFloatingPointIeee754<T>
 	{
 		_probabilities = ProbabilityWeights.Normalize<T>(weights);
 
-		Minimum = Array.FindIndex(_probabilities, static p => p > T.Zero);
-		Maximum = Array.FindLastIndex(_probabilities, static p => p > T.Zero);
+		Minimum = Array.FindIndex(_probabilities, static p => NumericUtils.GreaterThan(p, T.Zero));
+		Maximum = Array.FindLastIndex(_probabilities, static p => NumericUtils.GreaterThan(p, T.Zero));
 
-		ActiveCategoryCount = _probabilities.Count(static p => p > T.Zero);
+		ActiveCategoryCount = _probabilities.Count(static p => NumericUtils.GreaterThan(p, T.Zero));
 
 		_cumulative = BuildCumulative(_probabilities);
 		_survival = BuildSurvival(_probabilities);
@@ -96,7 +96,7 @@ public sealed class CategoricalTable<T> where T : IFloatingPointIeee754<T>
 
 		var upper = _survival[k];
 
-		return upper < Fractions<T>.Half
+		return NumericUtils.LessThan(upper, Fractions<T>.Half)
 			? T.LogP1(-upper)
 			: T.Log(_cumulative[k]);
 	}
@@ -126,7 +126,7 @@ public sealed class CategoricalTable<T> where T : IFloatingPointIeee754<T>
 
 		var lower = _cumulative[k];
 
-		return lower < Fractions<T>.Half
+		return NumericUtils.LessThan(lower, Fractions<T>.Half)
 			? T.LogP1(-lower)
 			: T.Log(_survival[k]);
 	}
@@ -147,7 +147,7 @@ public sealed class CategoricalTable<T> where T : IFloatingPointIeee754<T>
 	/// <summary>Draws one index from the distribution.</summary>
 	public int Sample(IRandom random)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		if (Minimum == Maximum)
 			return Minimum;
@@ -161,16 +161,16 @@ public sealed class CategoricalTable<T> where T : IFloatingPointIeee754<T>
 	{
 		MathGuard.ThrowIfNotProbability(p);
 
-		if (p == T.Zero || Minimum == Maximum)
+		if (NumericUtils.AreEqual(p, T.Zero) || Minimum == Maximum)
 			return Minimum;
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return Maximum;
 
 		var low = Minimum;
 		var high = Maximum;
 
-		var upperTail = p > Fractions<T>.Half;
+		var upperTail = NumericUtils.GreaterThan(p, Fractions<T>.Half);
 		var target = upperTail ? T.One - p : p;
 
 		while (low < high)
@@ -178,8 +178,8 @@ public sealed class CategoricalTable<T> where T : IFloatingPointIeee754<T>
 			var middle = low + (high - low) / 2;
 
 			var reached = upperTail
-				? _survival[middle] <= target
-				: _cumulative[middle] >= target;
+				? NumericUtils.LessThanOrEqual(_survival[middle], target)
+				: NumericUtils.GreaterThanOrEqual(_cumulative[middle], target);
 
 			if (reached)
 				high = middle;
@@ -194,13 +194,22 @@ public sealed class CategoricalTable<T> where T : IFloatingPointIeee754<T>
 	[Pure]
 	public int[] GetModes()
 	{
-		var maximum = _probabilities.Max();
-		var modes = new List<int>();
+		var maximum = _probabilities[0];
+		var modes = new List<int> { 0 };
 
-		for (var i = 0; i < Count; i++)
+		for (var i = 1; i < Count; i++)
 		{
-			if (_probabilities[i] == maximum)
-				modes.Add(i);
+			var probability = _probabilities[i];
+			if (NumericUtils.LessThan(probability, maximum))
+				continue;
+
+			if (NumericUtils.GreaterThan(probability, maximum))
+			{
+				maximum = probability;
+				modes.Clear();
+			}
+
+			modes.Add(i);
 		}
 
 		return [.. modes];
