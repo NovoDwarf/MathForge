@@ -8,8 +8,8 @@ public static class ColorRamp
 {
     public static void Apply(Field<float> source, RgbaBitmap destination, ColorF start, ColorF end, bool invert, CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(source);
-        ArgumentNullException.ThrowIfNull(destination);
+        MathGuard.ThrowIfNull(source);
+        MathGuard.ThrowIfNull(destination);
         
         MathGuard.ThrowIfDimensionsMismatch((destination.Width, destination.Height), (source.Width, source.Height), nameof(destination), "Field and bitmap dimensions must match.");
        

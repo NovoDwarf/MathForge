@@ -27,7 +27,7 @@ public sealed class SpanFiller<TCoordinate, TCoverage> : ISeedFiller<TCoordinate
 	/// <inheritdoc />
 	public IEnumerable<RasterPixel<TCoordinate, TCoverage>> Fill(Point2<TCoordinate> seed, Size2<TCoordinate> size, Func<TCoordinate, TCoordinate, bool> isTarget)
 	{
-		ArgumentNullException.ThrowIfNull(isTarget);
+		MathGuard.ThrowIfNull(isTarget);
 
 		var visited = new RasterMask<TCoordinate>(size);
 

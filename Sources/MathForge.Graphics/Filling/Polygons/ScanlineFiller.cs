@@ -25,7 +25,7 @@ public sealed class ScanlineFiller<TInput, TCoordinate, TCoverage> :
 	/// <inheritdoc />
 	public IEnumerable<RasterPixel<TCoordinate, TCoverage>> Fill(IReadOnlyList<Point2<TInput>> polygon, Size2<TCoordinate> size)
 	{
-		ArgumentNullException.ThrowIfNull(polygon);
+		MathGuard.ThrowIfNull(polygon);
 
 		MathGuard.ThrowIfNegative(size.Width);
 		MathGuard.ThrowIfNegative(size.Height);

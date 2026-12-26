@@ -9,10 +9,10 @@ public sealed class RgbaBitmap : IDisposable
 {
 	public RgbaBitmap(Field<NormalizedFloat> r, Field<NormalizedFloat> g, Field<NormalizedFloat> b, Field<NormalizedFloat> a)
 	{
-		ArgumentNullException.ThrowIfNull(r);
-		ArgumentNullException.ThrowIfNull(g);
-		ArgumentNullException.ThrowIfNull(b);
-		ArgumentNullException.ThrowIfNull(a);
+		MathGuard.ThrowIfNull(r);
+		MathGuard.ThrowIfNull(g);
+		MathGuard.ThrowIfNull(b);
+		MathGuard.ThrowIfNull(a);
 
 		MathGuard.ThrowIfDimensionsMismatch((g.Width, g.Height), (r.Width, r.Height), null, "All channels must have the same dimensions.");
 		MathGuard.ThrowIfDimensionsMismatch((b.Width, b.Height), (r.Width, r.Height), null, "All channels must have the same dimensions.");
