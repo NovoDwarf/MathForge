@@ -4,6 +4,8 @@ Linear programming, least squares, bounded global search and local optimization.
 
 ## Selected APIs
 
+- **Integer optimization** - `BoundedIntegerSearch.Maximize` searches bounded nonnegative integer variables with exact `BigInteger` objective coefficients and a downward-closed feasibility predicate. Check `IntegerSolution.IsOptimal` before treating the returned value as a proven optimum.
+
 - **Linear programming** — `Simplex.Maximize` solves dense problems with nonnegative variables and constraints Ax ≤ b. Negate a row and its bound for a lower bound. Check the returned status before accessing the solution. Pivot and reduced-cost tolerances are absolute after row scaling.
 - **Global search** — `DifferentialEvolution.Minimize` uses a supplied random stream and finite coordinate bounds. Equal bounds fix a coordinate. Convergence measures the population objective spread and does not certify global optimality.
 
