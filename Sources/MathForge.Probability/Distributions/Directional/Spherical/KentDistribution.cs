@@ -1,16 +1,59 @@
-using MathForge.Core;
 using MathForge.Core.Attributes;
 using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
+using MathForge.Sampling;
 
 namespace MathForge.Distributions.Directional.Spherical;
 
-/// <summary>Models directions on the unit sphere with a preferred direction and elliptical concentration.</summary>
-[Categories("Distributions", "Circular", "Bivariate")]
-public partial class KentDistribution : MathEntity
+/// <summary>
+/// Models directions on the unit sphere with a preferred direction and elliptical concentration.
+/// </summary>
+[Categories("Distributions", "Spherical", "Multivariate")]
+public sealed class KentDistribution : Distribution<double[]>
 {
-    // TODO: rework this class to distribution
+    private readonly double[] _gamma1;
+    private readonly double[] _gamma2;
+    private readonly double[] _gamma3;
+
+    private readonly double _logNormalizationConstant;
+    
+    /// <summary>
+    /// Creates a Kent distribution with its default directions and unit concentration.
+    /// </summary>
+    public KentDistribution() : this(1, 0, [1, 0, 0], [0, 1, 0]) { }
+
+    /// <summary>
+    /// Creates a Kent distribution in the frame described by two orthogonal directions.
+    /// </summary>
+    /// <param name="kappa">Positive concentration.</param>
+    /// <param name="beta">Nonnegative ellipticity, strictly less than half the concentration.</param>
+    /// <param name="meanDirection">Nonzero preferred direction.</param>
+    /// <param name="majorAxis">Nonzero direction perpendicular to the preferred direction.</param>
+    public KentDistribution(double kappa, double beta, double[] meanDirection, double[] majorAxis)
+    {
+        MathGuard.ThrowIfNotFinite(kappa, MathGuardExceptionKind.Argument, nameof(kappa), "Kappa must be finite.");
+        MathGuard.ThrowIfNegativeOrZero(kappa, message: "Kappa must be greater than 0.");
+        MathGuard.ThrowIfNotFinite(beta, MathGuardExceptionKind.Argument, nameof(beta), "Beta must be finite.");
+        MathGuard.ThrowIfNegative(beta, message: "Beta must be greater than or equal to 0.");
+        MathGuard.ThrowIfGreaterThanOrEqual(2 * beta, kappa, MathGuardExceptionKind.OutOfRange, nameof(beta), "Beta must satisfy 2 * Beta < Kappa.");
+       
+        ValidateDirection(meanDirection, nameof(meanDirection));
+        ValidateDirection(majorAxis, nameof(majorAxis));
+
+        Kappa = kappa;
+        Beta = beta;
+        
+        _gamma1 = Normalize(meanDirection);
+        _gamma2 = Normalize(majorAxis);
+        
+        MathGuard.ThrowIfGreaterThan(Math.Abs(Dot(_gamma1, _gamma2)), 1e-10, MathGuardExceptionKind.Argument, nameof(majorAxis), "MajorAxis must be orthogonal to MeanDirection.");
+       
+        _gamma3 = Normalize(Cross(_gamma1, _gamma2));
+        _gamma2 = Cross(_gamma3, _gamma1);
+       
+        _logNormalizationConstant = CalculateLogNormalizationConstant();
+    }
 
     /// <summary>Returns a copy of the principal direction.</summary>
     public double[] Mean => (double[])_gamma1.Clone();
@@ -19,47 +62,50 @@ public partial class KentDistribution : MathEntity
     public double[] Mode => (double[])_gamma1.Clone();
 
     /// <summary>Gets the integral used to normalize the directional density.</summary>
-    public double NormalizationConstant => Math.Exp(_logNormalizationConstant);
+    public double NormalizationConstant => Math.Exp(LogNormalizationConstant);
+
+    /// <summary>Gets the natural logarithm of the normalization constant.</summary>
+    public double LogNormalizationConstant => Kappa + _logNormalizationConstant;
 
     /// <summary>Gets the concentration around the mean direction.</summary>
-    [EntityParameter(nameof(Kappa))]
-    public double Kappa { get; private set; } = 1.0;
+    public double Kappa { get; }
 
     /// <summary>Gets the parameter controlling the difference between the principal dispersions.</summary>
-    [EntityParameter(nameof(Beta))]
-    public double Beta { get; private set; }
+    public double Beta { get; }
 
     /// <summary>Gets the preferred direction of the spherical distribution.</summary>
-    [EntityParameter(nameof(MeanDirection))]
-    public double[] MeanDirection { get; private set; } = [1.0, 0.0, 0.0];
+    public double[] MeanDirection => (double[])_gamma1.Clone();
 
     /// <summary>Gets the reference direction for the major axis of dispersion.</summary>
-    [EntityParameter(nameof(MajorAxis))]
-    public double[] MajorAxis { get; private set; } = [0.0, 1.0, 0.0];
-
-    private double[] _gamma1 = [];
-    private double[] _gamma2 = [];
-    private double[] _gamma3 = [];
-
-    private double _logNormalizationConstant;
-
-    /// <summary>Draws an outcome from this distribution using the supplied random stream.</summary>
-    /// <param name="random">Random stream from which to draw samples.</param>
-    public double[] Sample(IRandom random)
+    public double[] MajorAxis => (double[])_gamma2.Clone();
+    
+    /// <summary>
+    /// Draws an outcome from this distribution using the supplied random stream.
+    /// </summary>
+    /// <param name="random">
+    /// Random stream from which to draw samples.
+    /// </param>
+    public override double[] Sample(IRandom random)
     {
         MathGuard.ThrowIfNull(random);
 
-        while (true)
+        const int maximumAttempts = 1_000_000;
+        
+        for (var attempt = 0; attempt < maximumAttempts; attempt++)
         {
             var x = SampleUniformSphere(random);
-            var logAcceptance = GetLogKernel(x) - GetMaximumLogKernel();
+            var logAcceptance = GetLogKernel(x);
 
-            if (NumericUtils.LessThanOrEqual(Math.Log(random.NextDouble()), logAcceptance))
+            if (NumericUtils.LessThanOrEqual(Math.Log(UniformSampler.NextOpenUnit<double>(random)), logAcceptance))
                 return x;
         }
+        
+        throw new ArithmeticException("Kent rejection sampler exhausted its iteration budget.");
     }
 
-    /// <summary>Evaluates the probability density at the supplied point.</summary>
+    /// <summary>
+    /// Evaluates the probability density at the supplied point.
+    /// </summary>
     /// <param name="x">Outcome at which to evaluate the distribution.</param>
     public double ProbabilityDensity(double[] x)
     {
@@ -69,8 +115,12 @@ public partial class KentDistribution : MathEntity
         return Math.Exp(logDensity);
     }
 
-    /// <summary>Returns the natural logarithm of the density at the supplied point.</summary>
-    /// <param name="x">Outcome at which to evaluate the distribution.</param>
+    /// <summary>
+    /// Returns the natural logarithm of the density at the supplied point.
+    /// </summary>
+    /// <param name="x">
+    /// Outcome at which to evaluate the distribution.
+    /// </param>
     public double LogProbabilityDensity(double[] x)
     {
         ValidateVector(x, nameof(x));
@@ -80,19 +130,15 @@ public partial class KentDistribution : MathEntity
 
     /// <summary>Returns a textual representation of the value.</summary>
     public override string ToString()
-    {
-        return $"Kent Distribution [Kappa = {Kappa:F3}, Beta = {Beta:F3}]";
-    }
+        => $"Kent Distribution [Kappa = {Kappa:F3}, Beta = {Beta:F3}]";
 
     /// <summary>Tests whether the supplied value is equal to this instance.</summary>
     public override bool Equals(object? obj)
-    {
-        return obj is KentDistribution other &&
-               Kappa.Equals(other.Kappa) &&
-               Beta.Equals(other.Beta) &&
-               MeanDirection.SequenceEqual(other.MeanDirection) &&
-               MajorAxis.SequenceEqual(other.MajorAxis);
-    }
+        => obj is KentDistribution other &&
+           Kappa.Equals(other.Kappa) &&
+           Beta.Equals(other.Beta) &&
+           _gamma1.SequenceEqual(other._gamma1) &&
+           _gamma2.SequenceEqual(other._gamma2);
 
     /// <summary>Computes a hash code consistent with value equality.</summary>
     public override int GetHashCode()
@@ -102,126 +148,93 @@ public partial class KentDistribution : MathEntity
         hash.Add(Kappa);
         hash.Add(Beta);
 
-        foreach (var value in MeanDirection)
+        foreach (var value in _gamma1)
             hash.Add(value);
 
-        foreach (var value in MajorAxis)
+        foreach (var value in _gamma2)
             hash.Add(value);
 
         return hash.ToHashCode();
     }
 
-    /// <summary>Checks the configuration before evaluation and throws for an invalid setting.</summary>
-    protected void Validate()
-    {
-        ValidateParameters();
-        BuildCoordinateSystem();
-
-        _logNormalizationConstant = CalculateLogNormalizationConstant();
-    }
-
-    private void ValidateParameters()
-    {
-        MathGuard.ThrowIfNotFinite(Kappa, MathGuardExceptionKind.Argument, nameof(Kappa), "Kappa must be finite.");
-
-        MathGuard.ThrowIfNegativeOrZero(Kappa, message: "Kappa must be greater than 0.");
-
-        MathGuard.ThrowIfNotFinite(Beta, MathGuardExceptionKind.Argument, nameof(Beta), "Beta must be finite.");
-
-        MathGuard.ThrowIfNegative(Beta, message: "Beta must be greater than or equal to 0.");
-
-        MathGuard.ThrowIfGreaterThanOrEqual(2.0 * Beta, Kappa, MathGuardExceptionKind.OutOfRange, nameof(Beta), "Beta must satisfy 2 * Beta < Kappa.");
-
-        ValidateDirection(MeanDirection, nameof(MeanDirection));
-        ValidateDirection(MajorAxis, nameof(MajorAxis));
-
-        var dot = Dot(MeanDirection, MajorAxis);
-
-        MathGuard.ThrowIfGreaterThan(Math.Abs(dot), 1e-10, MathGuardExceptionKind.Argument, nameof(MajorAxis), "MajorAxis must be orthogonal to MeanDirection.");
-    }
-
-    private void BuildCoordinateSystem()
-    {
-        _gamma1 = Normalize(MeanDirection);
-        _gamma2 = Normalize(MajorAxis);
-        _gamma3 = Normalize(Cross(_gamma1, _gamma2));
-    }
-
+    // Shift the kernel by its maximum, kappa, before evaluating the density.
     private double GetLogKernel(double[] x)
     {
-        var x1 = Dot(_gamma1, x);
-        var x2 = Dot(_gamma2, x);
+        var distance = 1 - Math.Clamp(Dot(_gamma1, x), -1, 1);
         var x3 = Dot(_gamma3, x);
-
-        return Kappa * x1 + Beta * (x2 * x2 - x3 * x3);
-    }
-
-    private double GetMaximumLogKernel()
-    {
-        return Kappa + Beta;
+      
+        return -(Kappa - 2 * Beta) * distance - Beta * distance * distance - (2 * Beta * x3) * x3;
     }
 
     private double CalculateLogNormalizationConstant()
     {
-        const int intervals = 256;
+        if (Beta == 0)
+            return Math.Log(Math.Tau) + Math.Log(-double.ExpM1(-2 * Kappa)) - Math.Log(Kappa);
 
-        var maximum = GetMaximumLogKernel();
-        var step = 2.0 / intervals;
-
-        var sum = 0.0;
-
-        for (var i = 0; i <= intervals; i++)
+        // Choose a radial scale resolving the peak even when concentration grows.
+        var linear = Kappa - 2 * Beta;
+        var scale = Math.Max(1, Math.Max(linear, Math.Sqrt(Beta)));
+        var upper = Math.Sqrt(Math.Min(2 * scale, 50));
+        var amplitude = Math.Sqrt(Math.Max(1, Beta / scale));
+        
+        double Integrand(double rootCoordinate)
         {
-            var z = -1.0 + i * step;
-
-            var radial = betaTerm(z);
-            var logValue = Kappa * z + Math.Log(ModifiedBesselI0(radial));
-
-            var value = Math.Exp(logValue - maximum);
-
-            var coefficient = i switch
-            {
-                0 => 1.0,
-                intervals => 1.0,
-                _ when i % 2 == 0 => 2.0,
-                _ => 4.0
-            };
-
-            sum += coefficient * value;
+            var coordinate = rootCoordinate * rootCoordinate;
+            var distance = coordinate / scale;
+            var radial = Beta * distance * (2 - distance);
+            var scaledLinear = linear / scale * coordinate;
+            var scaledQuadratic = Beta / scale / scale * coordinate * coordinate;
+            return 2 * rootCoordinate * Math.Exp(-scaledLinear - scaledQuadratic) * (amplitude * ScaledBesselI0(radial));
         }
 
-        var integral = sum * step / 3.0;
+        // Adaptive Simpson quadrature, in peak-relative coordinates.
+        var middle = upper / 2;
+        
+        var left = Integrand(0);
+        var center = Integrand(middle);
+        var right = Integrand(upper);
+        var integral = Integrate(0, upper, left, center, right, upper * (left + 4 * center + right) / 6, 1e-12, 24);
+       
+        return Math.Log(Math.Tau) + Math.Log(integral) - Math.Log(scale) - Math.Log(amplitude);
 
-        return maximum +
-               Math.Log(2.0 * Math.PI * integral);
+        double Integrate(double a, double b, double fa, double fm, double fb, double estimate, double tolerance, int depth)
+        {
+            var m = (a + b) / 2;
+            
+            var fl = Integrand((a + m) / 2);
+            var fr = Integrand((m + b) / 2);
+            
+            var first = (m - a) * (fa + 4 * fl + fm) / 6;
+            var second = (b - m) * (fm + 4 * fr + fb) / 6;
+            var error = first + second - estimate;
+           
+            if (depth == 0 || Math.Abs(error) <= 15 * tolerance)
+                return first + second + error / 15;
+            
+            return Integrate(a, m, fa, fl, fm, first, tolerance / 2, depth - 1)
+                   + Integrate(m, b, fm, fr, fb, second, tolerance / 2, depth - 1);
+        }
     }
 
-    private double betaTerm(double z)
+    private static double ScaledBesselI0(double x)
     {
-        return Beta * (1.0 - z * z);
-    }
-
-    private static double ModifiedBesselI0(double x)
-    {
-        var ax = Math.Abs(x);
-
-        if (NumericUtils.LessThan(ax, 3.75))
+        if (x < 3.75)
         {
             var y = x / 3.75;
             y *= y;
 
-            return 1.0 +
+            return Math.Exp(-x) * (1.0 +
                    y * (3.5156229 +
                    y * (3.0899424 +
                    y * (1.2067492 +
                    y * (0.2659732 +
                    y * (0.0360768 +
-                   y * 0.0045813)))));
+                   y * 0.0045813))))));
         }
 
-        var y2 = 3.75 / ax;
+        var y2 = 3.75 / x;
 
-        return Math.Exp(ax) / Math.Sqrt(ax) *
+        return 1 / Math.Sqrt(x) *
                (0.39894228 +
                 y2 * (0.01328592 +
                 y2 * (0.00225319 +
@@ -267,30 +280,34 @@ public partial class KentDistribution : MathEntity
 
     private static double[] Normalize(double[] vector)
     {
-        var length = Math.Sqrt(Dot(vector, vector));
+        var scale = vector.Max(Math.Abs);
+       
+        MathGuard.ThrowIfNegativeOrZero(scale, MathGuardExceptionKind.Argument, null, "Vector cannot have zero length.");
+        
+        var scaled = vector.Select(value => value / scale).ToArray();
+        var length = Math.Sqrt(Dot(scaled, scaled));
 
         MathGuard.ThrowIfNegativeOrZero(length, MathGuardExceptionKind.Argument, null, "Vector cannot have zero length.");
 
         return
         [
-            vector[0] / length,
-            vector[1] / length,
-            vector[2] / length
+            scaled[0] / length,
+            scaled[1] / length,
+            scaled[2] / length
         ];
     }
 
     private static void ValidateDirection(double[] vector, string parameterName)
     {
         MathGuard.ThrowIfNullOrLengthMismatch(vector, 3, parameterName, "Direction must contain exactly 3 components.");
-
         MathGuard.ThrowIfAnyNotFinite(vector.AsSpan(), MathGuardExceptionKind.Argument, parameterName, "Direction must contain finite values.");
-
-        MathGuard.ThrowIfLessThanOrEqual(Dot(vector, vector), 1e-20, MathGuardExceptionKind.Argument, parameterName, "Direction cannot have zero length.");
+        MathGuard.ThrowIfNegativeOrZero(vector.Max(Math.Abs), MathGuardExceptionKind.Argument, parameterName, "Direction cannot have zero length.");
     }
 
     private static void ValidateVector(double[] vector, string parameterName)
     {
         MathGuard.ThrowIfNullOrLengthMismatch(vector, 3, parameterName, "Point must contain exactly 3 components.");
+        MathGuard.ThrowIfAnyNotFinite(vector.AsSpan(), MathGuardExceptionKind.Argument, parameterName, "Point must contain finite values.");
 
         var lengthSquared = Dot(vector, vector);
 
