@@ -18,7 +18,7 @@ public sealed partial class OpenSimplexNoise<T> where T : IFloatingPointIeee754<
     private static readonly T Rotate3DOrthogonalizer = T.CreateChecked(Unskew2DConstant);
     private static readonly T Rsquared3D = T.CreateChecked(0.6);
 
-    private static readonly T ThreeQuarters3D = T.CreateChecked(0.75);
+    private static readonly T ThreeQuarters3D = Fractions<T>.ThreeQuarters;
 
     /// <summary>Evaluates the noise field at the supplied 3D coordinates.</summary>
     public T Sample(T x, T y, T z)
