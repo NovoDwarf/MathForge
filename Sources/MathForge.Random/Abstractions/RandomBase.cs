@@ -1,5 +1,6 @@
 using System.Numerics;
 using System.Runtime.CompilerServices;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Conversion;
 
@@ -29,14 +30,13 @@ public abstract class RandomBase : IRandom
 
     public int Next(int max)
     {
-        ArgumentOutOfRangeException.ThrowIfNegative(max);
-
+        MathGuard.ThrowIfNegative(max);
         return (int)NextBounded((uint)max);
     }
 
     public int Next(int min, int max)
     {
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(min, max);
+        MathGuard.ThrowIfGreaterThan(min, max);
 
         var range = (uint)((long)max - min);
         var offset = NextBounded(range);
@@ -52,16 +52,15 @@ public abstract class RandomBase : IRandom
     {
         MathGuard.ThrowIfNotFinite(min);
         MathGuard.ThrowIfNotFinite(max);
+        MathGuard.ThrowIfGreaterThan(min, max);
 
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(min, max);
-
-        if (min == max)
+        if (NumericUtils.AreEqual(min, max))
             return min;
 
         var value = NextDouble();
         var result = min * (1.0 - value) + max * value;
 
-        return result >= max
+        return NumericUtils.GreaterThanOrEqual(result, max)
             ? Math.BitDecrement(max)
             : Math.Max(min, result);
     }
