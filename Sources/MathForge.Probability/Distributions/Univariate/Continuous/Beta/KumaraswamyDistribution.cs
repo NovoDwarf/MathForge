@@ -10,6 +10,7 @@ using MathForge.Characteristics.Modality.Sets;
 using MathForge.Characteristics.Moments;
 using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Entropy;
+using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
 

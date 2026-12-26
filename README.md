@@ -25,7 +25,7 @@ The release includes 13 runtime packages and one C# compiler tooling package.
 
 | Package | Scope |
 | --- | --- |
-| [MathForge.Core](Sources/MathForge.Core/README.md) | Mathematical entity metadata and parameter attributes |
+| [MathForge.Core](Sources/MathForge.Core/README.md) | Mathematical entity metadata and category attributes |
 | [MathForge.Mathematics](Sources/MathForge.Mathematics/README.md) | Numeric types, linear algebra, geometry, fields and topology |
 | [MathForge.Measurements](Sources/MathForge.Measurements/README.md) | Dimensions, quantities, units and conversions |
 | [MathForge.Numerical](Sources/MathForge.Numerical/README.md) | Numerical analysis and linear-system solvers |

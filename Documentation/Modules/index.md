@@ -8,7 +8,7 @@ The release includes 13 runtime packages and one C# compiler tooling package.
 
 | Package | Responsibility |
 | --- | --- |
-| [MathForge.Core](MathForge.Core/README.md) | Shared entity metadata and parameter attributes. |
+| [MathForge.Core](MathForge.Core/README.md) | Shared entity metadata and category attributes. |
 | [MathForge.Mathematics](MathForge.Mathematics/README.md) | Numeric types, vector and matrix arithmetic, geometry, fields, topology and argument validation. |
 | [MathForge.Measurements](MathForge.Measurements/README.md) | Dimensional analysis, quantities, units and conversions. |
 | [MathForge.Numerical](MathForge.Numerical/README.md) | Numerical integration, interpolation, differentiation, root finding and matrix decompositions. |
