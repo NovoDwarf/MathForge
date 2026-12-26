@@ -17,8 +17,8 @@ public static partial class MathGuard
     /// <remarks>Empty collections pass. Validation stops at the first invalid element. The sequence is consumed immediately and at most once. The first invalid element is attached to the exception as its actual value.</remarks>
     public static void ThrowIfAny<T>(IEnumerable<T> values, Predicate<T> isInvalid, [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = null)
     {
-        ArgumentNullException.ThrowIfNull(values, paramName);
-        ArgumentNullException.ThrowIfNull(isInvalid);
+        ThrowIfNull(values, paramName);
+        ThrowIfNull(isInvalid);
 
         foreach (var value in values)
         {
@@ -38,7 +38,7 @@ public static partial class MathGuard
     /// <remarks>Empty collections pass. Validation stops at the first invalid element. The first invalid element is attached to the exception as its actual value.</remarks>
     public static void ThrowIfAny<T>(ReadOnlySpan<T> values, Predicate<T> isInvalid, [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = null)
     {
-        ArgumentNullException.ThrowIfNull(isInvalid);
+        ThrowIfNull(isInvalid);
 
         foreach (var value in values)
         {
@@ -58,7 +58,7 @@ public static partial class MathGuard
     /// <remarks>Empty collections pass. Validation stops at the first invalid element. The first invalid element is attached to the exception as its actual value.</remarks>
     public static void ThrowIfAny<T>(T[] values, Predicate<T> isInvalid, [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = null)
     {
-        ArgumentNullException.ThrowIfNull(values, paramName);
+        ThrowIfNull(values, paramName);
         ThrowIfAny((ReadOnlySpan<T>)values, isInvalid, paramName, message);
     }
 
@@ -179,7 +179,7 @@ public static partial class MathGuard
     public static void ThrowIfAnyNotInRange<TNumber>(IEnumerable<TNumber> values, Interval<TNumber> interval, [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = "Value must belong to the specified interval.")
         where TNumber : INumber<TNumber>
     {
-        ArgumentNullException.ThrowIfNull(values, paramName);
+        ThrowIfNull(values, paramName);
       
         foreach (var value in values)
             ThrowIfNotInRange(value, interval, paramName, message);
@@ -212,7 +212,7 @@ public static partial class MathGuard
     public static void ThrowIfAnyNotInRange<TNumber>(TNumber[] values, Interval<TNumber> interval, [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = "Value must belong to the specified interval.")
         where TNumber : INumber<TNumber>
     {
-        ArgumentNullException.ThrowIfNull(values, paramName);
+        ThrowIfNull(values, paramName);
         
         ThrowIfAnyNotInRange((ReadOnlySpan<TNumber>)values, interval, paramName, message);
     }
@@ -398,7 +398,7 @@ public static partial class MathGuard
         [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = null)
         where TNumber : INumber<TNumber>
     {
-        ArgumentNullException.ThrowIfNull(values, paramName);
+        ThrowIfNull(values, paramName);
         foreach (var value in values)
             ThrowIfNotInRange(value, minimum, maximum, paramName, message);
     }
@@ -434,7 +434,7 @@ public static partial class MathGuard
         [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = null)
         where TNumber : INumber<TNumber>
     {
-        ArgumentNullException.ThrowIfNull(values, paramName);
+        ThrowIfNull(values, paramName);
         ThrowIfAnyNotInRange((ReadOnlySpan<TNumber>)values, minimum, maximum, paramName, message);
     }
 

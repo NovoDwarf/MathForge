@@ -10,8 +10,7 @@ public static partial class MathGuard
     /// <param name="paramName">The argument name; inferred from the checked expression when omitted.</param>
     /// <param name="message">Optional error message.</param>
     /// <exception cref="ArgumentException">At least one extent differs.</exception>
-    public static void ThrowIfDimensionsMismatch((int, int) actual, (int, int) expected,
-        [CallerArgumentExpression(nameof(actual))] string? paramName = null, string? message = null)
+    public static void ThrowIfDimensionsMismatch((int, int) actual, (int, int) expected, [CallerArgumentExpression(nameof(actual))] string? paramName = null, string? message = null)
     {
         if (actual != expected)
             throw new ArgumentException(message ?? "Dimensions must match.", paramName);
@@ -23,8 +22,7 @@ public static partial class MathGuard
     /// <param name="paramName">The argument name; inferred from the checked expression when omitted.</param>
     /// <param name="message">Optional error message.</param>
     /// <exception cref="ArgumentException">The references are identical.</exception>
-    public static void ThrowIfSameReference(object? value, object? other,
-        [CallerArgumentExpression(nameof(value))] string? paramName = null, string? message = null)
+    public static void ThrowIfSameReference(object? value, object? other, [CallerArgumentExpression(nameof(value))] string? paramName = null, string? message = null)
     {
         if (ReferenceEquals(value, other))
             throw new ArgumentException(message ?? "References must be distinct.", paramName);
@@ -37,8 +35,7 @@ public static partial class MathGuard
     /// <param name="message">Optional error message.</param>
     /// <exception cref="ArgumentOutOfRangeException">The value is not defined by the enum.</exception>
     /// <remarks>Combined flags must themselves be declared to pass this check.</remarks>
-    public static void ThrowIfNotDefined<TEnum>(TEnum value,
-        [CallerArgumentExpression(nameof(value))] string? paramName = null, string? message = null)
+    public static void ThrowIfNotDefined<TEnum>(TEnum value, [CallerArgumentExpression(nameof(value))] string? paramName = null, string? message = null)
         where TEnum : struct, Enum
     {
         if (!Enum.IsDefined(value))
@@ -68,8 +65,7 @@ public static partial class MathGuard
     /// <param name="paramName">The argument name; inferred from the checked expression when omitted.</param>
     /// <param name="message">Optional error message.</param>
     /// <exception cref="ArgumentException">The array is null or has a different length.</exception>
-    public static void ThrowIfNullOrLengthMismatch<T>([System.Diagnostics.CodeAnalysis.NotNull] T[]? values, int expectedLength,
-        [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = null)
+    public static void ThrowIfNullOrLengthMismatch<T>([System.Diagnostics.CodeAnalysis.NotNull] T[]? values, int expectedLength, [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = null)
     {
         if (values is null || values.Length != expectedLength)
             throw new ArgumentException(message ?? $"Array must contain exactly {expectedLength} elements.", paramName);
@@ -96,13 +92,17 @@ public static partial class MathGuard
     /// <param name="message">Optional error message.</param>
     /// <exception cref="ArgumentNullException">The array is null.</exception>
     /// <exception cref="ArgumentException">An array element is null.</exception>
-    public static void ThrowIfAnyNull<T>(T?[] values,
-        [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = null)
+    public static void ThrowIfAnyNull<T>(T?[] values, [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = null)
         where T : class
     {
-        ArgumentNullException.ThrowIfNull(values, paramName);
-        foreach (var value in values)
+        ThrowIfNull(values, paramName);
+
+        for (var index = 0; index < values.Length; index++)
+        {
+            var value = values[index];
+           
             if (value is null)
                 throw new ArgumentException(message ?? "Elements must not be null.", paramName);
+        }
     }
 }

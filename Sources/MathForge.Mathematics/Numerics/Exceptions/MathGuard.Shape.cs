@@ -14,7 +14,7 @@ public static partial class MathGuard
     /// <remarks>Uses a known count if available. Otherwise consumes the sequence immediately, only as far as necessary, and disposes its enumerator.</remarks>
     public static void ThrowIfEmpty<T>(IEnumerable<T> values, [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = null)
     {
-        ArgumentNullException.ThrowIfNull(values, paramName);
+        ThrowIfNull(values, paramName);
        
         if (TryGetLength(values, out var length))
         {
@@ -51,7 +51,7 @@ public static partial class MathGuard
     /// <exception cref="ArgumentNullException">The collection is null.</exception>
     public static void ThrowIfEmpty<T>(T[] values, [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = null)
     {
-        ArgumentNullException.ThrowIfNull(values, paramName);
+        ThrowIfNull(values, paramName);
         ThrowIfEmpty((ReadOnlySpan<T>)values, paramName, message);
     }
 
@@ -81,7 +81,7 @@ public static partial class MathGuard
     /// <remarks>Uses a known count if available. Otherwise consumes the sequence immediately, only as far as necessary, and disposes its enumerator.</remarks>
     public static void ThrowIfLengthMismatch<T>(IEnumerable<T> values, int expectedLength, [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = null)
     {
-        ArgumentNullException.ThrowIfNull(values, paramName);
+        ThrowIfNull(values, paramName);
        
         if (!HasExpectedLength(values, expectedLength))
             throw new ArgumentException(message ?? $"Collection length must equal {expectedLength}.", paramName);
@@ -107,7 +107,7 @@ public static partial class MathGuard
     /// <exception cref="ArgumentNullException">The collection is null.</exception>
     public static void ThrowIfLengthMismatch<T>(T[] values, int expectedLength, [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = null)
     {
-        ArgumentNullException.ThrowIfNull(values, paramName);
+        ThrowIfNull(values, paramName);
         ThrowIfLengthMismatch(values.Length, expectedLength, paramName, message);
     }
 
