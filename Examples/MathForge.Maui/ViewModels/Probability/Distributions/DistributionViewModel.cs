@@ -141,21 +141,7 @@ where TDistribution : Distribution
 
     private void SetParameters()
     {
-        var paramArray = new object[Parameters.Count];
-
-        for (var index = 0; index < Parameters.Count; index++)
-        {
-            var parameter = Parameters[index];
-            var text = Convert.ToString(parameter.Value, System.Globalization.CultureInfo.CurrentCulture) ?? string.Empty;
-            paramArray[index] = parameter.DataType == typeof(double[])
-                ? text.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                    .Select(value => double.Parse(value, System.Globalization.CultureInfo.CurrentCulture)).ToArray()
-                : Convert.ChangeType(text, parameter.DataType!, System.Globalization.CultureInfo.CurrentCulture);
-        }
-
-        var updated = (Distribution)Activator.CreateInstance(Distribution.GetType())!;
-        updated.Set(paramArray);
-        Distribution = updated;
+        Distribution = _parameterService.Create(Distribution, Parameters);
         DistributionChanged?.Invoke(Distribution);
     }
 

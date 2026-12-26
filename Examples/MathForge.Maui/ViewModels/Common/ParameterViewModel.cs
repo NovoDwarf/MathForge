@@ -13,7 +13,7 @@ public sealed partial class ParameterViewModel : BaseViewModel
 
 	public Type? DataType { get; set; }
 
-	public bool IsArray => DataType == typeof(double[]);
+	public bool IsArray => DataType?.IsArray == true;
 
 	[ObservableProperty]
 	public partial object? Value { get; set; }
