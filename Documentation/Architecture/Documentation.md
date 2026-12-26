@@ -51,7 +51,7 @@ python -m http.server 8080 --bind 127.0.0.1 --directory _site
 
 Open [http://127.0.0.1:8080/](http://127.0.0.1:8080/).
 
-The tool manifest pins the DocFX version. The build stages the runtime DLL and XML files for `net11.0` from the CI solution, together with the Markdown articles and compiler references. Compiler tools and reserved projects are represented by package guides instead of generated runtime member pages.
+The tool manifest pins the DocFX version. The build stages the runtime DLL and XML files for `net11.0` from the release project list (`.github/scripts/release-projects.txt`), together with the Markdown articles and compiler references. Compiler tools and deferred projects are represented by package guides instead of generated runtime member pages. The CI solution still validates unchanged and deferred libraries.
 
 Verify that new links resolve, examples execute and the generated pages accurately describe the current API. Do not commit generated `_site` files.
 
@@ -63,4 +63,4 @@ Verify that new links resolve, examples execute and the generated pages accurate
 - [Microsoft Learn technical writing guide](https://learn.microsoft.com/en-us/contribute/content/style-quick-start)
 - [Microsoft reference documentation guide](https://learn.microsoft.com/en-us/style-guide/developer-content/reference-documentation)
 
-The release workflow publishes the site to GitHub Pages following package publication. Local builds do not deploy the site.
+The release workflow publishes the site to GitHub Pages following package publication on stable release tags only. Local builds do not deploy the site.

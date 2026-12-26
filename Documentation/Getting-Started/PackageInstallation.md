@@ -13,7 +13,7 @@ MathForge is distributed as separate NuGet packages. Install the package that im
 | Reproducible random streams | [MathForge.Random](../modules/MathForge.Random/README.md) |
 | Probability laws and sampling | [MathForge.Probability](../modules/MathForge.Probability/README.md) |
 
-See the [complete package catalog](../modules/index.md) for other domains.
+See the [package catalog](../modules/index.md) for the complete 1.1.0 release scope and the deferred modules that are not shipped with it.
 
 ## Add a package
 

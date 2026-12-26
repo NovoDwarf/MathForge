@@ -6,7 +6,6 @@ import shutil
 import subprocess
 import tempfile
 from pathlib import Path
-from xml.etree import ElementTree
 
 docs = Path(__file__).resolve().parent
 repo = docs.parent
@@ -17,8 +16,9 @@ parser.add_argument("version", nargs="?", help="Version displayed in the site he
 parser.add_argument("--verify-examples", action="store_true", help="Compile and run the guide examples")
 args = parser.parse_args()
 
-solution = ElementTree.parse(repo / "MathForge.CI.slnx")
-projects = [repo / project.attrib["Path"] for project in solution.findall("./Folder[@Name='/Sources/']/Project")]
+release_projects = (repo / ".github/scripts/release-projects.txt").read_text(encoding="utf-8").splitlines()
+projects = [sources / name / (name + ".csproj") for name in release_projects
+            if name != "MathForge.Analyzers.CodeFixes"]
 framework = "net11.0"
 missing = []
 for project in projects:

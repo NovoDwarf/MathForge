@@ -28,8 +28,10 @@ MathForge is a collection of .NET libraries for numerical computation, mathemati
 
 ## Version and scope
 
-The libraries are under active development. Mathematical types, numerical algorithms and examples are suitable for study and experimentation; assess numerical error, algorithm assumptions and package stability for your application.
+The [package catalog](modules/index.md) identifies the 14 packages selected for 1.1.0, including the experimental Nonsense module. Deferred modules remain documented at the project level but are not part of this release. The API reference covers only the selected runtime packages.
 
-A released documentation build displays its release version in the navigation bar. A local build without a version label reflects the local checkout. For the available package releases, see [NuGet](https://www.nuget.org/profiles/d1rknwh1te3) and [GitHub releases](https://github.com/NovoDwarf/MathForge/releases).
+Assess numerical error, algorithm assumptions and package suitability for your application.
+
+The published site follows stable release tags only; release candidates do not replace it. A released documentation build displays its release version in the navigation bar. A local build without a version label reflects the local checkout. For the available package releases, see [NuGet](https://www.nuget.org/profiles/d1rknwh1te3) and [GitHub releases](https://github.com/NovoDwarf/MathForge/releases).
 
 [Source repository](https://github.com/NovoDwarf/MathForge) · [MIT license](https://github.com/NovoDwarf/MathForge/blob/master/LICENSE)

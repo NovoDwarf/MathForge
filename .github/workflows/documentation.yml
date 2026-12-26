@@ -7,6 +7,7 @@ on:
       - 'Documentation/**'
       - 'Sources/**'
       - '.github/assets/**'
+      - '.github/scripts/release-projects.txt'
       - '.github/workflows/documentation.yml'
       - 'Directory.Build.*'
       - 'MathForge.CI.slnx'

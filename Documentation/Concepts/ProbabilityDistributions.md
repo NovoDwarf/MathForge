@@ -15,6 +15,10 @@ A distribution specifies possible outcomes and the probability of events involvi
 
 Not every distribution implements every capability. Consult its interfaces, support and parameterization.
 
+## Creating a law
+
+Use typed constructors to make the parameterization explicit. A continuous scalar law such as `NormalDistribution<double>` accepts parameters as `double`; `PoissonDistribution<int, double>` separates the integer outcome from the floating-point rate and probabilities. Creation validates the parameter domain. To use different parameters, construct a new distribution. Characteristic interfaces (moments, entropy, quantiles, support and hazard) express the mathematical operations implemented by a law; they are not interchangeable with sample statistics.
+
 ## Domains and parameters
 
 Distribution parameters belong to a parameter domain: for example, the normal standard deviation must be finite and positive. Outcomes belong to the distribution's support. These are different domains: a threshold outside the support may still have a valid cumulative probability of zero or one.

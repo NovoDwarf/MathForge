@@ -7,10 +7,10 @@ Create a console application and calculate the value one quarter of the distance
 ```sh
 dotnet new console -n MathForgeExample -f net10.0
 cd MathForgeExample
-dotnet add package MathForge.Numerical --prerelease
+dotnet add package MathForge.Numerical
 ```
 
-If a stable release provides the required API, omit `--prerelease`.
+Use `--prerelease` only if you need functionality available exclusively in a release candidate.
 
 ## 2. Calculate the interpolated value
 

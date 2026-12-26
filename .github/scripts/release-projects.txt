@@ -1,0 +1,14 @@
+MathForge.Core
+MathForge.Hashing
+MathForge.Mathematics
+MathForge.Measurements
+MathForge.Random
+MathForge.Numerical
+MathForge.Optimization
+MathForge.Probability
+MathForge.Statistics
+MathForge.Graphs
+MathForge.StochasticProcesses
+MathForge.Procedural
+MathForge.Analyzers.CodeFixes
+MathForge.Nonsense

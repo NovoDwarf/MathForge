@@ -1,6 +1,6 @@
 # API reference
 
-The reference contains public runtime types grouped by namespace. It is generated from the Release assemblies and the associated C# XML documentation for the .NET 11 target.
+The reference contains public runtime types from the 13 runtime packages selected for release, grouped by namespace. It is generated from the Release assemblies and the associated C# XML documentation for the .NET 11 target. Deferred modules are described in the [package catalog](../modules/index.md), but are not part of this API reference.
 
 - [Linear algebra matrices](xref:MathForge.LinearAlgebra.Matrices)
 - [Linear algebra vectors](xref:MathForge.LinearAlgebra.Vectors)
