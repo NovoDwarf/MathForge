@@ -96,7 +96,7 @@ public static partial class BenfordFunctions<TReal> where TReal : IFloatingPoint
 	}
 
 	private static TReal ScaleMoment(TReal moment, TReal logScale) 
-		=> NumericUtils.AreEqual(moment, TReal.Zero) 
+		=> NumericUtils.AreEqual(moment, TReal.Zero)
 			? moment 
 			: TReal.CopySign(TReal.Exp(TReal.Log(TReal.Abs(moment)) + logScale), moment);
 

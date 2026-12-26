@@ -42,7 +42,8 @@ public sealed class ZipfSampler<TReal> where TReal : IFloatingPointIeee754<TReal
 
 		_squeeze = Numbers<TReal>.Two - InverseIntegral(Integral(TReal.CreateChecked(2.5)) - Density(Numbers<TReal>.Two));
 
-		_useFallback = !TReal.IsFinite(_integralLower) || !TReal.IsFinite(_integralUpper) || !TReal.IsFinite(_squeeze) || NumericUtils.LessThanOrEqual(_integralUpper, _integralLower);
+		_useFallback = !TReal.IsFinite(_integralLower) || !TReal.IsFinite(_integralUpper) ||
+			!TReal.IsFinite(_squeeze) || NumericUtils.LessThanOrEqual(_integralUpper, _integralLower);
 	}
 
 	#region Sampling
@@ -69,7 +70,8 @@ public sealed class ZipfSampler<TReal> where TReal : IFloatingPointIeee754<TReal
 			var rounded = TReal.Floor(x + Fractions<TReal>.Half);
 			var k = long.CreateChecked(TReal.Clamp(rounded, TReal.One, TReal.CreateChecked(_n)));
 
-			if (NumericUtils.LessThanOrEqual(TReal.CreateChecked(k) - x, _squeeze) || NumericUtils.GreaterThanOrEqual(u, Integral(TReal.CreateChecked(k) + Fractions<TReal>.Half) - Density(TReal.CreateChecked(k))))
+			if (NumericUtils.LessThanOrEqual(TReal.CreateChecked(k) - x, _squeeze) ||
+				NumericUtils.GreaterThanOrEqual(u, Integral(TReal.CreateChecked(k) + Fractions<TReal>.Half) - Density(TReal.CreateChecked(k))))
 				return k;
 		}
 	}

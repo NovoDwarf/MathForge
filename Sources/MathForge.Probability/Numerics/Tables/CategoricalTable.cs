@@ -194,13 +194,22 @@ public sealed class CategoricalTable<T> where T : IFloatingPointIeee754<T>
 	[Pure]
 	public int[] GetModes()
 	{
-		var maximum = _probabilities.Max();
-		var modes = new List<int>();
+		var maximum = _probabilities[0];
+		var modes = new List<int> { 0 };
 
-		for (var i = 0; i < Count; i++)
+		for (var i = 1; i < Count; i++)
 		{
-			if (NumericUtils.AreEqual(_probabilities[i], maximum))
-				modes.Add(i);
+			var probability = _probabilities[i];
+			if (NumericUtils.LessThan(probability, maximum))
+				continue;
+
+			if (NumericUtils.GreaterThan(probability, maximum))
+			{
+				maximum = probability;
+				modes.Clear();
+			}
+
+			modes.Add(i);
 		}
 
 		return [.. modes];

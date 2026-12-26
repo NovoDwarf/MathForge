@@ -217,7 +217,8 @@ public sealed class YuleSimonDistribution<TInteger, TReal> : DiscreteDistributio
 		{
 			var logSurvival = LogSurvivalCore(k);
 			
-			return NumericUtils.LessThanOrEqual(logSurvival, target) || (NumericUtils.LessThanOrEqual(logSurvival, TReal.BitIncrement(target)) && NumericUtils.GreaterThanOrEqual(-TReal.ExpM1(logSurvival), p));
+			return NumericUtils.LessThanOrEqual(logSurvival, target) || (NumericUtils.LessThanOrEqual(logSurvival, TReal.BitIncrement(target)) &&
+				NumericUtils.GreaterThanOrEqual(-TReal.ExpM1(logSurvival), p));
 		}
 	}
 

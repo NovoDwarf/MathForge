@@ -200,7 +200,8 @@ public sealed partial class GeneralizedBetaFirstKindFunctions<T> where T : IFloa
 
 		var threshold = Constants.LogAsymptoticTolerance;
 
-		if (NumericUtils.GreaterThanOrEqual(logComplement, threshold) || NumericUtils.GreaterThanOrEqual(T.Log(Alpha) + logComplement, threshold) || NumericUtils.GreaterThanOrEqual(T.Log(Beta) + logComplement, threshold))
+		if (NumericUtils.GreaterThanOrEqual(logComplement, threshold) || NumericUtils.GreaterThanOrEqual(T.Log(Alpha) + logComplement, threshold) ||
+			NumericUtils.GreaterThanOrEqual(T.Log(Beta) + logComplement, threshold))
 			return LogProbabilityDensity(x) - EvaluateLogBetaSurvival(logRatio, logPower);
 
 		var logJacobian = _logP - _logScale + logPower - logRatio;
