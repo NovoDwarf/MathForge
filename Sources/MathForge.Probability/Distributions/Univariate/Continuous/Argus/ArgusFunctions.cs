@@ -55,7 +55,7 @@ public sealed partial class ArgusFunctions<T> where T : IFloatingPointIeee754<T>
 		_deficitVariance = DeficitCentralMoment(2);
 		_deficitDeviation = T.Sqrt(_deficitVariance);
 
-		StandardDeviation = (Scale * _ratio) * _ratio * _deficitDeviation;
+		StandardDeviation = Scale * _ratio * _ratio * _deficitDeviation;
 
 		_moments = CalculateMomentsCore();
 	}
@@ -120,7 +120,7 @@ public sealed partial class ArgusFunctions<T> where T : IFloatingPointIeee754<T>
 	private T TransformToU(T x)
 	{
 		var y = x / Scale;
-		return T.Sqrt(((Scale - x) / Scale) * (T.One + y));
+		return T.Sqrt((Scale - x) / Scale * (T.One + y));
 	}
 
 	private T TransformToT(T x)

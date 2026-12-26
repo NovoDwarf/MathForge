@@ -105,12 +105,12 @@ public sealed partial class LogNormalFunctions<T> where T : IFloatingPointIeee75
 		var n = T.CreateChecked(order);
 		var half = Fractions<T>.Half;
 
-		var halfOrderScale = (half * n) * Scale;
+		var halfOrderScale = half * n * Scale;
 
 		if (T.IsPositiveInfinity(halfOrderScale * Scale))
 		{
 			var halfInner = T.FusedMultiplyAdd(Fractions<T>.Quarter * n * Scale, Scale, half * Location);
-			return (n * halfInner) * Numbers<T>.Two;
+			return n * halfInner * Numbers<T>.Two;
 		}
 
 		var inner = T.FusedMultiplyAdd(halfOrderScale, Scale, Location);

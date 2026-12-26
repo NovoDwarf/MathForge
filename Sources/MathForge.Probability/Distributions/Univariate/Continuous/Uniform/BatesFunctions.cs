@@ -12,6 +12,7 @@ public sealed class BatesFunctions<T>
 	where T : IFloatingPointIeee754<T>
 {
 	private static readonly Interval<T> ProbabilityInterval = Interval.Closed(T.Zero, T.One);
+	
 	private readonly IrwinHallFunctions<T> _functions;
 	private readonly T _n;
 	private readonly T _logN;
@@ -302,7 +303,7 @@ public sealed class BatesFunctions<T>
 
 		var scaled = t / _n;
 
-		if (!(NumericUtils.LessThan(T.Abs(scaled), Fractions<T>.Eighth)))
+		if (!NumericUtils.LessThan(T.Abs(scaled), Fractions<T>.Eighth))
 			return _functions.LogMomentGeneratingFunction(scaled);
 
 		var squared = scaled * scaled;

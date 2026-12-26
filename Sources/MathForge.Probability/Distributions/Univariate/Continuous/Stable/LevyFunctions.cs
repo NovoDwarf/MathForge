@@ -9,7 +9,9 @@ using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Distributions.Univariate.Continuous.Stable;
 
-/// <summary>Evaluates probability functions for the Lévy location-scale distribution.</summary>
+/// <summary>
+/// Evaluates probability functions for the Lévy location-scale distribution.
+/// </summary>
 public sealed partial class LevyFunctions<T> where T : IFloatingPointIeee754<T>
 {
 	private static readonly T LogSqrtTwoOverPi = Fractions<T>.Half * T.Log(Numbers<T>.Two / T.Pi);
@@ -162,7 +164,7 @@ public sealed partial class LevyFunctions<T> where T : IFloatingPointIeee754<T>
 
 		var argument = T.Exp(logArgument);
 
-		if (!(NumericUtils.GreaterThan(argument, T.One)))
+		if (!NumericUtils.GreaterThan(argument, T.One))
 			return T.Log(ErrorFunction.Calculate(argument / Roots<T>.SquareTwo));
 
 		var logCumulative = Logs<T>.NaturalTwo + StandardNormalFunctions.LogSurvivalFunction(argument);

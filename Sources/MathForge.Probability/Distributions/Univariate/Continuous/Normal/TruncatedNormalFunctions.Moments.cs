@@ -155,7 +155,7 @@ public sealed partial class TruncatedNormalFunctions<T> where T : IFloatingPoint
 
 		var scaled = t * StandardDeviation;
 
-		if (!(NumericUtils.LessThan(T.Abs(scaled), StandardTruncatedNormalFunctions<T>.Constants.GeneratingFunctionThreshold)))
+		if (!NumericUtils.LessThan(T.Abs(scaled), StandardTruncatedNormalFunctions<T>.Constants.GeneratingFunctionThreshold))
 			return t * Location + _functions.LogMomentGeneratingFunction(t * Scale);
 
 		var squared = scaled * scaled;

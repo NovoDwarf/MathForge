@@ -185,7 +185,7 @@ public static class NormalMomentFunctions
 		if (!T.IsInfinity(z))
 			return t * T.FusedMultiplyAdd(standardDeviation, half * z, mean);
 
-		var halfZ = (half * t) * standardDeviation;
+		var halfZ = half * t * standardDeviation;
 
 		if (T.IsInfinity(halfZ))
 			return T.PositiveInfinity;

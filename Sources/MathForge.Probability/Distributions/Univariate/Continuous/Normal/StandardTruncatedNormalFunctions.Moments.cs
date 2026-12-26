@@ -26,7 +26,7 @@ public sealed partial class StandardTruncatedNormalFunctions<T> where T : IFloat
 
 		var variance = EvaluateMoment(2, mean, T.One, T.Zero);
 
-		if (!(NumericUtils.GreaterThan(variance, T.Zero)) || !T.IsFinite(variance))
+		if (!NumericUtils.GreaterThan(variance, T.Zero) || !T.IsFinite(variance))
 			return new UnivariateMoments<T>(mean, T.NaN, T.NaN, T.NaN);
 
 		var deviation = T.Sqrt(variance);
@@ -167,7 +167,7 @@ public sealed partial class StandardTruncatedNormalFunctions<T> where T : IFloat
 		if (order == 0)
 			return T.One;
 
-		if (!(NumericUtils.GreaterThan(Variance, T.Zero)))
+		if (!NumericUtils.GreaterThan(Variance, T.Zero))
 			return T.NaN;
 
 		switch (order)
@@ -213,7 +213,7 @@ public sealed partial class StandardTruncatedNormalFunctions<T> where T : IFloat
 	{
 		MathGuard.ThrowIfNegativeOrZero(order);
 
-		if (!(NumericUtils.GreaterThan(Variance, T.Zero)))
+		if (!NumericUtils.GreaterThan(Variance, T.Zero))
 			return T.NaN;
 
 		switch (order)

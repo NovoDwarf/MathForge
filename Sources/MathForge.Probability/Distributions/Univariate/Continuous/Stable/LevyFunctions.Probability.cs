@@ -151,7 +151,7 @@ public sealed partial class LevyFunctions<T> where T : IFloatingPointIeee754<T>
 		//
 		// R(z) = 1 - z² / 6 + z⁴ / 40 - z⁶ / 336 + ...
 
-		if (!(NumericUtils.LessThan(logArgument, -Numbers<T>.Four)))
+		if (!NumericUtils.LessThan(logArgument, -Numbers<T>.Four))
 			return LogProbabilityDensity(x) - EvaluateLogSurvival(logArgument);
 
 		var squared = T.Exp(Numbers<T>.Two * logArgument);

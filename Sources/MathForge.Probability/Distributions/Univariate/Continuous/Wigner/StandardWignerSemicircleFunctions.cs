@@ -13,8 +13,10 @@ public static class StandardWignerSemicircleFunctions<T>
 	private static readonly T Two = Numbers<T>.Two;
 	private static readonly T Three = Numbers<T>.Three;
 	private static readonly T Half = Fractions<T>.Half;
+	
 	private static readonly T LogTwoOverPi = T.Log(Two / T.Pi);
 	private static readonly T SmallAngle = Fractions<T>.Eighth;
+	
 	private static readonly T C0 = Two / Numbers<T>.Three;
 	private static readonly T C1 = -Two / T.CreateChecked(15);
 	private static readonly T C2 = Numbers<T>.Four / T.CreateChecked(315);
@@ -36,7 +38,7 @@ public static class StandardWignerSemicircleFunctions<T>
 
 		var root = T.Sqrt((T.One - absoluteX) * (T.One + absoluteX));
 
-		return (Two / T.Pi) * root;
+		return Two / T.Pi * root;
 	}
 
 	/// <summary>Calculates the natural logarithm of the probability density.</summary>

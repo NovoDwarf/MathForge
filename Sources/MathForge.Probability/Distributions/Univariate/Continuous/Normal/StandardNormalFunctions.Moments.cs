@@ -98,7 +98,7 @@ public static partial class StandardNormalFunctions
 	/// <summary>Calculates the logarithmic moment generating function.</summary>
 	[Pure]
 	public static T LogMomentGeneratingFunction<T>(T t) where T : IFloatingPointIeee754<T>
-		=> (Fractions<T>.Half * t) * t;
+		=> Fractions<T>.Half * t * t;
 
 	/// <summary>Calculates the cumulant generating function.</summary>
 	[Pure]
