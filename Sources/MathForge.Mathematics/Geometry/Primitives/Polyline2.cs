@@ -11,7 +11,7 @@ public sealed class Polyline2<T> : IReadOnlyList<Point2<T>>
 
 	public Polyline2(IEnumerable<Point2<T>> points)
 	{
-		ArgumentNullException.ThrowIfNull(points);
+		MathGuard.ThrowIfNull(points);
 
 		_points = points.ToArray();
 

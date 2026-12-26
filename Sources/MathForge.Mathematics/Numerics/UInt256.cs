@@ -447,7 +447,7 @@ public readonly struct UInt256(UInt128 low, UInt128 high = default) : IBinaryInt
    
     public static UInt256 Parse(string s, NumberStyles style, IFormatProvider? provider)
     {
-        ArgumentNullException.ThrowIfNull(s);
+        MathGuard.ThrowIfNull(s);
         return Parse(s.AsSpan(), style, provider);
     }
 

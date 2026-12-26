@@ -33,7 +33,7 @@ public static class Field
     
     public static Field<TValue> Generate<TValue>(int width, int height, Func<int, int, TValue> generator)
     {
-        ArgumentNullException.ThrowIfNull(generator);
+        MathGuard.ThrowIfNull(generator);
 
         var result = new Field<TValue>(width, height);
         result.Generate(generator);

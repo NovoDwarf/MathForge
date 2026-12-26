@@ -28,7 +28,7 @@ public sealed class SutherlandHodgmanClipper<T> : IPolygonClipper<T> where T : I
 	/// </summary>
 	public IReadOnlyList<Point2<T>> ClipContour(IReadOnlyList<Point2<T>> polygon, Rect2<T> clipRegion)
 	{
-		ArgumentNullException.ThrowIfNull(polygon);
+		MathGuard.ThrowIfNull(polygon);
 
 		ClippingMath.ValidateRectangle(clipRegion);
 

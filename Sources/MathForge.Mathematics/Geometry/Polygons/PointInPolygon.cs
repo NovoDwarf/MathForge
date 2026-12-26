@@ -1,3 +1,4 @@
+using MathForge.Numerics.Exceptions;
 using System.Numerics;
 using MathForge.Geometry.Clipping;
 using MathForge.Geometry.Primitives;
@@ -18,7 +19,7 @@ public static class PointInPolygon
 		IReadOnlyList<Point2<T>> polygon)
 		where T : IFloatingPointIeee754<T>
 	{
-		ArgumentNullException.ThrowIfNull(polygon);
+		MathGuard.ThrowIfNull(polygon);
 
 		if (polygon.Count == 0)
 			return PointLocation.Outside;

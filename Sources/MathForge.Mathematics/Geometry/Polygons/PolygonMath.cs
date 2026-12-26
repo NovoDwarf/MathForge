@@ -18,7 +18,7 @@ public static class PolygonMath
 	[Pure]
 	public static T SignedDoubleArea<T>(IReadOnlyList<Point2<T>> polygon) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentNullException.ThrowIfNull(polygon);
+		MathGuard.ThrowIfNull(polygon);
 
 		if (polygon.Count < 3)
 			return T.Zero;

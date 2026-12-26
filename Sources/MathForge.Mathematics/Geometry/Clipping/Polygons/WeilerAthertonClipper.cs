@@ -44,8 +44,8 @@ public sealed class WeilerAthertonClipper<T> : IPolygonClipper<T> where T : IFlo
 	/// </summary>
 	public IEnumerable<IReadOnlyList<Point2<T>>> Clip(IReadOnlyList<Point2<T>> polygon, IReadOnlyList<Point2<T>> clipPolygon)
 	{
-		ArgumentNullException.ThrowIfNull(polygon);
-		ArgumentNullException.ThrowIfNull(clipPolygon);
+		MathGuard.ThrowIfNull(polygon);
+		MathGuard.ThrowIfNull(clipPolygon);
 
 		var subject = Normalize(polygon);
 		var clip = Normalize(clipPolygon);

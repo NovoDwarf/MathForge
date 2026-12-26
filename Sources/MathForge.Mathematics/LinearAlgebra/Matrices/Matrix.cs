@@ -114,7 +114,7 @@ public sealed class Matrix<T> where T : INumber<T>
 
     public static Matrix<T> operator *(Matrix<T> matrix, T scalar)
     {
-        ArgumentNullException.ThrowIfNull(matrix);
+        MathGuard.ThrowIfNull(matrix);
         var result = new Matrix<T>(matrix.Rows, matrix.Columns);
         for (var index = 0; index < result._elements.Length; index++)
             result._elements[index] = matrix._elements[index] * scalar;
@@ -124,8 +124,8 @@ public sealed class Matrix<T> where T : INumber<T>
 
     public static Matrix<T> operator *(Matrix<T> left, Matrix<T> right)
     {
-        ArgumentNullException.ThrowIfNull(left);
-        ArgumentNullException.ThrowIfNull(right);
+        MathGuard.ThrowIfNull(left);
+        MathGuard.ThrowIfNull(right);
         
         MathGuard.ThrowIfNotEquals(left.Columns, right.Rows, MathGuardExceptionKind.Argument, nameof(right), "Left columns must match right rows.");
 
@@ -150,8 +150,8 @@ public sealed class Matrix<T> where T : INumber<T>
 
     private static void RequireSameShape(Matrix<T> left, Matrix<T> right)
     {
-        ArgumentNullException.ThrowIfNull(left);
-        ArgumentNullException.ThrowIfNull(right);
+        MathGuard.ThrowIfNull(left);
+        MathGuard.ThrowIfNull(right);
        
         MathGuard.ThrowIfDimensionsMismatch((right.Rows, right.Columns), (left.Rows, left.Columns), nameof(right), "Matrix dimensions must match.");
     }

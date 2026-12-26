@@ -17,7 +17,7 @@ public sealed class CyrusBeckClipper<T> : ILineClipper<T> where T : IFloatingPoi
 	
 	public CyrusBeckClipper(IEnumerable<HalfPlane2<T>> boundaries)
 	{
-		ArgumentNullException.ThrowIfNull(boundaries);
+		MathGuard.ThrowIfNull(boundaries);
 
 		_boundaries = boundaries.ToArray();
 

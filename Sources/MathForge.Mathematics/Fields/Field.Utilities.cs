@@ -27,7 +27,7 @@ public sealed partial class Field<TValue>
 
 	public void CopyTo(Field<TValue> destination)
 	{
-		ArgumentNullException.ThrowIfNull(destination);
+		MathGuard.ThrowIfNull(destination);
 
 		MathGuard.ThrowIfDimensionsMismatch((destination.Width, destination.Height), (Width, Height), nameof(destination), "Field dimensions must match.");
 
@@ -36,14 +36,14 @@ public sealed partial class Field<TValue>
 
 	public void CopyFrom(Field<TValue> source)
 	{
-		ArgumentNullException.ThrowIfNull(source);
+		MathGuard.ThrowIfNull(source);
 		
 		source.CopyTo(this);
 	}
 	
 	public bool HasSameDimensions<TOther>(Field<TOther> other)
 	{
-		ArgumentNullException.ThrowIfNull(other);
+		MathGuard.ThrowIfNull(other);
 
 		return Width == other.Width && Height == other.Height;
 	}
@@ -77,7 +77,7 @@ public sealed partial class Field<TValue>
 	
 	public void Generate(Func<int, int, TValue> generator)
 	{
-		ArgumentNullException.ThrowIfNull(generator);
+		MathGuard.ThrowIfNull(generator);
 
 		var values = Values;
 		var index = 0;
@@ -89,7 +89,7 @@ public sealed partial class Field<TValue>
 	
 	public void Transform(Func<TValue, TValue> transform)
 	{
-		ArgumentNullException.ThrowIfNull(transform);
+		MathGuard.ThrowIfNull(transform);
 
 		var values = Values;
 
@@ -99,7 +99,7 @@ public sealed partial class Field<TValue>
 	
 	public void Transform(Func<int, int, TValue, TValue> transform)
 	{
-		ArgumentNullException.ThrowIfNull(transform);
+		MathGuard.ThrowIfNull(transform);
 
 		var values = Values;
 		var index = 0;
@@ -114,7 +114,7 @@ public sealed partial class Field<TValue>
 	
 	public Field<TResult> Map<TResult>(Func<TValue, TResult> selector)
 	{
-		ArgumentNullException.ThrowIfNull(selector);
+		MathGuard.ThrowIfNull(selector);
 
 		var result = new Field<TResult>(Width, Height);
 
@@ -125,8 +125,8 @@ public sealed partial class Field<TValue>
 	
 	public void Map<TResult>(Field<TResult> destination, Func<TValue, TResult> selector)
 	{
-		ArgumentNullException.ThrowIfNull(destination);
-		ArgumentNullException.ThrowIfNull(selector);
+		MathGuard.ThrowIfNull(destination);
+		MathGuard.ThrowIfNull(selector);
 
 		MathGuard.ThrowIfDimensionsMismatch((destination.Width, destination.Height), (Width, Height), nameof(destination), "Field dimensions must match.");
 
@@ -139,8 +139,8 @@ public sealed partial class Field<TValue>
 	
 	public Field<TResult> Zip<TOther, TResult>(Field<TOther> other, Func<TValue, TOther, TResult> selector)
 	{
-		ArgumentNullException.ThrowIfNull(other);
-		ArgumentNullException.ThrowIfNull(selector);
+		MathGuard.ThrowIfNull(other);
+		MathGuard.ThrowIfNull(selector);
 
 		MathGuard.ThrowIfDimensionsMismatch((other.Width, other.Height), (Width, Height), nameof(other), "Field dimensions must match.");
 
@@ -156,7 +156,7 @@ public sealed partial class Field<TValue>
 		EnsureSameDimensions(other);
 		EnsureSameDimensions(destination);
 		
-		ArgumentNullException.ThrowIfNull(selector);
+		MathGuard.ThrowIfNull(selector);
 
 		var left = Values;
 		var right = other.Values;
@@ -168,7 +168,7 @@ public sealed partial class Field<TValue>
 	
 	public void ForEach(Action<TValue> action)
 	{
-		ArgumentNullException.ThrowIfNull(action);
+		MathGuard.ThrowIfNull(action);
 
 		foreach (var value in Values) 
 			action(value);
@@ -176,7 +176,7 @@ public sealed partial class Field<TValue>
 	
 	public void ForEach(Action<int, int, TValue> action)
 	{
-		ArgumentNullException.ThrowIfNull(action);
+		MathGuard.ThrowIfNull(action);
 
 		var values = Values;
 		var index = 0;
@@ -188,7 +188,7 @@ public sealed partial class Field<TValue>
 	
 	public void ForEachRef(FieldRefAction<TValue> action)
 	{
-		ArgumentNullException.ThrowIfNull(action);
+		MathGuard.ThrowIfNull(action);
 
 		foreach (ref var value in Values) 
 			action(ref value);
@@ -196,7 +196,7 @@ public sealed partial class Field<TValue>
 	
 	public void ForEachRef(FieldIndexedRefAction<TValue> action)
 	{
-		ArgumentNullException.ThrowIfNull(action);
+		MathGuard.ThrowIfNull(action);
 
 		var values = Values;
 		var index = 0;
@@ -208,7 +208,7 @@ public sealed partial class Field<TValue>
 	
 	public void GenerateParallel(Func<int, int, TValue> generator, ParallelOptions? options = null)
 	{
-		ArgumentNullException.ThrowIfNull(generator);
+		MathGuard.ThrowIfNull(generator);
 
 		var buffer = GetBuffer();
 		var width = Width;
@@ -228,7 +228,7 @@ public sealed partial class Field<TValue>
 	
 	public void TransformParallel(Func<TValue, TValue> transform, ParallelOptions? options = null)
 	{
-		ArgumentNullException.ThrowIfNull(transform);
+		MathGuard.ThrowIfNull(transform);
 
 		var buffer = GetBuffer();
 		var width = Width;
@@ -251,7 +251,7 @@ public sealed partial class Field<TValue>
 	{
 		EnsureSameDimensions(destination);
 		
-		ArgumentNullException.ThrowIfNull(selector);
+		MathGuard.ThrowIfNull(selector);
 
 		var source = GetBuffer();
 		var target = destination.GetBuffer();
@@ -276,7 +276,7 @@ public sealed partial class Field<TValue>
 		EnsureSameDimensions(other);
 		EnsureSameDimensions(destination);
 		
-		ArgumentNullException.ThrowIfNull(selector);
+		MathGuard.ThrowIfNull(selector);
 
 		var left = GetBuffer();
 		var right = other.GetBuffer();
@@ -299,7 +299,7 @@ public sealed partial class Field<TValue>
 	
 	internal void EnsureSameDimensions<TOther>(Field<TOther> other, [CallerArgumentExpression(nameof(other))] string? paramName = null)
 	{
-		ArgumentNullException.ThrowIfNull(other, paramName);
+		MathGuard.ThrowIfNull(other, paramName);
 
 		MathGuard.ThrowIfDimensionsMismatch((other.Width, other.Height), (Width, Height), paramName, "Field dimensions must match.");
 	}

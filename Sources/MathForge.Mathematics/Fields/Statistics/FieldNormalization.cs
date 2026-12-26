@@ -7,8 +7,8 @@ public static class FieldNormalization
 {
 	public static void Normalize(Field<float> source, Field<float> destination, CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(source);
-		ArgumentNullException.ThrowIfNull(destination);
+		MathGuard.ThrowIfNull(source);
+		MathGuard.ThrowIfNull(destination);
 
 		MathGuard.ThrowIfDimensionsMismatch((destination.Width, destination.Height), (source.Width, source.Height), nameof(destination), "Field dimensions must match.");
 

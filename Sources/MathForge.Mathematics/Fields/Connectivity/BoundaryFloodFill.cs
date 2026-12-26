@@ -8,8 +8,8 @@ public static class BoundaryFloodFill
 {
     public static BitArray Collect(Field<float> field, Func<float, bool> predicate, GridConnectivity connectivity, CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(field);
-        ArgumentNullException.ThrowIfNull(predicate);
+        MathGuard.ThrowIfNull(field);
+        MathGuard.ThrowIfNull(predicate);
         
         MathGuard.ThrowIfNotDefined(connectivity, MathGuardExceptionKind.OutOfRangeDefault, nameof(connectivity), null);
       
