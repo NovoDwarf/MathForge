@@ -4,6 +4,7 @@ using MathForge.Hashing.Abstractions;
 using MathForge.Noise.Abstractions.Options;
 using MathForge.Noise.Abstractions.Scalar;
 using MathForge.Noise.Infrastructure;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Conversion;
 
@@ -62,7 +63,7 @@ public sealed class HashNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, INoise
 
         var value = double.CreateChecked(coordinate);
 
-        var bits = value == 0.0
+        var bits = NumericUtils.AreEqual(value, 0.0)
             ? 0UL
             : BitConverter.DoubleToUInt64Bits(value);
 

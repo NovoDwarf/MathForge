@@ -1,5 +1,6 @@
 ﻿using System.Numerics;
 using System.Runtime.CompilerServices;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 
 namespace MathForge.Noise.Gradient.OpenSimplex;
@@ -162,28 +163,32 @@ public sealed partial class OpenSimplexNoise<T> where T : IFloatingPointIeee754<
             {
                 var score0 = T.One + ssi * ScoreFactor4D;
 
-                if (xsi >= ysi && xsi >= zsi && xsi >= wsi && xsi >= score0)
+                if (NumericUtils.GreaterThanOrEqual(xsi, ysi) && NumericUtils.GreaterThanOrEqual(xsi, zsi) &&
+                    NumericUtils.GreaterThanOrEqual(xsi, wsi) && NumericUtils.GreaterThanOrEqual(xsi, score0))
                 {
                     xsvp += PrimeX;
 
                     xsi -= T.One;
                     ssi -= Unskew4D;
                 }
-                else if (ysi > xsi && ysi >= zsi && ysi >= wsi && ysi >= score0)
+                else if (NumericUtils.GreaterThan(ysi, xsi) && NumericUtils.GreaterThanOrEqual(ysi, zsi) &&
+                    NumericUtils.GreaterThanOrEqual(ysi, wsi) && NumericUtils.GreaterThanOrEqual(ysi, score0))
                 {
                     ysvp += PrimeY;
 
                     ysi -= T.One;
                     ssi -= Unskew4D;
                 }
-                else if (zsi > xsi && zsi > ysi && zsi >= wsi && zsi >= score0)
+                else if (NumericUtils.GreaterThan(zsi, xsi) && NumericUtils.GreaterThan(zsi, ysi) &&
+                    NumericUtils.GreaterThanOrEqual(zsi, wsi) && NumericUtils.GreaterThanOrEqual(zsi, score0))
                 {
                     zsvp += PrimeZ;
 
                     zsi -= T.One;
                     ssi -= Unskew4D;
                 }
-                else if (wsi > xsi && wsi > ysi && wsi > zsi && wsi >= score0)
+                else if (NumericUtils.GreaterThan(wsi, xsi) && NumericUtils.GreaterThan(wsi, ysi) &&
+                    NumericUtils.GreaterThan(wsi, zsi) && NumericUtils.GreaterThanOrEqual(wsi, score0))
                 {
                     wsvp += PrimeW;
 
@@ -198,7 +203,7 @@ public sealed partial class OpenSimplexNoise<T> where T : IFloatingPointIeee754<
 
                 var a = dx * dx + dy * dy + dz * dz + dw * dw;
 
-                if (a < Rsquared4D)
+                if (NumericUtils.LessThan(a, Rsquared4D))
                 {
                     a -= Rsquared4D;
 

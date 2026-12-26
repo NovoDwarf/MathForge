@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Intervals;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Signals.Oscillators;
@@ -24,6 +25,6 @@ public sealed class PulseOscillator<T> : Oscillator<T> where T : IFloatingPointI
 		var cycle = phase / T.Tau;
 		var fraction = cycle - T.Floor(cycle);
 
-		return fraction < DutyCycle ? T.One : -T.One;
+		return NumericUtils.LessThan(fraction, DutyCycle) ? T.One : -T.One;
 	}
 }

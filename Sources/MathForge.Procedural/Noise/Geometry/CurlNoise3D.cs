@@ -22,9 +22,9 @@ public sealed class CurlNoise3D<T> : IVectorNoise3D<T>
 
     public CurlNoise3D(INoise3D<T> noiseX, INoise3D<T> noiseY, INoise3D<T> noiseZ, CurlNoiseOptions<T>? options = null)
     {
-        ArgumentNullException.ThrowIfNull(noiseX);
-        ArgumentNullException.ThrowIfNull(noiseY);
-        ArgumentNullException.ThrowIfNull(noiseZ);
+        MathGuard.ThrowIfNull(noiseX);
+        MathGuard.ThrowIfNull(noiseY);
+        MathGuard.ThrowIfNull(noiseZ);
 
         _noiseX = noiseX;
         _noiseY = noiseY;

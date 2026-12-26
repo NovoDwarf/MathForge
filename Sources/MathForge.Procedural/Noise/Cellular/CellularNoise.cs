@@ -3,6 +3,7 @@ using System.Runtime.CompilerServices;
 using MathForge.Hashing.Abstractions;
 using MathForge.Noise.Abstractions.Scalar;
 using MathForge.Noise.Infrastructure;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Conversion;
@@ -143,13 +144,13 @@ public sealed class CellularNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, IN
 
                 var distance = CalculateDistance(delta[..dimensions]);
 
-                if (distance < f1)
+                if (NumericUtils.LessThan(distance, f1))
                 {
                     f2 = f1;
                     f1 = distance;
                     nearestHash = hash;
                 }
-                else if (distance < f2)
+                else if (NumericUtils.LessThan(distance, f2))
                 {
                     f2 = distance;
                 }
@@ -160,7 +161,7 @@ public sealed class CellularNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, IN
             if (_options.Distance == CellularDistance.EuclideanSquared) 
                 bound *= bound;
 
-            if (f2 <= bound)
+            if (NumericUtils.LessThanOrEqual(f2, bound))
                 break;
 
             radius++;
@@ -211,7 +212,7 @@ public sealed class CellularNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, IN
             CellularType.F2MinusF1 => f2 - f1,
             CellularType.F1PlusF2 => f1 + f2,
             CellularType.F1MultiplyF2 => f1 * f2,
-            CellularType.F1DivideF2 => f2 == T.Zero ? T.Zero : f1 / f2,
+            CellularType.F1DivideF2 => NumericUtils.AreEqual(f2, T.Zero) ? T.Zero : f1 / f2,
             CellularType.CellValue => RandomConvert.ToSigned<T>(hash),
             _ => throw new ArgumentOutOfRangeException()
         };

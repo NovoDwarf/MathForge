@@ -1,3 +1,4 @@
+using MathForge.Numerics.Exceptions;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using MathForge.Noise.Abstractions.Scalar;
@@ -21,7 +22,7 @@ public sealed class FractalNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, INo
 
     public FractalNoise(INoise<T> noise, FractalNoiseOptions<T>? options = null)
     {
-        ArgumentNullException.ThrowIfNull(noise);
+        MathGuard.ThrowIfNull(noise);
 
         _options = options ?? new();
 

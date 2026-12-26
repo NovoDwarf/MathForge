@@ -1,6 +1,7 @@
 using System.Numerics;
 using MathForge.Geometry.Primitives;
 using MathForge.LinearAlgebra.Vectors;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Fractals.Geometric;
@@ -64,7 +65,7 @@ public class KochCurve
 
 			var screenLength = Float2.Distance(sa, sb);
 
-			if (screenLength <= minPixelLength)
+			if (NumericUtils.LessThanOrEqual(screenLength, minPixelLength))
 			{
 				yield return (a, b);
 				continue;

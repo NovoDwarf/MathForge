@@ -1,5 +1,6 @@
 ﻿using System.Numerics;
 using System.Runtime.CompilerServices;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 
 namespace MathForge.Noise.Gradient.OpenSimplex;
@@ -90,9 +91,9 @@ public sealed partial class OpenSimplexNoise<T> where T : IFloatingPointIeee754<
             var yri = yr - yRound;
             var zri = zr - zRound;
 
-            var xNSign = xri < T.Zero ? 1 : -1;
-            var yNSign = yri < T.Zero ? 1 : -1;
-            var zNSign = zri < T.Zero ? 1 : -1;
+            var xNSign = NumericUtils.LessThan(xri, T.Zero) ? 1 : -1;
+            var yNSign = NumericUtils.LessThan(yri, T.Zero) ? 1 : -1;
+            var zNSign = NumericUtils.LessThan(zri, T.Zero) ? 1 : -1;
 
             var xSign = T.CreateChecked(xNSign);
             var ySign = T.CreateChecked(yNSign);
@@ -112,24 +113,24 @@ public sealed partial class OpenSimplexNoise<T> where T : IFloatingPointIeee754<
 
             for (var l = 0; ; l++)
             {
-                if (a > T.Zero) 
+                if (NumericUtils.GreaterThan(a, T.Zero))
                     value += Attenuate(a) * Grad(seed, xrbp, yrbp, zrbp, xri, yri, zri);
 
-                if (ax0 >= ay0 && ax0 >= az0)
+                if (NumericUtils.GreaterThanOrEqual(ax0, ay0) && NumericUtils.GreaterThanOrEqual(ax0, az0))
                 {
                     var b = a + ax0 + ax0;
 
-                    if (b > T.One)
+                    if (NumericUtils.GreaterThan(b, T.One))
                     {
                         b -= T.One;
                         value += Attenuate(b) * Grad(seed, xrbp - xNSign * PrimeX, yrbp, zrbp, xri + xSign, yri, zri);
                     }
                 }
-                else if (ay0 > ax0 && ay0 >= az0)
+                else if (NumericUtils.GreaterThan(ay0, ax0) && NumericUtils.GreaterThanOrEqual(ay0, az0))
                 {
                     var b = a + ay0 + ay0;
 
-                    if (b > T.One)
+                    if (NumericUtils.GreaterThan(b, T.One))
                     {
                         b -= T.One;
                         value += Attenuate(b) * Grad(seed, xrbp, yrbp - yNSign * PrimeY, zrbp, xri, yri + ySign, zri);
@@ -139,7 +140,7 @@ public sealed partial class OpenSimplexNoise<T> where T : IFloatingPointIeee754<
                 {
                     var b = a + az0 + az0;
 
-                    if (b > T.One)
+                    if (NumericUtils.GreaterThan(b, T.One))
                     {
                         b -= T.One;
                         value += Attenuate(b) * Grad(seed, xrbp, yrbp, zrbp - zNSign * PrimeZ, xri, yri, zri + zSign);

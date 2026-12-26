@@ -20,7 +20,7 @@ public sealed class CurlNoise2D<T> : IVectorNoise2D<T>
 		INoise2D<T> noise,
 		CurlNoiseOptions<T>? options = null)
 	{
-		ArgumentNullException.ThrowIfNull(noise);
+		MathGuard.ThrowIfNull(noise);
 
 		_noise = noise;
 		_options = options ?? new();

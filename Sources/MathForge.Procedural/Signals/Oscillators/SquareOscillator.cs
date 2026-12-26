@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 
 namespace MathForge.Signals.Oscillators;
@@ -15,6 +16,6 @@ public sealed class SquareOscillator<T> : Oscillator<T> where T : IFloatingPoint
 		var cycle = phase / T.Tau;
 		var fraction = cycle - T.Floor(cycle);
 
-		return fraction < Half ? T.One : -T.One;
+		return NumericUtils.LessThan(fraction, Half) ? T.One : -T.One;
 	}
 }

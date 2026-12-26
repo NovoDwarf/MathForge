@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Noise.Abstractions.Options;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 
 namespace MathForge.Noise.Infrastructure;
@@ -26,7 +27,7 @@ public static class NoiseTransform<T> where T : IFloatingPointIeee754<T>
 		if (options.Invert)
 			value = options.Normalize01 ? T.One - value : -value;
 
-		if (options.Power != T.One)
+		if (!NumericUtils.AreEqual(options.Power, T.One))
 			value = T.CopySign(T.Pow(T.Abs(value), options.Power), value);
 
 		value = value * options.Amplitude + options.Bias;

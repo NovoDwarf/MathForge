@@ -1,6 +1,7 @@
 ﻿using System.Numerics;
 using System.Runtime.CompilerServices;
 using MathForge.Noise.Abstractions.Scalar;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 
 namespace MathForge.Noise.Gradient.OpenSimplex;
@@ -321,7 +322,7 @@ public sealed partial class OpenSimplexNoise<T> : INoise2D<T>, INoise3D<T>, INoi
        if (_options.Normalize01)
           value = value * Fractions<T>.Half + Fractions<T>.Half;
 
-       if (_options.Power != T.One)
+       if (!NumericUtils.AreEqual(_options.Power, T.One))
           value = T.Pow(value, _options.Power);
 
        if (_options.Clamp01)
