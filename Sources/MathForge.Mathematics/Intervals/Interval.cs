@@ -166,7 +166,8 @@ public readonly struct Interval<TNumber> where TNumber : INumber<TNumber>
 
         var left = NumericUtils.LessThanOrEqual(Start, interval.Start) ? this : interval;
         var right = NumericUtils.LessThanOrEqual(Start, interval.Start) ? interval : this;
-        var hasGap = NumericUtils.LessThan(left.End, right.Start) || (NumericUtils.AreEqual(left.End, right.Start) && left.EndType == BoundType.Exclusive && right.StartType == BoundType.Exclusive);
+        var hasGap = NumericUtils.LessThan(left.End, right.Start) || (NumericUtils.AreEqual(left.End, right.Start) &&
+            left.EndType == BoundType.Exclusive && right.StartType == BoundType.Exclusive);
 
         if (hasGap)
             return [left, right];

@@ -7,7 +7,7 @@ public static class NumericUtils
 {
     // Without a tolerance, preserve strict ordering and the numeric type's NaN semantics.
     /// <summary>Tests exact numeric equality, including equality of signed zeros.</summary>
-    public static bool AreEqual<TNumber>(TNumber a, TNumber b) where TNumber : INumber<TNumber>
+    public static bool AreEqual<TNumber>(TNumber a, TNumber b) where TNumber : INumberBase<TNumber>
         => a == b;
 
     /// <summary>Tests strict numeric ordering without a tolerance.</summary>
