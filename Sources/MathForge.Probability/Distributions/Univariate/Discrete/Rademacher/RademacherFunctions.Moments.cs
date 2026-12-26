@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Characteristics.Moments;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
@@ -182,13 +183,13 @@ public sealed partial class RademacherFunctions<T>
 		if (T.IsZero(P))
 			return -t;
 
-		if (P == T.One)
+		if (NumericUtils.AreEqual(P, T.One))
 			return t;
 
 		if (T.IsInfinity(t))
 			return T.PositiveInfinity;
 
-		if (T.Abs(t) > Constants.MgfThreshold)
+		if (NumericUtils.GreaterThan(T.Abs(t), Constants.MgfThreshold))
 			return LogMath.LogAddExp(_logP + t, _logQ - t);
 
 		var delta = T.FusedMultiplyAdd(P, T.ExpM1(t), Q * T.ExpM1(-t));

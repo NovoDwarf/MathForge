@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Intervals;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
@@ -40,7 +41,7 @@ public static class StandardCauchyFunctions
 
 		var logTail = LogTail(T.Log(T.Abs(x)));
 
-		return x <= T.Zero
+		return NumericUtils.LessThanOrEqual(x, T.Zero)
 			? logTail
 			: LogMath.LogOneMinusExp(logTail);
 	}
@@ -66,21 +67,21 @@ public static class StandardCauchyFunctions
 		MathGuard.ThrowIfNotInRange(p, Interval.Closed(T.Zero, T.One));
 		MathGuard.ThrowIfNegativeOrZero(scale);
 
-		if (p == T.Zero)
+		if (NumericUtils.AreEqual(p, T.Zero))
 			return T.NegativeInfinity;
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return T.PositiveInfinity;
 
 		var half = Fractions<T>.Half;
 
-		if (p == half)
+		if (NumericUtils.AreEqual(p, half))
 			return location;
 
-		var lower = p < half;
+		var lower = NumericUtils.LessThan(p, half);
 		var tail = lower ? p : T.One - p;
 
-		if (tail < half * half)
+		if (NumericUtils.LessThan(tail, half * half))
 		{
 			var tangent = T.TanPi(tail);
 			var offset = scale / tangent;
@@ -153,7 +154,7 @@ public static class StandardCauchyFunctions
 
 		var half = Fractions<T>.Half;
 
-		if (logAbsoluteX <= T.Zero)
+		if (NumericUtils.LessThanOrEqual(logAbsoluteX, T.Zero))
 		{
 			var x = T.Exp(logAbsoluteX);
 			return T.Log(half - T.AtanPi(x));
@@ -161,12 +162,12 @@ public static class StandardCauchyFunctions
 
 		var inverse = T.Exp(-logAbsoluteX);
 
-		if (inverse == T.Zero || !T.IsNormal(inverse))
+		if (NumericUtils.AreEqual(inverse, T.Zero) || !T.IsNormal(inverse))
 			return -logAbsoluteX - Maths<T>.LnPi;
 
 		var tail = T.AtanPi(inverse);
 
-		if (tail == T.Zero || !T.IsNormal(tail))
+		if (NumericUtils.AreEqual(tail, T.Zero) || !T.IsNormal(tail))
 			return -logAbsoluteX - Maths<T>.LnPi;
 
 		return T.Log(tail);

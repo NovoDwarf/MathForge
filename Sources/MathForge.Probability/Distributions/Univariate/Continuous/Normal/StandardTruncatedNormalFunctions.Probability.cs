@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Numerical.RootFinding;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
@@ -22,13 +23,13 @@ public sealed partial class StandardTruncatedNormalFunctions<T> where T : IFloat
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x < Minimum || x > Maximum || T.IsInfinity(x))
+		if (NumericUtils.LessThan(x, Minimum) || NumericUtils.GreaterThan(x, Maximum) || T.IsInfinity(x))
 			return T.NegativeInfinity;
 
-		if (x == Minimum)
+		if (NumericUtils.AreEqual(x, Minimum))
 			return _logLowerDensity;
 
-		if (x == Maximum)
+		if (NumericUtils.AreEqual(x, Maximum))
 			return _logUpperDensity;
 
 		return StandardNormalFunctions.LogProbabilityDensity(x) - LogNormalization;
@@ -48,10 +49,10 @@ public sealed partial class StandardTruncatedNormalFunctions<T> where T : IFloat
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= Minimum)
+		if (NumericUtils.LessThanOrEqual(x, Minimum))
 			return T.NegativeInfinity;
 
-		if (x >= Maximum)
+		if (NumericUtils.GreaterThanOrEqual(x, Maximum))
 			return T.Zero;
 
 		if (IsUntruncated)
@@ -62,7 +63,7 @@ public sealed partial class StandardTruncatedNormalFunctions<T> where T : IFloat
 
 		var lower = EvaluateLogIntervalProbability(Minimum, x);
 
-		if (lower <= Logs<T>.NegativeNaturalTwo)
+		if (NumericUtils.LessThanOrEqual(lower, Logs<T>.NegativeNaturalTwo))
 			return lower;
 
 		var upper = EvaluateLogIntervalProbability(x, Maximum);
@@ -88,16 +89,16 @@ public sealed partial class StandardTruncatedNormalFunctions<T> where T : IFloat
 		if (T.IsZero(p))
 			return Minimum;
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return Maximum;
 
-		if (IsSymmetric && p == Fractions<T>.Half)
+		if (IsSymmetric && NumericUtils.AreEqual(p, Fractions<T>.Half))
 			return T.Zero;
 
 		if (IsUntruncated)
 			return StandardNormalFunctions.Quantile(p);
 
-		var upperTail = p > Fractions<T>.Half;
+		var upperTail = NumericUtils.GreaterThan(p, Fractions<T>.Half);
 
 		var target = upperTail
 			? T.LogP1(-p)
@@ -106,8 +107,8 @@ public sealed partial class StandardTruncatedNormalFunctions<T> where T : IFloat
 		bool Reached(T x)
 		{
 			return upperTail
-				? LogSurvivalFunction(x) <= target
-				: LogCumulativeDistribution(x) >= target;
+				? NumericUtils.LessThanOrEqual(LogSurvivalFunction(x), target)
+				: NumericUtils.GreaterThanOrEqual(LogCumulativeDistribution(x), target);
 		}
 
 		var lower = IsLowerBounded
@@ -125,7 +126,7 @@ public sealed partial class StandardTruncatedNormalFunctions<T> where T : IFloat
 		{
 			var next = T.Max(T.MinValue, lower * Numbers<T>.Two);
 
-			if (next == lower)
+			if (NumericUtils.AreEqual(next, lower))
 				return lower;
 
 			lower = next;
@@ -137,7 +138,7 @@ public sealed partial class StandardTruncatedNormalFunctions<T> where T : IFloat
 				T.BitDecrement(T.PositiveInfinity),
 				upper * Numbers<T>.Two);
 
-			if (next == upper)
+			if (NumericUtils.AreEqual(next, upper))
 				return T.PositiveInfinity;
 
 			upper = next;
@@ -160,10 +161,10 @@ public sealed partial class StandardTruncatedNormalFunctions<T> where T : IFloat
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= Minimum)
+		if (NumericUtils.LessThanOrEqual(x, Minimum))
 			return T.Zero;
 
-		if (x >= Maximum)
+		if (NumericUtils.GreaterThanOrEqual(x, Maximum))
 			return T.NegativeInfinity;
 
 		if (IsUntruncated)
@@ -174,7 +175,7 @@ public sealed partial class StandardTruncatedNormalFunctions<T> where T : IFloat
 
 		var upper = EvaluateLogIntervalProbability(x, Maximum);
 
-		if (upper <= Logs<T>.NegativeNaturalTwo)
+		if (NumericUtils.LessThanOrEqual(upper, Logs<T>.NegativeNaturalTwo))
 			return upper;
 
 		var lower = EvaluateLogIntervalProbability(Minimum, x);
@@ -191,13 +192,13 @@ public sealed partial class StandardTruncatedNormalFunctions<T> where T : IFloat
 	[Pure]
 	public T LogHazardFunction(T x)
 	{
-		if (T.IsNaN(x) || x > Maximum)
+		if (T.IsNaN(x) || NumericUtils.GreaterThan(x, Maximum))
 			return T.NaN;
 
-		if (x < Minimum || T.IsNegativeInfinity(x))
+		if (NumericUtils.LessThan(x, Minimum) || T.IsNegativeInfinity(x))
 			return T.NegativeInfinity;
 
-		if (x == Maximum)
+		if (NumericUtils.AreEqual(x, Maximum))
 			return T.PositiveInfinity;
 
 		if (!IsUpperBounded)

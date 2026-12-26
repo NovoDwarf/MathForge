@@ -1,3 +1,5 @@
+using MathForge.Numerics.Exceptions;
+
 namespace MathForge.Characteristics.Modality.Sets;
 
 public sealed class PredicateModalSet<T> : IModalSet<T>
@@ -6,7 +8,7 @@ public sealed class PredicateModalSet<T> : IModalSet<T>
 
 	public PredicateModalSet(Func<T, bool> predicate)
 	{
-		ArgumentNullException.ThrowIfNull(predicate);
+		MathGuard.ThrowIfNull(predicate);
 
 		_predicate = predicate;
 	}

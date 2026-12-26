@@ -1,3 +1,4 @@
+using MathForge.Numerics.Exceptions;
 using System.Numerics;
 using MathForge.Distributions.Univariate.Continuous.Beta;
 using MathForge.Random.Abstractions;
@@ -10,7 +11,7 @@ internal static class BetaBinomialSampler<TReal> where TReal : IFloatingPointIee
 	/// <summary>Draws a sample using the supplied random source.</summary>
 	public static int Sample(IRandom random, int trials, TReal alpha, TReal beta)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		if (trials == 0)
 			return 0;

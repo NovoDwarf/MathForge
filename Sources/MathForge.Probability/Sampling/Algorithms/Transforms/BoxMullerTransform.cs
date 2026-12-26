@@ -1,3 +1,4 @@
+using MathForge.Numerics.Exceptions;
 using MathForge.LinearAlgebra.Vectors;
 using MathForge.Random.Abstractions;
 using MathForge.Sampling.Algorithms.Transforms.Internals.BoxMuller;
@@ -8,7 +9,7 @@ public static class BoxMullerTransform
 {
 	public static Float2 Transform(IRandom random, BoxMullerAlgorithm algorithm = BoxMullerAlgorithm.Auto)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		return algorithm switch
 		{

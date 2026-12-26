@@ -2,6 +2,7 @@ using System.Numerics;
 using MathForge.Characteristics.Moments;
 using MathForge.Numerical.SpecialFunctions.Beta;
 using MathForge.Numerical.SpecialFunctions.Gamma;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
@@ -75,7 +76,7 @@ public sealed partial class GeneralizedBetaFirstKindFunctions<T> where T : IFloa
 	{
 		get
 		{
-			if (!(AlphaP > T.One && Beta > T.One))
+			if (!(NumericUtils.GreaterThan(AlphaP, T.One) && NumericUtils.GreaterThan(Beta, T.One)))
 				return T.NaN;
 
 			var a = T.IsPositiveInfinity(AlphaP)
@@ -84,7 +85,7 @@ public sealed partial class GeneralizedBetaFirstKindFunctions<T> where T : IFloa
 
 			var b = Beta - T.One;
 
-			var logRatio = a >= b
+			var logRatio = NumericUtils.GreaterThanOrEqual(a, b)
 				? -T.LogP1(b / a)
 				: T.Log(a) - T.Log(b) - T.LogP1(a / b);
 
@@ -95,16 +96,16 @@ public sealed partial class GeneralizedBetaFirstKindFunctions<T> where T : IFloa
 	#region Classification
 
 	/// <summary>Whether the parameters give a beta distribution.</summary>
-	public bool IsBeta => P == T.One && Scale == T.One;
+	public bool IsBeta => NumericUtils.AreEqual(P, T.One) && NumericUtils.AreEqual(Scale, T.One);
 
 	/// <summary>Whether the law reduces to a scaled beta distribution.</summary>
-	public bool IsScaledBeta => P == T.One;
+	public bool IsScaledBeta => NumericUtils.AreEqual(P, T.One);
 
 	/// <summary>Whether all supported values have the same density or mass.</summary>
-	public bool IsUniform => AlphaP == T.One && Beta == T.One;
+	public bool IsUniform => NumericUtils.AreEqual(AlphaP, T.One) && NumericUtils.AreEqual(Beta, T.One);
 
 	/// <summary>Whether the distribution is symmetric.</summary>
-	public bool IsSymmetric => IsUniform || (IsScaledBeta && Alpha == Beta);
+	public bool IsSymmetric => IsUniform || (IsScaledBeta && NumericUtils.AreEqual(Alpha, Beta));
 
 	#endregion
 
@@ -168,10 +169,10 @@ public sealed partial class GeneralizedBetaFirstKindFunctions<T> where T : IFloa
 		if (T.IsNaN(value))
 			return T.NaN;
 
-		if (value <= T.Zero)
+		if (NumericUtils.LessThanOrEqual(value, T.Zero))
 			return T.Zero;
 
-		return value >= T.One ? scale : TransformLogBeta(T.Log(value), p, scale);
+		return NumericUtils.GreaterThanOrEqual(value, T.One) ? scale : TransformLogBeta(T.Log(value), p, scale);
 	}
 
 	[Pure]
@@ -197,7 +198,7 @@ public sealed partial class GeneralizedBetaFirstKindFunctions<T> where T : IFloa
 	[Pure]
 	private T EvaluateLogBetaSurvival(T logRatio, T logPower)
 	{
-		if (logPower <= Logs<T>.NegativeNaturalTwo)
+		if (NumericUtils.LessThanOrEqual(logPower, Logs<T>.NegativeNaturalTwo))
 			return LogMath.LogOneMinusExp(EvaluateLogBetaLowerTail(Alpha, Beta, logPower));
 
 		return EvaluateLogBetaLowerTail(Beta, Alpha, CalculateLogPowerComplement(logRatio, logPower));
@@ -206,7 +207,7 @@ public sealed partial class GeneralizedBetaFirstKindFunctions<T> where T : IFloa
 	[Pure]
 	private T CalculateLogPowerComplement(T logRatio, T logPower)
 	{
-		if (logPower == T.Zero && logRatio < T.Zero)
+		if (NumericUtils.AreEqual(logPower, T.Zero) && NumericUtils.LessThan(logRatio, T.Zero))
 			return _logP + T.Log(-logRatio);
 
 		return LogMath.LogOneMinusExp(logPower);

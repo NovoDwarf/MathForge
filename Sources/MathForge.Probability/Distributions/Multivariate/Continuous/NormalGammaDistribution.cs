@@ -1,6 +1,7 @@
 ﻿using MathForge.Core;
 using MathForge.Core.Attributes;
 using MathForge.Numerical.SpecialFunctions.Gamma;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 
@@ -32,7 +33,7 @@ public partial class NormalGammaDistribution : MathEntity
         var mu = x[0];
         var tau = x[1];
 
-        if (tau <= 0.0)
+        if (NumericUtils.LessThanOrEqual(tau, 0.0))
             return 0.0;
 
         return Math.Exp(GetLogProbabilityDensity(mu, tau));
@@ -47,7 +48,7 @@ public partial class NormalGammaDistribution : MathEntity
 
     public double[] Sample(IRandom random)
     {
-        ArgumentNullException.ThrowIfNull(random);
+        MathGuard.ThrowIfNull(random);
 
         var tau = SampleGamma(random, Alpha, Beta);
         var standardNormal = SampleStandardNormal(random);
@@ -96,7 +97,7 @@ public partial class NormalGammaDistribution : MathEntity
 
     private double GetLogProbabilityDensity(double mu, double tau)
     {
-        if (tau <= 0.0)
+        if (NumericUtils.LessThanOrEqual(tau, 0.0))
             return double.NegativeInfinity;
 
         return
@@ -114,7 +115,7 @@ public partial class NormalGammaDistribution : MathEntity
     private double[,] GetCovariance()
     {
         var varianceTau = Alpha / Math.Pow(Beta, 2.0);
-        var varianceMu = Alpha > 1.0
+        var varianceMu = NumericUtils.GreaterThan(Alpha, 1.0)
             ? Beta / (Kappa * (Alpha - 1.0))
             : double.PositiveInfinity;
 
@@ -127,7 +128,7 @@ public partial class NormalGammaDistribution : MathEntity
 
     private static double SampleGamma(IRandom random, double shape, double rate)
     {
-        if (shape < 1.0)
+        if (NumericUtils.LessThan(shape, 1.0))
         {
             var u = random.NextDouble();
 
@@ -142,17 +143,17 @@ public partial class NormalGammaDistribution : MathEntity
             var x = SampleStandardNormal(random);
             var v = 1.0 + c * x;
 
-            if (v <= 0.0)
+            if (NumericUtils.LessThanOrEqual(v, 0.0))
                 continue;
 
             v *= v * v;
 
             var u = random.NextDouble();
 
-            if (u < 1.0 - 0.0331 * x * x * x * x)
+            if (NumericUtils.LessThan(u, 1.0 - 0.0331 * x * x * x * x))
                 return d * v / rate;
 
-            if (Math.Log(u) < 0.5 * x * x + d * (1.0 - v + Math.Log(v)))
+            if (NumericUtils.LessThan(Math.Log(u), 0.5 * x * x + d * (1.0 - v + Math.Log(v))))
                 return d * v / rate;
         }
     }

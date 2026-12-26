@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
@@ -20,7 +21,7 @@ public sealed partial class TruncatedNormalFunctions<T> where T : IFloatingPoint
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x < Minimum || x > Maximum || T.IsInfinity(x))
+		if (NumericUtils.LessThan(x, Minimum) || NumericUtils.GreaterThan(x, Maximum) || T.IsInfinity(x))
 			return T.NegativeInfinity;
 
 		return _functions.LogProbabilityDensity(Standardize(x)) - _logScale;
@@ -38,10 +39,10 @@ public sealed partial class TruncatedNormalFunctions<T> where T : IFloatingPoint
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= Minimum)
+		if (NumericUtils.LessThanOrEqual(x, Minimum))
 			return T.NegativeInfinity;
 
-		if (x >= Maximum)
+		if (NumericUtils.GreaterThanOrEqual(x, Maximum))
 			return T.Zero;
 
 		return _functions.LogCumulativeDistribution(Standardize(x));
@@ -56,13 +57,13 @@ public sealed partial class TruncatedNormalFunctions<T> where T : IFloatingPoint
 		MathGuard.ThrowIfNotFinite(p);
 		MathGuard.ThrowIfNotInRange(p, ProbabilityInterval);
 
-		if (p == T.Zero)
+		if (NumericUtils.AreEqual(p, T.Zero))
 			return Minimum;
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return Maximum;
 
-		if (IsSymmetric && p == Fractions<T>.Half)
+		if (IsSymmetric && NumericUtils.AreEqual(p, Fractions<T>.Half))
 			return Location;
 
 		return T.Clamp(Destandardize(_functions.Quantile(p)), Minimum, Maximum);
@@ -82,10 +83,10 @@ public sealed partial class TruncatedNormalFunctions<T> where T : IFloatingPoint
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= Minimum)
+		if (NumericUtils.LessThanOrEqual(x, Minimum))
 			return T.Zero;
 
-		if (x >= Maximum)
+		if (NumericUtils.GreaterThanOrEqual(x, Maximum))
 			return T.NegativeInfinity;
 
 		return _functions.LogSurvivalFunction(Standardize(x));
@@ -100,13 +101,13 @@ public sealed partial class TruncatedNormalFunctions<T> where T : IFloatingPoint
 	[Pure]
 	public T LogHazardFunction(T x)
 	{
-		if (T.IsNaN(x) || x > Maximum)
+		if (T.IsNaN(x) || NumericUtils.GreaterThan(x, Maximum))
 			return T.NaN;
 
-		if (x < Minimum || T.IsNegativeInfinity(x))
+		if (NumericUtils.LessThan(x, Minimum) || T.IsNegativeInfinity(x))
 			return T.NegativeInfinity;
 
-		if (x == Maximum)
+		if (NumericUtils.AreEqual(x, Maximum))
 			return T.PositiveInfinity;
 
 		return _functions.LogHazardFunction(Standardize(x)) - _logScale;

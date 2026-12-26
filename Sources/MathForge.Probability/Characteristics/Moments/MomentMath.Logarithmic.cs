@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Logarithmic;
 using MathForge.Numerics.Exceptions;
@@ -15,7 +16,7 @@ public static partial class MomentMath
 	[Pure]
 	public static T LogRawMomentFromLogFactorialMoments<T>(Func<int, T> logFactorialMoment, int order) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentNullException.ThrowIfNull(logFactorialMoment);
+		MathGuard.ThrowIfNull(logFactorialMoment);
 		ArgumentOutOfRangeException.ThrowIfNegative(order);
 
 		switch (order)
@@ -82,7 +83,7 @@ public static partial class MomentMath
 	[Pure]
 	public static SignedLog<T> LogCentralMomentFromLogRawMoments<T>(Func<int, T> logRawMoment, int order) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentNullException.ThrowIfNull(logRawMoment);
+		MathGuard.ThrowIfNull(logRawMoment);
 		ArgumentOutOfRangeException.ThrowIfNegative(order);
 
 		switch (order)
@@ -129,7 +130,7 @@ public static partial class MomentMath
 
 		var result = new SignedLog<T>(T.One, positive) - new SignedLog<T>(T.One, negative);
 
-		if ((order & 1) == 0 && result.Sign < T.Zero)
+		if ((order & 1) == 0 && NumericUtils.LessThan(result.Sign, T.Zero))
 			return SignedLog<T>.NaN;
 
 		return result;
@@ -149,7 +150,7 @@ public static partial class MomentMath
 	[Pure]
 	public static SignedLog<T> LogCentralMomentFromLogFactorialMoments<T>(Func<int, T> logFactorialMoment, int order) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentNullException.ThrowIfNull(logFactorialMoment);
+		MathGuard.ThrowIfNull(logFactorialMoment);
 		return LogCentralMomentFromLogRawMoments<T>(k => LogRawMomentFromLogFactorialMoments(logFactorialMoment, k), order);
 	}
 
@@ -164,7 +165,7 @@ public static partial class MomentMath
 	[Pure]
 	public static SignedLog<T> LogStandardizedMomentFromLogRawMoments<T>(Func<int, T> logRawMoment, int order) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentNullException.ThrowIfNull(logRawMoment);
+		MathGuard.ThrowIfNull(logRawMoment);
 		ArgumentOutOfRangeException.ThrowIfNegative(order);
 
 		if (order == 0)
@@ -173,7 +174,7 @@ public static partial class MomentMath
 		var variance = LogCentralMomentFromLogRawMoments(
 			logRawMoment, 2);
 
-		if (!(variance.Sign > T.Zero) || variance.IsNaN)
+		if (!(NumericUtils.GreaterThan(variance.Sign, T.Zero)) || variance.IsNaN)
 			return SignedLog<T>.NaN;
 
 		switch (order)

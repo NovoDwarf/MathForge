@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
@@ -21,16 +22,16 @@ public sealed partial class TriangularFunctions<T> where T : IFloatingPointIeee7
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x < Minimum || x > Maximum)
+		if (NumericUtils.LessThan(x, Minimum) || NumericUtils.GreaterThan(x, Maximum))
 			return T.NegativeInfinity;
 
-		if (x == Mode)
+		if (NumericUtils.AreEqual(x, Mode))
 			return _logPeakDensity;
 
-		if (x == Minimum || x == Maximum)
+		if (NumericUtils.AreEqual(x, Minimum) || NumericUtils.AreEqual(x, Maximum))
 			return T.NegativeInfinity;
 
-		if (x < Mode)
+		if (NumericUtils.LessThan(x, Mode))
 			return _logPeakDensity + LogDistance(x, Minimum) - _logLeftWidth;
 
 		return _logPeakDensity + LogDistance(Maximum, x) - _logRightWidth;
@@ -43,16 +44,16 @@ public sealed partial class TriangularFunctions<T> where T : IFloatingPointIeee7
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= Minimum)
+		if (NumericUtils.LessThanOrEqual(x, Minimum))
 			return T.Zero;
 
-		if (x >= Maximum)
+		if (NumericUtils.GreaterThanOrEqual(x, Maximum))
 			return T.One;
 
-		if (x == Mode)
+		if (NumericUtils.AreEqual(x, Mode))
 			return ModeProbability;
 
-		return x < Mode ? T.Exp(LogLeftProbability(x)) : -T.ExpM1(LogRightProbability(x));
+		return NumericUtils.LessThan(x, Mode) ? T.Exp(LogLeftProbability(x)) : -T.ExpM1(LogRightProbability(x));
 	}
 
 	/// <summary>Calculates the natural logarithm of the cumulative distribution.</summary>
@@ -62,13 +63,13 @@ public sealed partial class TriangularFunctions<T> where T : IFloatingPointIeee7
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= Minimum)
+		if (NumericUtils.LessThanOrEqual(x, Minimum))
 			return T.NegativeInfinity;
 
-		if (x >= Maximum)
+		if (NumericUtils.GreaterThanOrEqual(x, Maximum))
 			return T.Zero;
 
-		return x <= Mode ? LogLeftProbability(x) : LogMath.LogOneMinusExp(LogRightProbability(x));
+		return NumericUtils.LessThanOrEqual(x, Mode) ? LogLeftProbability(x) : LogMath.LogOneMinusExp(LogRightProbability(x));
 	}
 
 	private T LogLeftProbability(T x) 
@@ -86,16 +87,16 @@ public sealed partial class TriangularFunctions<T> where T : IFloatingPointIeee7
 		MathGuard.ThrowIfNotFinite(p);
 		MathGuard.ThrowIfNotInRange(p, ProbabilityInterval);
 
-		if (p == T.Zero)
+		if (NumericUtils.AreEqual(p, T.Zero))
 			return Minimum;
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return Maximum;
 
-		if (p == ModeProbability)
+		if (NumericUtils.AreEqual(p, ModeProbability))
 			return Mode;
 
-		if (p < ModeProbability)
+		if (NumericUtils.LessThan(p, ModeProbability))
 		{
 			var fraction = T.Sqrt(p) * T.Sqrt(ModeProbability);
 			return T.Lerp(Minimum, Maximum, fraction);
@@ -114,16 +115,16 @@ public sealed partial class TriangularFunctions<T> where T : IFloatingPointIeee7
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= Minimum)
+		if (NumericUtils.LessThanOrEqual(x, Minimum))
 			return T.One;
 
-		if (x >= Maximum)
+		if (NumericUtils.GreaterThanOrEqual(x, Maximum))
 			return T.Zero;
 
-		if (x == Mode)
+		if (NumericUtils.AreEqual(x, Mode))
 			return ComplementaryModeProbability;
 
-		return x > Mode
+		return NumericUtils.GreaterThan(x, Mode)
 			? T.Exp(LogRightProbability(x))
 			: -T.ExpM1(LogLeftProbability(x));
 	}
@@ -135,13 +136,13 @@ public sealed partial class TriangularFunctions<T> where T : IFloatingPointIeee7
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= Minimum)
+		if (NumericUtils.LessThanOrEqual(x, Minimum))
 			return T.Zero;
 
-		if (x >= Maximum)
+		if (NumericUtils.GreaterThanOrEqual(x, Maximum))
 			return T.NegativeInfinity;
 
-		return x >= Mode
+		return NumericUtils.GreaterThanOrEqual(x, Mode)
 			? LogRightProbability(x)
 			: LogMath.LogOneMinusExp(LogLeftProbability(x));
 	}
@@ -155,16 +156,16 @@ public sealed partial class TriangularFunctions<T> where T : IFloatingPointIeee7
 	[Pure]
 	public T LogHazardFunction(T x)
 	{
-		if (T.IsNaN(x) || x > Maximum)
+		if (T.IsNaN(x) || NumericUtils.GreaterThan(x, Maximum))
 			return T.NaN;
 
-		if (x < Minimum)
+		if (NumericUtils.LessThan(x, Minimum))
 			return T.NegativeInfinity;
 
-		if (x == Maximum)
+		if (NumericUtils.AreEqual(x, Maximum))
 			return T.PositiveInfinity;
 
-		if (x >= Mode)
+		if (NumericUtils.GreaterThanOrEqual(x, Mode))
 			return LogTwo - LogDistance(Maximum, x);
 
 		return LogProbabilityDensity(x) - LogSurvivalFunction(x);

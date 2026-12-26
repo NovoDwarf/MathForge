@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
@@ -21,7 +22,7 @@ public sealed partial class LogNormalFunctions<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= T.Zero || T.IsPositiveInfinity(x))
+		if (NumericUtils.LessThanOrEqual(x, T.Zero) || T.IsPositiveInfinity(x))
 			return T.NegativeInfinity;
 
 		var logX = T.Log(x);
@@ -37,7 +38,7 @@ public sealed partial class LogNormalFunctions<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= T.Zero)
+		if (NumericUtils.LessThanOrEqual(x, T.Zero))
 			return T.Zero;
 
 		if (T.IsPositiveInfinity(x))
@@ -53,7 +54,7 @@ public sealed partial class LogNormalFunctions<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= T.Zero)
+		if (NumericUtils.LessThanOrEqual(x, T.Zero))
 			return T.NegativeInfinity;
 
 		if (T.IsPositiveInfinity(x))
@@ -73,10 +74,10 @@ public sealed partial class LogNormalFunctions<T>
 		if (T.IsZero(p))
 			return T.Zero;
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return T.PositiveInfinity;
 
-		if (p == Fractions<T>.Half)
+		if (NumericUtils.AreEqual(p, Fractions<T>.Half))
 			return Median;
 
 		return TransformNormal(
@@ -92,7 +93,7 @@ public sealed partial class LogNormalFunctions<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= T.Zero)
+		if (NumericUtils.LessThanOrEqual(x, T.Zero))
 			return T.One;
 
 		if (T.IsPositiveInfinity(x))
@@ -108,7 +109,7 @@ public sealed partial class LogNormalFunctions<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= T.Zero)
+		if (NumericUtils.LessThanOrEqual(x, T.Zero))
 			return T.Zero;
 
 		if (T.IsPositiveInfinity(x))
@@ -129,7 +130,7 @@ public sealed partial class LogNormalFunctions<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= T.Zero || T.IsPositiveInfinity(x))
+		if (NumericUtils.LessThanOrEqual(x, T.Zero) || T.IsPositiveInfinity(x))
 			return T.NegativeInfinity;
 
 		var logX = T.Log(x);

@@ -7,6 +7,7 @@ using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
 using MathForge.Intervals;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
@@ -66,16 +67,16 @@ public sealed class ParetoDistribution<T> :
 	#region Classification
 
 	/// <summary>Whether the mean is finite.</summary>
-	public bool HasFiniteMean => Shape > T.One;
+	public bool HasFiniteMean => NumericUtils.GreaterThan(Shape, T.One);
 
 	/// <summary>Whether the variance is finite.</summary>
-	public bool HasFiniteVariance => Shape > Two;
+	public bool HasFiniteVariance => NumericUtils.GreaterThan(Shape, Two);
 
 	/// <summary>Whether the skewness is finite.</summary>
-	public bool HasFiniteSkewness => Shape > Three;
+	public bool HasFiniteSkewness => NumericUtils.GreaterThan(Shape, Three);
 
 	/// <summary>Whether the kurtosis is finite.</summary>
-	public bool HasFiniteKurtosis => Shape > Four;
+	public bool HasFiniteKurtosis => NumericUtils.GreaterThan(Shape, Four);
 
 	#endregion
 
@@ -133,7 +134,7 @@ public sealed class ParetoDistribution<T> :
 	/// <inheritdoc />
 	public override T Sample(IRandom random)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 		return ParetoSampler<T>.Sample(random, Shape, Scale);
 	}
 
@@ -171,10 +172,10 @@ public sealed class ParetoDistribution<T> :
 	{
 		ValidateProbability(p);
 
-		if (p == T.Zero)
+		if (NumericUtils.AreEqual(p, T.Zero))
 			return Minimum;
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return Maximum;
 
 		return _functions.Quantile(p);

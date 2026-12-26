@@ -8,6 +8,7 @@ using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
 using MathForge.Intervals;
 using MathForge.Numerical.SpecialFunctions.Harmonic;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
@@ -244,7 +245,7 @@ public sealed class ZipfDistribution<TInteger, TReal> : DiscreteDistribution<TIn
 	/// <inheritdoc />
 	[Pure]
 	public override bool Equals(object? obj)
-		=> obj is ZipfDistribution<TInteger, TReal> other && N == other.N && S == other.S;
+		=> obj is ZipfDistribution<TInteger, TReal> other && N == other.N && NumericUtils.AreEqual(S, other.S);
 
 	/// <inheritdoc />
 	[Pure]

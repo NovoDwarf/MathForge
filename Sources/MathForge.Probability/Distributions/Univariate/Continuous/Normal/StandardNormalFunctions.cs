@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Characteristics.Moments;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 
 namespace MathForge.Distributions.Univariate.Continuous.Normal;
@@ -29,13 +30,13 @@ public static partial class StandardNormalFunctions
 
 			var next = -term * coefficient * inverseSquared;
 
-			if (T.Abs(next) >= T.Abs(term))
+			if (NumericUtils.GreaterThanOrEqual(T.Abs(next), T.Abs(term)))
 				break;
 
 			correction += next;
 			term = next;
 
-			if (T.Abs(term) <= Floats<T>.MachineEpsilon)
+			if (NumericUtils.ApproximatelyZero(term, Floats<T>.MachineEpsilon))
 				break;
 		}
 

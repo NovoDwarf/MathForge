@@ -8,6 +8,7 @@ using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
 using MathForge.Intervals;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
@@ -80,10 +81,10 @@ public sealed class TriangularDistribution<T> :
 	public bool IsSymmetric => _functions.IsSymmetric;
 
 	/// <summary>Whether the density increases over its support.</summary>
-	public bool IsIncreasing => Mode == Maximum;
+	public bool IsIncreasing => NumericUtils.AreEqual(Mode, Maximum);
 
 	/// <summary>Whether the density decreases over its support.</summary>
-	public bool IsDecreasing => Mode == Minimum;
+	public bool IsDecreasing => NumericUtils.AreEqual(Mode, Minimum);
 
 	#endregion
 
@@ -147,7 +148,7 @@ public sealed class TriangularDistribution<T> :
 	/// <inheritdoc />
 	public override T Sample(IRandom random)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 		return _functions.Quantile(random.NextFloatingPoint<T>());
 	}
 
@@ -181,13 +182,13 @@ public sealed class TriangularDistribution<T> :
 	{
 		ValidateProbability(p);
 
-		if (p == T.Zero)
+		if (NumericUtils.AreEqual(p, T.Zero))
 			return Minimum;
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return Maximum;
 
-		if (IsSymmetric && p == Half)
+		if (IsSymmetric && NumericUtils.AreEqual(p, Half))
 			return Mode;
 
 		return _functions.Quantile(p);

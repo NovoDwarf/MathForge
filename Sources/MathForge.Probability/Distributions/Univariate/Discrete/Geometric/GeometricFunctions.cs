@@ -1,6 +1,7 @@
 using System.Numerics;
 using MathForge.Characteristics.Moments;
 using MathForge.Numerical.SpecialFunctions.Gamma;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
@@ -40,7 +41,7 @@ internal sealed class GeometricFunctions<TInteger, TReal>
 	/// <summary>
 	/// Indicates whether the distribution is concentrated at one.
 	/// </summary>
-	public bool IsDegenerate => P == TReal.One;
+	public bool IsDegenerate => NumericUtils.AreEqual(P, TReal.One);
 
 	#region Characteristics
 
@@ -137,9 +138,9 @@ internal sealed class GeometricFunctions<TInteger, TReal>
 		EnsureQuantileRepresentable(result);
 
 		// Correct rounding near integer boundaries.
-		if (result > TReal.One && (result - TReal.One) * _logQ <= target)
+		if (NumericUtils.GreaterThan(result, TReal.One) && NumericUtils.LessThanOrEqual((result - TReal.One) * _logQ, target))
 			result -= TReal.One;
-		else if (result * _logQ > target) result += TReal.One;
+		else if (NumericUtils.GreaterThan(result * _logQ, target)) result += TReal.One;
 
 		EnsureQuantileRepresentable(result);
 
@@ -241,7 +242,7 @@ internal sealed class GeometricFunctions<TInteger, TReal>
 		if (TReal.IsZero(z))
 			return TReal.Zero;
 
-		if (z == TReal.One)
+		if (NumericUtils.AreEqual(z, TReal.One))
 			return TReal.One;
 
 		if (IsDegenerate)

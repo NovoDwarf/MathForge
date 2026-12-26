@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Intervals;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
@@ -64,7 +65,7 @@ public static partial class BenfordFunctions<TReal>
 		var logRadix = TReal.Log(TReal.CreateChecked(radix));
 		var numerator = TReal.LogP1(TReal.CreateChecked(digit));
 
-		if (numerator <= Fractions<TReal>.Half * logRadix)
+		if (NumericUtils.LessThanOrEqual(numerator, Fractions<TReal>.Half * logRadix))
 			return TReal.Log(numerator) - TReal.Log(logRadix);
 
 		return TReal.LogP1(-SurvivalFunctionCore(digit, radix, logRadix));
@@ -84,10 +85,10 @@ public static partial class BenfordFunctions<TReal>
 		MathGuard.ThrowIfNotFinite(p);
 		MathGuard.ThrowIfNotInRange(p, Interval.Normalized<TReal>());
 
-		if (p == TReal.Zero || radix == 2)
+		if (NumericUtils.AreEqual(p, TReal.Zero) || radix == 2)
 			return 1;
 
-		if (p == TReal.One)
+		if (NumericUtils.AreEqual(p, TReal.One))
 			return radix - 1;
 
 		var logRadix = TReal.Log(TReal.CreateChecked(radix));
@@ -97,10 +98,10 @@ public static partial class BenfordFunctions<TReal>
 
 		// Correct rounding near integer boundaries.
 
-		while (result > 1 && TReal.Log(TReal.CreateChecked(result)) / logRadix >= p)
+		while (result > 1 && NumericUtils.GreaterThanOrEqual(TReal.Log(TReal.CreateChecked(result)) / logRadix, p))
 			result--;
 
-		while (result < radix - 1 && TReal.LogP1(TReal.CreateChecked(result)) / logRadix < p)
+		while (result < radix - 1 && NumericUtils.LessThan(TReal.LogP1(TReal.CreateChecked(result)) / logRadix, p))
 			result++;
 
 		return result;
@@ -138,7 +139,7 @@ public static partial class BenfordFunctions<TReal>
 		var logRadix = TReal.Log(TReal.CreateChecked(radix));
 		var cumulative = TReal.LogP1(TReal.CreateChecked(digit)) / logRadix;
 
-		if (cumulative <= Fractions<TReal>.Half)
+		if (NumericUtils.LessThanOrEqual(cumulative, Fractions<TReal>.Half))
 			return TReal.LogP1(-cumulative);
 
 		var relative = (TReal.CreateChecked(radix - digit) - TReal.One) / (TReal.CreateChecked(digit) + TReal.One);

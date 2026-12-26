@@ -7,6 +7,7 @@ using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
 using MathForge.Intervals;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
@@ -56,7 +57,7 @@ public sealed class WignerSemicircleDistribution<T> :
 	#region Classification
 
 	/// <summary>Whether the parameters give the standard form of the law.</summary>
-	public bool IsStandard => Radius == T.One;
+	public bool IsStandard => NumericUtils.AreEqual(Radius, T.One);
 
 	/// <summary>Whether the distribution is symmetric.</summary>
 	public bool IsSymmetric => true;
@@ -123,7 +124,7 @@ public sealed class WignerSemicircleDistribution<T> :
 	/// <inheritdoc />
 	public override T Sample(IRandom random)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 		return WignerSemicircleSampler.Sample(random, Radius);
 	}
 
@@ -157,13 +158,13 @@ public sealed class WignerSemicircleDistribution<T> :
 	{
 		ValidateProbability(p);
 
-		if (p == T.Zero)
+		if (NumericUtils.AreEqual(p, T.Zero))
 			return Minimum;
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return Maximum;
 
-		if (p == Half)
+		if (NumericUtils.AreEqual(p, Half))
 			return T.Zero;
 
 		return _functions.Quantile(p);

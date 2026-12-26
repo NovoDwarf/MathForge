@@ -1,6 +1,7 @@
 using System.Numerics;
 using MathForge.Characteristics.Moments;
 using MathForge.Numerical.SpecialFunctions.Beta;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
@@ -20,10 +21,10 @@ public static class GeneralizedBetaFunctions
 	{
 		ValidateParameters(alpha, beta, p);
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return new BetaFunctions<T>(alpha, beta).Moments;
 
-		if (alpha * p == T.One && beta == T.One)
+		if (NumericUtils.AreEqual(alpha * p, T.One) && NumericUtils.AreEqual(beta, T.One))
 			return Constants<T>.UniformMoments;
 
 		return MomentMath.FromLogRawMoments(

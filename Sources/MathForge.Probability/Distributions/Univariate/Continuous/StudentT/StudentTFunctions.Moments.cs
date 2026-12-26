@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Characteristics.Moments;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
@@ -47,7 +48,7 @@ public sealed partial class StudentTFunctions<T> where T : IFloatingPointIeee754
 		if (order == 0)
 			return T.One;
 
-		if (DegreesOfFreedom <= T.CreateChecked(order))
+		if (NumericUtils.LessThanOrEqual(DegreesOfFreedom, T.CreateChecked(order)))
 		{
 			return (order & 1) == 0
 				? T.PositiveInfinity
@@ -57,7 +58,7 @@ public sealed partial class StudentTFunctions<T> where T : IFloatingPointIeee754
 		if (order == 1)
 			return Location;
 
-		if (Location == T.Zero)
+		if (NumericUtils.AreEqual(Location, T.Zero))
 			return CentralMoment(order);
 
 		var logLocation = T.Log(T.Abs(Location));
@@ -92,7 +93,7 @@ public sealed partial class StudentTFunctions<T> where T : IFloatingPointIeee754
 
 		var magnitude = T.Exp(logResult);
 
-		return Location < T.Zero && (order & 1) != 0
+		return NumericUtils.LessThan(Location, T.Zero) && (order & 1) != 0
 			? -magnitude
 			: magnitude;
 	}
@@ -114,7 +115,7 @@ public sealed partial class StudentTFunctions<T> where T : IFloatingPointIeee754
 		if (order == 1)
 			return T.Zero;
 
-		if (DegreesOfFreedom <= T.CreateChecked(order))
+		if (NumericUtils.LessThanOrEqual(DegreesOfFreedom, T.CreateChecked(order)))
 		{
 			return (order & 1) == 0
 				? T.PositiveInfinity
@@ -156,7 +157,7 @@ public sealed partial class StudentTFunctions<T> where T : IFloatingPointIeee754
 		if (!HasFiniteVariance)
 			return T.NaN;
 
-		if (DegreesOfFreedom <= T.CreateChecked(order))
+		if (NumericUtils.LessThanOrEqual(DegreesOfFreedom, T.CreateChecked(order)))
 		{
 			return (order & 1) == 0
 				? T.PositiveInfinity
@@ -195,7 +196,7 @@ public sealed partial class StudentTFunctions<T> where T : IFloatingPointIeee754
 	{
 		MathGuard.ThrowIfNegativeOrZero(order);
 
-		if (DegreesOfFreedom <= T.CreateChecked(order))
+		if (NumericUtils.LessThanOrEqual(DegreesOfFreedom, T.CreateChecked(order)))
 			return T.NaN;
 
 		switch (order)
@@ -244,7 +245,7 @@ public sealed partial class StudentTFunctions<T> where T : IFloatingPointIeee754
 
 		var cumulant = cumulants[halfOrder];
 
-		if (cumulant == T.Zero)
+		if (NumericUtils.AreEqual(cumulant, T.Zero))
 			return T.Zero;
 
 		var logMagnitude = T.Log(T.Abs(cumulant)) + T.CreateChecked(order) * _logStandardDeviation;

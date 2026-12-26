@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Tables;
 using MathForge.Random.Abstractions;
 using MathForge.Sampling.Tables;
@@ -22,7 +23,7 @@ public sealed class CategoricalSampler<TReal> where TReal : IFloatingPointIeee75
 	/// <summary>Draws a sample using the supplied random source.</summary>
 	public static int Sample(IRandom random, ReadOnlySpan<TReal> cumulativeProbabilities)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		MathGuard.ThrowIfEmpty(cumulativeProbabilities, nameof(cumulativeProbabilities), "Cumulative probabilities cannot be empty.");
 
@@ -34,7 +35,7 @@ public sealed class CategoricalSampler<TReal> where TReal : IFloatingPointIeee75
 		{
 			var middle = low + (high - low) / 2;
 
-			if (value < cumulativeProbabilities[middle])
+			if (NumericUtils.LessThan(value, cumulativeProbabilities[middle]))
 				high = middle;
 			else
 				low = middle + 1;

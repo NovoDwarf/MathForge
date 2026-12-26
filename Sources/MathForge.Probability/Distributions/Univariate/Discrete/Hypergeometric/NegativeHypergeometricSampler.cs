@@ -22,7 +22,7 @@ public static class NegativeHypergeometricSampler
 	/// <summary>Draws a sample using the supplied random source.</summary>
 	public static long Sample(IRandom random, long successes, long failures, long requiredSuccesses)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 		MathGuard.ThrowIfNegativeOrZero(successes);
 		MathGuard.ThrowIfNegative(failures);
 

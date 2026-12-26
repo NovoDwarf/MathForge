@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Distributions.Univariate.Continuous.Gamma;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Summation;
 using MathForge.Random.Abstractions;
@@ -12,8 +13,8 @@ internal static class HypoexponentialSampler<T> where T : IFloatingPointIeee754<
 	/// <summary>Draws a sample using the supplied random source.</summary>
 	public static T Sample(IRandom random, IReadOnlyList<T> rates)
 	{
-		ArgumentNullException.ThrowIfNull(random);
-		ArgumentNullException.ThrowIfNull(rates);
+		MathGuard.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(rates);
 
 		MathGuard.ThrowIfZero(rates.Count);
 
@@ -25,7 +26,7 @@ internal static class HypoexponentialSampler<T> where T : IFloatingPointIeee754<
 			MathGuard.ThrowIfNotFinite(rate);
 			MathGuard.ThrowIfNegativeOrZero(rate);
 
-			isErlang &= rate == firstRate;
+			isErlang &= NumericUtils.AreEqual(rate, firstRate);
 		}
 
 		return Sample(random, rates, isErlang);
@@ -34,7 +35,7 @@ internal static class HypoexponentialSampler<T> where T : IFloatingPointIeee754<
 	/// <summary>Draws a sample using the supplied random source.</summary>
 	internal static T Sample(IRandom random, IReadOnlyList<T> rates, bool isErlang)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		if (rates.Count == 1)
 			return ExponentialSampler.Sample(random, rates[0]);

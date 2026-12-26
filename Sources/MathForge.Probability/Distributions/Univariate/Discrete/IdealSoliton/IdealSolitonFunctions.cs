@@ -1,6 +1,7 @@
 using System.Numerics;
 using MathForge.Characteristics.Moments;
 using MathForge.Numerical.SpecialFunctions.Harmonic;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Summation;
@@ -94,13 +95,13 @@ public static class IdealSolitonFunctions<TReal>
 		ValidateK(k);
 		MathGuard.ThrowIfNotProbability(p);
 
-		if (p == TReal.Zero || k == 1)
+		if (NumericUtils.AreEqual(p, TReal.Zero) || k == 1)
 			return 1;
 
-		if (p == TReal.One)
+		if (NumericUtils.AreEqual(p, TReal.One))
 			return k;
 
-		if (p <= TReal.One / TReal.CreateChecked(k))
+		if (NumericUtils.LessThanOrEqual(p, TReal.One / TReal.CreateChecked(k)))
 			return 1;
 
 		var survival = TReal.One - p;
@@ -110,9 +111,9 @@ public static class IdealSolitonFunctions<TReal>
 		// Correct rounding near discrete boundaries.
 		bool Reached(long x)
 		{
-			return p <= Fractions<TReal>.Half
-				? CumulativeDistribution(x, k) >= p
-				: SurvivalFunction(x, k) <= survival;
+			return NumericUtils.LessThanOrEqual(p, Fractions<TReal>.Half)
+				? NumericUtils.GreaterThanOrEqual(CumulativeDistribution(x, k), p)
+				: NumericUtils.LessThanOrEqual(SurvivalFunction(x, k), survival);
 		}
 
 		if (Reached(result) && (result == 1 || !Reached(result - 1)))

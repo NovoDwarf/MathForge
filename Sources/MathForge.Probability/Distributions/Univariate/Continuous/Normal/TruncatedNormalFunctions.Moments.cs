@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Characteristics.Moments;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Integers;
@@ -26,7 +27,7 @@ public sealed partial class TruncatedNormalFunctions<T> where T : IFloatingPoint
 
 	private static T ScaleMoment(T moment, T logScale)
 	{
-		if (moment == T.Zero)
+		if (NumericUtils.AreEqual(moment, T.Zero))
 			return moment;
 
 		return T.CopySign(T.Exp(T.Log(T.Abs(moment)) + logScale), moment);
@@ -52,7 +53,7 @@ public sealed partial class TruncatedNormalFunctions<T> where T : IFloatingPoint
 		if (IsStandard)
 			return _functions.RawMoment(order);
 
-		if (Mean == T.Zero)
+		if (NumericUtils.AreEqual(Mean, T.Zero))
 			return CentralMoment(order);
 
 		var scale = T.Max(T.Abs(Mean), StandardDeviation);
@@ -72,7 +73,7 @@ public sealed partial class TruncatedNormalFunctions<T> where T : IFloatingPoint
 				_ => StandardizedMoment((int)k)
 			};
 
-			if (moment != T.Zero)
+			if (!NumericUtils.AreEqual(moment, T.Zero))
 				result += coefficient * IntegerPower.Calculate(normalizedMean, order - (int)k) * IntegerPower.Calculate(normalizedDeviation, (int)k) * moment;
 			
 			coefficient *= (T.CreateChecked(order) - T.CreateChecked(k)) / (T.CreateChecked(k) + T.One);
@@ -140,21 +141,21 @@ public sealed partial class TruncatedNormalFunctions<T> where T : IFloatingPoint
 		if (T.IsNaN(t))
 			return T.NaN;
 
-		if (t == T.Zero)
+		if (NumericUtils.AreEqual(t, T.Zero))
 			return T.Zero;
 
 		if (IsUntruncated)
 			return NormalMomentFunctions.LogMomentGeneratingFunction(Location, Scale, t);
 
 		if (T.IsPositiveInfinity(t))
-			return Maximum > T.Zero ? T.PositiveInfinity : T.NegativeInfinity;
+			return NumericUtils.GreaterThan(Maximum, T.Zero) ? T.PositiveInfinity : T.NegativeInfinity;
 
 		if (T.IsNegativeInfinity(t))
-			return Minimum < T.Zero ? T.PositiveInfinity : T.NegativeInfinity;
+			return NumericUtils.LessThan(Minimum, T.Zero) ? T.PositiveInfinity : T.NegativeInfinity;
 
 		var scaled = t * StandardDeviation;
 
-		if (!(T.Abs(scaled) < StandardTruncatedNormalFunctions<T>.Constants.GeneratingFunctionThreshold))
+		if (!(NumericUtils.LessThan(T.Abs(scaled), StandardTruncatedNormalFunctions<T>.Constants.GeneratingFunctionThreshold)))
 			return t * Location + _functions.LogMomentGeneratingFunction(t * Scale);
 
 		var squared = scaled * scaled;

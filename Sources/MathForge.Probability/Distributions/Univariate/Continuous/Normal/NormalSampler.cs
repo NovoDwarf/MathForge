@@ -10,14 +10,14 @@ public static class NormalSampler<T> where T : IFloatingPointIeee754<T>
 	/// <summary>Draws a sample using the supplied random source.</summary>
 	public static T Sample(IRandom random)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 		return StandardNormalSampler<T>.Sample(random);
 	}
 
 	/// <summary>Draws a sample using the supplied random source.</summary>
 	public static T Sample(IRandom random, T mean, T standardDeviation)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		MathGuard.ThrowIfNotFinite(mean);
 		MathGuard.ThrowIfNotFinite(standardDeviation);
@@ -33,7 +33,7 @@ public static class NormalSampler<T> where T : IFloatingPointIeee754<T>
 	/// <summary>Fills the destination with random samples.</summary>
 	public static void Fill(IRandom random, Span<T> destination, T mean, T standardDeviation)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		MathGuard.ThrowIfNotFinite(mean);
 		MathGuard.ThrowIfNotFinite(standardDeviation);

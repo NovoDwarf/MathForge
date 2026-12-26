@@ -14,7 +14,7 @@ public abstract class ContinuousDistribution<T> : Distribution<T>, IContinuousDi
 
 	public override T Sample(IRandom random)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		return Quantile(random.NextFloatingPoint<T>());
 	}

@@ -3,6 +3,7 @@ using MathForge.Characteristics.Moments;
 using MathForge.Numerical.SpecialFunctions.Beta;
 using MathForge.Numerical.SpecialFunctions.Gamma;
 using MathForge.Numerical.Stability;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
@@ -51,17 +52,17 @@ public sealed partial class BetaFunctions<T> where T : IFloatingPointIeee754<T>
 	public T InverseConcentration { get; }
 
 	/// <summary>The location of a mode inside the support.</summary>
-	public T InteriorMode => Alpha > T.One && Beta > T.One
+	public T InteriorMode => NumericUtils.GreaterThan(Alpha, T.One) && NumericUtils.GreaterThan(Beta, T.One)
 		? RatioMath.FractionOfSum(Alpha - T.One, Beta - T.One)
 		: T.NaN;
 
 	#region Classification
 
 	/// <summary>Whether all supported values have the same density or mass.</summary>
-	public bool IsUniform => Alpha == T.One && Beta == T.One;
+	public bool IsUniform => NumericUtils.AreEqual(Alpha, T.One) && NumericUtils.AreEqual(Beta, T.One);
 
 	/// <summary>Whether the distribution is symmetric.</summary>
-	public bool IsSymmetric => Alpha == Beta;
+	public bool IsSymmetric => NumericUtils.AreEqual(Alpha, Beta);
 
 	#endregion
 

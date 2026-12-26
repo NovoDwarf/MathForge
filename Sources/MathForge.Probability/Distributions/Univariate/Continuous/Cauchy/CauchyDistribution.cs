@@ -5,6 +5,7 @@ using MathForge.Characteristics.Modality;
 using MathForge.Characteristics.Moments;
 using MathForge.Characteristics.Reliability;
 using MathForge.Core.Attributes;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
@@ -59,7 +60,7 @@ public sealed class CauchyDistribution<T> : ContinuousDistribution<T>,
 	#region Classification
 
 	/// <summary>Whether the parameters give the standard form of the law.</summary>
-	public bool IsStandard => Location == T.Zero && Scale == T.One;
+	public bool IsStandard => NumericUtils.AreEqual(Location, T.Zero) && NumericUtils.AreEqual(Scale, T.One);
 
 	/// <summary>Whether the distribution is symmetric.</summary>
 	public bool IsSymmetric => true;
@@ -173,12 +174,12 @@ public sealed class CauchyDistribution<T> : ContinuousDistribution<T>,
 		if (T.IsPositiveInfinity(x))
 			return T.Zero;
 
-		if (x == Location)
+		if (NumericUtils.AreEqual(x, Location))
 			return -T.Log(Two);
 
 		var logTail = CalculateLogTail(x);
 
-		return x < Location ? logTail : LogMath.LogOneMinusExp(logTail);
+		return NumericUtils.LessThan(x, Location) ? logTail : LogMath.LogOneMinusExp(logTail);
 	}
 
 	#endregion
@@ -211,12 +212,12 @@ public sealed class CauchyDistribution<T> : ContinuousDistribution<T>,
 		if (T.IsPositiveInfinity(x))
 			return T.NegativeInfinity;
 
-		if (x == Location)
+		if (NumericUtils.AreEqual(x, Location))
 			return -T.Log(Two);
 
 		var logTail = CalculateLogTail(x);
 
-		return x > Location ? logTail : LogMath.LogOneMinusExp(logTail);
+		return NumericUtils.GreaterThan(x, Location) ? logTail : LogMath.LogOneMinusExp(logTail);
 	}
 
 	/// <summary>Evaluates the hazard at the specified value.</summary>
@@ -281,12 +282,12 @@ public sealed class CauchyDistribution<T> : ContinuousDistribution<T>,
 			return T.Log(halfDifference) + T.Log(Two) - _logScale;
 		}
 
-		if (difference == T.Zero)
+		if (NumericUtils.AreEqual(difference, T.Zero))
 			return T.NegativeInfinity;
 
 		var standardized = difference / Scale;
 
-		if (T.IsFinite(standardized) && standardized >= T.BitIncrement(T.Zero) && T.IsNormal(standardized))
+		if (T.IsFinite(standardized) && NumericUtils.GreaterThanOrEqual(standardized, T.BitIncrement(T.Zero)) && T.IsNormal(standardized))
 			return T.Log(standardized);
 
 		return T.Log(difference) - _logScale;

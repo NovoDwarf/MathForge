@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Numerical.SpecialFunctions.Error;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
@@ -46,7 +47,7 @@ public static partial class StandardNormalFunctions
 		if (T.IsNaN(lower) || T.IsNaN(upper))
 			return T.NaN;
 
-		if (lower >= upper)
+		if (NumericUtils.GreaterThanOrEqual(lower, upper))
 			return T.NegativeInfinity;
 
 		if (T.IsNegativeInfinity(lower))
@@ -61,8 +62,8 @@ public static partial class StandardNormalFunctions
 
 		var threshold = Constants<T>.NarrowIntervalThreshold;
 
-		if (!T.IsFinite(width) || width >= threshold || T.Abs(middle) * width >= threshold)
-			return lower >= T.Zero
+		if (!T.IsFinite(width) || NumericUtils.GreaterThanOrEqual(width, threshold) || NumericUtils.GreaterThanOrEqual(T.Abs(middle) * width, threshold))
+			return NumericUtils.GreaterThanOrEqual(lower, T.Zero)
 				? LogMath.LogSubtractExp(LogSurvivalFunction(lower), LogSurvivalFunction(upper))
 				: LogMath.LogSubtractExp(LogCumulativeDistribution(upper), LogCumulativeDistribution(lower));
 
@@ -86,10 +87,10 @@ public static partial class StandardNormalFunctions
 		if (T.IsZero(p))
 			return T.NegativeInfinity;
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return T.PositiveInfinity;
 
-		if (p == Fractions<T>.Half)
+		if (NumericUtils.AreEqual(p, Fractions<T>.Half))
 			return T.Zero;
 
 		var x = ApproximateQuantile(p);
@@ -102,7 +103,7 @@ public static partial class StandardNormalFunctions
 		var half = Fractions<T>.Half;
 		var two = Numbers<T>.Two;
 
-		if (p < Constants<T>.LowerThreshold)
+		if (NumericUtils.LessThan(p, Constants<T>.LowerThreshold))
 		{
 			var q = T.Sqrt(-two * T.Log(p));
 
@@ -110,7 +111,7 @@ public static partial class StandardNormalFunctions
 				   / EvaluateTailPolynomial(Constants<T>.D, q);
 		}
 
-		if (p > Constants<T>.UpperThreshold)
+		if (NumericUtils.GreaterThan(p, Constants<T>.UpperThreshold))
 		{
 			var q = T.Sqrt(-two * T.LogP1(-p));
 
@@ -128,7 +129,7 @@ public static partial class StandardNormalFunctions
 
 	private static T RefineQuantile<T>(T x, T p) where T : IFloatingPointIeee754<T>
 	{
-		var lowerTail = p <= Fractions<T>.Half;
+		var lowerTail = NumericUtils.LessThanOrEqual(p, Fractions<T>.Half);
 
 		var logTarget = lowerTail
 			? T.Log(p)
@@ -190,12 +191,12 @@ public static partial class StandardNormalFunctions
 		if (T.IsZero(x))
 			return Logs<T>.NegativeNaturalTwo;
 
-		if (x >= Constants<T>.AsymptoticThreshold)
+		if (NumericUtils.GreaterThanOrEqual(x, Constants<T>.AsymptoticThreshold))
 			return LogProbabilityDensity(x) + LogMillsRatio(x);
 
 		var survival = SurvivalFunction(x);
 
-		if (survival > T.Zero)
+		if (NumericUtils.GreaterThan(survival, T.Zero))
 			return T.Log(survival);
 
 		return LogProbabilityDensity(x) + LogMillsRatio(x);
@@ -220,7 +221,7 @@ public static partial class StandardNormalFunctions
 		if (T.IsPositiveInfinity(x))
 			return T.PositiveInfinity;
 
-		if (x >= Constants<T>.AsymptoticThreshold)
+		if (NumericUtils.GreaterThanOrEqual(x, Constants<T>.AsymptoticThreshold))
 			return -LogMillsRatio(x);
 
 		return LogProbabilityDensity(x) - LogSurvivalFunction(x);

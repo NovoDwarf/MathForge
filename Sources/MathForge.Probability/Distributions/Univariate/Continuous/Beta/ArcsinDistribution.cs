@@ -7,6 +7,7 @@ using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
 using MathForge.Intervals;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
@@ -98,10 +99,10 @@ public sealed class ArcsinDistribution<T> : ContinuousDistribution<T>,
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x < T.Zero || x > T.One)
+		if (NumericUtils.LessThan(x, T.Zero) || NumericUtils.GreaterThan(x, T.One))
 			return T.Zero;
 
-		if (x == T.Zero || x == T.One)
+		if (NumericUtils.AreEqual(x, T.Zero) || NumericUtils.AreEqual(x, T.One))
 			return T.PositiveInfinity;
 
 		return T.One / (T.Pi * T.Sqrt(x) * T.Sqrt(T.One - x));
@@ -114,10 +115,10 @@ public sealed class ArcsinDistribution<T> : ContinuousDistribution<T>,
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x < T.Zero || x > T.One)
+		if (NumericUtils.LessThan(x, T.Zero) || NumericUtils.GreaterThan(x, T.One))
 			return T.NegativeInfinity;
 
-		if (x == T.Zero || x == T.One)
+		if (NumericUtils.AreEqual(x, T.Zero) || NumericUtils.AreEqual(x, T.One))
 			return T.PositiveInfinity;
 
 		return -Maths<T>.LnPi - Half * (T.Log(x) + T.LogP1(-x));
@@ -130,13 +131,13 @@ public sealed class ArcsinDistribution<T> : ContinuousDistribution<T>,
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= T.Zero)
+		if (NumericUtils.LessThanOrEqual(x, T.Zero))
 			return T.Zero;
 
-		if (x >= T.One)
+		if (NumericUtils.GreaterThanOrEqual(x, T.One))
 			return T.One;
 
-		if (x > Half)
+		if (NumericUtils.GreaterThan(x, Half))
 			return T.One - LowerTail(T.One - x);
 
 		return LowerTail(x);
@@ -149,13 +150,13 @@ public sealed class ArcsinDistribution<T> : ContinuousDistribution<T>,
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= T.Zero)
+		if (NumericUtils.LessThanOrEqual(x, T.Zero))
 			return T.NegativeInfinity;
 
-		if (x >= T.One)
+		if (NumericUtils.GreaterThanOrEqual(x, T.One))
 			return T.Zero;
 
-		return x <= Half
+		return NumericUtils.LessThanOrEqual(x, Half)
 			? T.Log(LowerTail(x))
 			: T.LogP1(-LowerTail(T.One - x));
 	}
@@ -171,13 +172,13 @@ public sealed class ArcsinDistribution<T> : ContinuousDistribution<T>,
 	{
 		ValidateProbability(p);
 
-		if (p == T.Zero || p == T.One)
+		if (NumericUtils.AreEqual(p, T.Zero) || NumericUtils.AreEqual(p, T.One))
 			return p;
 
-		if (p == Half)
+		if (NumericUtils.AreEqual(p, Half))
 			return Half;
 
-		if (p > Half)
+		if (NumericUtils.GreaterThan(p, Half))
 		{
 			var cos = T.SinPi((T.One - p) * Half);
 
@@ -198,13 +199,13 @@ public sealed class ArcsinDistribution<T> : ContinuousDistribution<T>,
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= T.Zero)
+		if (NumericUtils.LessThanOrEqual(x, T.Zero))
 			return T.One;
 
-		if (x >= T.One)
+		if (NumericUtils.GreaterThanOrEqual(x, T.One))
 			return T.Zero;
 
-		return x >= Half
+		return NumericUtils.GreaterThanOrEqual(x, Half)
 			? LowerTail(T.One - x)
 			: T.One - LowerTail(x);
 	}
@@ -216,13 +217,13 @@ public sealed class ArcsinDistribution<T> : ContinuousDistribution<T>,
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= T.Zero)
+		if (NumericUtils.LessThanOrEqual(x, T.Zero))
 			return T.Zero;
 
-		if (x >= T.One)
+		if (NumericUtils.GreaterThanOrEqual(x, T.One))
 			return T.NegativeInfinity;
 
-		return x >= Half
+		return NumericUtils.GreaterThanOrEqual(x, Half)
 			? T.Log(LowerTail(T.One - x))
 			: T.LogP1(-LowerTail(x));
 	}
@@ -236,13 +237,13 @@ public sealed class ArcsinDistribution<T> : ContinuousDistribution<T>,
 	[Pure]
 	public T LogHazardFunction(T x)
 	{
-		if (T.IsNaN(x) || x > T.One)
+		if (T.IsNaN(x) || NumericUtils.GreaterThan(x, T.One))
 			return T.NaN;
 
-		if (x < T.Zero)
+		if (NumericUtils.LessThan(x, T.Zero))
 			return T.NegativeInfinity;
 
-		if (x == T.Zero || x == T.One)
+		if (NumericUtils.AreEqual(x, T.Zero) || NumericUtils.AreEqual(x, T.One))
 			return T.PositiveInfinity;
 
 		return LogProbabilityDensity(x) - LogSurvivalFunction(x);

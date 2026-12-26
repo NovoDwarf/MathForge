@@ -1,6 +1,7 @@
 using System.Numerics;
 using MathForge.Numerical.RootFinding;
 using MathForge.Numerical.SpecialFunctions.Beta;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
@@ -23,16 +24,16 @@ public sealed partial class GeneralizedBetaFirstKindFunctions<T> where T : IFloa
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x < Minimum || x > Maximum)
+		if (NumericUtils.LessThan(x, Minimum) || NumericUtils.GreaterThan(x, Maximum))
 			return T.NegativeInfinity;
 
 		if (IsUniform)
 			return -_logScale;
 
-		if (x == Minimum)
+		if (NumericUtils.AreEqual(x, Minimum))
 			return LogBoundaryDensity(AlphaP);
 
-		if (x == Maximum)
+		if (NumericUtils.AreEqual(x, Maximum))
 			return LogBoundaryDensity(Beta);
 
 		var logRatio = LogMath.LogRatio(x, Scale);
@@ -40,10 +41,10 @@ public sealed partial class GeneralizedBetaFirstKindFunctions<T> where T : IFloa
 
 		var result = _logNormalization;
 
-		if (AlphaP != T.One)
+		if (!NumericUtils.AreEqual(AlphaP, T.One))
 			result += T.FusedMultiplyAdd(Alpha, logPower, -logRatio);
 
-		if (Beta == T.One)
+		if (NumericUtils.AreEqual(Beta, T.One))
 			return result;
 
 		return T.FusedMultiplyAdd(Beta - T.One, CalculateLogPowerComplement(logRatio, logPower), result);
@@ -61,10 +62,10 @@ public sealed partial class GeneralizedBetaFirstKindFunctions<T> where T : IFloa
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= Minimum)
+		if (NumericUtils.LessThanOrEqual(x, Minimum))
 			return T.NegativeInfinity;
 
-		if (x >= Maximum)
+		if (NumericUtils.GreaterThanOrEqual(x, Maximum))
 			return T.Zero;
 
 		var logRatio = LogMath.LogRatio(x, Scale);
@@ -78,7 +79,7 @@ public sealed partial class GeneralizedBetaFirstKindFunctions<T> where T : IFloa
 	[Pure]
 	private T EvaluateLogBetaCumulative(T logRatio, T logPower)
 	{
-		if (logPower <= Logs<T>.NegativeNaturalTwo)
+		if (NumericUtils.LessThanOrEqual(logPower, Logs<T>.NegativeNaturalTwo))
 			return EvaluateLogBetaLowerTail(Alpha, Beta, logPower);
 
 		var logComplement = CalculateLogPowerComplement(logRatio, logPower);
@@ -92,7 +93,7 @@ public sealed partial class GeneralizedBetaFirstKindFunctions<T> where T : IFloa
 	{
 		var value = T.Exp(logValue);
 
-		if (value > T.Zero)
+		if (NumericUtils.GreaterThan(value, T.Zero))
 			return RegularizedIncompleteBetaFunction.LogCalculate(value, shape, oppositeShape);
 
 		return T.Min(
@@ -103,10 +104,10 @@ public sealed partial class GeneralizedBetaFirstKindFunctions<T> where T : IFloa
 	[Pure]
 	private T LogBoundaryDensity(T shape)
 	{
-		if (shape < T.One)
+		if (NumericUtils.LessThan(shape, T.One))
 			return T.PositiveInfinity;
 
-		return shape > T.One ? T.NegativeInfinity : _logNormalization;
+		return NumericUtils.GreaterThan(shape, T.One) ? T.NegativeInfinity : _logNormalization;
 	}
 
 	#endregion
@@ -117,28 +118,28 @@ public sealed partial class GeneralizedBetaFirstKindFunctions<T> where T : IFloa
 	{
 		MathGuard.ThrowIfNotProbability(p);
 
-		if (p == T.Zero)
+		if (NumericUtils.AreEqual(p, T.Zero))
 			return Minimum;
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return Maximum;
 
 		if (IsUniform)
 			return Scale * p;
 
-		if (IsSymmetric && p == Fractions<T>.Half)
+		if (IsSymmetric && NumericUtils.AreEqual(p, Fractions<T>.Half))
 			return Scale * Fractions<T>.Half;
 
-		if (p <= Fractions<T>.Half)
+		if (NumericUtils.LessThanOrEqual(p, Fractions<T>.Half))
 		{
 			var target = T.Log(p);
 
-			return Bisection.LowerBoundRepresentable(x => LogCumulativeDistribution(x) >= target, Minimum, Maximum);
+			return Bisection.LowerBoundRepresentable(x => NumericUtils.GreaterThanOrEqual(LogCumulativeDistribution(x), target), Minimum, Maximum);
 		}
 
 		var logSurvival = T.LogP1(-p);
 
-		return Bisection.LowerBoundRepresentable(x => LogSurvivalFunction(x) <= logSurvival, Minimum, Maximum);
+		return Bisection.LowerBoundRepresentable(x => NumericUtils.LessThanOrEqual(LogSurvivalFunction(x), logSurvival), Minimum, Maximum);
 	}
 
 	#region Reliability
@@ -155,10 +156,10 @@ public sealed partial class GeneralizedBetaFirstKindFunctions<T> where T : IFloa
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= Minimum)
+		if (NumericUtils.LessThanOrEqual(x, Minimum))
 			return T.Zero;
 
-		if (x >= Maximum)
+		if (NumericUtils.GreaterThanOrEqual(x, Maximum))
 			return T.NegativeInfinity;
 
 		if (IsUniform)
@@ -178,19 +179,19 @@ public sealed partial class GeneralizedBetaFirstKindFunctions<T> where T : IFloa
 	[Pure]
 	public T LogHazardFunction(T x)
 	{
-		if (T.IsNaN(x) || x > Maximum)
+		if (T.IsNaN(x) || NumericUtils.GreaterThan(x, Maximum))
 			return T.NaN;
 
-		if (x < Minimum)
+		if (NumericUtils.LessThan(x, Minimum))
 			return T.NegativeInfinity;
 
-		if (x == Maximum)
+		if (NumericUtils.AreEqual(x, Maximum))
 			return T.PositiveInfinity;
 
 		if (IsUniform)
 			return -T.Log(Scale - x);
 
-		if (x == Minimum)
+		if (NumericUtils.AreEqual(x, Minimum))
 			return LogProbabilityDensity(x);
 
 		var logRatio = LogMath.LogRatio(x, Scale);
@@ -199,7 +200,7 @@ public sealed partial class GeneralizedBetaFirstKindFunctions<T> where T : IFloa
 
 		var threshold = Constants.LogAsymptoticTolerance;
 
-		if (logComplement >= threshold || T.Log(Alpha) + logComplement >= threshold || T.Log(Beta) + logComplement >= threshold)
+		if (NumericUtils.GreaterThanOrEqual(logComplement, threshold) || NumericUtils.GreaterThanOrEqual(T.Log(Alpha) + logComplement, threshold) || NumericUtils.GreaterThanOrEqual(T.Log(Beta) + logComplement, threshold))
 			return LogProbabilityDensity(x) - EvaluateLogBetaSurvival(logRatio, logPower);
 
 		var logJacobian = _logP - _logScale + logPower - logRatio;

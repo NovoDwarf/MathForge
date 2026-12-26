@@ -1,5 +1,6 @@
 using MathForge.Core;
 using MathForge.Core.Attributes;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 
@@ -36,14 +37,14 @@ public partial class KentDistribution : MathEntity
 
     public double[] Sample(IRandom random)
     {
-        ArgumentNullException.ThrowIfNull(random);
+        MathGuard.ThrowIfNull(random);
 
         while (true)
         {
             var x = SampleUniformSphere(random);
             var logAcceptance = GetLogKernel(x) - GetMaximumLogKernel();
 
-            if (Math.Log(random.NextDouble()) <= logAcceptance)
+            if (NumericUtils.LessThanOrEqual(Math.Log(random.NextDouble()), logAcceptance))
                 return x;
         }
     }
@@ -186,7 +187,7 @@ public partial class KentDistribution : MathEntity
     {
         var ax = Math.Abs(x);
 
-        if (ax < 3.75)
+        if (NumericUtils.LessThan(ax, 3.75))
         {
             var y = x / 3.75;
             y *= y;

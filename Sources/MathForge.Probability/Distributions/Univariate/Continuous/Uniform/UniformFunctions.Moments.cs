@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Characteristics.Moments;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
@@ -38,7 +39,7 @@ public sealed partial class UniformFunctions<T> where T : IFloatingPointIeee754<
 
 		var magnitude = T.Exp(LogAbsoluteRawMoment(order));
 
-		return Mean < T.Zero && (order & 1) != 0
+		return NumericUtils.LessThan(Mean, T.Zero) && (order & 1) != 0
 			? -magnitude
 			: magnitude;
 	}
@@ -60,7 +61,7 @@ public sealed partial class UniformFunctions<T> where T : IFloatingPointIeee754<
 
 		var mean = T.Abs(Mean);
 
-		if (mean == T.Zero)
+		if (NumericUtils.AreEqual(mean, T.Zero))
 			return LogCentralMoment(order);
 
 		// Expand X = mean + Y, where Y is symmetric
@@ -207,14 +208,14 @@ public sealed partial class UniformFunctions<T> where T : IFloatingPointIeee754<
 		if (T.IsNaN(t))
 			return T.NaN;
 
-		if (t == T.Zero)
+		if (NumericUtils.AreEqual(t, T.Zero))
 			return T.Zero;
 
 		if (T.IsPositiveInfinity(t))
-			return Maximum > T.Zero ? T.PositiveInfinity : T.NegativeInfinity;
+			return NumericUtils.GreaterThan(Maximum, T.Zero) ? T.PositiveInfinity : T.NegativeInfinity;
 
 		if (T.IsNegativeInfinity(t))
-			return Minimum < T.Zero ? T.PositiveInfinity : T.NegativeInfinity;
+			return NumericUtils.LessThan(Minimum, T.Zero) ? T.PositiveInfinity : T.NegativeInfinity;
 		
 		// M(t) = exp(t * mean) * sinh(z) / z,
 		// where z = t * width / 2.
@@ -227,7 +228,7 @@ public sealed partial class UniformFunctions<T> where T : IFloatingPointIeee754<
 
 		var span = T.Exp(logSpan);
 
-		if (span < Fractions<T>.Eighth)
+		if (NumericUtils.LessThan(span, Fractions<T>.Eighth))
 		{
 			var z = span * Fractions<T>.Half;
 			var squared = z * z;
@@ -254,7 +255,7 @@ public sealed partial class UniformFunctions<T> where T : IFloatingPointIeee754<
 			return t * Mean + correction;
 		}
 
-		var endpoint = t > T.Zero
+		var endpoint = NumericUtils.GreaterThan(t, T.Zero)
 			? Maximum
 			: Minimum;
 
@@ -263,7 +264,7 @@ public sealed partial class UniformFunctions<T> where T : IFloatingPointIeee754<
 		// * (1 - exp(-abs(t) * width))
 		// / (abs(t) * width).
 
-		var logCorrection = span > T.CreateChecked(50)
+		var logCorrection = NumericUtils.GreaterThan(span, T.CreateChecked(50))
 			? T.Zero
 			: T.Log(-T.ExpM1(-span));
 

@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
@@ -15,7 +16,7 @@ public sealed partial class UniformFunctions<T> where T : IFloatingPointIeee754<
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x < Minimum || x > Maximum)
+		if (NumericUtils.LessThan(x, Minimum) || NumericUtils.GreaterThan(x, Maximum))
 			return T.Zero;
 
 		if (T.IsFinite(Width))
@@ -31,7 +32,7 @@ public sealed partial class UniformFunctions<T> where T : IFloatingPointIeee754<
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x < Minimum || x > Maximum)
+		if (NumericUtils.LessThan(x, Minimum) || NumericUtils.GreaterThan(x, Maximum))
 			return T.NegativeInfinity;
 
 		return -_logWidth;
@@ -44,10 +45,10 @@ public sealed partial class UniformFunctions<T> where T : IFloatingPointIeee754<
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= Minimum)
+		if (NumericUtils.LessThanOrEqual(x, Minimum))
 			return T.Zero;
 
-		if (x >= Maximum)
+		if (NumericUtils.GreaterThanOrEqual(x, Maximum))
 			return T.One;
 
 		if (T.IsFinite(Width))
@@ -66,13 +67,13 @@ public sealed partial class UniformFunctions<T> where T : IFloatingPointIeee754<
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= Minimum)
+		if (NumericUtils.LessThanOrEqual(x, Minimum))
 			return T.NegativeInfinity;
 
-		if (x >= Maximum)
+		if (NumericUtils.GreaterThanOrEqual(x, Maximum))
 			return T.Zero;
 
-		if (x <= Mean)
+		if (NumericUtils.LessThanOrEqual(x, Mean))
 			return T.Min(T.Zero, CalculateLogDistance(x, Minimum) - _logWidth);
 		
 		var logSurvival = CalculateLogDistance(Maximum, x) - _logWidth;
@@ -89,13 +90,13 @@ public sealed partial class UniformFunctions<T> where T : IFloatingPointIeee754<
 		MathGuard.ThrowIfNotFinite(p);
 		MathGuard.ThrowIfNotInRange(p, ProbabilityInterval);
 
-		if (p == T.Zero)
+		if (NumericUtils.AreEqual(p, T.Zero))
 			return Minimum;
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return Maximum;
 
-		if (p == Fractions<T>.Half)
+		if (NumericUtils.AreEqual(p, Fractions<T>.Half))
 			return Mean;
 
 		if (IsStandard)
@@ -113,10 +114,10 @@ public sealed partial class UniformFunctions<T> where T : IFloatingPointIeee754<
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= Minimum)
+		if (NumericUtils.LessThanOrEqual(x, Minimum))
 			return T.One;
 
-		if (x >= Maximum)
+		if (NumericUtils.GreaterThanOrEqual(x, Maximum))
 			return T.Zero;
 
 		if (T.IsFinite(Width))
@@ -135,13 +136,13 @@ public sealed partial class UniformFunctions<T> where T : IFloatingPointIeee754<
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= Minimum)
+		if (NumericUtils.LessThanOrEqual(x, Minimum))
 			return T.Zero;
 
-		if (x >= Maximum)
+		if (NumericUtils.GreaterThanOrEqual(x, Maximum))
 			return T.NegativeInfinity;
 
-		if (x >= Mean) return T.Min(T.Zero, CalculateLogDistance(Maximum, x) - _logWidth);
+		if (NumericUtils.GreaterThanOrEqual(x, Mean)) return T.Min(T.Zero, CalculateLogDistance(Maximum, x) - _logWidth);
 		
 		var logCumulative = CalculateLogDistance(x, Minimum) - _logWidth;
 		return T.LogP1(-T.Exp(logCumulative));
@@ -151,13 +152,13 @@ public sealed partial class UniformFunctions<T> where T : IFloatingPointIeee754<
 	[Pure]
 	public T HazardFunction(T x)
 	{
-		if (T.IsNaN(x) || x > Maximum)
+		if (T.IsNaN(x) || NumericUtils.GreaterThan(x, Maximum))
 			return T.NaN;
 
-		if (x < Minimum)
+		if (NumericUtils.LessThan(x, Minimum))
 			return T.Zero;
 
-		if (x == Maximum)
+		if (NumericUtils.AreEqual(x, Maximum))
 			return T.PositiveInfinity;
 
 		var distance = Maximum - x;
@@ -172,13 +173,13 @@ public sealed partial class UniformFunctions<T> where T : IFloatingPointIeee754<
 	[Pure]
 	public T LogHazardFunction(T x)
 	{
-		if (T.IsNaN(x) || x > Maximum)
+		if (T.IsNaN(x) || NumericUtils.GreaterThan(x, Maximum))
 			return T.NaN;
 
-		if (x < Minimum)
+		if (NumericUtils.LessThan(x, Minimum))
 			return T.NegativeInfinity;
 
-		if (x == Maximum)
+		if (NumericUtils.AreEqual(x, Maximum))
 			return T.PositiveInfinity;
 
 		return -CalculateLogDistance(Maximum, x);

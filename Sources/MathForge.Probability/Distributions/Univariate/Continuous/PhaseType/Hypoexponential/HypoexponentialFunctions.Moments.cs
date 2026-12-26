@@ -2,6 +2,7 @@ using System.Numerics;
 using MathForge.Characteristics.Moments;
 using MathForge.Distributions.Univariate.Continuous.Gamma;
 using MathForge.Numerical.SpecialFunctions.Gamma;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
@@ -256,7 +257,7 @@ public sealed partial class HypoexponentialFunctions<T> where T : IFloatingPoint
 		if (T.IsZero(t))
 			return T.Zero;
 
-		if (t >= MinimumRate)
+		if (NumericUtils.GreaterThanOrEqual(t, MinimumRate))
 			return T.PositiveInfinity;
 
 		if (T.IsNegativeInfinity(t))

@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Characteristics.Moments;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Distributions.Univariate.Discrete.Binomial;
@@ -71,7 +72,7 @@ public sealed partial class BetaBinomialDistribution<TInteger, TReal>
 		if (order == 0)
 			return TReal.One;
 
-		if (!(Variance > TReal.Zero))
+		if (!(NumericUtils.GreaterThan(Variance, TReal.Zero)))
 			return TReal.NaN;
 
 		switch (order)
@@ -128,7 +129,7 @@ public sealed partial class BetaBinomialDistribution<TInteger, TReal>
 	{
 		MathGuard.ThrowIfNegativeOrZero(order);
 
-		if (!(Variance > TReal.Zero))
+		if (!(NumericUtils.GreaterThan(Variance, TReal.Zero)))
 			return TReal.NaN;
 
 		switch (order)

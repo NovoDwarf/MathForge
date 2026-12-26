@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Characteristics.Moments;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Integers;
@@ -170,10 +171,10 @@ public sealed partial class BernoulliFunctions<T> where T : IFloatingPointIeee75
 		if (T.IsNaN(t))
 			return T.NaN;
 
-		if (t == T.Zero || P == T.Zero)
+		if (NumericUtils.AreEqual(t, T.Zero) || NumericUtils.AreEqual(P, T.Zero))
 			return T.Zero;
 
-		if (P == T.One)
+		if (NumericUtils.AreEqual(P, T.One))
 			return t;
 
 		if (T.IsPositiveInfinity(t))
@@ -182,7 +183,7 @@ public sealed partial class BernoulliFunctions<T> where T : IFloatingPointIeee75
 		if (T.IsNegativeInfinity(t))
 			return _logQ;
 
-		if (T.Abs(t) <= Half)
+		if (NumericUtils.LessThanOrEqual(T.Abs(t), Half))
 			return T.LogP1(P * T.ExpM1(t));
 
 		return LogMath.LogAddExp(_logQ, _logP + t);
@@ -202,13 +203,13 @@ public sealed partial class BernoulliFunctions<T> where T : IFloatingPointIeee75
 		if (T.IsNaN(z))
 			return T.NaN;
 
-		if (z == T.One || P == T.Zero)
+		if (NumericUtils.AreEqual(z, T.One) || NumericUtils.AreEqual(P, T.Zero))
 			return T.One;
 
-		if (P == T.One)
+		if (NumericUtils.AreEqual(P, T.One))
 			return z;
 
-		if (z >= Half && z <= Two)
+		if (NumericUtils.GreaterThanOrEqual(z, Half) && NumericUtils.LessThanOrEqual(z, Two))
 			return T.FusedMultiplyAdd(P, z - T.One, T.One);
 
 		return T.FusedMultiplyAdd(P, z, Q);
@@ -222,13 +223,13 @@ public sealed partial class BernoulliFunctions<T> where T : IFloatingPointIeee75
 	{
 		MathGuard.ThrowIfNotProbability(z);
 
-		if (z == T.One || P == T.Zero)
+		if (NumericUtils.AreEqual(z, T.One) || NumericUtils.AreEqual(P, T.Zero))
 			return T.Zero;
 
-		if (z == T.Zero)
+		if (NumericUtils.AreEqual(z, T.Zero))
 			return _logQ;
 
-		if (P == T.One)
+		if (NumericUtils.AreEqual(P, T.One))
 			return T.Log(z);
 
 		return LogMath.LogAddExp(_logQ, _logP + T.Log(z));

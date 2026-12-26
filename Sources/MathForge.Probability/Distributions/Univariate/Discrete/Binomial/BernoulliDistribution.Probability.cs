@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 
 namespace MathForge.Distributions.Univariate.Discrete.Binomial;
 
@@ -52,13 +53,13 @@ public sealed partial class BernoulliDistribution<TInteger, TReal>
 	{
 		ValidateProbability(p);
 
-		if (IsDegenerate || p == TReal.Zero)
+		if (IsDegenerate || NumericUtils.AreEqual(p, TReal.Zero))
 			return Minimum;
 
-		if (p == TReal.One)
+		if (NumericUtils.AreEqual(p, TReal.One))
 			return Maximum;
 
-		return p <= Q
+		return NumericUtils.LessThanOrEqual(p, Q)
 			? TInteger.Zero
 			: TInteger.One;
 	}

@@ -15,7 +15,7 @@ public abstract class DiscreteDistribution<TInteger, TReal> : Distribution<TInte
 
 	public override TInteger Sample(IRandom random)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		return Quantile(random.NextFloatingPoint<TReal>());
 	}

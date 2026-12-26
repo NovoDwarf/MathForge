@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Distributions.Univariate.Continuous.Beta;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
@@ -20,19 +21,19 @@ public static class BinomialSampler<TReal> where TReal : IFloatingPointIeee754<T
 	/// <summary>Draws a sample using the supplied random source.</summary>
 	public static int Sample(IRandom random, int trials, TReal probability)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 		MathGuard.ThrowIfNegative(trials);
 
 		MathGuard.ThrowIfNotProbability(probability);
 
-		if (trials == 0 || probability == TReal.Zero)
+		if (trials == 0 || NumericUtils.AreEqual(probability, TReal.Zero))
 			return 0;
 
-		if (probability == TReal.One)
+		if (NumericUtils.AreEqual(probability, TReal.One))
 			return trials;
 
 		// Reflection reduces the probability to [0, 0.5].
-		if (probability > Fractions<TReal>.Half)
+		if (NumericUtils.GreaterThan(probability, Fractions<TReal>.Half))
 			return trials - SampleCore(random, trials, TReal.One - probability);
 
 		return SampleCore(random, trials, probability);
@@ -44,16 +45,16 @@ public static class BinomialSampler<TReal> where TReal : IFloatingPointIeee754<T
 
 		while (n > 0)
 		{
-			if (p <= TReal.Zero)
+			if (NumericUtils.LessThanOrEqual(p, TReal.Zero))
 				return result;
 
-			if (p >= TReal.One)
+			if (NumericUtils.GreaterThanOrEqual(p, TReal.One))
 				return result + n;
 
-			if (p > Fractions<TReal>.Half)
+			if (NumericUtils.GreaterThan(p, Fractions<TReal>.Half))
 				return result + n - SampleCore(random, n, TReal.One - p);
 
-			if (TReal.CreateChecked(n) * p < InversionThreshold)
+			if (NumericUtils.LessThan(TReal.CreateChecked(n) * p, InversionThreshold))
 				return result + SampleInversion(random, n, p);
 
 			var a = n / 2 + 1;
@@ -61,7 +62,7 @@ public static class BinomialSampler<TReal> where TReal : IFloatingPointIeee754<T
 
 			var y = BetaSampler<TReal>.Sample(random, TReal.CreateChecked(a), TReal.CreateChecked(b));
 
-			if (y > p)
+			if (NumericUtils.GreaterThan(y, p))
 			{
 				n = a - 1;
 				p /= y;
@@ -89,13 +90,13 @@ public static class BinomialSampler<TReal> where TReal : IFloatingPointIeee754<T
 		var u = originalProbability;
 		var k = 0;
 
-		while (u >= mass && k < n)
+		while (NumericUtils.GreaterThanOrEqual(u, mass) && k < n)
 		{
 			u -= mass;
 			k++;
 			mass *= ((TReal.CreateChecked(n - k) + TReal.One) / TReal.CreateChecked(k)) * odds;
 
-			if (mass == TReal.Zero)
+			if (NumericUtils.AreEqual(mass, TReal.Zero))
 				return BinomialFunctions.Quantile(n, p, originalProbability);
 		}
 

@@ -1,3 +1,5 @@
+using MathForge.Numerics.Exceptions;
+
 namespace MathForge.Characteristics.Modality.Sets;
 
 public sealed class UnionModalSet<T> : IModalSet<T>
@@ -6,13 +8,13 @@ public sealed class UnionModalSet<T> : IModalSet<T>
 
 	public UnionModalSet(params IModalSet<T>[] sets)
 	{
-		ArgumentNullException.ThrowIfNull(sets);
+		MathGuard.ThrowIfNull(sets);
 
 		_sets = (IModalSet<T>[])sets.Clone();
 
 		foreach (var set in _sets)
 		{
-			ArgumentNullException.ThrowIfNull(set);
+			MathGuard.ThrowIfNull(set);
 		}
 	}
 

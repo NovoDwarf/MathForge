@@ -7,6 +7,7 @@ using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
 using MathForge.Intervals;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
@@ -75,22 +76,22 @@ public sealed class StudentTDistribution<T> :
 	#region Classification
 
 	/// <summary>Whether the mean is finite.</summary>
-	public bool HasFiniteMean => DegreesOfFreedom > T.One;
+	public bool HasFiniteMean => NumericUtils.GreaterThan(DegreesOfFreedom, T.One);
 
 	/// <summary>Whether the variance is finite.</summary>
-	public bool HasFiniteVariance => DegreesOfFreedom > Two;
+	public bool HasFiniteVariance => NumericUtils.GreaterThan(DegreesOfFreedom, Two);
 
 	/// <summary>Whether the skewness is finite.</summary>
-	public bool HasFiniteSkewness => DegreesOfFreedom > Three;
+	public bool HasFiniteSkewness => NumericUtils.GreaterThan(DegreesOfFreedom, Three);
 
 	/// <summary>Whether the kurtosis is finite.</summary>
-	public bool HasFiniteKurtosis => DegreesOfFreedom > Four;
+	public bool HasFiniteKurtosis => NumericUtils.GreaterThan(DegreesOfFreedom, Four);
 
 	/// <summary>Whether the parameters give the standard form of the law.</summary>
-	public bool IsStandard => Location == T.Zero && Scale == T.One;
+	public bool IsStandard => NumericUtils.AreEqual(Location, T.Zero) && NumericUtils.AreEqual(Scale, T.One);
 
 	/// <summary>Whether the law reduces to a Cauchy distribution.</summary>
-	public bool IsCauchy => DegreesOfFreedom == T.One;
+	public bool IsCauchy => NumericUtils.AreEqual(DegreesOfFreedom, T.One);
 
 	#endregion
 
@@ -148,7 +149,7 @@ public sealed class StudentTDistribution<T> :
 	/// <inheritdoc />
 	public override T Sample(IRandom random)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		var sample = StudentTSampler<T>.Sample(random, _functions.DegreesOfFreedom);
 
@@ -185,13 +186,13 @@ public sealed class StudentTDistribution<T> :
 	{
 		ValidateProbability(p);
 
-		if (p == T.Zero)
+		if (NumericUtils.AreEqual(p, T.Zero))
 			return Minimum;
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return Maximum;
 
-		if (p == Half)
+		if (NumericUtils.AreEqual(p, Half))
 			return Location;
 
 		return _functions.Quantile(p);

@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Characteristics.Moments;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
@@ -140,7 +141,7 @@ public static class PoissonBinomialFunctions
 		MathGuard.ThrowIfNotProbability(z);
 		ValidateProbabilities(probabilities);
 
-		if (z == T.One)
+		if (NumericUtils.AreEqual(z, T.One))
 			return T.Zero;
 
 		var sum = new CompensatedSum<T>();
@@ -150,19 +151,19 @@ public static class PoissonBinomialFunctions
 
 		foreach (var p in probabilities)
 		{
-			if (p == T.Zero)
+			if (NumericUtils.AreEqual(p, T.Zero))
 				continue;
 
-			if (p == T.One)
+			if (NumericUtils.AreEqual(p, T.One))
 			{
-				if (z == T.Zero)
+				if (NumericUtils.AreEqual(z, T.Zero))
 					return T.NegativeInfinity;
 
 				sum.Add(logZ);
 				continue;
 			}
 
-			if (z >= Fractions<T>.Half)
+			if (NumericUtils.GreaterThanOrEqual(z, Fractions<T>.Half))
 			{
 				sum.Add(T.LogP1(-p * complement));
 				continue;
@@ -189,12 +190,12 @@ public static class PoissonBinomialFunctions
 		if (T.IsNaN(t))
 			return T.NaN;
 
-		if (t == T.Zero)
+		if (NumericUtils.AreEqual(t, T.Zero))
 			return T.Zero;
 
 		var sum = new CompensatedSum<T>();
 
-		var nearZero = T.Abs(t) <= Fractions<T>.Half;
+		var nearZero = NumericUtils.LessThanOrEqual(T.Abs(t), Fractions<T>.Half);
 
 		var exponential = nearZero
 			? T.ExpM1(t)
@@ -202,10 +203,10 @@ public static class PoissonBinomialFunctions
 
 		foreach (var p in probabilities)
 		{
-			if (p == T.Zero)
+			if (NumericUtils.AreEqual(p, T.Zero))
 				continue;
 
-			if (p == T.One)
+			if (NumericUtils.AreEqual(p, T.One))
 			{
 				if (T.IsInfinity(t))
 					return t;

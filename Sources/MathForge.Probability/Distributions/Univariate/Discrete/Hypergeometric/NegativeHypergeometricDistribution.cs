@@ -132,7 +132,7 @@ public sealed class NegativeHypergeometricDistribution<TInteger, TReal> :
 	/// <inheritdoc />
 	public override TInteger Sample(IRandom random)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		if (IsDegenerate)
 			return TInteger.Zero;

@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
@@ -15,12 +16,12 @@ public static class GeometricSampler<TReal> where TReal : IFloatingPointIeee754<
 	public static TInteger Sample<TInteger>(IRandom random, TReal probability)
 		where TInteger : IBinaryInteger<TInteger>
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		MathGuard.ThrowIfNotProbability(probability);
 		MathGuard.ThrowIfNegativeOrZero(probability);
 
-		if (probability == TReal.One)
+		if (NumericUtils.AreEqual(probability, TReal.One))
 			return TInteger.One;
 
 		var failures = SampleFailuresCore(random, probability);
@@ -32,12 +33,12 @@ public static class GeometricSampler<TReal> where TReal : IFloatingPointIeee754<
 	public static TInteger SampleFailures<TInteger>(IRandom random, TReal probability)
 		where TInteger : IBinaryInteger<TInteger>
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		MathGuard.ThrowIfNotProbability(probability);
 		MathGuard.ThrowIfNegativeOrZero(probability);
 
-		if (probability == TReal.One)
+		if (NumericUtils.AreEqual(probability, TReal.One))
 			return TInteger.Zero;
 
 		return TInteger.CreateChecked(SampleFailuresCore(random, probability));

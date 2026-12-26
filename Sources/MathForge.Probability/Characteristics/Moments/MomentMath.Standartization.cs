@@ -1,3 +1,5 @@
+using MathForge.Numerics;
+using MathForge.Numerics.Exceptions;
 using System.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Logarithmic;
@@ -25,7 +27,7 @@ public static partial class MomentMath
 		if (order == 0)
 			return T.One;
 
-		return !(deviation > T.Zero) ? T.NaN : LogMath.Scale(centralMoment, -T.CreateChecked(order) * T.Log(deviation));
+		return !(NumericUtils.GreaterThan(deviation, T.Zero)) ? T.NaN : LogMath.Scale(centralMoment, -T.CreateChecked(order) * T.Log(deviation));
 	}
 
 	/// <summary>Calculates a central moment from a standardized moment.</summary>
@@ -45,7 +47,7 @@ public static partial class MomentMath
 	[Pure]
 	public static T StandardizedMomentFromCumulants<T>(Func<int, T> cumulant, int order) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentNullException.ThrowIfNull(cumulant);
+		MathGuard.ThrowIfNull(cumulant);
 		ArgumentOutOfRangeException.ThrowIfNegative(order);
 
 		if (order == 0)
@@ -53,7 +55,7 @@ public static partial class MomentMath
 
 		var variance = cumulant(2);
 
-		if (!(variance > T.Zero))
+		if (!(NumericUtils.GreaterThan(variance, T.Zero)))
 			return T.NaN;
 
 		switch (order)

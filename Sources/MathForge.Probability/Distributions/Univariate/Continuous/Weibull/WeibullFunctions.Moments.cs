@@ -2,6 +2,7 @@ using System.Numerics;
 using MathForge.Characteristics.Moments;
 using MathForge.Distributions.Univariate.Continuous.Gamma;
 using MathForge.Numerical.SpecialFunctions.Gamma;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
@@ -18,12 +19,12 @@ public sealed partial class WeibullFunctions<T> where T : IFloatingPointIeee754<
 	[Pure]
 	private static (T LogMean, T LogVariance, T Skewness, T ExcessKurtosis) CalculateStandardMoments(T shape)
 	{
-		if (shape == T.One)
+		if (NumericUtils.AreEqual(shape, T.One))
 			return (T.Zero, T.Zero, Numbers<T>.Two, Numbers<T>.Six);
 
 		var inverse = T.One / shape;
 
-		if (shape >= Constants.LargeShapeThreshold)
+		if (NumericUtils.GreaterThanOrEqual(shape, Constants.LargeShapeThreshold))
 			return CalculateLargeShapeMoments(shape, inverse);
 
 		var l1 = LogGammaP1Function.Calculate(inverse);

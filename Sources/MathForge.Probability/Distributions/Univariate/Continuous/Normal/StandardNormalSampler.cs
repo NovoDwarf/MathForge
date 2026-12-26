@@ -1,3 +1,4 @@
+using MathForge.Numerics.Exceptions;
 using System.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Random.Abstractions;
@@ -16,7 +17,7 @@ public static class StandardNormalSampler<T>
 	/// <summary>Draws two samples from the same random transformation.</summary>
 	public static (T X, T Y) SamplePair(IRandom random)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		var u1 = UniformSampler.NextOpenUnit<T>(random);
 		var u2 = random.NextFloatingPoint<T>();

@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Distributions.Univariate.Continuous.Gamma;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
@@ -12,7 +13,7 @@ public static class YuleSimonSampler<TReal> where TReal : IFloatingPointIeee754<
 	/// <summary>Draws a sample using the supplied random source.</summary>
 	public static TInteger Sample<TInteger>(IRandom random, TReal rho) where TInteger : IBinaryInteger<TInteger>
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		MathGuard.ThrowIfNotFinite(rho);
 		MathGuard.ThrowIfNegativeOrZero(rho);
@@ -26,7 +27,7 @@ public static class YuleSimonSampler<TReal> where TReal : IFloatingPointIeee754<
 		var logDenominator = LogNegativeLogOneMinusExp(w);
 		var logSample = TReal.Log(e2) - logDenominator;
 
-		if (logSample < TReal.Zero)
+		if (NumericUtils.LessThan(logSample, TReal.Zero))
 			return TInteger.One;
 
 		MathGuard.ThrowIfGreaterThan(logSample, TReal.Log(TReal.BitDecrement(TReal.PositiveInfinity)), MathGuardExceptionKind.Overflow, null, "Sample exceeds the numerical range.");
@@ -39,10 +40,10 @@ public static class YuleSimonSampler<TReal> where TReal : IFloatingPointIeee754<
 
 	private static TReal LogNegativeLogOneMinusExp(TReal x)
 	{
-		if (x > TReal.CreateChecked(36))
+		if (NumericUtils.GreaterThan(x, TReal.CreateChecked(36)))
 			return -x;
 
-		var result = x < Logs<TReal>.NaturalTwo
+		var result = NumericUtils.LessThan(x, Logs<TReal>.NaturalTwo)
 			? -TReal.Log(-TReal.ExpM1(-x))
 			: -TReal.LogP1(-TReal.Exp(-x));
 

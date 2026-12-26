@@ -2,6 +2,7 @@ using System.Numerics;
 using MathForge.Characteristics.Moments;
 using MathForge.Distributions.Univariate.Continuous.Gamma;
 using MathForge.Numerical.SpecialFunctions.Gamma;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
@@ -171,7 +172,7 @@ public sealed partial class HyperexponentialFunctions<T>
 
 			var term = _logProbabilities[i] + moment.LogMagnitude;
 
-			if (moment.Sign > T.Zero)
+			if (NumericUtils.GreaterThan(moment.Sign, T.Zero))
 				positive = LogMath.LogAddExp(positive, term);
 			else
 				negative = LogMath.LogAddExp(negative, term);
@@ -179,7 +180,7 @@ public sealed partial class HyperexponentialFunctions<T>
 
 		var result = new SignedLog<T>(T.One, positive) - new SignedLog<T>(T.One, negative);
 
-		if ((order & 1) == 0 && result.Sign < T.Zero)
+		if ((order & 1) == 0 && NumericUtils.LessThan(result.Sign, T.Zero))
 			return SignedLog<T>.NaN;
 
 		return result;
@@ -256,7 +257,7 @@ public sealed partial class HyperexponentialFunctions<T>
 		if (T.IsZero(t))
 			return T.Zero;
 
-		if (t >= MinimumRate)
+		if (NumericUtils.GreaterThanOrEqual(t, MinimumRate))
 			return T.PositiveInfinity;
 
 		if (T.IsNegativeInfinity(t))
@@ -265,7 +266,7 @@ public sealed partial class HyperexponentialFunctions<T>
 		if (IsExponential)
 			return StandardExponentialFunctions.LogMomentGeneratingFunction(MinimumRate, t);
 		
-		if (T.Abs(t) <= MinimumRate * Constants.MgfThreshold)
+		if (NumericUtils.LessThanOrEqual(T.Abs(t), MinimumRate * Constants.MgfThreshold))
 			return EvaluateLogMgfNearZero(t);
 
 		var result = T.NegativeInfinity;

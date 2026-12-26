@@ -1,6 +1,7 @@
 using System.Numerics;
 using MathForge.Characteristics.Moments;
 using MathForge.Intervals;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
@@ -76,7 +77,7 @@ public sealed partial class TruncatedNormalFunctions<T> where T : IFloatingPoint
 	public bool IsUntruncated => !IsLowerBounded && !IsUpperBounded;
 
 	/// <summary>Whether the parameters give the standard form of the law.</summary>
-	public bool IsStandard => Location == T.Zero && Scale == T.One;
+	public bool IsStandard => NumericUtils.AreEqual(Location, T.Zero) && NumericUtils.AreEqual(Scale, T.One);
 
 	/// <summary>Whether the distribution is symmetric.</summary>
 	public bool IsSymmetric => _functions.IsSymmetric;

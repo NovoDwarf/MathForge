@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Characteristics.Moments;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
@@ -51,7 +52,7 @@ public sealed partial class LogNormalFunctions<T> where T : IFloatingPointIeee75
 	public T Scale { get; }
 	
 	/// <summary>Indicates whether the underlying normal distribution is standard.</summary>
-	public bool IsStandard => T.IsZero(Location) && Scale == T.One;
+	public bool IsStandard => T.IsZero(Location) && NumericUtils.AreEqual(Scale, T.One);
 
 	#region Support
 

@@ -114,7 +114,7 @@ public sealed partial class BenfordDistribution<TInteger, TReal> : DiscreteDistr
 	/// <inheritdoc />
 	public override TInteger Sample(IRandom random)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 		
 		return IsDegenerate 
 			? TInteger.One 

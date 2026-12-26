@@ -1,6 +1,7 @@
 using System.Numerics;
 using MathForge.Characteristics.Moments;
 using MathForge.Intervals;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
@@ -47,7 +48,7 @@ public sealed partial class UniformFunctions<T> where T : IFloatingPointIeee754<
 	#region Classification
 
 	/// <summary>Whether the parameters give the standard form of the law.</summary>
-	public bool IsStandard => Minimum == T.Zero && Maximum == T.One;
+	public bool IsStandard => NumericUtils.AreEqual(Minimum, T.Zero) && NumericUtils.AreEqual(Maximum, T.One);
 
 	/// <summary>Whether the distribution is symmetric.</summary>
 	public bool IsSymmetric => true;

@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Integers;
 
@@ -154,10 +155,10 @@ internal sealed class DiscreteUniformFunctions<TInteger, TReal>
 	[Pure]
 	public TInteger Quantile(TReal p)
 	{
-		if (p == TReal.Zero || IsDegenerate)
+		if (NumericUtils.AreEqual(p, TReal.Zero) || IsDegenerate)
 			return Minimum;
 
-		if (p == TReal.One)
+		if (NumericUtils.AreEqual(p, TReal.One))
 			return Maximum;
 
 		var offset = IntegerProbability.CeilingProduct(Size, p) - BigInteger.One;

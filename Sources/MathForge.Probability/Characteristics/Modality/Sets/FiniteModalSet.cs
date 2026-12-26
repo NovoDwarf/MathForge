@@ -1,3 +1,4 @@
+using MathForge.Numerics.Exceptions;
 using System.Collections;
 
 namespace MathForge.Characteristics.Modality.Sets;
@@ -8,7 +9,7 @@ public sealed class FiniteModalSet<T> : IModalSet<T>, IReadOnlyCollection<T>
 
 	public FiniteModalSet(IEnumerable<T> values, IEqualityComparer<T>? comparer = null)
 	{
-		ArgumentNullException.ThrowIfNull(values);
+		MathGuard.ThrowIfNull(values);
 
 		_values = new HashSet<T>(values, comparer);
 	}

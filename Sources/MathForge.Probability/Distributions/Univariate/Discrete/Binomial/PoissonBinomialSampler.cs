@@ -1,3 +1,4 @@
+using MathForge.Numerics.Exceptions;
 using System.Numerics;
 using MathForge.Random.Abstractions;
 
@@ -9,7 +10,7 @@ public static class PoissonBinomialSampler<TReal> where TReal : IFloatingPointIe
 	/// <summary>Draws a sample using the supplied random source.</summary>
 	public static int Sample(IRandom random, ReadOnlySpan<TReal> probabilities)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		var successes = 0;
 
@@ -26,7 +27,7 @@ public static class PoissonBinomialSampler<TReal> where TReal : IFloatingPointIe
 	public static TInteger Sample<TInteger>(IRandom random, ReadOnlySpan<TReal> probabilities)
 		where TInteger : IBinaryInteger<TInteger>
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		var successes = TInteger.Zero;
 

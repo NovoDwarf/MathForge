@@ -1,6 +1,7 @@
 using System.Numerics;
 using MathForge.Characteristics.Moments;
 using MathForge.Numerical.SpecialFunctions.Gamma;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
@@ -34,7 +35,7 @@ public static partial class LogarithmicFunctions
 		MathGuard.ThrowIfNegativeOrZero(p);
 		MathGuard.ThrowIfGreaterThanOrEqual(p, T.One);
 		
-		if (p < Constants<T>.SmallParameterThreshold)
+		if (NumericUtils.LessThan(p, Constants<T>.SmallParameterThreshold))
 			return CalculateSmallParameterMoments(p);
 
 		var q = T.One - p;
@@ -83,7 +84,7 @@ public static partial class LogarithmicFunctions
 
 			m4.Add(term);
 
-			if (T.IsZero(mass) || term <= Floats<T>.MachineEpsilon * m4.Value)
+			if (T.IsZero(mass) || NumericUtils.LessThanOrEqual(term, Floats<T>.MachineEpsilon * m4.Value))
 				break;
 
 			var current = T.CreateChecked(k);

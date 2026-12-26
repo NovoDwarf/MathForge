@@ -2,6 +2,7 @@ using System.Numerics;
 using MathForge.Characteristics.Moments;
 using MathForge.Numerical.Combinatorics;
 using MathForge.Numerical.SpecialFunctions.Gamma;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
@@ -31,7 +32,7 @@ public static class StandardExponentialFunctions
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		return x < T.Zero ? T.NegativeInfinity : -x;
+		return NumericUtils.LessThan(x, T.Zero) ? T.NegativeInfinity : -x;
 	}
 
 	/// <summary>Calculates the cumulative probability.</summary>
@@ -41,7 +42,7 @@ public static class StandardExponentialFunctions
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		return x <= T.Zero ? T.Zero : -T.ExpM1(-x);
+		return NumericUtils.LessThanOrEqual(x, T.Zero) ? T.Zero : -T.ExpM1(-x);
 	}
 
 	/// <summary>Calculates the logarithmic cumulative probability.</summary>
@@ -51,7 +52,7 @@ public static class StandardExponentialFunctions
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		return x <= T.Zero
+		return NumericUtils.LessThanOrEqual(x, T.Zero)
 			? T.NegativeInfinity
 			: LogMath.LogOneMinusExp(-x);
 	}
@@ -81,7 +82,7 @@ public static class StandardExponentialFunctions
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		return x <= T.Zero ? T.Zero : -x;
+		return NumericUtils.LessThanOrEqual(x, T.Zero) ? T.Zero : -x;
 	}
 
 	/// <summary>Calculates the hazard rate.</summary>
@@ -92,7 +93,7 @@ public static class StandardExponentialFunctions
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		return x < T.Zero ? T.Zero : T.One;
+		return NumericUtils.LessThan(x, T.Zero) ? T.Zero : T.One;
 	}
 
 	/// <summary>Calculates the logarithmic hazard rate.</summary>
@@ -103,7 +104,7 @@ public static class StandardExponentialFunctions
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		return x < T.Zero ? T.NegativeInfinity : T.Zero;
+		return NumericUtils.LessThan(x, T.Zero) ? T.NegativeInfinity : T.Zero;
 	}
 
 	/// <summary>Calculates the cumulative hazard.</summary>
@@ -241,7 +242,7 @@ public static class StandardExponentialFunctions
 		if (T.IsNaN(t))
 			return T.NaN;
 
-		if (t >= T.One)
+		if (NumericUtils.GreaterThanOrEqual(t, T.One))
 			return T.PositiveInfinity;
 
 		return T.One / (T.One - t);
@@ -256,7 +257,7 @@ public static class StandardExponentialFunctions
 		if (T.IsNaN(t))
 			return T.NaN;
 
-		if (t >= T.One)
+		if (NumericUtils.GreaterThanOrEqual(t, T.One))
 			return T.PositiveInfinity;
 
 		return -T.LogP1(-t);
@@ -289,13 +290,13 @@ public static class StandardExponentialFunctions
 	[Pure]
 	internal static T LogMomentGeneratingFunction<T>(T rate, T t) where T : IFloatingPointIeee754<T>
 	{
-		if (t >= rate)
+		if (NumericUtils.GreaterThanOrEqual(t, rate))
 			return T.PositiveInfinity;
 
-		if (t > rate / Numbers<T>.Two)
+		if (NumericUtils.GreaterThan(t, rate / Numbers<T>.Two))
 			return T.Log(rate) - T.Log(rate - t);
 
-		if (t < -rate)
+		if (NumericUtils.LessThan(t, -rate))
 			return T.Log(rate) - T.Log(-t) - T.LogP1(rate / -t);
 
 		return LogMomentGeneratingFunction(t / rate);

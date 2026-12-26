@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Numerical.RootFinding;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
@@ -23,7 +24,7 @@ public sealed partial class HyperexponentialFunctions<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x < T.Zero || T.IsPositiveInfinity(x))
+		if (NumericUtils.LessThan(x, T.Zero) || T.IsPositiveInfinity(x))
 			return T.NegativeInfinity;
 
 		if (IsExponential)
@@ -56,7 +57,7 @@ public sealed partial class HyperexponentialFunctions<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= T.Zero)
+		if (NumericUtils.LessThanOrEqual(x, T.Zero))
 			return T.NegativeInfinity;
 
 		if (T.IsPositiveInfinity(x))
@@ -64,7 +65,7 @@ public sealed partial class HyperexponentialFunctions<T>
 
 		var logCumulative = EvaluateLogCumulative(x);
 
-		return logCumulative <= Logs<T>.NegativeNaturalTwo
+		return NumericUtils.LessThanOrEqual(logCumulative, Logs<T>.NegativeNaturalTwo)
 			? logCumulative
 			: LogMath.LogOneMinusExp(EvaluateLogSurvival(x));
 	}
@@ -102,7 +103,7 @@ public sealed partial class HyperexponentialFunctions<T>
 		if (T.IsZero(p))
 			return Minimum;
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return Maximum;
 
 		var exponentialQuantile = -T.LogP1(-p);
@@ -110,7 +111,7 @@ public sealed partial class HyperexponentialFunctions<T>
 		if (IsExponential)
 			return exponentialQuantile / MinimumRate;
 
-		var upperTail = p > Fractions<T>.Half;
+		var upperTail = NumericUtils.GreaterThan(p, Fractions<T>.Half);
 
 		var target = upperTail
 			? T.LogP1(-p)
@@ -119,8 +120,8 @@ public sealed partial class HyperexponentialFunctions<T>
 		bool Predicate(T x)
 		{
 			return upperTail
-				? LogSurvivalFunction(x) <= target
-				: LogCumulativeDistribution(x) >= target;
+				? NumericUtils.LessThanOrEqual(LogSurvivalFunction(x), target)
+				: NumericUtils.GreaterThanOrEqual(LogCumulativeDistribution(x), target);
 		}
 
 		var lower = exponentialQuantile / MaximumRate;
@@ -168,7 +169,7 @@ public sealed partial class HyperexponentialFunctions<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= T.Zero)
+		if (NumericUtils.LessThanOrEqual(x, T.Zero))
 			return T.Zero;
 
 		if (T.IsPositiveInfinity(x))
@@ -179,7 +180,7 @@ public sealed partial class HyperexponentialFunctions<T>
 
 		var logSurvival = EvaluateLogSurvival(x);
 
-		return logSurvival <= Logs<T>.NegativeNaturalTwo
+		return NumericUtils.LessThanOrEqual(logSurvival, Logs<T>.NegativeNaturalTwo)
 			? logSurvival
 			: LogMath.LogOneMinusExp(EvaluateLogCumulative(x));
 	}
@@ -191,7 +192,7 @@ public sealed partial class HyperexponentialFunctions<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x < T.Zero)
+		if (NumericUtils.LessThan(x, T.Zero))
 			return T.Zero;
 
 		if (IsExponential || T.IsPositiveInfinity(x))
@@ -207,7 +208,7 @@ public sealed partial class HyperexponentialFunctions<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x < T.Zero)
+		if (NumericUtils.LessThan(x, T.Zero))
 			return T.NegativeInfinity;
 
 		if (IsExponential || T.IsPositiveInfinity(x))

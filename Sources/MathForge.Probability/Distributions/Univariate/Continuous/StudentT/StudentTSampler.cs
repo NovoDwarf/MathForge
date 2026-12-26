@@ -1,6 +1,7 @@
 using System.Numerics;
 using MathForge.Distributions.Univariate.Continuous.Gamma;
 using MathForge.Distributions.Univariate.Continuous.Normal;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
@@ -13,7 +14,7 @@ public static class StudentTSampler<T> where T : IFloatingPointIeee754<T>
 	/// <summary>Draws a sample using the supplied random source.</summary>
 	public static T Sample(IRandom random, T degreesOfFreedom)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		MathGuard.ThrowIfNotFinite(degreesOfFreedom);
 		MathGuard.ThrowIfNegativeOrZero(degreesOfFreedom);
@@ -21,7 +22,7 @@ public static class StudentTSampler<T> where T : IFloatingPointIeee754<T>
 		var nu = degreesOfFreedom;
 		var z = StandardNormalSampler<T>.Sample(random);
 
-		if (z == T.Zero)
+		if (NumericUtils.AreEqual(z, T.Zero))
 			return T.Zero;
 
 		var logGamma = GammaSampler<T>.SampleLog(random, nu * Fractions<T>.Half);

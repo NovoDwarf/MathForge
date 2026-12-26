@@ -1,6 +1,7 @@
 using System.Numerics;
 using MathForge.Characteristics.Moments;
 using MathForge.Numerical.Stability;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
@@ -46,7 +47,7 @@ public static partial class BetaBinomialFunctions
 
 		var variance = mean * q * correction;
 
-		if (variance == T.Zero)
+		if (NumericUtils.AreEqual(variance, T.Zero))
 			return new UnivariateMoments<T>(mean, variance, T.NaN, T.NaN);
 
 		var deviation = T.Sqrt(variance);
@@ -201,12 +202,12 @@ public static partial class BetaBinomialFunctions
 		MathGuard.ThrowIfNegativeOrZero(beta);
 		MathGuard.ThrowIfNotProbability(z);
 
-		if (n == 0 || z == T.One)
+		if (n == 0 || NumericUtils.AreEqual(z, T.One))
 			return T.Zero;
 
 		var logMass = LogProbabilityMassCore(n, 0, alpha, beta);
 
-		if (z == T.Zero)
+		if (NumericUtils.AreEqual(z, T.Zero))
 			return logMass;
 
 		var logZ = T.Log(z);

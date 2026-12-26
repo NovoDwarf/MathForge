@@ -6,6 +6,7 @@ using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
 using MathForge.Intervals;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Tables;
 using MathForge.Random.Abstractions;
@@ -49,7 +50,7 @@ public sealed partial class PoissonBinomialDistribution<TInteger, TReal> :
 	public PoissonBinomialDistribution(
 		IEnumerable<TReal> probabilities)
 	{
-		ArgumentNullException.ThrowIfNull(probabilities);
+		MathGuard.ThrowIfNull(probabilities);
 
 		var values = probabilities.ToArray();
 
@@ -66,8 +67,8 @@ public sealed partial class PoissonBinomialDistribution<TInteger, TReal> :
 			values,
 			static p => p);
 
-		_offset = _probabilities.Count(p => p == TReal.One);
-		_activeProbabilities = [.. _probabilities.Where(p => p > TReal.Zero && p < TReal.One)];
+		_offset = _probabilities.Count(p => NumericUtils.AreEqual(p, TReal.One));
+		_activeProbabilities = [.. _probabilities.Where(p => NumericUtils.GreaterThan(p, TReal.Zero) && NumericUtils.LessThan(p, TReal.One))];
 
 		Minimum = TInteger.CreateChecked(_offset);
 		Maximum = TInteger.CreateChecked(_offset + _activeProbabilities.Length);
@@ -138,7 +139,7 @@ public sealed partial class PoissonBinomialDistribution<TInteger, TReal> :
 	/// <inheritdoc />
 	public override TInteger Sample(IRandom random)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		var successes = _offset + PoissonBinomialSampler<TReal>.Sample(random, _activeProbabilities);
 

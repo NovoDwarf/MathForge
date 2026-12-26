@@ -6,6 +6,7 @@ using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
 using MathForge.Distributions.Univariate.Discrete.Binomial;
 using MathForge.Distributions.Univariate.Discrete.Poisson;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
@@ -148,7 +149,7 @@ public sealed class PanjerDistribution<TInteger, TReal> : DiscreteDistribution<T
 	/// <inheritdoc />
 	public override TInteger Sample(IRandom random)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 		return UnderlyingDistribution.Sample(random);
 	}
 
@@ -220,13 +221,13 @@ public sealed class PanjerDistribution<TInteger, TReal> : DiscreteDistribution<T
 	{
 		var sum = a + b;
 
-		if (sum == TReal.Zero)
+		if (NumericUtils.AreEqual(sum, TReal.Zero))
 			return (new PoissonDistribution<TInteger, TReal>(TReal.Zero), PanjerFamily.Degenerate, TInteger.Zero);
 
-		if (a == TReal.Zero)
+		if (NumericUtils.AreEqual(a, TReal.Zero))
 			return (new PoissonDistribution<TInteger, TReal>(b), PanjerFamily.Poisson, null);
 
-		if (a > TReal.Zero)
+		if (NumericUtils.GreaterThan(a, TReal.Zero))
 		{
 			var shape = sum / a;
 			var probability = TReal.One - a;

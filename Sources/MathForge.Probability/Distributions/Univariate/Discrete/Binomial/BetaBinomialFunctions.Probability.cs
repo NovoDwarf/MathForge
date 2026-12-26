@@ -1,6 +1,7 @@
 using System.Numerics;
 using MathForge.Numerical.Combinatorics;
 using MathForge.Numerical.SpecialFunctions.Beta;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
@@ -47,7 +48,7 @@ public static partial class BetaBinomialFunctions
 
 		var trials = T.CreateChecked(n);
 
-		if (alpha == T.One && beta == T.One)
+		if (NumericUtils.AreEqual(alpha, T.One) && NumericUtils.AreEqual(beta, T.One))
 			return -T.LogP1(trials);
 
 		if (k == 0)
@@ -101,7 +102,7 @@ public static partial class BetaBinomialFunctions
 		if (k >= n)
 			return T.Zero;
 
-		if (alpha == T.One && beta == T.One)
+		if (NumericUtils.AreEqual(alpha, T.One) && NumericUtils.AreEqual(beta, T.One))
 			return T.LogP1(T.CreateChecked(k)) - T.LogP1(T.CreateChecked(n));
 
 		if (k <= n / 2)
@@ -109,7 +110,7 @@ public static partial class BetaBinomialFunctions
 
 		var logUpper = LogLowerTail(n, n - k - 1, beta, alpha);
 
-		if (logUpper <= Logs<T>.NegativeNaturalTwo)
+		if (NumericUtils.LessThanOrEqual(logUpper, Logs<T>.NegativeNaturalTwo))
 			return LogMath.LogOneMinusExp(logUpper);
 
 		return LogLowerTail(n, k, alpha, beta);
@@ -168,13 +169,13 @@ public static partial class BetaBinomialFunctions
 		MathGuard.ThrowIfNegativeOrZero(beta);
 		MathGuard.ThrowIfNotProbability(probability);
 
-		if (n == 0 || probability == T.Zero)
+		if (n == 0 || NumericUtils.AreEqual(probability, T.Zero))
 			return 0;
 
-		if (probability == T.One)
+		if (NumericUtils.AreEqual(probability, T.One))
 			return n;
 
-		return probability <= Fractions<T>.Half
+		return NumericUtils.LessThanOrEqual(probability, Fractions<T>.Half)
 			? QuantileFromLowerTail(n, alpha, beta, probability)
 			: QuantileFromUpperTail(n, alpha, beta, probability);
 	}
@@ -188,7 +189,7 @@ public static partial class BetaBinomialFunctions
 
 		for (long k = 0; k < n; k++)
 		{
-			if (logSum >= target)
+			if (NumericUtils.GreaterThanOrEqual(logSum, target))
 				return k;
 
 			logMass += LogForwardRatio(n, k, alpha, beta);
@@ -207,7 +208,7 @@ public static partial class BetaBinomialFunctions
 
 		for (var k = n; k > 0; k--)
 		{
-			if (logSum > target)
+			if (NumericUtils.GreaterThan(logSum, target))
 				return k;
 
 			logMass += LogBackwardRatio(n, k, alpha, beta);

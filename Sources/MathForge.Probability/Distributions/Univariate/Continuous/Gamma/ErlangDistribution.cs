@@ -8,6 +8,7 @@ using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
 using MathForge.Numerical.SpecialFunctions.Gamma;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
@@ -73,7 +74,7 @@ public sealed partial class ErlangDistribution<T> : ContinuousDistribution<T>,
 	#region Classification
 
 	/// <summary>Whether the parameters give the standard form of the law.</summary>
-	public bool IsStandard => Rate == T.One;
+	public bool IsStandard => NumericUtils.AreEqual(Rate, T.One);
 
 	/// <summary>Whether the law reduces to one exponential waiting time.</summary>
 	public bool IsExponential => Shape == 1;
@@ -93,7 +94,7 @@ public sealed partial class ErlangDistribution<T> : ContinuousDistribution<T>,
 
 	/// <summary>Checks whether the value belongs to the support.</summary>
 	[Pure]
-	public bool Contains(T value) => T.IsFinite(value) && value >= T.Zero;
+	public bool Contains(T value) => T.IsFinite(value) && NumericUtils.GreaterThanOrEqual(value, T.Zero);
 
 	#endregion
 
@@ -183,13 +184,13 @@ public sealed partial class ErlangDistribution<T> : ContinuousDistribution<T>,
 		if (T.IsNaN(t))
 			return T.NaN;
 
-		if (t >= Rate)
+		if (NumericUtils.GreaterThanOrEqual(t, Rate))
 			return T.PositiveInfinity;
 
 		if (T.IsNegativeInfinity(t))
 			return T.NegativeInfinity;
 
-		if (t == T.Zero)
+		if (NumericUtils.AreEqual(t, T.Zero))
 			return T.Zero;
 
 		var value = t;
@@ -198,7 +199,7 @@ public sealed partial class ErlangDistribution<T> : ContinuousDistribution<T>,
 		if (T.IsNegativeInfinity(ratio))
 			return _shape * (_logRate - T.Log(-value));
 
-		if (ratio > Fractions<T>.Half)
+		if (NumericUtils.GreaterThan(ratio, Fractions<T>.Half))
 			return _shape * (_logRate - T.Log(_rate - value));
 
 		return -_shape * T.LogP1(-ratio);

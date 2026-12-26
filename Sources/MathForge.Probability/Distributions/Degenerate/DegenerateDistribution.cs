@@ -9,6 +9,7 @@ using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
 using MathForge.Intervals;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Integers;
 using MathForge.Random.Abstractions;
@@ -75,7 +76,7 @@ public sealed class DegenerateDistribution<T> : Distribution<T>,
 
     public UnivariateMoments<T> Moments => UnivariateMoments<T>.Degenerate(Constant);
 
-    public bool Contains(T value) => value == Constant;
+    public bool Contains(T value) => NumericUtils.AreEqual(value, Constant);
 
     #endregion
 
@@ -100,7 +101,7 @@ public sealed class DegenerateDistribution<T> : Distribution<T>,
         if (T.IsNaN(x))
             return T.NaN;
 
-        return x == Constant ? T.One : T.Zero;
+        return NumericUtils.AreEqual(x, Constant) ? T.One : T.Zero;
     }
 
     public T LogProbabilityMass(T x)
@@ -108,7 +109,7 @@ public sealed class DegenerateDistribution<T> : Distribution<T>,
         if (T.IsNaN(x))
             return T.NaN;
 
-        return x == Constant ? T.Zero : T.NegativeInfinity;
+        return NumericUtils.AreEqual(x, Constant) ? T.Zero : T.NegativeInfinity;
     }
 
     public T CumulativeDistribution(T x)
@@ -116,7 +117,7 @@ public sealed class DegenerateDistribution<T> : Distribution<T>,
         if (T.IsNaN(x))
             return T.NaN;
 
-        return x < Constant ? T.Zero : T.One;
+        return NumericUtils.LessThan(x, Constant) ? T.Zero : T.One;
     }
     
     public T LogCumulativeDistribution(T x)
@@ -124,7 +125,7 @@ public sealed class DegenerateDistribution<T> : Distribution<T>,
         if (T.IsNaN(x))
             return T.NaN;
 
-        return x < Constant ? T.Zero : T.NegativeInfinity;
+        return NumericUtils.LessThan(x, Constant) ? T.Zero : T.NegativeInfinity;
     }
 
     public T SurvivalFunction(T x)
@@ -132,7 +133,7 @@ public sealed class DegenerateDistribution<T> : Distribution<T>,
         if (T.IsNaN(x))
             return T.NaN;
 
-        return x < Constant ? T.One : T.Zero;
+        return NumericUtils.LessThan(x, Constant) ? T.One : T.Zero;
     }
 
     public T LogSurvivalFunction(T x)
@@ -140,7 +141,7 @@ public sealed class DegenerateDistribution<T> : Distribution<T>,
         if (T.IsNaN(x))
             return T.NaN;
 
-        return x < Constant ? T.Zero : T.NegativeInfinity;
+        return NumericUtils.LessThan(x, Constant) ? T.Zero : T.NegativeInfinity;
     }
 
     #endregion
@@ -187,7 +188,7 @@ public sealed class DegenerateDistribution<T> : Distribution<T>,
         if (T.IsNaN(t))
             return T.NaN;
 
-        if (Constant == T.Zero)
+        if (NumericUtils.AreEqual(Constant, T.Zero))
             return T.Zero;
 
         return Constant * t;

@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Logarithmic;
 
 namespace MathForge.Distributions.Univariate.Continuous.PhaseType.Hypoexponential;
@@ -13,7 +14,7 @@ internal static class HypoexponentialTransitions
 		if (T.IsNaN(x))
 			return HypoexponentialEvaluation<T>.NaN;
 		
-		if (x < T.Zero)
+		if (NumericUtils.LessThan(x, T.Zero))
 			return HypoexponentialEvaluation<T>.BelowSupport;
 		
 		if (T.IsPositiveInfinity(x))
@@ -38,7 +39,7 @@ internal static class HypoexponentialTransitions
 			survival = LogMath.LogAddExp(survival, transitions[i]);
 
 		// Form the larger probability from the smaller tail to avoid cancellation.
-		if (cdf < survival)
+		if (NumericUtils.LessThan(cdf, survival))
 			survival = LogMath.LogOneMinusExp(cdf);
 		else
 			cdf = LogMath.LogOneMinusExp(survival);
@@ -72,7 +73,7 @@ internal static class HypoexponentialTransitions
 		{
 			var middle = (lower + upper) / (T.One + T.One);
 			
-			if (middle == lower || middle == upper)
+			if (NumericUtils.AreEqual(middle, lower) || NumericUtils.AreEqual(middle, upper))
 				return T.Exp(middle);
 
 			var x = T.Exp(middle);
@@ -85,7 +86,7 @@ internal static class HypoexponentialTransitions
 
 			var transitions = PhaseTypeFunctions.SequentialLogProbabilities(rates, x);
 			
-			if (transitions[rates.Length - 2] + logIn > transitions[rates.Length - 1] + logOut)
+			if (NumericUtils.GreaterThan(transitions[rates.Length - 2] + logIn, transitions[rates.Length - 1] + logOut))
 				lower = middle;
 			else
 				upper = middle;

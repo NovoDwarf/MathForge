@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Characteristics.Moments;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
@@ -62,7 +63,7 @@ public sealed partial class StandardTruncatedNormalFunctions<T>
 	public bool IsUntruncated => !IsLowerBounded && !IsUpperBounded;
 
 	/// <summary>Indicates whether the distribution is symmetric.</summary>
-	public bool IsSymmetric => Minimum == -Maximum;
+	public bool IsSymmetric => NumericUtils.AreEqual(Minimum, -Maximum);
 
 	#endregion
 

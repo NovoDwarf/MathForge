@@ -21,7 +21,7 @@ public static class HypergeometricSampler
 	/// <summary>Draws a sample using the supplied random source.</summary>
 	public static long Sample(IRandom random, long populationSize, long successStates, long draws)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 		MathGuard.ThrowIfNegativeOrZero(populationSize);
 
 		MathGuard.ThrowIfNegative(successStates);

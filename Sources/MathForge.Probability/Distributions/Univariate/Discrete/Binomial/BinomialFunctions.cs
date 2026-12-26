@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Distributions.Univariate.Discrete.Binomial;
@@ -20,7 +21,7 @@ public static partial class BinomialFunctions
 		if (n == 0 || T.IsZero(p))
 			return [0];
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return [n];
 
 		var location = (T.CreateChecked(n) + T.One) * p;

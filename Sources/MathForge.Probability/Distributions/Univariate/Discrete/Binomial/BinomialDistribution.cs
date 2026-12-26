@@ -6,6 +6,7 @@ using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
 using MathForge.Intervals;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
@@ -72,20 +73,20 @@ public sealed class BinomialDistribution<TInteger, TReal> :
 	#region Classification
 
 	/// <summary>Whether all probability is concentrated at one value.</summary>
-	public bool IsDegenerate => Trials == TInteger.Zero || P == TReal.Zero || P == TReal.One;
+	public bool IsDegenerate => Trials == TInteger.Zero || NumericUtils.AreEqual(P, TReal.Zero) || NumericUtils.AreEqual(P, TReal.One);
 
 	/// <summary>Whether the distribution is symmetric.</summary>
-	public bool IsSymmetric => IsDegenerate || P == Fractions<TReal>.Half;
+	public bool IsSymmetric => IsDegenerate || NumericUtils.AreEqual(P, Fractions<TReal>.Half);
 
 	#endregion
 
 	#region Support
 
 	/// <summary>The lower support bound.</summary>
-	public TInteger Minimum => P == TReal.One ? Trials : TInteger.Zero;
+	public TInteger Minimum => NumericUtils.AreEqual(P, TReal.One) ? Trials : TInteger.Zero;
 
 	/// <summary>The upper support bound.</summary>
-	public TInteger Maximum => P == TReal.Zero ? TInteger.Zero : Trials;
+	public TInteger Maximum => NumericUtils.AreEqual(P, TReal.Zero) ? TInteger.Zero : Trials;
 
 	/// <summary>The interval of possible values.</summary>
 	public DiscreteInterval<TInteger> Support => DiscreteInterval.Closed(Minimum, Maximum);

@@ -7,6 +7,7 @@ using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
 using MathForge.Intervals;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
@@ -63,13 +64,13 @@ public sealed class BetaDistribution<T> : ContinuousDistribution<T>,
 	#region Classification
 
 	/// <summary>Whether all supported values have the same density or mass.</summary>
-	public bool IsUniform => Alpha == T.One && Beta == T.One;
+	public bool IsUniform => NumericUtils.AreEqual(Alpha, T.One) && NumericUtils.AreEqual(Beta, T.One);
 
 	/// <summary>Whether the distribution is symmetric.</summary>
-	public bool IsSymmetric => Alpha == Beta;
+	public bool IsSymmetric => NumericUtils.AreEqual(Alpha, Beta);
 
 	/// <summary>The is arcsin.</summary>
-	public bool IsArcsin => Alpha == Half && Beta == Half;
+	public bool IsArcsin => NumericUtils.AreEqual(Alpha, Half) && NumericUtils.AreEqual(Beta, Half);
 
 	#endregion
 
@@ -127,7 +128,7 @@ public sealed class BetaDistribution<T> : ContinuousDistribution<T>,
 	/// <inheritdoc />
 	public override T Sample(IRandom random)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 		return IsUniform ? random.NextFloatingPoint<T>() : BetaSampler<T>.Sample(random, Alpha, Beta);
 	}
 
@@ -161,10 +162,10 @@ public sealed class BetaDistribution<T> : ContinuousDistribution<T>,
 	{
 		ValidateProbability(p);
 
-		if (p == T.Zero || p == T.One || IsUniform)
+		if (NumericUtils.AreEqual(p, T.Zero) || NumericUtils.AreEqual(p, T.One) || IsUniform)
 			return p;
 
-		if (IsSymmetric && p == Half)
+		if (IsSymmetric && NumericUtils.AreEqual(p, Half))
 			return Half;
 
 		return _functions.Quantile(p);
@@ -228,13 +229,13 @@ public sealed class BetaDistribution<T> : ContinuousDistribution<T>,
 		if (IsUniform)
 			return new IntervalModalSet<T>(Support);
 
-		if (Alpha < T.One && Beta < T.One)
+		if (NumericUtils.LessThan(Alpha, T.One) && NumericUtils.LessThan(Beta, T.One))
 			return new FiniteModalSet<T>([T.Zero, T.One]);
 
-		if (Alpha <= T.One && Beta >= T.One)
+		if (NumericUtils.LessThanOrEqual(Alpha, T.One) && NumericUtils.GreaterThanOrEqual(Beta, T.One))
 			return new SingletonModalSet<T>(T.Zero);
 
-		if (Beta <= T.One && Alpha >= T.One)
+		if (NumericUtils.LessThanOrEqual(Beta, T.One) && NumericUtils.GreaterThanOrEqual(Alpha, T.One))
 			return new SingletonModalSet<T>(T.One);
 
 		var mode = _functions.InteriorMode;

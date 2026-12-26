@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
@@ -30,7 +31,7 @@ public static class StandardWignerSemicircleFunctions<T>
 
 		var absoluteX = T.Abs(x);
 
-		if (absoluteX >= T.One)
+		if (NumericUtils.GreaterThanOrEqual(absoluteX, T.One))
 			return T.Zero;
 
 		var root = T.Sqrt((T.One - absoluteX) * (T.One + absoluteX));
@@ -47,7 +48,7 @@ public static class StandardWignerSemicircleFunctions<T>
 
 		var absoluteX = T.Abs(x);
 
-		if (absoluteX >= T.One)
+		if (NumericUtils.GreaterThanOrEqual(absoluteX, T.One))
 			return T.NegativeInfinity;
 
 		return LogTwoOverPi + Half * (T.LogP1(-absoluteX) + T.LogP1(absoluteX));
@@ -60,18 +61,18 @@ public static class StandardWignerSemicircleFunctions<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= -T.One)
+		if (NumericUtils.LessThanOrEqual(x, -T.One))
 			return T.Zero;
 
-		if (x >= T.One)
+		if (NumericUtils.GreaterThanOrEqual(x, T.One))
 			return T.One;
 
-		if (x == T.Zero)
+		if (NumericUtils.AreEqual(x, T.Zero))
 			return Half;
 
 		var tail = TailProbability(T.Abs(x));
 
-		return x < T.Zero
+		return NumericUtils.LessThan(x, T.Zero)
 			? tail
 			: T.One - tail;
 	}
@@ -83,33 +84,33 @@ public static class StandardWignerSemicircleFunctions<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= -T.One)
+		if (NumericUtils.LessThanOrEqual(x, -T.One))
 			return T.NegativeInfinity;
 
-		if (x >= T.One)
+		if (NumericUtils.GreaterThanOrEqual(x, T.One))
 			return T.Zero;
 
-		if (x == T.Zero)
+		if (NumericUtils.AreEqual(x, T.Zero))
 			return -T.Log(Two);
 
 		var logTail = LogTailProbability(T.Abs(x));
 
-		return x < T.Zero
+		return NumericUtils.LessThan(x, T.Zero)
 			? logTail
 			: T.LogP1(-T.Exp(logTail));
 	}
 
 	private static T TailProbability(T absoluteX)
 	{
-		if (absoluteX >= T.One)
+		if (NumericUtils.GreaterThanOrEqual(absoluteX, T.One))
 			return T.Zero;
 
-		if (absoluteX == T.Zero)
+		if (NumericUtils.AreEqual(absoluteX, T.Zero))
 			return Half;
 
 		var theta = T.Acos(absoluteX);
 
-		if (theta < SmallAngle)
+		if (NumericUtils.LessThan(theta, SmallAngle))
 		{
 			var square = theta * theta;
 
@@ -123,15 +124,15 @@ public static class StandardWignerSemicircleFunctions<T>
 
 	private static T LogTailProbability(T absoluteX)
 	{
-		if (absoluteX >= T.One)
+		if (NumericUtils.GreaterThanOrEqual(absoluteX, T.One))
 			return T.NegativeInfinity;
 
-		if (absoluteX == T.Zero)
+		if (NumericUtils.AreEqual(absoluteX, T.Zero))
 			return -T.Log(Two);
 
 		var theta = T.Acos(absoluteX);
 
-		if (theta >= SmallAngle)
+		if (NumericUtils.GreaterThanOrEqual(theta, SmallAngle))
 			return T.Log(TailProbability(absoluteX));
 
 		var square = theta * theta;
@@ -147,16 +148,16 @@ public static class StandardWignerSemicircleFunctions<T>
 	{
 		MathGuard.ThrowIfNotProbability(p);
 
-		if (p == T.Zero)
+		if (NumericUtils.AreEqual(p, T.Zero))
 			return -T.One;
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return T.One;
 
-		if (p == Half)
+		if (NumericUtils.AreEqual(p, Half))
 			return T.Zero;
 
-		var lowerTail = p < Half;
+		var lowerTail = NumericUtils.LessThan(p, Half);
 
 		var target = lowerTail
 			? p
@@ -172,15 +173,15 @@ public static class StandardWignerSemicircleFunctions<T>
 		{
 			var middle = low + (high - low) * Half;
 
-			if (middle == low || middle == high)
+			if (NumericUtils.AreEqual(middle, low) || NumericUtils.AreEqual(middle, high))
 				break;
 
 			var probability = TailProbability(middle);
 
-			if (probability == target)
+			if (NumericUtils.AreEqual(probability, target))
 				return lowerTail ? -middle : middle;
 
-			if (probability > target)
+			if (NumericUtils.GreaterThan(probability, target))
 				low = middle;
 			else
 				high = middle;

@@ -8,6 +8,7 @@ using MathForge.Core.Attributes;
 using MathForge.Distributions.Univariate.Continuous.Gamma;
 using MathForge.Distributions.Univariate.Discrete.Poisson;
 using MathForge.Numerical.SpecialFunctions.Beta;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
@@ -70,7 +71,7 @@ public class NegativeBinomialDistribution<TInteger, TReal> : DiscreteDistributio
 	public TReal Q => TReal.One - P;
 
 	/// <summary>Whether all probability is concentrated at one value.</summary>
-	public bool IsDegenerate => P == TReal.One;
+	public bool IsDegenerate => NumericUtils.AreEqual(P, TReal.One);
 
 	#region Support
 
@@ -108,7 +109,7 @@ public class NegativeBinomialDistribution<TInteger, TReal> : DiscreteDistributio
 	/// <inheritdoc />
 	public override TInteger Sample(IRandom random)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 		
 		if (IsDegenerate)
 			return TInteger.Zero;
@@ -168,12 +169,12 @@ public class NegativeBinomialDistribution<TInteger, TReal> : DiscreteDistributio
 		MathGuard.ThrowIfEquals(p, TReal.One, MathGuardExceptionKind.Overflow, null, "The quantile at probability 1 is infinite.");
 
 		var value = p;
-		var upperTail = value > Fractions<TReal>.Half;
+		var upperTail = NumericUtils.GreaterThan(value, Fractions<TReal>.Half);
 		var target = upperTail ? TReal.LogP1(-value) : TReal.Log(value);
 
 		bool Reached(BigInteger k) => upperTail
-			? LogSurvival(TReal.CreateChecked(k)) <= target
-			: LogCdf(TReal.CreateChecked(k)) >= target;
+			? NumericUtils.LessThanOrEqual(LogSurvival(TReal.CreateChecked(k)), target)
+			: NumericUtils.GreaterThanOrEqual(LogCdf(TReal.CreateChecked(k)), target);
 
 		return DiscreteProbability.Quantile<TInteger>(Reached, new BigInteger(long.CreateSaturating(Floats<TReal>.MaxSafeInteger)));
 	}
@@ -222,11 +223,11 @@ public class NegativeBinomialDistribution<TInteger, TReal> : DiscreteDistributio
 	public TReal LogProbabilityGeneratingFunction(TReal z)
 	{
 		MathGuard.ThrowIfNotProbability(z);
-		if (z == TReal.One || IsDegenerate)
+		if (NumericUtils.AreEqual(z, TReal.One) || IsDegenerate)
 			return TReal.Zero;
 
 		var delta = (TReal.One - _p) * (TReal.One - z);
-		var logBase = delta < _p ? -TReal.LogP1(delta / _p) : _logP - TReal.Log(_p + delta);
+		var logBase = NumericUtils.LessThan(delta, _p) ? -TReal.LogP1(delta / _p) : _logP - TReal.Log(_p + delta);
 
 		return _shape * logBase;
 	}
@@ -235,13 +236,13 @@ public class NegativeBinomialDistribution<TInteger, TReal> : DiscreteDistributio
 
 	private IReadOnlyList<TInteger> CalculateModes()
 	{
-		if (_shape <= TReal.One || IsDegenerate)
+		if (NumericUtils.LessThanOrEqual(_shape, TReal.One) || IsDegenerate)
 			return Array.AsReadOnly([Minimum]);
 
 		var location = (_shape - TReal.One) * (TReal.One - _p) / _p;
 		var mode = TInteger.CreateChecked(TReal.Floor(location));
 
-		return location > TReal.Zero && TReal.IsInteger(location)
+		return NumericUtils.GreaterThan(location, TReal.Zero) && TReal.IsInteger(location)
 			? Array.AsReadOnly([mode - TInteger.One, mode])
 			: Array.AsReadOnly([mode]);
 	}

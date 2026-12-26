@@ -11,14 +11,14 @@ public static class ExponentialSampler
 	/// <summary>Draws a sample using the supplied random source.</summary>
 	public static T Sample<T>(IRandom random) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 		return SampleCore<T>(random);
 	}
 
 	/// <summary>Draws a sample using the supplied random source.</summary>
 	public static T Sample<T>(IRandom random, T rate) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		MathGuard.ThrowIfNotFinite(rate);
 		MathGuard.ThrowIfNegativeOrZero(rate);
@@ -29,7 +29,7 @@ public static class ExponentialSampler
 	/// <summary>Fills the destination with random samples.</summary>
 	public static void Fill<T>(IRandom random, Span<T> destination) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		for (var i = 0; i < destination.Length; i++)
 			destination[i] = SampleCore<T>(random);
@@ -38,7 +38,7 @@ public static class ExponentialSampler
 	/// <summary>Fills the destination with random samples.</summary>
 	public static void Fill<T>(IRandom random, Span<T> destination, T rate) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		MathGuard.ThrowIfNotFinite(rate);
 		MathGuard.ThrowIfNegativeOrZero(rate);

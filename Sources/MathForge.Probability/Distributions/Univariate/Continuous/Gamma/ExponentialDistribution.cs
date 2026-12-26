@@ -9,6 +9,7 @@ using MathForge.Characteristics.Quantiles;
 using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
@@ -66,7 +67,7 @@ public sealed partial class ExponentialDistribution<T> : ContinuousDistribution<
 	/// <summary>
 	/// Indicates whether the distribution has a unit rate.
 	/// </summary>
-	public bool IsStandard => Rate == T.One;
+	public bool IsStandard => NumericUtils.AreEqual(Rate, T.One);
 
 	/// <summary>
 	/// Indicates whether the distribution has the memoryless property.
@@ -86,7 +87,7 @@ public sealed partial class ExponentialDistribution<T> : ContinuousDistribution<
 	/// <inheritdoc />
 	[Pure]
 	public bool Contains(T value)
-		=> T.IsFinite(value) && value >= Minimum;
+		=> T.IsFinite(value) && NumericUtils.GreaterThanOrEqual(value, Minimum);
 
 	#endregion
 
@@ -152,7 +153,7 @@ public sealed partial class ExponentialDistribution<T> : ContinuousDistribution<
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x < T.Zero || T.IsPositiveInfinity(x))
+		if (NumericUtils.LessThan(x, T.Zero) || T.IsPositiveInfinity(x))
 			return T.Zero;
 
 		if (T.IsZero(x))
@@ -168,7 +169,7 @@ public sealed partial class ExponentialDistribution<T> : ContinuousDistribution<
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x < T.Zero)
+		if (NumericUtils.LessThan(x, T.Zero))
 			return T.NegativeInfinity;
 
 		return T.FusedMultiplyAdd(-Rate, x, _logRate);
@@ -186,7 +187,7 @@ public sealed partial class ExponentialDistribution<T> : ContinuousDistribution<
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= T.Zero)
+		if (NumericUtils.LessThanOrEqual(x, T.Zero))
 			return T.NegativeInfinity;
 
 		var z = Standardize(x);
@@ -220,7 +221,7 @@ public sealed partial class ExponentialDistribution<T> : ContinuousDistribution<
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		return x < T.Zero ? T.Zero : Rate;
+		return NumericUtils.LessThan(x, T.Zero) ? T.Zero : Rate;
 	}
 
 	/// <inheritdoc />
@@ -230,7 +231,7 @@ public sealed partial class ExponentialDistribution<T> : ContinuousDistribution<
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		return x < T.Zero ? T.NegativeInfinity : _logRate;
+		return NumericUtils.LessThan(x, T.Zero) ? T.NegativeInfinity : _logRate;
 	}
 
 	/// <inheritdoc />

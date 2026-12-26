@@ -1,6 +1,7 @@
 using System.Numerics;
 using MathForge.Numerical.Combinatorics;
 using MathForge.Numerical.RootFinding;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
@@ -71,12 +72,12 @@ public static partial class HypergeometricFunctions
 
 		var mean = MeanCore<T>(population, successes, draws);
 
-		if (T.CreateChecked(k) < mean)
+		if (NumericUtils.LessThan(T.CreateChecked(k), mean))
 			return SumLowerTail<T>(k, population, successes, draws);
 
 		var upper = SumUpperTail<T>(k + 1, population, successes, draws);
 
-		if (upper <= Logs<T>.NegativeNaturalTwo)
+		if (NumericUtils.LessThanOrEqual(upper, Logs<T>.NegativeNaturalTwo))
 			return LogMath.LogOneMinusExp(upper);
 
 		return SumLowerTail<T>(k, population, successes, draws);
@@ -136,22 +137,22 @@ public static partial class HypergeometricFunctions
 		var minimum = MinimumCore(population, successes, draws);
 		var maximum = MaximumCore(successes, draws);
 
-		if (p == T.Zero || minimum == maximum)
+		if (NumericUtils.AreEqual(p, T.Zero) || minimum == maximum)
 			return minimum;
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return maximum;
 
-		if (p <= Fractions<T>.Half)
+		if (NumericUtils.LessThanOrEqual(p, Fractions<T>.Half))
 		{
 			var target = T.Log(p);
 
-			return Bisection.LowerBound(k => LogCumulativeDistributionCore<T>(k, population, successes, draws) >= target, minimum, maximum);
+			return Bisection.LowerBound(k => NumericUtils.GreaterThanOrEqual(LogCumulativeDistributionCore<T>(k, population, successes, draws), target), minimum, maximum);
 		}
 
 		var tail = T.LogP1(-p);
 
-		return Bisection.LowerBound(k => LogSurvivalFunctionCore<T>(k, population, successes, draws) <= tail, minimum, maximum);
+		return Bisection.LowerBound(k => NumericUtils.LessThanOrEqual(LogSurvivalFunctionCore<T>(k, population, successes, draws), tail), minimum, maximum);
 	}
 
 	#region Reliability
@@ -183,13 +184,13 @@ public static partial class HypergeometricFunctions
 
 		var mean = MeanCore<T>(population, successes, draws);
 
-		if (T.CreateChecked(k) >= mean)
+		if (NumericUtils.GreaterThanOrEqual(T.CreateChecked(k), mean))
 			return SumUpperTail<T>(k + 1, population, successes, draws);
 
 		var lower = SumLowerTail<T>(
 			k, population, successes, draws);
 
-		if (lower <= Logs<T>.NegativeNaturalTwo)
+		if (NumericUtils.LessThanOrEqual(lower, Logs<T>.NegativeNaturalTwo))
 			return LogMath.LogOneMinusExp(lower);
 
 		return SumUpperTail<T>(k + 1, population, successes, draws);

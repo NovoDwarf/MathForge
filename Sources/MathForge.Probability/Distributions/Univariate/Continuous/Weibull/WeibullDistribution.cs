@@ -7,6 +7,7 @@ using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
 using MathForge.Intervals;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
@@ -64,13 +65,13 @@ public sealed class WeibullDistribution<T> :
 	#region Classification
 
 	/// <summary>Whether the law reduces to one exponential waiting time.</summary>
-	public bool IsExponential => Shape == T.One;
+	public bool IsExponential => NumericUtils.AreEqual(Shape, T.One);
 
 	/// <summary>Whether the parameters give the standard form of the law.</summary>
-	public bool IsStandard => Shape == T.One && Scale == T.One;
+	public bool IsStandard => NumericUtils.AreEqual(Shape, T.One) && NumericUtils.AreEqual(Scale, T.One);
 
 	/// <summary>Whether the shape gives a Rayleigh distribution.</summary>
-	public bool IsRayleigh => Shape == Numbers<T>.Two;
+	public bool IsRayleigh => NumericUtils.AreEqual(Shape, Numbers<T>.Two);
 
 	#endregion
 
@@ -131,7 +132,7 @@ public sealed class WeibullDistribution<T> :
 	/// <inheritdoc />
 	public override T Sample(IRandom random)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 		return WeibullSampler<T>.Sample(random, Shape, Scale);
 	}
 
@@ -165,13 +166,13 @@ public sealed class WeibullDistribution<T> :
 	{
 		ValidateProbability(p);
 
-		if (p == T.Zero)
+		if (NumericUtils.AreEqual(p, T.Zero))
 			return Minimum;
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return Maximum;
 
-		if (p == Half)
+		if (NumericUtils.AreEqual(p, Half))
 			return Median;
 
 		return _functions.Quantile(p);

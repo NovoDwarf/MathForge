@@ -7,6 +7,7 @@ using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
 using MathForge.Intervals;
 using MathForge.Numerical.Stability;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
@@ -91,10 +92,10 @@ public sealed partial class BetaBinomialDistribution<TInteger, TReal> : Discrete
 	public bool IsDegenerate => TInteger.IsZero(Trials);
 
 	/// <summary>Indicates whether the distribution is symmetric.</summary>
-	public bool IsSymmetric => IsDegenerate || Alpha == Beta;
+	public bool IsSymmetric => IsDegenerate || NumericUtils.AreEqual(Alpha, Beta);
 
 	/// <summary>Indicates whether the distribution is uniform.</summary>
-	public bool IsUniform => IsDegenerate || (Alpha == TReal.One && Beta == TReal.One) || (Trials == TInteger.One && IsSymmetric);
+	public bool IsUniform => IsDegenerate || (NumericUtils.AreEqual(Alpha, TReal.One) && NumericUtils.AreEqual(Beta, TReal.One)) || (Trials == TInteger.One && IsSymmetric);
 
 	/// <summary>Indicates whether the distribution is Bernoulli.</summary>
 	public bool IsBernoulli => Trials == TInteger.One;

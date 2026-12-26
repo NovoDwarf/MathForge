@@ -8,6 +8,7 @@ using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
 using MathForge.Intervals;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
@@ -82,10 +83,10 @@ public sealed partial class BernoulliDistribution<TInteger, TReal> :
 	#region Support
 
 	/// <summary>The lower support bound.</summary>
-	public TInteger Minimum => P == TReal.One ? TInteger.One : TInteger.Zero;
+	public TInteger Minimum => NumericUtils.AreEqual(P, TReal.One) ? TInteger.One : TInteger.Zero;
 
 	/// <summary>The upper support bound.</summary>
-	public TInteger Maximum => P == TReal.Zero ? TInteger.Zero : TInteger.One;
+	public TInteger Maximum => NumericUtils.AreEqual(P, TReal.Zero) ? TInteger.Zero : TInteger.One;
 
 	/// <summary>The interval of possible values.</summary>
 	public DiscreteInterval<TInteger> Support { get; }
@@ -102,7 +103,7 @@ public sealed partial class BernoulliDistribution<TInteger, TReal> :
 	public TReal Mean => P;
 
 	/// <inheritdoc />
-	public override TInteger Median => P > Half ? TInteger.One : TInteger.Zero;
+	public override TInteger Median => NumericUtils.GreaterThan(P, Half) ? TInteger.One : TInteger.Zero;
 
 	/// <summary>The second central moment.</summary>
 	public TReal Variance => _functions.Moments.Variance;
@@ -135,7 +136,7 @@ public sealed partial class BernoulliDistribution<TInteger, TReal> :
 	/// <inheritdoc />
 	public override TInteger Sample(IRandom random)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		return IsDegenerate
 			? Minimum 
@@ -145,10 +146,10 @@ public sealed partial class BernoulliDistribution<TInteger, TReal> :
 	/// <summary>Draws a Boolean outcome for one trial.</summary>
 	public bool SampleBoolean(IRandom random)
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		return IsDegenerate 
-			? P == TReal.One
+			? NumericUtils.AreEqual(P, TReal.One)
 			: BernoulliSampler<TReal>.Sample(random, P);
 	}
 
@@ -228,10 +229,10 @@ public sealed partial class BernoulliDistribution<TInteger, TReal> :
 
 	private IModalSet<TInteger> CalculateModalSet()
 	{
-		if (P < Half)
+		if (NumericUtils.LessThan(P, Half))
 			return ZeroModalSet;
 
-		if (P > Half)
+		if (NumericUtils.GreaterThan(P, Half))
 			return OneModalSet;
 
 		return BothModalSet;

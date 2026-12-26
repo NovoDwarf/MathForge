@@ -1,6 +1,7 @@
 using System.Numerics;
 using MathForge.Numerical.RootFinding;
 using MathForge.Numerical.SpecialFunctions.Beta;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
@@ -22,13 +23,13 @@ public sealed partial class BetaFunctions<T> where T : IFloatingPointIeee754<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x < T.Zero || x > T.One)
+		if (NumericUtils.LessThan(x, T.Zero) || NumericUtils.GreaterThan(x, T.One))
 			return T.NegativeInfinity;
 
-		if (x == T.Zero)
+		if (NumericUtils.AreEqual(x, T.Zero))
 			return LogBoundaryDensity(Alpha, Beta);
 
-		if (x == T.One)
+		if (NumericUtils.AreEqual(x, T.One))
 			return LogBoundaryDensity(Beta, Alpha);
 
 		if (IsUniform)
@@ -44,10 +45,10 @@ public sealed partial class BetaFunctions<T> where T : IFloatingPointIeee754<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= T.Zero)
+		if (NumericUtils.LessThanOrEqual(x, T.Zero))
 			return T.Zero;
 
-		if (x >= T.One)
+		if (NumericUtils.GreaterThanOrEqual(x, T.One))
 			return T.One;
 
 		return IsUniform ? x : RegularizedIncompleteBetaFunction.Calculate(x, Alpha, Beta);
@@ -60,10 +61,10 @@ public sealed partial class BetaFunctions<T> where T : IFloatingPointIeee754<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= T.Zero)
+		if (NumericUtils.LessThanOrEqual(x, T.Zero))
 			return T.NegativeInfinity;
 
-		if (x >= T.One)
+		if (NumericUtils.GreaterThanOrEqual(x, T.One))
 			return T.Zero;
 
 		return IsUniform ? T.Log(x) : RegularizedIncompleteBetaFunction.LogCalculate(x, Alpha, Beta);
@@ -72,10 +73,10 @@ public sealed partial class BetaFunctions<T> where T : IFloatingPointIeee754<T>
 	[Pure]
 	private static T LogBoundaryDensity(T shape, T oppositeShape)
 	{
-		if (shape < T.One)
+		if (NumericUtils.LessThan(shape, T.One))
 			return T.PositiveInfinity;
 
-		if (shape > T.One)
+		if (NumericUtils.GreaterThan(shape, T.One))
 			return T.NegativeInfinity;
 
 		return T.Log(oppositeShape);
@@ -89,21 +90,21 @@ public sealed partial class BetaFunctions<T> where T : IFloatingPointIeee754<T>
 	{
 		MathGuard.ThrowIfNotProbability(p);
 
-		if (p == T.Zero || p == T.One || IsUniform)
+		if (NumericUtils.AreEqual(p, T.Zero) || NumericUtils.AreEqual(p, T.One) || IsUniform)
 			return p;
 
-		if (IsSymmetric && p == Fractions<T>.Half)
+		if (IsSymmetric && NumericUtils.AreEqual(p, Fractions<T>.Half))
 			return Fractions<T>.Half;
 
-		if (p <= Fractions<T>.Half)
+		if (NumericUtils.LessThanOrEqual(p, Fractions<T>.Half))
 		{
 			var target = T.Log(p);
-			return Bisection.LowerBoundRepresentable(x => LogCumulativeDistribution(x) >= target, T.Zero, T.One);
+			return Bisection.LowerBoundRepresentable(x => NumericUtils.GreaterThanOrEqual(LogCumulativeDistribution(x), target), T.Zero, T.One);
 		}
 
 		var logSurvival = T.LogP1(-p);
 
-		return Bisection.LowerBoundRepresentable(x => LogSurvivalFunction(x) <= logSurvival, T.Zero, T.One);
+		return Bisection.LowerBoundRepresentable(x => NumericUtils.LessThanOrEqual(LogSurvivalFunction(x), logSurvival), T.Zero, T.One);
 	}
 
 	#region Reliability
@@ -115,10 +116,10 @@ public sealed partial class BetaFunctions<T> where T : IFloatingPointIeee754<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= T.Zero)
+		if (NumericUtils.LessThanOrEqual(x, T.Zero))
 			return T.One;
 
-		if (x >= T.One)
+		if (NumericUtils.GreaterThanOrEqual(x, T.One))
 			return T.Zero;
 
 		return IsUniform ? T.One - x : RegularizedIncompleteBetaFunction.Complement(x, Alpha, Beta);
@@ -131,10 +132,10 @@ public sealed partial class BetaFunctions<T> where T : IFloatingPointIeee754<T>
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= T.Zero)
+		if (NumericUtils.LessThanOrEqual(x, T.Zero))
 			return T.Zero;
 
-		if (x >= T.One)
+		if (NumericUtils.GreaterThanOrEqual(x, T.One))
 			return T.NegativeInfinity;
 
 		return IsUniform ? T.LogP1(-x) : RegularizedIncompleteBetaFunction.LogComplement(x, Alpha, Beta);
@@ -149,13 +150,13 @@ public sealed partial class BetaFunctions<T> where T : IFloatingPointIeee754<T>
 	[Pure]
 	public T LogHazardFunction(T x)
 	{
-		if (T.IsNaN(x) || x > T.One)
+		if (T.IsNaN(x) || NumericUtils.GreaterThan(x, T.One))
 			return T.NaN;
 
-		if (x < T.Zero)
+		if (NumericUtils.LessThan(x, T.Zero))
 			return T.NegativeInfinity;
 
-		if (x == T.One)
+		if (NumericUtils.AreEqual(x, T.One))
 			return T.PositiveInfinity;
 
 		return LogProbabilityDensity(x) - LogSurvivalFunction(x);

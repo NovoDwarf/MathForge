@@ -15,7 +15,7 @@ public static class CauchySampler
 	/// <summary>Draws a sample using the supplied random source.</summary>
 	public static T Sample<T>(IRandom random, T location, T scale) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		var p = UniformSampler.NextOpenUnit<T>(random);
 
@@ -25,7 +25,7 @@ public static class CauchySampler
 	/// <summary>Fills the destination with random samples.</summary>
 	public static void Fill<T>(IRandom random, Span<T> destination, T location, T scale) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 		MathGuard.ThrowIfNotFinite(location);
 		MathGuard.ThrowIfNotFinite(scale);
 		MathGuard.ThrowIfNegativeOrZero(scale);

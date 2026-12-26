@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Distributions.Univariate.Discrete.Binomial;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
@@ -12,7 +13,7 @@ public static class RademacherSampler
 	/// <summary>Draws a sample using the supplied random source.</summary>
 	public static TInteger Sample<TInteger>(IRandom random) where TInteger : IBinaryInteger<TInteger>, ISignedNumber<TInteger>
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		return (random.NextUInt64() & 1UL) == 0
 			? TInteger.NegativeOne
@@ -24,17 +25,17 @@ public static class RademacherSampler
 		where TInteger : IBinaryInteger<TInteger>, ISignedNumber<TInteger>
 		where TReal : IFloatingPointIeee754<TReal>
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		MathGuard.ThrowIfNotProbability(probability);
 
-		if (probability == TReal.Zero)
+		if (NumericUtils.AreEqual(probability, TReal.Zero))
 			return TInteger.NegativeOne;
 
-		if (probability == TReal.One)
+		if (NumericUtils.AreEqual(probability, TReal.One))
 			return TInteger.One;
 
-		if (probability == TReal.One / Numbers<TReal>.Two)
+		if (NumericUtils.AreEqual(probability, TReal.One / Numbers<TReal>.Two))
 			return Sample<TInteger>(random);
 
 		return BernoulliSampler<TReal>.Sample(random, probability)
@@ -46,7 +47,7 @@ public static class RademacherSampler
 	public static void Fill<TInteger>(IRandom random, Span<TInteger> destination)
 		where TInteger : IBinaryInteger<TInteger>, ISignedNumber<TInteger>
 	{
-		ArgumentNullException.ThrowIfNull(random);
+		MathGuard.ThrowIfNull(random);
 
 		var index = 0;
 

@@ -1,6 +1,7 @@
 using System.Numerics;
 using MathForge.Distributions.Univariate.Continuous.Gamma;
 using MathForge.Numerical.RootFinding;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
@@ -28,7 +29,7 @@ public sealed partial class HypoexponentialFunctions<T> where T : IFloatingPoint
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x < T.Zero || T.IsPositiveInfinity(x))
+		if (NumericUtils.LessThan(x, T.Zero) || T.IsPositiveInfinity(x))
 			return T.NegativeInfinity;
 
 		if (IsExponential)
@@ -54,7 +55,7 @@ public sealed partial class HypoexponentialFunctions<T> where T : IFloatingPoint
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= T.Zero)
+		if (NumericUtils.LessThanOrEqual(x, T.Zero))
 			return T.NegativeInfinity;
 
 		if (T.IsPositiveInfinity(x))
@@ -81,7 +82,7 @@ public sealed partial class HypoexponentialFunctions<T> where T : IFloatingPoint
 		if (T.IsZero(p))
 			return Minimum;
 
-		if (p == T.One)
+		if (NumericUtils.AreEqual(p, T.One))
 			return Maximum;
 
 		var exponential = -T.LogP1(-p);
@@ -94,7 +95,7 @@ public sealed partial class HypoexponentialFunctions<T> where T : IFloatingPoint
 		if (IsErlang)
 			return gamma / MinimumRate;
 
-		var upperTail = p > Fractions<T>.Half;
+		var upperTail = NumericUtils.GreaterThan(p, Fractions<T>.Half);
 
 		var target = upperTail
 			? T.LogP1(-p)
@@ -105,8 +106,8 @@ public sealed partial class HypoexponentialFunctions<T> where T : IFloatingPoint
 			var evaluation = Evaluate(x);
 
 			return upperTail
-				? evaluation.LogSurvival <= target
-				: evaluation.LogCdf >= target;
+				? NumericUtils.LessThanOrEqual(evaluation.LogSurvival, target)
+				: NumericUtils.GreaterThanOrEqual(evaluation.LogCdf, target);
 		}
 
 		var lower = T.Max(exponential / MinimumRate, gamma / MaximumRate);
@@ -124,13 +125,13 @@ public sealed partial class HypoexponentialFunctions<T> where T : IFloatingPoint
 		upper = T.Max(lower, upper);
 
 		if (T.IsZero(upper))
-			upper = T.Epsilon;
+			upper = Floats<T>.MinPositive;
 
 		while (!Predicate(upper))
 		{
 			lower = upper;
 
-			if (upper >= T.BitDecrement(T.PositiveInfinity) / Numbers<T>.Two)
+			if (NumericUtils.GreaterThanOrEqual(upper, T.BitDecrement(T.PositiveInfinity) / Numbers<T>.Two))
 			{
 				upper = T.BitDecrement(T.PositiveInfinity);
 
@@ -160,7 +161,7 @@ public sealed partial class HypoexponentialFunctions<T> where T : IFloatingPoint
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x <= T.Zero)
+		if (NumericUtils.LessThanOrEqual(x, T.Zero))
 			return T.Zero;
 
 		if (T.IsPositiveInfinity(x))
@@ -179,7 +180,7 @@ public sealed partial class HypoexponentialFunctions<T> where T : IFloatingPoint
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x < T.Zero)
+		if (NumericUtils.LessThan(x, T.Zero))
 			return T.Zero;
 
 		if (IsExponential || T.IsPositiveInfinity(x))
@@ -197,7 +198,7 @@ public sealed partial class HypoexponentialFunctions<T> where T : IFloatingPoint
 		if (T.IsNaN(x))
 			return T.NaN;
 
-		if (x < T.Zero)
+		if (NumericUtils.LessThan(x, T.Zero))
 			return T.NegativeInfinity;
 
 		if (IsExponential || T.IsPositiveInfinity(x))

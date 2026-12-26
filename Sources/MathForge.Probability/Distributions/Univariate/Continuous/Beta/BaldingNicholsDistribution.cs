@@ -6,6 +6,7 @@ using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
 using MathForge.Intervals;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
@@ -75,7 +76,7 @@ public sealed class BaldingNicholsDistribution<T> : ContinuousDistribution<T>,
 	public bool IsUniform => _distribution.IsUniform;
 
 	/// <summary>Whether the distribution is symmetric.</summary>
-	public bool IsSymmetric => P == Fractions<T>.Half;
+	public bool IsSymmetric => NumericUtils.AreEqual(P, Fractions<T>.Half);
 
 	#endregion
 

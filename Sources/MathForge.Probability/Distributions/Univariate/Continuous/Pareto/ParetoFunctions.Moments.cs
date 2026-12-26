@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Characteristics.Moments;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
@@ -77,7 +78,7 @@ public sealed partial class ParetoFunctions<T> where T : IFloatingPointIeee754<T
 		if (order == 0)
 			return T.One;
 
-		if (Shape <= T.CreateChecked(order))
+		if (NumericUtils.LessThanOrEqual(Shape, T.CreateChecked(order)))
 			return T.PositiveInfinity;
 
 		if (order == 1)
@@ -103,7 +104,7 @@ public sealed partial class ParetoFunctions<T> where T : IFloatingPointIeee754<T
 		if (order == 1)
 			return T.Zero;
 
-		if (Shape <= T.CreateChecked(order))
+		if (NumericUtils.LessThanOrEqual(Shape, T.CreateChecked(order)))
 			return T.PositiveInfinity;
 
 		if (order == 2)
@@ -134,7 +135,7 @@ public sealed partial class ParetoFunctions<T> where T : IFloatingPointIeee754<T
 			2 => T.One,
 			3 => Moments.Skewness,
 			4 => Moments.Kurtosis,
-			_ => Shape <= T.CreateChecked(order) ? T.PositiveInfinity : T.Exp(EvaluateLogStandardizedMoment(order))
+			_ => NumericUtils.LessThanOrEqual(Shape, T.CreateChecked(order)) ? T.PositiveInfinity : T.Exp(EvaluateLogStandardizedMoment(order))
 		};
 	}
 
@@ -184,7 +185,7 @@ public sealed partial class ParetoFunctions<T> where T : IFloatingPointIeee754<T
 		if (order == 2)
 			return Moments.Variance;
 
-		if (Shape <= T.CreateChecked(order))
+		if (NumericUtils.LessThanOrEqual(Shape, T.CreateChecked(order)))
 			return T.NaN;
 
 		switch (order)
@@ -224,7 +225,7 @@ public sealed partial class ParetoFunctions<T> where T : IFloatingPointIeee754<T
 
 		var cumulant = cumulants[order];
 
-		if (cumulant == T.Zero)
+		if (NumericUtils.AreEqual(cumulant, T.Zero))
 			return T.Zero;
 
 		var logMagnitude = T.Log(T.Abs(cumulant)) + T.CreateChecked(order) * _logStandardDeviation;

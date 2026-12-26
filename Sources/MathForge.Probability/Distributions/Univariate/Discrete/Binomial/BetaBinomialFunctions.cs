@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Numerical.Stability;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Distributions.Univariate.Discrete.Binomial;
@@ -30,25 +31,25 @@ public static partial class BetaBinomialFunctions
 		switch (n)
 		{
 			case 0: return [0];
-			case 1 when alpha == beta: return [0, 1];
-			case 1: return alpha > beta ? [1] : [0];
+			case 1 when NumericUtils.AreEqual(alpha, beta): return [0, 1];
+			case 1: return NumericUtils.GreaterThan(alpha, beta) ? [1] : [0];
 		}
 
-		if (alpha == T.One && beta == T.One)
+		if (NumericUtils.AreEqual(alpha, T.One) && NumericUtils.AreEqual(beta, T.One))
 			return [];
 
-		if (alpha <= T.One && beta >= T.One)
+		if (NumericUtils.LessThanOrEqual(alpha, T.One) && NumericUtils.GreaterThanOrEqual(beta, T.One))
 			return [0];
 
-		if (alpha >= T.One && beta <= T.One)
+		if (NumericUtils.GreaterThanOrEqual(alpha, T.One) && NumericUtils.LessThanOrEqual(beta, T.One))
 			return [n];
 
-		if (alpha < T.One && beta < T.One)
+		if (NumericUtils.LessThan(alpha, T.One) && NumericUtils.LessThan(beta, T.One))
 		{
-			if (alpha == beta)
+			if (NumericUtils.AreEqual(alpha, beta))
 				return [0, n];
 
-			return alpha < beta ? [0] : [n];
+			return NumericUtils.LessThan(alpha, beta) ? [0] : [n];
 		}
 
 		var ratio = RatioMath.FractionOfSum(alpha - T.One, beta - T.One);
