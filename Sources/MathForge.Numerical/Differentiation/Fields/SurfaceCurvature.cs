@@ -1,6 +1,6 @@
 using MathForge.Numerics;
-
 using MathForge.Numerics.Comparers;
+
 namespace MathForge.Numerical.Differentiation.Fields;
 
 public static class SurfaceCurvature

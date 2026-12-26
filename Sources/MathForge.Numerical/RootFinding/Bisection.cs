@@ -46,15 +46,15 @@ public static class Bisection
 		if (T.IsNaN(lowerValue) || T.IsNaN(upperValue))
 			return T.NaN;
 
-		if (NumericUtils.Approximately(lowerValue, target, T.Zero))
+		if (NumericUtils.AreEqual(lowerValue, target))
 			return lower;
 
-		if (NumericUtils.Approximately(upperValue, target, T.Zero))
+		if (NumericUtils.AreEqual(upperValue, target))
 			return upper;
 
 		var isIncreasing = increasing
-			? NumericUtils.LessThan(target, lowerValue, T.Zero) || NumericUtils.GreaterThan(target, upperValue, T.Zero)
-			: NumericUtils.GreaterThan(target, lowerValue, T.Zero) || NumericUtils.LessThan(target, upperValue, T.Zero);
+			? NumericUtils.LessThan(target, lowerValue) || NumericUtils.GreaterThan(target, upperValue)
+			: NumericUtils.GreaterThan(target, lowerValue) || NumericUtils.LessThan(target, upperValue);
 		
 		MathGuard.ThrowIfTrue(isIncreasing, MathGuardExceptionKind.Argument, nameof(target), "The target is not bracketed by the function values.");
 
@@ -62,7 +62,7 @@ public static class Bisection
 		{
 			var middle = Midpoint(lower, upper);
 
-			if (NumericUtils.Approximately(middle, lower, T.Zero) || NumericUtils.Approximately(middle, upper, T.Zero))
+			if (NumericUtils.AreEqual(middle, lower) || NumericUtils.AreEqual(middle, upper))
 				return middle;
 
 			var value = function(middle);
@@ -70,10 +70,10 @@ public static class Bisection
 			if (T.IsNaN(value))
 				return T.NaN;
 
-			if (NumericUtils.Approximately(value, target, T.Zero))
+			if (NumericUtils.AreEqual(value, target))
 				return middle;
 
-			if (increasing ? NumericUtils.LessThan(value, target, T.Zero) : NumericUtils.GreaterThan(value, target, T.Zero))
+			if (increasing ? NumericUtils.LessThan(value, target) : NumericUtils.GreaterThan(value, target))
 				lower = middle;
 			else
 				upper = middle;
@@ -121,7 +121,7 @@ public static class Bisection
 		{
 			var middle = Midpoint(lower, upper);
 
-			if (NumericUtils.Approximately(middle, lower, T.Zero) || NumericUtils.Approximately(middle, upper, T.Zero))
+			if (NumericUtils.AreEqual(middle, lower) || NumericUtils.AreEqual(middle, upper))
 				break;
 
 			if (predicate(middle))
@@ -153,7 +153,7 @@ public static class Bisection
 		if (T.IsNaN(lowerValue) || T.IsNaN(upperValue))
 			return T.NaN;
 
-		if (NumericUtils.GreaterThanOrEqual(lowerValue, target, T.Zero))
+		if (NumericUtils.GreaterThanOrEqual(lowerValue, target))
 			return lower;
 
 		MathGuard.ThrowIfLessThan(upperValue, target, MathGuardExceptionKind.Argument, nameof(target), "The target is not bracketed by the function values.");
@@ -162,7 +162,7 @@ public static class Bisection
 		{
 			var middle = Midpoint(lower, upper);
 
-			if (NumericUtils.Approximately(middle, lower, T.Zero) || NumericUtils.Approximately(middle, upper, T.Zero))
+			if (NumericUtils.AreEqual(middle, lower) || NumericUtils.AreEqual(middle, upper))
 				break;
 
 			var value = function(middle);
@@ -170,7 +170,7 @@ public static class Bisection
 			if (T.IsNaN(value))
 				return T.NaN;
 
-			if (NumericUtils.LessThan(value, target, T.Zero))
+			if (NumericUtils.LessThan(value, target))
 				lower = middle;
 			else
 				upper = middle;
@@ -223,13 +223,13 @@ public static class Bisection
 	[Pure]
 	private static T LowerBoundFloatingPoint<T>(Func<T, bool> predicate, T lower, T upper) where T : IFloatingPointIeee754<T>
 	{
-		while (NumericUtils.LessThan(T.BitIncrement(lower), upper, T.Zero))
+		while (NumericUtils.LessThan(T.BitIncrement(lower), upper))
 		{
 			var middle = Midpoint(lower, upper);
 
-			if (NumericUtils.LessThanOrEqual(middle, lower, T.Zero))
+			if (NumericUtils.LessThanOrEqual(middle, lower))
 				middle = T.BitIncrement(lower);
-			else if (NumericUtils.GreaterThanOrEqual(middle, upper, T.Zero))
+			else if (NumericUtils.GreaterThanOrEqual(middle, upper))
 				middle = T.BitDecrement(upper);
 
 			if (predicate(middle))

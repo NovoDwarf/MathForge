@@ -71,7 +71,7 @@ public static class CenteredSeriesSummation
 
 		for (var i = 0; i < maxIterations; i++)
 		{
-			if (NumericUtils.LessThanOrEqual(index, minimum, T.Zero))
+			if (NumericUtils.LessThanOrEqual(index, minimum))
 				return;
 
 			var ratio = ratioFunction(index);
@@ -83,7 +83,7 @@ public static class CenteredSeriesSummation
 
 			sum.Add(term);
 
-			if (NumericUtils.Approximately(index, minimum, T.Zero) || HasConverged(term, ratio, sum.Value, tolerance))
+			if (NumericUtils.AreEqual(index, minimum) || HasConverged(term, ratio, sum.Value, tolerance))
 				return;
 		}
 
@@ -127,7 +127,7 @@ public static class CenteredSeriesSummation
 
 		for (var i = 0; i < maxIterations; i++)
 		{
-			if (!right && NumericUtils.LessThanOrEqual(index, minimum, T.Zero))
+			if (!right && NumericUtils.LessThanOrEqual(index, minimum))
 				return;
 
 			index = right
@@ -145,7 +145,7 @@ public static class CenteredSeriesSummation
 
 			var ratio = T.Exp(logarithm - previous);
 
-			if ((!right && NumericUtils.Approximately(index, minimum, T.Zero)) || HasConverged(term, ratio, sum.Value, tolerance))
+			if ((!right && NumericUtils.AreEqual(index, minimum)) || HasConverged(term, ratio, sum.Value, tolerance))
 				return;
 			
 			previous = logarithm;
@@ -167,7 +167,7 @@ public static class CenteredSeriesSummation
 			MathGuard.ThrowIfIsNaN(next, MathGuardExceptionKind.Arithmetic, null, "Invalid logarithmic series term.");
 			MathGuard.ThrowIfEquals(next, T.PositiveInfinity, MathGuardExceptionKind.Arithmetic, null, "Invalid logarithmic series term.");
 
-			if (NumericUtils.LessThanOrEqual(next, current, T.Zero) && T.IsFinite(current))
+			if (NumericUtils.LessThanOrEqual(next, current) && T.IsFinite(current))
 				return (index, current);
 
 			index = nextIndex;
@@ -186,10 +186,10 @@ public static class CenteredSeriesSummation
 		if (T.IsZero(term))
 			return true;
 
-		if (!(NumericUtils.GreaterThanOrEqual(ratio, T.Zero, T.Zero) && NumericUtils.LessThan(ratio, T.One, T.Zero)))
+		if (!(NumericUtils.GreaterThanOrEqual(ratio, T.Zero) && NumericUtils.LessThan(ratio, T.One)))
 			return false;
 
-		return NumericUtils.LessThanOrEqual((term / sum) * ratio, tolerance * (T.One - ratio), T.Zero);
+		return NumericUtils.LessThanOrEqual((term / sum) * ratio, tolerance * (T.One - ratio));
 	}
 
 	private static T Increment<T>(T value) where T : IFloatingPointIeee754<T>

@@ -21,10 +21,10 @@ public static class AdaptiveSimpsonIntegrator
         MathGuard.ThrowIfNotFinite(lower);
         MathGuard.ThrowIfNotFinite(upper);
 
-		if (NumericUtils.Approximately(lower, upper, T.Zero))
+		if (NumericUtils.AreEqual(lower, upper))
 			return T.Zero;
 
-		if (NumericUtils.GreaterThan(lower, upper, T.Zero))
+		if (NumericUtils.GreaterThan(lower, upper))
 			return -Integrate(function, upper, lower, tolerance, maxDepth);
        
 		var middle = T.Lerp(lower, upper, Fractions<T>.Half);
@@ -48,7 +48,7 @@ public static class AdaptiveSimpsonIntegrator
 		var lm = T.Lerp(a, m, half);
 		var rm = T.Lerp(m, b, half);
 
-		if (NumericUtils.Approximately(lm, a, T.Zero) || NumericUtils.Approximately(lm, m, T.Zero) || NumericUtils.Approximately(rm, m, T.Zero) || NumericUtils.Approximately(rm, b, T.Zero))
+		if (NumericUtils.AreEqual(lm, a) || NumericUtils.AreEqual(lm, m) || NumericUtils.AreEqual(rm, m) || NumericUtils.AreEqual(rm, b))
 			return whole;
 
 		var flm = function(lm);
@@ -60,7 +60,7 @@ public static class AdaptiveSimpsonIntegrator
 		var sum = left + right;
 		var delta = sum - whole;
 
-		if (depth == 0 || NumericUtils.LessThanOrEqual(T.Abs(delta), fifteen * tolerance, T.Zero))
+		if (depth == 0 || NumericUtils.LessThanOrEqual(T.Abs(delta), fifteen * tolerance))
 			return sum + delta / fifteen;
 
 		return IntegrateCore(function, a, m, fa, flm, fm, left, tolerance * half, depth - 1)

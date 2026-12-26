@@ -18,7 +18,7 @@ public static class SimpsonIntegrator
 		MathGuard.ThrowIfNotFinite(lower);
 		MathGuard.ThrowIfNotFinite(upper);
 		
-		if (NumericUtils.Approximately(lower, upper, T.Zero))
+		if (NumericUtils.AreEqual(lower, upper))
 			return T.Zero;
 
 		var two = Numbers<T>.Two;

@@ -34,7 +34,7 @@ public static class RiemannZetaFunction
 
 	private static double CalculateAuto(double s)
 	{
-		return NumericUtils.GreaterThan(s, 1.0) 
+		return NumericUtils.GreaterThan(s, 1.0)
 			? RiemannZetaEulerMaclaurin.Calculate(s) 
 			: CalculateAnalyticContinuation(s);
 	}

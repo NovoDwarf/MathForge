@@ -35,7 +35,7 @@ public static class ExponentialSearch
 		{
 			lower = upper;
 
-			if (NumericUtils.GreaterThanOrEqual(upper, maximumHalf, T.Zero))
+			if (NumericUtils.GreaterThanOrEqual(upper, maximumHalf))
 			{
 				upper = T.MaxValue;
 

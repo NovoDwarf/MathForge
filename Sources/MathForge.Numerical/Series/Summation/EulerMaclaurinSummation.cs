@@ -21,7 +21,7 @@ public static class EulerMaclaurinSummation
 
 		MathGuard.ThrowIfNotInRange(correctionTerms, 0, coefficients.Length, MathGuardExceptionKind.OutOfRangeDefault, nameof(correctionTerms), null);
 
-		if (NumericUtils.Approximately(lower, upper, T.Zero))
+		if (NumericUtils.AreEqual(lower, upper))
 			return function(lower);
 
 		var two = Numbers<T>.Two;
@@ -37,12 +37,12 @@ public static class EulerMaclaurinSummation
 			var correction = coefficient * (derivative(upper, order) - derivative(lower, order));
 			var magnitude = T.Abs(correction);
 
-			if (NumericUtils.GreaterThan(magnitude, previousMagnitude, T.Zero))
+			if (NumericUtils.GreaterThan(magnitude, previousMagnitude))
 				break;
 
 			var next = result + correction;
 
-			if (NumericUtils.Approximately(next, result, T.Zero))
+			if (NumericUtils.AreEqual(next, result))
 				break;
 
 			result = next;

@@ -48,7 +48,7 @@ public sealed class LuDecomposition<T> where T : IFloatingPointIeee754<T>
             {
                 var magnitude = T.Abs(factors[row, column]);
                
-                if (NumericUtils.LessThanOrEqual(magnitude, pivotMagnitude, T.Zero)) 
+                if (NumericUtils.LessThanOrEqual(magnitude, pivotMagnitude))
                     continue;
                 
                 pivotRow = row;
