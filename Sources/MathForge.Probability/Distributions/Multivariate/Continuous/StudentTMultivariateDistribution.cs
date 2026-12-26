@@ -5,6 +5,7 @@ using MathForge.Core.Attributes;
 using MathForge.Distributions.Univariate.Continuous.Gamma;
 using MathForge.LinearAlgebra.Matrices;
 using MathForge.Numerical.SpecialFunctions.Gamma;
+using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
 using MathForge.Random.Abstractions;
@@ -25,7 +26,7 @@ public sealed class StudentTMultivariateDistribution<T> : IDistribution<T[]>, IS
     /// <summary>
     /// Creates a two-dimensional Student t distribution with three degrees of freedom.
     /// </summary>
-    public StudentTMultivariateDistribution() : this(T.CreateChecked(3), [T.Zero, T.Zero], Matrix<T>.Identity(2)) { }
+    public StudentTMultivariateDistribution() : this(Numbers<T>.Three, [T.Zero, T.Zero], Matrix<T>.Identity(2)) { }
 
     /// <summary>Creates a Student t law. The scale matrix is not generally its covariance.</summary>
     public StudentTMultivariateDistribution(T degreesOfFreedom, T[] location, Matrix<T> scale)

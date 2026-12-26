@@ -163,7 +163,7 @@ public sealed class KentDistribution : Distribution<double[]>
         var distance = 1 - Math.Clamp(Dot(_gamma1, x), -1, 1);
         var x3 = Dot(_gamma3, x);
       
-        return -(Kappa - 2 * Beta) * distance - Beta * distance * distance - (2 * Beta * x3) * x3;
+        return -(Kappa - 2 * Beta) * distance - Beta * distance * distance - 2 * Beta * x3 * x3;
     }
 
     private double CalculateLogNormalizationConstant()

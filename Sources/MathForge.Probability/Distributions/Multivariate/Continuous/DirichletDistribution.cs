@@ -4,6 +4,7 @@ using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
 using MathForge.Distributions.Univariate.Continuous.Gamma;
 using MathForge.Numerical.SpecialFunctions.Gamma;
+using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 
@@ -45,7 +46,7 @@ public sealed class DirichletDistribution<T> : IDistribution<T[]>, ISupport<T[]>
         MathGuard.ThrowIfNotFinite(_logNormalizer, MathGuardExceptionKind.Arithmetic, nameof(_logNormalizer), "The normalization constant exceeds the numeric range.");
     }
 
-    private static T Tolerance => T.Max(T.CreateSaturating(1e-12), T.CreateChecked(4) * (T.BitIncrement(T.One) - T.One));
+    private static T Tolerance => T.Max(T.CreateSaturating(1e-12), Numbers<T>.Four * (T.BitIncrement(T.One) - T.One));
 
     /// <summary>Gets the number of simplex components.</summary>
     public int Dimension => _concentrations.Length;

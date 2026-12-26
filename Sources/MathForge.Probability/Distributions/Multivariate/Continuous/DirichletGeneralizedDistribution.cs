@@ -4,6 +4,7 @@ using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
 using MathForge.Distributions.Univariate.Continuous.Beta;
 using MathForge.Numerical.SpecialFunctions.Beta;
+using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 
@@ -52,8 +53,7 @@ public sealed class DirichletGeneralizedDistribution<T> : IDistribution<T[]>, IS
     public bool Contains(T[] value)
         => value is not null && value.Length == Dimension
            && value.All(x => x >= T.Zero && x <= T.One)
-           && T.Abs(value.Aggregate(T.Zero, (sum, x) => sum + x) - T.One)
-              <= T.Max(T.CreateSaturating(1e-12), T.CreateChecked(4) * (T.BitIncrement(T.One) - T.One));
+           && T.Abs(value.Aggregate(T.Zero, (sum, x) => sum + x) - T.One) <= T.Max(T.CreateSaturating(1e-12), Numbers<T>.Four * (T.BitIncrement(T.One) - T.One));
 
     /// <summary>Gets the covariance matrix computed from the independent beta fractions.</summary>
     public T[,] Covariance

@@ -2,6 +2,7 @@ using System.Numerics;
 using MathForge.Abstractions;
 using MathForge.Characteristics.Support;
 using MathForge.Core.Attributes;
+using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 using MathForge.Sampling;
@@ -40,7 +41,7 @@ public sealed class BinghamDistribution<T> : IDistribution<T[]>, ISupport<T[]>
         MathGuard.ThrowIfAnyNotFinite(_concentrations, nameof(concentrations), "Concentration differences must be representable.");
     }
 
-    private static T Tolerance => T.Max(T.CreateSaturating(1e-10), T.CreateChecked(4) * (T.BitIncrement(T.One) - T.One));
+    private static T Tolerance => T.Max(T.CreateSaturating(1e-10), Numbers<T>.Four * (T.BitIncrement(T.One) - T.One));
 
     /// <summary>Gets the dimension of the ambient space.</summary>
     public int Dimension => 3;
