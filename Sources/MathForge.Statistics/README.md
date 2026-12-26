@@ -4,6 +4,10 @@ Descriptive and streaming statistics, regression, hypothesis tests and resamplin
 
 ## Selected APIs
 
+- **Online regression** - `OnlineRegression.Add` returns an immutable accumulator for paired observations. Persist its six centered moments to resume accumulation.
+- **Exponential smoothing** - `ExponentialSmoothing.Weight` derives an observation weight from elapsed time and half-life; `Update` maintains the weighted mean and central population variance.
+- **Discrete choice** - `MultinomialLogit.Probabilities` and `Sample` compute softmax probabilities and sample alternatives at a positive temperature.
+
 - **Group comparisons** — `OneWayAnova.Test` assumes independent groups with equal variances. `RankTests.MannWhitney` and `RankTests.Wilcoxon` use two-sided normal approximations with tie and continuity corrections. Wilcoxon discards zero differences. Use caution with small samples.
 - **Distribution comparison** — `KolmogorovSmirnov.TwoSample` computes an exact two-sided probability for independent samples from a continuous null distribution. It rejects ties and takes O(nm) time.
 - **Outliers** — `TukeyFences.Detect` returns original observation indices outside the type-7 quartile fences.
