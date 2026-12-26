@@ -1,6 +1,7 @@
 using MathForge.Graphs.Abstractions;
 using MathForge.Graphs.Edges;
 using MathForge.Graphs.Results;
+using MathForge.Numerics;
 
 namespace MathForge.Graphs.Pathfinding;
 
@@ -29,7 +30,8 @@ public sealed class AStar<TVertex> where TVertex : notnull
         while (openSet.TryDequeue(out var entry, out _))
         {
             var current = entry.Vertex;
-            if (entry.Distance != distances[current])
+          
+            if (!NumericUtils.AreEqual(entry.Distance, distances[current]))
                 continue;
 
             if (EqualityComparer<TVertex>.Default.Equals(current, goal))
@@ -37,7 +39,7 @@ public sealed class AStar<TVertex> where TVertex : notnull
 
             foreach (var (_, neighbor, weight) in _graph.GetOutgoingEdges(current))
             {
-                if (!double.IsFinite(weight) || weight < 0)
+                if (!double.IsFinite(weight) || NumericUtils.LessThan(weight, 0))
                     throw new InvalidOperationException("Pathfinding requires finite nonnegative edge weights.");
 
                 var distance = entry.Distance + weight;
@@ -45,7 +47,7 @@ public sealed class AStar<TVertex> where TVertex : notnull
                 if (!double.IsFinite(distance))
                     throw new ArithmeticException("Path distance exceeded the numeric range.");
 
-                if (distances.TryGetValue(neighbor, out var previous) && distance >= previous)
+                if (distances.TryGetValue(neighbor, out var previous) && NumericUtils.GreaterThanOrEqual(distance, previous))
                     continue;
 
                 var priority = distance + EvaluateHeuristic(neighbor, goal);
@@ -66,7 +68,7 @@ public sealed class AStar<TVertex> where TVertex : notnull
     {
         var value = _heuristic(vertex, goal);
        
-        if (!double.IsFinite(value) || value < 0)
+        if (!double.IsFinite(value) || NumericUtils.LessThan(value, 0))
             throw new InvalidOperationException("Heuristic must be finite and nonnegative.");
 
         return value;
