@@ -7,6 +7,10 @@ public static class NumericUtils
 {
     public static bool ApproximatelySmart<TNumber>(TNumber a, TNumber b, TNumber absoluteTolerance, TNumber relativeTolerance) where TNumber : INumber<TNumber>
     {
+        // Exact comparisons must not compute a difference that could overflow.
+        if (absoluteTolerance == TNumber.Zero && relativeTolerance == TNumber.Zero)
+            return a == b;
+
         ValidateTolerance(absoluteTolerance, nameof(absoluteTolerance));
         ValidateTolerance(relativeTolerance, nameof(relativeTolerance));
 
