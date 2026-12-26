@@ -9,14 +9,15 @@ public sealed class Dimension : IEquatable<Dimension>
 	{
 		Exponents = exponents
 		            .Where(x => x.Value != 0)
-		            .ToImmutableDictionary(
-			            x => x.Key,
-			            x => x.Value,
-			            StringComparer.Ordinal);
+		            .ToImmutableDictionary(x => x.Key, x => x.Value, StringComparer.Ordinal);
 	}
 
 	public ImmutableDictionary<string, int> Exponents { get; }
 
+	public static Dimension Dimensionless { get; } = new(new Dictionary<string, int>());
+
+	public bool IsDimensionless => Exponents.Count == 0;
+	
 	public Dimension Multiply(Dimension other)
 	{
 		return new Dimension(Exponents
@@ -30,7 +31,8 @@ public sealed class Dimension : IEquatable<Dimension>
 	public Dimension Divide(Dimension other)
 	{
 		var exponents = Exponents.ToDictionary(e => e.Key, e => e.Value, StringComparer.Ordinal);
-        foreach (var (key, value) in other.Exponents)
+        
+		foreach (var (key, value) in other.Exponents)
         {
             exponents.TryGetValue(key, out var current);
             exponents[key] = checked(current - value);
@@ -39,22 +41,13 @@ public sealed class Dimension : IEquatable<Dimension>
         return new Dimension(exponents);
 	}
 
-	public Dimension Invert()
-	{
-		return new Dimension(Exponents.ToDictionary(e => e.Key, e => checked(-e.Value)));
-	}
-
-	public static Dimension Dimensionless { get; } =
-		new Dimension(new Dictionary<string, int>());
-
-	public bool IsDimensionless => Exponents.Count == 0;
-
-	public Dimension Pow(int exponent)
-	{
-		return new Dimension(Exponents.ToDictionary(
+	public Dimension Invert() 
+		=> new(Exponents.ToDictionary(e => e.Key, e => checked(-e.Value)));
+	
+	public Dimension Pow(int exponent) 
+		=> new(Exponents.ToDictionary(
 			x => x.Key,
 			x => checked(x.Value * exponent)));
-	}
 
 	public static Dimension operator *(Dimension a, Dimension b)
 		=> a.Multiply(b);
@@ -89,10 +82,8 @@ public sealed class Dimension : IEquatable<Dimension>
 		return true;
 	}
 
-	public override bool Equals(object? obj)
-	{
-		return Equals(obj as Dimension);
-	}
+	public override bool Equals(object? obj) 
+		=> Equals(obj as Dimension);
 
 	public override int GetHashCode()
 	{
@@ -102,7 +93,7 @@ public sealed class Dimension : IEquatable<Dimension>
 
 			foreach (var kv in Exponents.OrderBy(e => e.Key, StringComparer.Ordinal))
 			{
-				hash = hash * 23 + kv.Key.GetHashCode();
+				hash = hash * 23 + StringComparer.Ordinal.GetHashCode(kv.Key);
 				hash = hash * 23 + kv.Value.GetHashCode();
 			}
 

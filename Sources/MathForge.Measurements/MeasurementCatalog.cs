@@ -1,6 +1,7 @@
 using System.Numerics;
 using MathForge.Measurements.Quantities;
 using MathForge.Measurements.Units;
+using MathForge.Numerics;
 
 namespace MathForge.Measurements;
 
@@ -47,7 +48,7 @@ public sealed class MeasurementCatalog<T> where T : INumber<T>
         foreach (var quantity in _quantities.Values)
         {
             if (!_units.TryGetValue(quantity.CanonicalUnitId, out var canonical)
-                || canonical.QuantityId != quantity.Id || canonical.Factor != T.One || canonical.Offset != T.Zero)
+                || canonical.QuantityId != quantity.Id || !NumericUtils.AreEqual(canonical.Factor, T.One) || !NumericUtils.AreEqual(canonical.Offset, T.Zero))
             {
                 throw new ArgumentException($"Quantity '{quantity.Id}' has an invalid canonical unit.", nameof(quantities));
             }

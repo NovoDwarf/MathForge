@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Measurements.Conversions;
 
@@ -6,12 +7,10 @@ public sealed class AffineConversion<T> : IUnitConversion<T> where T : INumber<T
 {
 	public AffineConversion(T factor, T offset)
 	{
-        if (!T.IsFinite(factor) || T.IsZero(factor))
-            throw new ArgumentOutOfRangeException(nameof(factor), "The conversion factor must be finite and nonzero.");
-
-        if (!T.IsFinite(offset))
-            throw new ArgumentOutOfRangeException(nameof(offset), "The conversion offset must be finite.");
-
+		MathGuard.ThrowIfNotFinite(factor);
+		MathGuard.ThrowIfNotFinite(offset);
+		MathGuard.ThrowIfZero(factor);
+	
 		Factor = factor;
 		Offset = offset;
 	}

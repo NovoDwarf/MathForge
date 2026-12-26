@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 
 namespace MathForge.Measurements.Units;
 
@@ -8,19 +9,19 @@ public static class UnitPrefix
     {
         ArgumentNullException.ThrowIfNull(unit);
         ArgumentNullException.ThrowIfNull(prefix);
-        if (!unit.AllowPrefixes || unit.Offset != T.Zero)
+        if (!unit.AllowPrefixes || !NumericUtils.AreEqual(unit.Offset, T.Zero))
         {
             throw new InvalidOperationException("This unit does not allow prefixes.");
         }
 
         var scale = Math.Pow(10, prefix.Power);
-        if (!double.IsFinite(scale) || scale == 0)
+        if (!double.IsFinite(scale) || NumericUtils.AreEqual(scale, 0))
         {
             throw new ArgumentOutOfRangeException(nameof(prefix), "Prefix factor cannot be represented.");
         }
 
         var convertedScale = T.CreateChecked(scale);
-        if (T.IsZero(convertedScale) || double.CreateChecked(convertedScale) != scale)
+        if (T.IsZero(convertedScale) || !NumericUtils.AreEqual(double.CreateChecked(convertedScale), scale))
         {
             throw new InvalidOperationException("Prefix factor cannot be represented by the numeric type.");
         }

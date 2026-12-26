@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Measurements.Conversions;
 
@@ -6,12 +7,10 @@ public sealed class LinearConversion<T> : IUnitConversion<T> where T : INumber<T
 {
 	public LinearConversion(T factor)
 	{
-        if (!T.IsFinite(factor) || T.IsZero(factor))
-        {
-            throw new ArgumentOutOfRangeException(nameof(factor), "The conversion factor must be finite and nonzero.");
-        }
+		MathGuard.ThrowIfNotFinite(factor);
+		MathGuard.ThrowIfZero(factor);
 
-		Factor = factor;
+        Factor = factor;
 	}
 
 	public T Factor { get; }
