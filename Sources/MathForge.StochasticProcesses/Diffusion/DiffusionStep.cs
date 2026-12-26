@@ -18,7 +18,7 @@ public static class DiffusionStep
     {
         Validate(random, current, elapsed, T.One);
         
-        return NumericUtils.AreEqual(elapsed, T.Zero) 
+        return NumericUtils.AreEqual(elapsed, T.Zero)
             ? current 
             : current + T.Sqrt(elapsed) * NormalSampler<T>.Sample(random);
     }
