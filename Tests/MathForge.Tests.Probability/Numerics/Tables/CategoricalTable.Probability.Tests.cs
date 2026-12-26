@@ -5,6 +5,13 @@ namespace MathForge.Tests.Probability.Numerics.Tables;
 public sealed class CategoricalTable_Probability_Tests
 {
     [Fact]
+    public void GetModes_OnlyIncludesExactTiesAtTheMaximum()
+    {
+        var table = new CategoricalTable<double>([1, 1, 2, 2 - 1e-13, 2]);
+        Assert.Equal(new[] { 2, 4 }, table.GetModes());
+    }
+
+    [Fact]
     public void Normalize_PreservesZeroProbabilityCategories_WhenRescalingWeights()
     {
         var weights = new double[] { 0, 1, 0, 3, 0 };
