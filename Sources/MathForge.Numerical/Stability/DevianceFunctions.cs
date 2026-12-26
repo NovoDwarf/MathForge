@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Numerics;
+using MathForge.Numerics.Constants;
 using MathForge.Numerics.Logarithmic;
 
 namespace MathForge.Numerical.Stability;
@@ -36,7 +37,7 @@ public static class DevianceFunctions
 
 	private static T CalculateSeries<T>(T x, T difference, T v) where T : IFloatingPointIeee754<T>
 	{
-		var two = T.CreateChecked(2);
+		var two = Numbers<T>.Two;
 		var squared = v * v;
 
 		var sum = difference * v;

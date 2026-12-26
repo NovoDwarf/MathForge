@@ -23,8 +23,8 @@ public sealed class CholeskyDecomposition<T> where T : IFloatingPointIeee754<T>
     public static CholeskyDecomposition<T> Factor(Matrix<T> matrix)
     {
         MathGuard.ThrowIfNull(matrix);
-        MathGuard.ThrowIfNotEquals(matrix.Rows, matrix.Columns, nameof(matrix), "Cholesky factorization requires a square matrix.");
-        MathGuard.ThrowIfAnyNotFinite(matrix.AsSpan(), nameof(matrix), "Matrix elements must be finite.");
+        MathGuard.ThrowIfNotEquals(matrix.Rows, matrix.Columns, MathGuardExceptionKind.Argument, nameof(matrix), "Cholesky factorization requires a square matrix.");
+        MathGuard.ThrowIfAnyNotFinite(matrix.AsSpan(), MathGuardExceptionKind.Argument, nameof(matrix), "Matrix elements must be finite.");
 
         var size = matrix.Rows;
         var lower = new Matrix<T>(size, size);
@@ -49,7 +49,7 @@ public sealed class CholeskyDecomposition<T> where T : IFloatingPointIeee754<T>
                 value /= lower[column, column];
             }
 
-            MathGuard.ThrowIfNotFinite(value, message: "Cholesky factorization exceeded the numeric range.");
+            MathGuard.ThrowIfNotFinite(value, MathGuardExceptionKind.Arithmetic, null, "Cholesky factorization exceeded the numeric range.");
        
             lower[row, column] = value;
         }
