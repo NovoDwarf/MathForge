@@ -72,7 +72,7 @@ public sealed partial class BetaBinomialDistribution<TInteger, TReal>
 		if (order == 0)
 			return TReal.One;
 
-		if (!(NumericUtils.GreaterThan(Variance, TReal.Zero)))
+		if (!NumericUtils.GreaterThan(Variance, TReal.Zero))
 			return TReal.NaN;
 
 		switch (order)
@@ -129,7 +129,7 @@ public sealed partial class BetaBinomialDistribution<TInteger, TReal>
 	{
 		MathGuard.ThrowIfNegativeOrZero(order);
 
-		if (!(NumericUtils.GreaterThan(Variance, TReal.Zero)))
+		if (!NumericUtils.GreaterThan(Variance, TReal.Zero))
 			return TReal.NaN;
 
 		switch (order)

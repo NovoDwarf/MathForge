@@ -32,7 +32,7 @@ public static class IdealSolitonFunctions<TReal>
 		if (x == 1)
 			return TReal.One / TReal.CreateChecked(k);
 
-		return (TReal.One / TReal.CreateChecked(x)) / TReal.CreateChecked(x - 1);
+		return TReal.One / TReal.CreateChecked(x) / TReal.CreateChecked(x - 1);
 	}
 
 	/// <summary>Calculates the natural logarithm of the probability mass.</summary>
@@ -150,7 +150,7 @@ public static class IdealSolitonFunctions<TReal>
 		if (x >= k)
 			return TReal.Zero;
 
-		return (TReal.CreateChecked(k - x) / TReal.CreateChecked(k)) / TReal.CreateChecked(x);
+		return TReal.CreateChecked(k - x) / TReal.CreateChecked(k) / TReal.CreateChecked(x);
 	}
 
 	/// <summary>Calculates the natural logarithm of the survival function.</summary>
@@ -183,7 +183,7 @@ public static class IdealSolitonFunctions<TReal>
 		if (x == k)
 			return TReal.One;
 
-		return (TReal.CreateChecked(k) / TReal.CreateChecked(x)) / TReal.CreateChecked(k - x + 1);
+		return TReal.CreateChecked(k) / TReal.CreateChecked(x) / TReal.CreateChecked(k - x + 1);
 	}
 
 	#endregion

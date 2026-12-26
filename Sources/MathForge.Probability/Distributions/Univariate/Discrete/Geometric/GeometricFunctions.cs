@@ -49,7 +49,7 @@ internal sealed class GeometricFunctions<TInteger, TReal>
 	public TReal Mean => TReal.One / P;
 
 	/// <summary>The variance of the distribution.</summary>
-	public TReal Variance => (Q / P) / P;
+	public TReal Variance => Q / P / P;
 
 	/// <summary>The standard deviation of the distribution.</summary>
 	public TReal StandardDeviation => TReal.Sqrt(Q) / P;
@@ -249,7 +249,7 @@ internal sealed class GeometricFunctions<TInteger, TReal>
 			return z;
 
 		var numerator = P * z;
-		var denominator = (TReal.One - z) + numerator;
+		var denominator = TReal.One - z + numerator;
 
 		return numerator / denominator;
 	}

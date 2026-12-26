@@ -209,7 +209,7 @@ public static class PoissonFunctions
 			0 => T.One,
 			1 => lambda,
 			2 => lambda * (lambda + T.One),
-			3 => lambda * (T.FusedMultiplyAdd(lambda, lambda + Numbers<T>.Three, T.One)),
+			3 => lambda * T.FusedMultiplyAdd(lambda, lambda + Numbers<T>.Three, T.One),
 			_ => MomentMath.RawMomentFromCumulants(_ => lambda, order)
 		};
 	}

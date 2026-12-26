@@ -24,7 +24,7 @@ public static partial class LogarithmicFunctions
 		var q = T.One - p;
 		var normalization = -T.LogP1(-p);
 
-		return (p / normalization) / q;
+		return p / normalization / q;
 	}
 
 	/// <summary>Calculates the univariate moment characteristics.</summary>
@@ -113,8 +113,8 @@ public static partial class LogarithmicFunctions
 
 		var variance = p * varianceFactor;
 		var deviation = T.Sqrt(p) * T.Sqrt(varianceFactor);
-		var skewness = (thirdFactor / varianceFactor) / deviation;
-		var excessKurtosis = ((fourthFactor / varianceFactor) / varianceFactor) / p - Numbers<T>.Three;
+		var skewness = thirdFactor / varianceFactor / deviation;
+		var excessKurtosis = fourthFactor / varianceFactor / varianceFactor / p - Numbers<T>.Three;
 
 		return new UnivariateMoments<T>(T.One + mean, variance, skewness, excessKurtosis);
 	}

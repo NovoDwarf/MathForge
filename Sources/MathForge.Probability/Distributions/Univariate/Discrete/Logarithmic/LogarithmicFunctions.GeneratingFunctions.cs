@@ -69,7 +69,7 @@ public static partial class LogarithmicFunctions
 		// Preserve the first-order variation near t = 0.
 		if (NumericUtils.LessThanOrEqual(T.Abs(t), Constants<T>.MgfThreshold))
 		{
-			var ratio = (p / (T.One - p)) * T.ExpM1(t);
+			var ratio = p / (T.One - p) * T.ExpM1(t);
 
 			if (NumericUtils.LessThanOrEqual(T.Abs(ratio), Fractions<T>.Half))
 			{

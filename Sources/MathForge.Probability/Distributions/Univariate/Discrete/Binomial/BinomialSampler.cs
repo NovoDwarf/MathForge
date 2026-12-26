@@ -94,7 +94,7 @@ public static class BinomialSampler<TReal> where TReal : IFloatingPointIeee754<T
 		{
 			u -= mass;
 			k++;
-			mass *= ((TReal.CreateChecked(n - k) + TReal.One) / TReal.CreateChecked(k)) * odds;
+			mass *= (TReal.CreateChecked(n - k) + TReal.One) / TReal.CreateChecked(k) * odds;
 
 			if (NumericUtils.AreEqual(mass, TReal.Zero))
 				return BinomialFunctions.Quantile(n, p, originalProbability);

@@ -33,7 +33,7 @@ public static class GaussKuzminFunctions
 		if (!IsSupported(k))
 			return T.Zero;
 
-		var inverse = (T.One / k) / (k + Numbers<T>.Two);
+		var inverse = T.One / k / (k + Numbers<T>.Two);
 
 		return T.LogP1(inverse) / Logs<T>.NaturalTwo;
 	}

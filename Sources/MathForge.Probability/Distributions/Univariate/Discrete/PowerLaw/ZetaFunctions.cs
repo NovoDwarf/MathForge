@@ -191,7 +191,7 @@ internal sealed class ZetaFunctions<TInteger, TReal>
 		if (NumericUtils.LessThanOrEqual(_s, Numbers<TReal>.Four))
 			return TReal.PositiveInfinity;
 
-		if (!(NumericUtils.GreaterThan(_variance, TReal.Zero)))
+		if (!NumericUtils.GreaterThan(_variance, TReal.Zero))
 			return TReal.NaN;
 
 		var second = RawMomentCore(2);
@@ -209,7 +209,7 @@ internal sealed class ZetaFunctions<TInteger, TReal>
 		if (NumericUtils.LessThanOrEqual(_s, Numbers<TReal>.Five))
 			return TReal.PositiveInfinity;
 
-		if (!(NumericUtils.GreaterThan(_variance, TReal.Zero)))
+		if (!NumericUtils.GreaterThan(_variance, TReal.Zero))
 			return TReal.NaN;
 
 		var second = RawMomentCore(2);

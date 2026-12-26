@@ -83,7 +83,7 @@ public sealed class SkellamDistribution<TInteger, TReal> : DiscreteDistribution<
 		get
 		{
 			var sigma = StandardDeviation;
-			return ((Mu1 / sigma - Mu2 / sigma) / sigma) / sigma;
+			return (Mu1 / sigma - Mu2 / sigma) / sigma / sigma;
 		}
 	}
 
