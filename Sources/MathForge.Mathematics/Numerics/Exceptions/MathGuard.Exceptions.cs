@@ -245,8 +245,7 @@ public static partial class MathGuard
     /// <exception cref="InvalidOperationException">Validation fails and InvalidOperation is requested.</exception>
     /// <exception cref="DivideByZeroException">Validation fails and DivideByZero is requested.</exception>
     /// <remarks>Validation uses the exact requested constructor without an actual value; the exception kind is inspected only on failure.</remarks>
-    public static void ThrowIfEquals<TNumber>(TNumber number, TNumber other,
-       MathGuardExceptionKind exceptionKind, string? paramName, string? message)
+    public static void ThrowIfEquals<TNumber>(TNumber number, TNumber other, MathGuardExceptionKind exceptionKind, string? paramName, string? message)
         where TNumber : INumber<TNumber>
         => ThrowExceptionIf(NumericUtils.AreEqual(number, other), exceptionKind, paramName, message);
 
@@ -283,7 +282,7 @@ public static partial class MathGuard
     /// <remarks>Validation uses the exact requested constructor without an actual value; the exception kind is inspected only on failure.</remarks>
     public static void ThrowIfNotProbability<TNumber>(TNumber number, MathGuardExceptionKind exceptionKind, string? paramName, string? message)
         where TNumber : IFloatingPoint<TNumber>
-        => ThrowExceptionIf(!TNumber.IsFinite(number) || NumericUtils.LessThan(number, TNumber.Zero) || NumericUtils.GreaterThan(number, TNumber.One), exceptionKind, paramName, message);
+        => ThrowExceptionIf(IsInvalidProbability(number), exceptionKind, paramName, message);
 
     /// <summary>Throws unless the value is a finite probability in the open interval (0, 1).</summary>
     /// <typeparam name="TNumber">The floating-point numeric type.</typeparam>
@@ -300,7 +299,7 @@ public static partial class MathGuard
     /// <remarks>Validation uses the exact requested constructor without an actual value; the exception kind is inspected only on failure.</remarks>
     public static void ThrowIfNotOpenProbability<TNumber>(TNumber number, MathGuardExceptionKind exceptionKind, string? paramName, string? message)
         where TNumber : IFloatingPoint<TNumber>
-        => ThrowExceptionIf(!TNumber.IsFinite(number) || NumericUtils.LessThanOrEqual(number, TNumber.Zero) || NumericUtils.GreaterThanOrEqual(number, TNumber.One), exceptionKind, paramName, message);
+        => ThrowExceptionIf(IsInvalidOpenProbability(number), exceptionKind, paramName, message);
 
     /// <summary>Throws when the value is not a positive power of two.</summary>
     /// <typeparam name="TNumber">The binary integer type.</typeparam>

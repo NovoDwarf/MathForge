@@ -282,10 +282,9 @@ public static partial class MathGuard
     /// <exception cref="ArgumentOutOfRangeException">An invalid probability is found.</exception>
     /// <exception cref="ArgumentNullException">The collection is null.</exception>
     /// <remarks>Empty collections pass. Validation stops at the first invalid value, which is attached to the exception. The sequence is consumed immediately and at most once.</remarks>
-    public static void ThrowIfAnyNotProbability<TNumber>(IEnumerable<TNumber> values,
-        [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = "Every probability must be finite and between zero and one, inclusive.")
+    public static void ThrowIfAnyNotProbability<TNumber>(IEnumerable<TNumber> values, [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = "Every probability must be finite and between zero and one, inclusive.")
         where TNumber : IFloatingPoint<TNumber>
-        => ThrowIfAny(values, static value => !TNumber.IsFinite(value) || NumericUtils.LessThan(value, TNumber.Zero) || NumericUtils.GreaterThan(value, TNumber.One), paramName, message);
+        => ThrowIfAny(values, IsInvalidProbability, paramName, message);
 
     /// <summary>Throws for the first element outside the finite closed unit interval [0, 1].</summary>
     /// <typeparam name="TNumber">The floating-point numeric type.</typeparam>
@@ -294,10 +293,9 @@ public static partial class MathGuard
     /// <param name="message">Optional error message; omitting it uses the declared default.</param>
     /// <exception cref="ArgumentOutOfRangeException">An invalid probability is found.</exception>
     /// <remarks>Empty collections pass. Validation stops at the first invalid value, which is attached to the exception.</remarks>
-    public static void ThrowIfAnyNotProbability<TNumber>(ReadOnlySpan<TNumber> values,
-        [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = "Every probability must be finite and between zero and one, inclusive.")
+    public static void ThrowIfAnyNotProbability<TNumber>(ReadOnlySpan<TNumber> values, [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = "Every probability must be finite and between zero and one, inclusive.")
         where TNumber : IFloatingPoint<TNumber>
-        => ThrowIfAny(values, static value => !TNumber.IsFinite(value) || NumericUtils.LessThan(value, TNumber.Zero) || NumericUtils.GreaterThan(value, TNumber.One), paramName, message);
+        => ThrowIfAny(values, IsInvalidProbability, paramName, message);
 
     /// <summary>Throws for the first element outside the finite closed unit interval [0, 1].</summary>
     /// <typeparam name="TNumber">The floating-point numeric type.</typeparam>
@@ -307,10 +305,9 @@ public static partial class MathGuard
     /// <exception cref="ArgumentOutOfRangeException">An invalid probability is found.</exception>
     /// <exception cref="ArgumentNullException">The collection is null.</exception>
     /// <remarks>Empty collections pass. Validation stops at the first invalid value, which is attached to the exception.</remarks>
-    public static void ThrowIfAnyNotProbability<TNumber>(TNumber[] values,
-        [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = "Every probability must be finite and between zero and one, inclusive.")
+    public static void ThrowIfAnyNotProbability<TNumber>(TNumber[] values, [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = "Every probability must be finite and between zero and one, inclusive.")
         where TNumber : IFloatingPoint<TNumber>
-        => ThrowIfAny(values, static value => !TNumber.IsFinite(value) || NumericUtils.LessThan(value, TNumber.Zero) || NumericUtils.GreaterThan(value, TNumber.One), paramName, message);
+        => ThrowIfAny(values, IsInvalidProbability, paramName, message);
 
     /// <summary>Throws for the first element outside the finite closed unit interval [0, 1].</summary>
     /// <typeparam name="TNumber">The floating-point numeric type.</typeparam>
@@ -324,10 +321,9 @@ public static partial class MathGuard
     /// <exception cref="OverflowException">Validation fails and Overflow is requested.</exception>
     /// <exception cref="InvalidOperationException">Validation fails and InvalidOperation is requested.</exception>
     /// <exception cref="DivideByZeroException">Validation fails and DivideByZero is requested.</exception>
-    public static void ThrowIfAnyNotProbability<TNumber>(ReadOnlySpan<TNumber> values,
-        MathGuardExceptionKind exceptionKind, string? paramName, string? message)
+    public static void ThrowIfAnyNotProbability<TNumber>(ReadOnlySpan<TNumber> values, MathGuardExceptionKind exceptionKind, string? paramName, string? message)
         where TNumber : IFloatingPoint<TNumber>
-        => ThrowIfAny(values, static value => !TNumber.IsFinite(value) || NumericUtils.LessThan(value, TNumber.Zero) || NumericUtils.GreaterThan(value, TNumber.One), exceptionKind, paramName, message);
+        => ThrowIfAny(values, IsInvalidProbability, exceptionKind, paramName, message);
 
     /// <summary>Throws for the first element outside the finite open unit interval (0, 1).</summary>
     /// <typeparam name="TNumber">The floating-point numeric type.</typeparam>
@@ -337,10 +333,9 @@ public static partial class MathGuard
     /// <exception cref="ArgumentOutOfRangeException">An invalid probability is found.</exception>
     /// <exception cref="ArgumentNullException">The collection is null.</exception>
     /// <remarks>Empty collections pass. Validation stops at the first invalid value, which is attached to the exception. The sequence is consumed immediately and at most once.</remarks>
-    public static void ThrowIfAnyNotOpenProbability<TNumber>(IEnumerable<TNumber> values,
-        [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = "Every probability must be finite and strictly between zero and one.")
+    public static void ThrowIfAnyNotOpenProbability<TNumber>(IEnumerable<TNumber> values, [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = "Every probability must be finite and strictly between zero and one.")
         where TNumber : IFloatingPoint<TNumber>
-        => ThrowIfAny(values, static value => !TNumber.IsFinite(value) || NumericUtils.LessThanOrEqual(value, TNumber.Zero) || NumericUtils.GreaterThanOrEqual(value, TNumber.One), paramName, message);
+        => ThrowIfAny(values, IsInvalidOpenProbability, paramName, message);
 
     /// <summary>Throws for the first element outside the finite open unit interval (0, 1).</summary>
     /// <typeparam name="TNumber">The floating-point numeric type.</typeparam>
@@ -349,10 +344,9 @@ public static partial class MathGuard
     /// <param name="message">Optional error message; omitting it uses the declared default.</param>
     /// <exception cref="ArgumentOutOfRangeException">An invalid probability is found.</exception>
     /// <remarks>Empty collections pass. Validation stops at the first invalid value, which is attached to the exception.</remarks>
-    public static void ThrowIfAnyNotOpenProbability<TNumber>(ReadOnlySpan<TNumber> values,
-        [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = "Every probability must be finite and strictly between zero and one.")
+    public static void ThrowIfAnyNotOpenProbability<TNumber>(ReadOnlySpan<TNumber> values, [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = "Every probability must be finite and strictly between zero and one.")
         where TNumber : IFloatingPoint<TNumber>
-        => ThrowIfAny(values, static value => !TNumber.IsFinite(value) || NumericUtils.LessThanOrEqual(value, TNumber.Zero) || NumericUtils.GreaterThanOrEqual(value, TNumber.One), paramName, message);
+        => ThrowIfAny(values, IsInvalidOpenProbability, paramName, message);
 
     /// <summary>Throws for the first element outside the finite open unit interval (0, 1).</summary>
     /// <typeparam name="TNumber">The floating-point numeric type.</typeparam>
@@ -362,10 +356,9 @@ public static partial class MathGuard
     /// <exception cref="ArgumentOutOfRangeException">An invalid probability is found.</exception>
     /// <exception cref="ArgumentNullException">The collection is null.</exception>
     /// <remarks>Empty collections pass. Validation stops at the first invalid value, which is attached to the exception.</remarks>
-    public static void ThrowIfAnyNotOpenProbability<TNumber>(TNumber[] values,
-        [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = "Every probability must be finite and strictly between zero and one.")
+    public static void ThrowIfAnyNotOpenProbability<TNumber>(TNumber[] values, [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = "Every probability must be finite and strictly between zero and one.")
         where TNumber : IFloatingPoint<TNumber>
-        => ThrowIfAny(values, static value => !TNumber.IsFinite(value) || NumericUtils.LessThanOrEqual(value, TNumber.Zero) || NumericUtils.GreaterThanOrEqual(value, TNumber.One), paramName, message);
+        => ThrowIfAny(values, IsInvalidOpenProbability, paramName, message);
 
     /// <summary>Throws for the first element outside the finite open unit interval (0, 1).</summary>
     /// <typeparam name="TNumber">The floating-point numeric type.</typeparam>
@@ -379,10 +372,9 @@ public static partial class MathGuard
     /// <exception cref="OverflowException">Validation fails and Overflow is requested.</exception>
     /// <exception cref="InvalidOperationException">Validation fails and InvalidOperation is requested.</exception>
     /// <exception cref="DivideByZeroException">Validation fails and DivideByZero is requested.</exception>
-    public static void ThrowIfAnyNotOpenProbability<TNumber>(ReadOnlySpan<TNumber> values,
-        MathGuardExceptionKind exceptionKind, string? paramName, string? message)
+    public static void ThrowIfAnyNotOpenProbability<TNumber>(ReadOnlySpan<TNumber> values, MathGuardExceptionKind exceptionKind, string? paramName, string? message)
         where TNumber : IFloatingPoint<TNumber>
-        => ThrowIfAny(values, static value => !TNumber.IsFinite(value) || NumericUtils.LessThanOrEqual(value, TNumber.Zero) || NumericUtils.GreaterThanOrEqual(value, TNumber.One), exceptionKind, paramName, message);
+        => ThrowIfAny(values, IsInvalidOpenProbability, exceptionKind, paramName, message);
 
     /// <summary>Throws for the first value outside the closed interval, including unordered values.</summary>
     /// <typeparam name="TNumber">The numeric type.</typeparam>
@@ -394,8 +386,7 @@ public static partial class MathGuard
     /// <exception cref="ArgumentOutOfRangeException">An out-of-range value is found.</exception>
     /// <exception cref="ArgumentNullException">The collection is null.</exception>
     /// <remarks>Empty collections pass. Validation stops at the first invalid value. The sequence is consumed immediately and at most once.</remarks>
-    public static void ThrowIfAnyNotInRange<TNumber>(IEnumerable<TNumber> values, TNumber minimum, TNumber maximum,
-        [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = null)
+    public static void ThrowIfAnyNotInRange<TNumber>(IEnumerable<TNumber> values, TNumber minimum, TNumber maximum, [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = null)
         where TNumber : INumber<TNumber>
     {
         ThrowIfNull(values, paramName);
@@ -412,8 +403,7 @@ public static partial class MathGuard
     /// <param name="message">Optional error message; null uses the default.</param>
     /// <exception cref="ArgumentOutOfRangeException">An out-of-range value is found.</exception>
     /// <remarks>Empty collections pass. Validation stops at the first invalid value.</remarks>
-    public static void ThrowIfAnyNotInRange<TNumber>(ReadOnlySpan<TNumber> values, TNumber minimum, TNumber maximum,
-        [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = null)
+    public static void ThrowIfAnyNotInRange<TNumber>(ReadOnlySpan<TNumber> values, TNumber minimum, TNumber maximum, [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = null)
         where TNumber : INumber<TNumber>
     {
         foreach (var value in values)
@@ -430,8 +420,7 @@ public static partial class MathGuard
     /// <exception cref="ArgumentOutOfRangeException">An out-of-range value is found.</exception>
     /// <exception cref="ArgumentNullException">The collection is null.</exception>
     /// <remarks>Empty collections pass. Validation stops at the first invalid value.</remarks>
-    public static void ThrowIfAnyNotInRange<TNumber>(TNumber[] values, TNumber minimum, TNumber maximum,
-        [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = null)
+    public static void ThrowIfAnyNotInRange<TNumber>(TNumber[] values, TNumber minimum, TNumber maximum, [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = null)
         where TNumber : INumber<TNumber>
     {
         ThrowIfNull(values, paramName);
@@ -452,8 +441,7 @@ public static partial class MathGuard
     /// <exception cref="OverflowException">Validation fails and Overflow is requested.</exception>
     /// <exception cref="InvalidOperationException">Validation fails and InvalidOperation is requested.</exception>
     /// <exception cref="DivideByZeroException">Validation fails and DivideByZero is requested.</exception>
-    public static void ThrowIfAnyNotInRange<TNumber>(ReadOnlySpan<TNumber> values, TNumber minimum, TNumber maximum,
-        MathGuardExceptionKind exceptionKind, string? paramName, string? message)
+    public static void ThrowIfAnyNotInRange<TNumber>(ReadOnlySpan<TNumber> values, TNumber minimum, TNumber maximum, MathGuardExceptionKind exceptionKind, string? paramName, string? message)
         where TNumber : INumber<TNumber>
     {
         foreach (var value in values)

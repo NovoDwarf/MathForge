@@ -78,8 +78,7 @@ public static partial class MathGuard
     /// <param name="paramName">The argument name; inferred from the checked expression when omitted.</param>
     /// <param name="message">Optional error message.</param>
     /// <exception cref="ArgumentException">The spans overlap.</exception>
-    public static void ThrowIfOverlapping<T>(ReadOnlySpan<T> values, ReadOnlySpan<T> other,
-        [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = null)
+    public static void ThrowIfOverlapping<T>(ReadOnlySpan<T> values, ReadOnlySpan<T> other, [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = null)
     {
         if (values.Overlaps(other))
             throw new ArgumentException(message ?? "Buffers must not overlap.", paramName);

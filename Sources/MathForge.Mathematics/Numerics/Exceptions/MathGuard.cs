@@ -221,7 +221,7 @@ public static partial class MathGuard
     /// <remarks>No actual value is attached to the exception.</remarks>
     public static void ThrowIfNotProbability<T>(T value, [CallerArgumentExpression(nameof(value))] string? paramName = null, string? message = null) where T : IFloatingPoint<T>
     {
-        if (!T.IsFinite(value) || NumericUtils.LessThan(value, T.Zero) || NumericUtils.GreaterThan(value, T.One))
+        if (IsInvalidProbability(value))
             throw message is null ? new ArgumentOutOfRangeException(paramName) : new ArgumentOutOfRangeException(paramName, message);
     }
 
@@ -406,7 +406,7 @@ public static partial class MathGuard
     /// <remarks>No actual value is attached to the exception.</remarks>
     public static void ThrowIfNotOpenProbability<T>(T value, [CallerArgumentExpression(nameof(value))] string? paramName = null, string? message = null) where T : IFloatingPoint<T>
     {
-        if (!T.IsFinite(value) || NumericUtils.LessThanOrEqual(value, T.Zero) || NumericUtils.GreaterThanOrEqual(value, T.One))
+        if (IsInvalidOpenProbability(value))
             throw message is null ? new ArgumentOutOfRangeException(paramName) : new ArgumentOutOfRangeException(paramName, message);
     }
 
@@ -448,4 +448,10 @@ public static partial class MathGuard
         if (NumericUtils.LessThan(number, minimum) || NumericUtils.GreaterThan(number, maximum))
             throw new ArgumentOutOfRangeException(paramName, number, message ?? $"Value must be between {minimum} and {maximum}.");
     }
+
+    private static bool IsInvalidProbability<T>(T value) where T : IFloatingPoint<T>
+        => !T.IsFinite(value) || NumericUtils.LessThan(value, T.Zero) || NumericUtils.GreaterThan(value, T.One);
+
+    private static bool IsInvalidOpenProbability<T>(T value) where T : IFloatingPoint<T>
+        => !T.IsFinite(value) || NumericUtils.LessThanOrEqual(value, T.Zero) || NumericUtils.GreaterThanOrEqual(value, T.One);
 }
