@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Geometry.Primitives;
@@ -59,7 +60,7 @@ public readonly record struct Bounds3<T> where T : INumber<T>
 	
 	public Size3<T> Size => new(Width, Height, Depth);
 	
-	public bool IsDegenerate => MinX == MaxX || MinY == MaxY || MinZ == MaxZ;
+	public bool IsDegenerate => NumericUtils.AreEqual(MinX, MaxX) || NumericUtils.AreEqual(MinY, MaxY) || NumericUtils.AreEqual(MinZ, MaxZ);
 	
 	public void Deconstruct(out Point3<T> min, out Point3<T> max)
 	{
@@ -77,7 +78,7 @@ public readonly record struct Bounds3<T> where T : INumber<T>
 		var maxY = T.Min(MaxY, other.MaxY);
 		var maxZ = T.Min(MaxZ, other.MaxZ);
 
-		if (minX > maxX || minY > maxY || minZ > maxZ)
+		if (NumericUtils.GreaterThan(minX, maxX) || NumericUtils.GreaterThan(minY, maxY) || NumericUtils.GreaterThan(minZ, maxZ))
 		{
 			result = default;
 			return false;
@@ -91,19 +92,19 @@ public readonly record struct Bounds3<T> where T : INumber<T>
 		=> Contains(point.X, point.Y, point.Z);
 
 	public bool Contains(T x, T y, T z)
-		=> x >= MinX && x <= MaxX &&
-		   y >= MinY && y <= MaxY &&
-		   z >= MinZ && z <= MaxZ;
+		=> NumericUtils.GreaterThanOrEqual(x, MinX) && NumericUtils.LessThanOrEqual(x, MaxX) &&
+		   NumericUtils.GreaterThanOrEqual(y, MinY) && NumericUtils.LessThanOrEqual(y, MaxY) &&
+		   NumericUtils.GreaterThanOrEqual(z, MinZ) && NumericUtils.LessThanOrEqual(z, MaxZ);
 
 	public bool Contains(Bounds3<T> other)
-		=> other.MinX >= MinX && other.MaxX <= MaxX &&
-		   other.MinY >= MinY && other.MaxY <= MaxY &&
-		   other.MinZ >= MinZ && other.MaxZ <= MaxZ;
+		=> NumericUtils.GreaterThanOrEqual(other.MinX, MinX) && NumericUtils.LessThanOrEqual(other.MaxX, MaxX) &&
+		   NumericUtils.GreaterThanOrEqual(other.MinY, MinY) && NumericUtils.LessThanOrEqual(other.MaxY, MaxY) &&
+		   NumericUtils.GreaterThanOrEqual(other.MinZ, MinZ) && NumericUtils.LessThanOrEqual(other.MaxZ, MaxZ);
 
 	public bool Intersects(Bounds3<T> other)
-		=> MinX <= other.MaxX && MaxX >= other.MinX &&
-		   MinY <= other.MaxY && MaxY >= other.MinY &&
-		   MinZ <= other.MaxZ && MaxZ >= other.MinZ;
+		=> NumericUtils.LessThanOrEqual(MinX, other.MaxX) && NumericUtils.GreaterThanOrEqual(MaxX, other.MinX) &&
+		   NumericUtils.LessThanOrEqual(MinY, other.MaxY) && NumericUtils.GreaterThanOrEqual(MaxY, other.MinY) &&
+		   NumericUtils.LessThanOrEqual(MinZ, other.MaxZ) && NumericUtils.GreaterThanOrEqual(MaxZ, other.MinZ);
 	
 	public Bounds3<T> Union(Bounds3<T> other)
 		=> new(

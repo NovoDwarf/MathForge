@@ -1,4 +1,5 @@
 using MathForge.Fields;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Fields.Statistics;
@@ -17,7 +18,7 @@ public static class FieldNormalization
 		var (min, max) = GetRange(
 			source, cancellationToken);
 
-		if (min == max)
+		if (NumericUtils.AreEqual(min, max))
 		{
 			destination.Clear();
 			return;

@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Geometry.Primitives;
@@ -35,9 +36,9 @@ public readonly record struct Size2<T> where T : INumber<T>
 
 	public T Area => checked(Width * Height);
 	
-	public bool IsSquare => Width == Height;
+	public bool IsSquare => NumericUtils.AreEqual(Width, Height);
 	
-	public bool IsEmpty => Width == T.Zero || Height == T.Zero;
+	public bool IsEmpty => NumericUtils.AreEqual(Width, T.Zero) || NumericUtils.AreEqual(Height, T.Zero);
 	
 	public void Deconstruct(out T width, out T height)
 	{

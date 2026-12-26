@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Geometry.Primitives;
@@ -30,10 +31,10 @@ public readonly record struct Rect2<T> where T : INumber<T>
         MathGuard.ThrowIfNotFinite(maxX);
         MathGuard.ThrowIfNotFinite(maxY);
         
-        if (size.Width > T.Zero)
+        if (NumericUtils.GreaterThan(size.Width, T.Zero))
             MathGuard.ThrowIfLessThanOrEqual(maxX, position.X, MathGuardExceptionKind.OutOfRangeDefault, nameof(size), null);
 
-        if (size.Height > T.Zero)
+        if (NumericUtils.GreaterThan(size.Height, T.Zero))
             MathGuard.ThrowIfLessThanOrEqual(maxY, position.Y, MathGuardExceptionKind.OutOfRangeDefault, nameof(size), null);
 
         Position = position;
@@ -84,7 +85,7 @@ public readonly record struct Rect2<T> where T : INumber<T>
         var maxX = T.Min(MaxX, other.MaxX);
         var maxY = T.Min(MaxY, other.MaxY);
 
-        if (minX >= maxX || minY >= maxY)
+        if (NumericUtils.GreaterThanOrEqual(minX, maxX) || NumericUtils.GreaterThanOrEqual(minY, maxY))
         {
             result = default;
             return false;
@@ -98,17 +99,17 @@ public readonly record struct Rect2<T> where T : INumber<T>
         => Contains(point.X, point.Y);
 
     public bool Contains(T x, T y)
-        => x >= MinX && x < MaxX && y >= MinY && y < MaxY;
+        => NumericUtils.GreaterThanOrEqual(x, MinX) && NumericUtils.LessThan(x, MaxX) && NumericUtils.GreaterThanOrEqual(y, MinY) && NumericUtils.LessThan(y, MaxY);
 
     public bool Contains(Rect2<T> other)
         => other.IsEmpty || (!IsEmpty && 
-                             other.MinX >= MinX && other.MaxX <= MaxX &&
-                             other.MinY >= MinY && other.MaxY <= MaxY);
+                             NumericUtils.GreaterThanOrEqual(other.MinX, MinX) && NumericUtils.LessThanOrEqual(other.MaxX, MaxX) &&
+                             NumericUtils.GreaterThanOrEqual(other.MinY, MinY) && NumericUtils.LessThanOrEqual(other.MaxY, MaxY));
     
     public bool Intersects(Rect2<T> other)
         => !IsEmpty && !other.IsEmpty &&
-           MinX < other.MaxX && MaxX > other.MinX &&
-           MinY < other.MaxY && MaxY > other.MinY;
+           NumericUtils.LessThan(MinX, other.MaxX) && NumericUtils.GreaterThan(MaxX, other.MinX) &&
+           NumericUtils.LessThan(MinY, other.MaxY) && NumericUtils.GreaterThan(MaxY, other.MinY);
     
     public Rect2<T> Union(Rect2<T> other)
     {

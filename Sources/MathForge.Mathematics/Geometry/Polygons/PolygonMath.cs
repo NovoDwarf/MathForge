@@ -1,3 +1,4 @@
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 using System.Numerics;
 using MathForge.Geometry.Predicates;
@@ -61,10 +62,10 @@ public static class PolygonMath
 
 		MathGuard.ThrowIfNotFinite(area, MathGuardExceptionKind.Arithmetic, null, "The polygon area is not finite.");
 
-		if (area > T.Zero)
+		if (NumericUtils.GreaterThan(area, T.Zero))
 			return Orientation.CounterClockwise;
 
-		if (area < T.Zero)
+		if (NumericUtils.LessThan(area, T.Zero))
 			return Orientation.Clockwise;
 
 		return Orientation.Collinear;

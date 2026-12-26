@@ -10,13 +10,13 @@ public static class ToneCurve
 		black = Math.Clamp(black, 0f, 1f);
 		white = Math.Clamp(white, 0f, 1f);
 
-		if (black == white)
+		if (NumericUtils.AreEqual(black, white))
 			return black;
 
-		if (midpoint == 0.5f && contrast == 1f)
+		if (NumericUtils.AreEqual(midpoint, 0.5f) && NumericUtils.AreEqual(contrast, 1f))
 			return float.Lerp(black, white, value);
 
-		var transformed = value < midpoint
+		var transformed = NumericUtils.LessThan(value, midpoint)
 			? 0.5f * MathF.Pow(value / midpoint, contrast)
 			: 1f - 0.5f * MathF.Pow((1f - value) / (1f - midpoint), contrast);
 

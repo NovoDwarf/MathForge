@@ -28,10 +28,10 @@ public static class LogMath
 
 	public static T LogOneMinusExp<T>(T x) where T : IFloatingPointIeee754<T>
 	{
-		if (T.IsNaN(x) || x > T.Zero)
+		if (T.IsNaN(x) || NumericUtils.GreaterThan(x, T.Zero))
 			return T.NaN;
 
-		if (x == T.Zero)
+		if (NumericUtils.AreEqual(x, T.Zero))
 			return T.NegativeInfinity;
 
 		if (T.IsNegativeInfinity(x))
@@ -39,20 +39,20 @@ public static class LogMath
 
 		var threshold = Logs<T>.NegativeNaturalTwo;
 
-		return x < threshold
+		return NumericUtils.LessThan(x, threshold)
 			? LogOnePlus(-T.Exp(x))
 			: T.Log(-ExpMinusOne(x));
 	}
 
 	public static T LogSubtractExp<T>(T a, T b) where T : IFloatingPointIeee754<T>
 	{
-		if (T.IsNaN(a) || T.IsNaN(b) || b > a)
+		if (T.IsNaN(a) || T.IsNaN(b) || NumericUtils.GreaterThan(b, a))
 			return T.NaN;
 
 		if (T.IsPositiveInfinity(a) && T.IsPositiveInfinity(b))
 			return T.NaN;
 
-		if (a == b)
+		if (NumericUtils.AreEqual(a, b))
 			return T.NegativeInfinity;
 
 		if (T.IsNegativeInfinity(b))
@@ -89,7 +89,7 @@ public static class LogMath
 			
 			foreach (var value in values)
 			{
-				if (!skipped && value == maximum)
+				if (!skipped && NumericUtils.AreEqual(value, maximum))
 				{
 					skipped = true;
 					continue;
@@ -106,7 +106,7 @@ public static class LogMath
 		
 		foreach (var value in values)
 		{
-			if (!skippedMaximum && value == maximum)
+			if (!skippedMaximum && NumericUtils.AreEqual(value, maximum))
 			{
 				skippedMaximum = true;
 				continue;
@@ -125,16 +125,16 @@ public static class LogMath
 	[Pure]
 	public static T LogP1MinusX<T>(T x) where T : IFloatingPointIeee754<T>
 	{
-		if (T.IsNaN(x) || x < -T.One)
+		if (T.IsNaN(x) || NumericUtils.LessThan(x, -T.One))
 			return T.NaN;
 
-		if (x == -T.One || T.IsPositiveInfinity(x))
+		if (NumericUtils.AreEqual(x, -T.One) || T.IsPositiveInfinity(x))
 			return T.NegativeInfinity;
 
 		if (T.IsZero(x))
 			return T.Zero;
 
-		if (T.Abs(x) >= Constants<T>.SeriesThreshold)
+		if (NumericUtils.GreaterThanOrEqual(T.Abs(x), Constants<T>.SeriesThreshold))
 			return LogOnePlus(x) - x;
 
 		var term = -x * x * Fractions<T>.Half;
@@ -147,7 +147,7 @@ public static class LogMath
 			term *= -x * ((n - T.One) / n);
 			sum += term;
 
-			if (T.Abs(term) <= T.Abs(sum) * Constants<T>.Tolerance)
+			if (NumericUtils.LessThanOrEqual(T.Abs(term), T.Abs(sum) * Constants<T>.Tolerance))
 				break;
 		}
 
@@ -160,13 +160,13 @@ public static class LogMath
 	[Pure]
 	public static T LogExpM1<T>(T x) where T : IFloatingPointIeee754<T>
 	{
-		if (T.IsNaN(x) || x < T.Zero)
+		if (T.IsNaN(x) || NumericUtils.LessThan(x, T.Zero))
 			return T.NaN;
 
 		if (T.IsZero(x))
 			return T.NegativeInfinity;
 
-		if (x <= Logs<T>.NaturalTwo)
+		if (NumericUtils.LessThanOrEqual(x, Logs<T>.NaturalTwo))
 			return T.Log(ExpMinusOne(x));
 
 		return x + LogOnePlus(-T.Exp(-x));
@@ -185,7 +185,7 @@ public static class LogMath
 		if (T.IsInfinity(x))
 			return x;
 
-		if (x <= T.Log(Floats<T>.MachineEpsilon))
+		if (NumericUtils.LessThanOrEqual(x, T.Log(Floats<T>.MachineEpsilon)))
 			return x;
 
 		return T.Log(Softplus(x));
@@ -193,21 +193,21 @@ public static class LogMath
 	
 	public static T LogRatio<T>(T numerator, T denominator) where T : IFloatingPointIeee754<T>
 	{
-		if (T.IsNaN(numerator) || T.IsNaN(denominator) || numerator < T.Zero || denominator <= T.Zero)
+		if (T.IsNaN(numerator) || T.IsNaN(denominator) || NumericUtils.LessThan(numerator, T.Zero) || NumericUtils.LessThanOrEqual(denominator, T.Zero))
 			return T.NaN;
 
 		if (T.IsPositiveInfinity(numerator) && T.IsPositiveInfinity(denominator))
 			return T.NaN;
 
-		if (numerator == denominator)
+		if (NumericUtils.AreEqual(numerator, denominator))
 			return T.Zero;
 
-		if (numerator == T.Zero || T.IsPositiveInfinity(denominator))
+		if (NumericUtils.AreEqual(numerator, T.Zero) || T.IsPositiveInfinity(denominator))
 			return T.NegativeInfinity;
 
 		var difference = numerator - denominator;
 
-		if (T.Abs(difference) <= denominator / T.CreateChecked(2))
+		if (NumericUtils.LessThanOrEqual(T.Abs(difference), denominator / T.CreateChecked(2)))
 			return LogOnePlus(difference / denominator);
 
 		return T.Log(numerator) - T.Log(denominator);
@@ -215,7 +215,7 @@ public static class LogMath
 	
 	public static T Softplus<T>(T x) where T : IFloatingPointIeee754<T>
 	{
-		if (x > T.Zero)
+		if (NumericUtils.GreaterThan(x, T.Zero))
 			return x + LogOnePlus(T.Exp(-x));
 
 		return LogOnePlus(T.Exp(x));
@@ -230,10 +230,10 @@ public static class LogMath
 		if (T.IsNaN(value) || T.IsNaN(logScale))
 			return T.NaN;
 
-		if (value == T.Zero)
+		if (NumericUtils.AreEqual(value, T.Zero))
 			return T.IsPositiveInfinity(logScale) ? T.NaN : value;
 
-		if (logScale == T.Zero)
+		if (NumericUtils.AreEqual(logScale, T.Zero))
 			return value;
 
 		var factor = T.Exp(logScale);
@@ -251,10 +251,10 @@ public static class LogMath
 	{
 		var rounded = T.One + x;
 		
-		if (rounded == T.One)
+		if (NumericUtils.AreEqual(rounded, T.One))
 			return x;
 		
-		if (rounded <= T.Zero || !T.IsFinite(rounded))
+		if (NumericUtils.LessThanOrEqual(rounded, T.Zero) || !T.IsFinite(rounded))
 			return T.Log(rounded);
 		
 		return T.Log(rounded) * (x / (rounded - T.One));
@@ -264,9 +264,9 @@ public static class LogMath
 	{
 		var exp = T.Exp(x);
 		var difference = exp - T.One;
-		if (T.Abs(x) >= Fractions<T>.Half || !T.IsFinite(x))
+		if (NumericUtils.GreaterThanOrEqual(T.Abs(x), Fractions<T>.Half) || !T.IsFinite(x))
 			return difference;
-		if (difference == T.Zero)
+		if (NumericUtils.AreEqual(difference, T.Zero))
 			return x;
 		return difference * (x / T.Log(exp));
 	}

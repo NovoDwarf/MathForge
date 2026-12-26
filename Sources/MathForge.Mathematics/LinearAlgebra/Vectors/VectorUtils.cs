@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 
 namespace MathForge.LinearAlgebra.Vectors;
 
@@ -16,7 +17,7 @@ public static class VectorUtils
 		var vx = pointX - edgePointX;
 		var vy = pointY - edgePointY;
 
-		return Dot(vx, vy, edgeNormalX, edgeNormalY) >= TNumber.Zero;
+		return NumericUtils.GreaterThanOrEqual(Dot(vx, vy, edgeNormalX, edgeNormalY), TNumber.Zero);
 	}
 
 	public static (TNumber X, TNumber Y) ComputeIntersection<TNumber>(

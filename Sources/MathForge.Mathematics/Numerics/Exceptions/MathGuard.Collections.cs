@@ -107,7 +107,7 @@ public static partial class MathGuard
     /// <remarks>Empty collections pass. Validation stops at the first invalid element. The sequence is consumed immediately and at most once. The first invalid element is attached to the exception as its actual value.</remarks>
     public static void ThrowIfAnyNotPositiveFinite<TNumber>(IEnumerable<TNumber> values, [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = "Value must be finite and positive.")
         where TNumber : INumber<TNumber>
-        => ThrowIfAny(values, static value => !TNumber.IsFinite(value) || value <= TNumber.Zero, paramName, message);
+        => ThrowIfAny(values, static value => !TNumber.IsFinite(value) || NumericUtils.LessThanOrEqual(value, TNumber.Zero), paramName, message);
 
     /// <summary>Throws for the first element that is not finite and strictly positive.</summary>
     /// <typeparam name="TNumber">The numeric type.</typeparam>
@@ -118,7 +118,7 @@ public static partial class MathGuard
     /// <remarks>Empty collections pass. Validation stops at the first invalid element. The first invalid element is attached to the exception as its actual value.</remarks>
     public static void ThrowIfAnyNotPositiveFinite<TNumber>(ReadOnlySpan<TNumber> values, [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = "Value must be finite and positive.")
         where TNumber : INumber<TNumber>
-        => ThrowIfAny(values, static value => !TNumber.IsFinite(value) || value <= TNumber.Zero, paramName, message);
+        => ThrowIfAny(values, static value => !TNumber.IsFinite(value) || NumericUtils.LessThanOrEqual(value, TNumber.Zero), paramName, message);
 
     /// <summary>Throws for the first element that is not finite and strictly positive.</summary>
     /// <typeparam name="TNumber">The numeric type.</typeparam>
@@ -130,7 +130,7 @@ public static partial class MathGuard
     /// <remarks>Empty collections pass. Validation stops at the first invalid element. The first invalid element is attached to the exception as its actual value.</remarks>
     public static void ThrowIfAnyNotPositiveFinite<TNumber>(TNumber[] values, [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = "Value must be finite and positive.")
         where TNumber : INumber<TNumber>
-        => ThrowIfAny(values, static value => !TNumber.IsFinite(value) || value <= TNumber.Zero, paramName, message);
+        => ThrowIfAny(values, static value => !TNumber.IsFinite(value) || NumericUtils.LessThanOrEqual(value, TNumber.Zero), paramName, message);
 
     /// <summary>Throws for the first element that is not finite and nonnegative.</summary>
     /// <typeparam name="TNumber">The numeric type.</typeparam>
@@ -142,7 +142,7 @@ public static partial class MathGuard
     /// <remarks>Empty collections pass. Validation stops at the first invalid element. The sequence is consumed immediately and at most once. The first invalid element is attached to the exception as its actual value.</remarks>
     public static void ThrowIfAnyNotNonNegativeFinite<TNumber>(IEnumerable<TNumber> values, [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = "Value must be finite and nonnegative.")
         where TNumber : INumber<TNumber>
-        => ThrowIfAny(values, static value => !TNumber.IsFinite(value) || value < TNumber.Zero, paramName, message);
+        => ThrowIfAny(values, static value => !TNumber.IsFinite(value) || NumericUtils.LessThan(value, TNumber.Zero), paramName, message);
 
     /// <summary>Throws for the first element that is not finite and nonnegative.</summary>
     /// <typeparam name="TNumber">The numeric type.</typeparam>
@@ -153,7 +153,7 @@ public static partial class MathGuard
     /// <remarks>Empty collections pass. Validation stops at the first invalid element. The first invalid element is attached to the exception as its actual value.</remarks>
     public static void ThrowIfAnyNotNonNegativeFinite<TNumber>(ReadOnlySpan<TNumber> values, [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = "Value must be finite and nonnegative.")
         where TNumber : INumber<TNumber>
-        => ThrowIfAny(values, static value => !TNumber.IsFinite(value) || value < TNumber.Zero, paramName, message);
+        => ThrowIfAny(values, static value => !TNumber.IsFinite(value) || NumericUtils.LessThan(value, TNumber.Zero), paramName, message);
 
     /// <summary>Throws for the first element that is not finite and nonnegative.</summary>
     /// <typeparam name="TNumber">The numeric type.</typeparam>
@@ -165,7 +165,7 @@ public static partial class MathGuard
     /// <remarks>Empty collections pass. Validation stops at the first invalid element. The first invalid element is attached to the exception as its actual value.</remarks>
     public static void ThrowIfAnyNotNonNegativeFinite<TNumber>(TNumber[] values, [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = "Value must be finite and nonnegative.")
         where TNumber : INumber<TNumber>
-        => ThrowIfAny(values, static value => !TNumber.IsFinite(value) || value < TNumber.Zero, paramName, message);
+        => ThrowIfAny(values, static value => !TNumber.IsFinite(value) || NumericUtils.LessThan(value, TNumber.Zero), paramName, message);
 
     /// <summary>Throws for the first element outside the specified interval, respecting its endpoints.</summary>
     /// <typeparam name="TNumber">The numeric type.</typeparam>
@@ -249,7 +249,7 @@ public static partial class MathGuard
     /// <remarks>Empty collections pass. Validation stops at the first invalid element. The actual value is not attached to the exception. Validation uses the exact requested constructor without an actual value; the exception kind is inspected only on failure.</remarks>
     public static void ThrowIfAnyNotPositiveFinite<TNumber>(ReadOnlySpan<TNumber> values, MathGuardExceptionKind exceptionKind, string? paramName, string? message)
         where TNumber : INumber<TNumber>
-        => ThrowIfAny(values, static value => !TNumber.IsFinite(value) || value <= TNumber.Zero, exceptionKind, paramName, message);
+        => ThrowIfAny(values, static value => !TNumber.IsFinite(value) || NumericUtils.LessThanOrEqual(value, TNumber.Zero), exceptionKind, paramName, message);
 
     /// <summary>Throws for the first element that is not finite and nonnegative.</summary>
     /// <typeparam name="TNumber">The numeric type.</typeparam>
@@ -266,7 +266,7 @@ public static partial class MathGuard
     /// <remarks>Empty collections pass. Validation stops at the first invalid element. The actual value is not attached to the exception. Validation uses the exact requested constructor without an actual value; the exception kind is inspected only on failure.</remarks>
     public static void ThrowIfAnyNotNonNegativeFinite<TNumber>(ReadOnlySpan<TNumber> values, MathGuardExceptionKind exceptionKind, string? paramName, string? message)
         where TNumber : INumber<TNumber>
-        => ThrowIfAny(values, static value => !TNumber.IsFinite(value) || value < TNumber.Zero, exceptionKind, paramName, message);
+        => ThrowIfAny(values, static value => !TNumber.IsFinite(value) || NumericUtils.LessThan(value, TNumber.Zero), exceptionKind, paramName, message);
 
     private static void ThrowIfAny<T>(ReadOnlySpan<T> values, Predicate<T> isInvalid, MathGuardExceptionKind exceptionKind, string? paramName, string? message)
     {
@@ -285,7 +285,7 @@ public static partial class MathGuard
     public static void ThrowIfAnyNotProbability<TNumber>(IEnumerable<TNumber> values,
         [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = "Every probability must be finite and between zero and one, inclusive.")
         where TNumber : IFloatingPoint<TNumber>
-        => ThrowIfAny(values, static value => !TNumber.IsFinite(value) || value < TNumber.Zero || value > TNumber.One, paramName, message);
+        => ThrowIfAny(values, static value => !TNumber.IsFinite(value) || NumericUtils.LessThan(value, TNumber.Zero) || NumericUtils.GreaterThan(value, TNumber.One), paramName, message);
 
     /// <summary>Throws for the first element outside the finite closed unit interval [0, 1].</summary>
     /// <typeparam name="TNumber">The floating-point numeric type.</typeparam>
@@ -297,7 +297,7 @@ public static partial class MathGuard
     public static void ThrowIfAnyNotProbability<TNumber>(ReadOnlySpan<TNumber> values,
         [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = "Every probability must be finite and between zero and one, inclusive.")
         where TNumber : IFloatingPoint<TNumber>
-        => ThrowIfAny(values, static value => !TNumber.IsFinite(value) || value < TNumber.Zero || value > TNumber.One, paramName, message);
+        => ThrowIfAny(values, static value => !TNumber.IsFinite(value) || NumericUtils.LessThan(value, TNumber.Zero) || NumericUtils.GreaterThan(value, TNumber.One), paramName, message);
 
     /// <summary>Throws for the first element outside the finite closed unit interval [0, 1].</summary>
     /// <typeparam name="TNumber">The floating-point numeric type.</typeparam>
@@ -310,7 +310,7 @@ public static partial class MathGuard
     public static void ThrowIfAnyNotProbability<TNumber>(TNumber[] values,
         [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = "Every probability must be finite and between zero and one, inclusive.")
         where TNumber : IFloatingPoint<TNumber>
-        => ThrowIfAny(values, static value => !TNumber.IsFinite(value) || value < TNumber.Zero || value > TNumber.One, paramName, message);
+        => ThrowIfAny(values, static value => !TNumber.IsFinite(value) || NumericUtils.LessThan(value, TNumber.Zero) || NumericUtils.GreaterThan(value, TNumber.One), paramName, message);
 
     /// <summary>Throws for the first element outside the finite closed unit interval [0, 1].</summary>
     /// <typeparam name="TNumber">The floating-point numeric type.</typeparam>
@@ -327,7 +327,7 @@ public static partial class MathGuard
     public static void ThrowIfAnyNotProbability<TNumber>(ReadOnlySpan<TNumber> values,
         MathGuardExceptionKind exceptionKind, string? paramName, string? message)
         where TNumber : IFloatingPoint<TNumber>
-        => ThrowIfAny(values, static value => !TNumber.IsFinite(value) || value < TNumber.Zero || value > TNumber.One, exceptionKind, paramName, message);
+        => ThrowIfAny(values, static value => !TNumber.IsFinite(value) || NumericUtils.LessThan(value, TNumber.Zero) || NumericUtils.GreaterThan(value, TNumber.One), exceptionKind, paramName, message);
 
     /// <summary>Throws for the first element outside the finite open unit interval (0, 1).</summary>
     /// <typeparam name="TNumber">The floating-point numeric type.</typeparam>
@@ -340,7 +340,7 @@ public static partial class MathGuard
     public static void ThrowIfAnyNotOpenProbability<TNumber>(IEnumerable<TNumber> values,
         [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = "Every probability must be finite and strictly between zero and one.")
         where TNumber : IFloatingPoint<TNumber>
-        => ThrowIfAny(values, static value => !TNumber.IsFinite(value) || value <= TNumber.Zero || value >= TNumber.One, paramName, message);
+        => ThrowIfAny(values, static value => !TNumber.IsFinite(value) || NumericUtils.LessThanOrEqual(value, TNumber.Zero) || NumericUtils.GreaterThanOrEqual(value, TNumber.One), paramName, message);
 
     /// <summary>Throws for the first element outside the finite open unit interval (0, 1).</summary>
     /// <typeparam name="TNumber">The floating-point numeric type.</typeparam>
@@ -352,7 +352,7 @@ public static partial class MathGuard
     public static void ThrowIfAnyNotOpenProbability<TNumber>(ReadOnlySpan<TNumber> values,
         [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = "Every probability must be finite and strictly between zero and one.")
         where TNumber : IFloatingPoint<TNumber>
-        => ThrowIfAny(values, static value => !TNumber.IsFinite(value) || value <= TNumber.Zero || value >= TNumber.One, paramName, message);
+        => ThrowIfAny(values, static value => !TNumber.IsFinite(value) || NumericUtils.LessThanOrEqual(value, TNumber.Zero) || NumericUtils.GreaterThanOrEqual(value, TNumber.One), paramName, message);
 
     /// <summary>Throws for the first element outside the finite open unit interval (0, 1).</summary>
     /// <typeparam name="TNumber">The floating-point numeric type.</typeparam>
@@ -365,7 +365,7 @@ public static partial class MathGuard
     public static void ThrowIfAnyNotOpenProbability<TNumber>(TNumber[] values,
         [CallerArgumentExpression(nameof(values))] string? paramName = null, string? message = "Every probability must be finite and strictly between zero and one.")
         where TNumber : IFloatingPoint<TNumber>
-        => ThrowIfAny(values, static value => !TNumber.IsFinite(value) || value <= TNumber.Zero || value >= TNumber.One, paramName, message);
+        => ThrowIfAny(values, static value => !TNumber.IsFinite(value) || NumericUtils.LessThanOrEqual(value, TNumber.Zero) || NumericUtils.GreaterThanOrEqual(value, TNumber.One), paramName, message);
 
     /// <summary>Throws for the first element outside the finite open unit interval (0, 1).</summary>
     /// <typeparam name="TNumber">The floating-point numeric type.</typeparam>
@@ -382,7 +382,7 @@ public static partial class MathGuard
     public static void ThrowIfAnyNotOpenProbability<TNumber>(ReadOnlySpan<TNumber> values,
         MathGuardExceptionKind exceptionKind, string? paramName, string? message)
         where TNumber : IFloatingPoint<TNumber>
-        => ThrowIfAny(values, static value => !TNumber.IsFinite(value) || value <= TNumber.Zero || value >= TNumber.One, exceptionKind, paramName, message);
+        => ThrowIfAny(values, static value => !TNumber.IsFinite(value) || NumericUtils.LessThanOrEqual(value, TNumber.Zero) || NumericUtils.GreaterThanOrEqual(value, TNumber.One), exceptionKind, paramName, message);
 
     /// <summary>Throws for the first value outside the closed interval, including unordered values.</summary>
     /// <typeparam name="TNumber">The numeric type.</typeparam>

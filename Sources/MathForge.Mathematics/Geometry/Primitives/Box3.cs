@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Geometry.Primitives;
@@ -33,11 +34,11 @@ public readonly record struct Box3<T> where T : INumber<T>
 		MathGuard.ThrowIfNotFinite(maxY);
 		MathGuard.ThrowIfNotFinite(maxZ);
 
-		if (size.Width > T.Zero)
+		if (NumericUtils.GreaterThan(size.Width, T.Zero))
 		    MathGuard.ThrowIfLessThanOrEqual(maxX, position.X, MathGuardExceptionKind.OutOfRangeDefault, nameof(size), null);
-		if (size.Height > T.Zero)
+		if (NumericUtils.GreaterThan(size.Height, T.Zero))
 		    MathGuard.ThrowIfLessThanOrEqual(maxY, position.Y, MathGuardExceptionKind.OutOfRangeDefault, nameof(size), null);
-		if (size.Depth > T.Zero)
+		if (NumericUtils.GreaterThan(size.Depth, T.Zero))
 		    MathGuard.ThrowIfLessThanOrEqual(maxZ, position.Z, MathGuardExceptionKind.OutOfRangeDefault, nameof(size), null);
 
 		Position = position;
@@ -98,7 +99,7 @@ public readonly record struct Box3<T> where T : INumber<T>
 		var maxY = T.Min(MaxY, other.MaxY);
 		var maxZ = T.Min(MaxZ, other.MaxZ);
 
-		if (minX >= maxX || minY >= maxY || minZ >= maxZ)
+		if (NumericUtils.GreaterThanOrEqual(minX, maxX) || NumericUtils.GreaterThanOrEqual(minY, maxY) || NumericUtils.GreaterThanOrEqual(minZ, maxZ))
 		{
 			result = default;
 			return false;
@@ -112,21 +113,21 @@ public readonly record struct Box3<T> where T : INumber<T>
 		=> Contains(point.X, point.Y, point.Z);
 
 	public bool Contains(T x, T y, T z)
-		=> x >= MinX && x < MaxX &&
-		   y >= MinY && y < MaxY &&
-		   z >= MinZ && z < MaxZ;
+		=> NumericUtils.GreaterThanOrEqual(x, MinX) && NumericUtils.LessThan(x, MaxX) &&
+		   NumericUtils.GreaterThanOrEqual(y, MinY) && NumericUtils.LessThan(y, MaxY) &&
+		   NumericUtils.GreaterThanOrEqual(z, MinZ) && NumericUtils.LessThan(z, MaxZ);
 
 	public bool Contains(Box3<T> other)
 		=> other.IsEmpty || (!IsEmpty &&
-		                     other.MinX >= MinX && other.MaxX <= MaxX &&
-		                     other.MinY >= MinY && other.MaxY <= MaxY &&
-		                     other.MinZ >= MinZ && other.MaxZ <= MaxZ);
+		                     NumericUtils.GreaterThanOrEqual(other.MinX, MinX) && NumericUtils.LessThanOrEqual(other.MaxX, MaxX) &&
+		                     NumericUtils.GreaterThanOrEqual(other.MinY, MinY) && NumericUtils.LessThanOrEqual(other.MaxY, MaxY) &&
+		                     NumericUtils.GreaterThanOrEqual(other.MinZ, MinZ) && NumericUtils.LessThanOrEqual(other.MaxZ, MaxZ));
 	
 	public bool Intersects(Box3<T> other)
 		=> !IsEmpty && !other.IsEmpty &&
-		   MinX < other.MaxX && MaxX > other.MinX &&
-		   MinY < other.MaxY && MaxY > other.MinY &&
-		   MinZ < other.MaxZ && MaxZ > other.MinZ;
+		   NumericUtils.LessThan(MinX, other.MaxX) && NumericUtils.GreaterThan(MaxX, other.MinX) &&
+		   NumericUtils.LessThan(MinY, other.MaxY) && NumericUtils.GreaterThan(MaxY, other.MinY) &&
+		   NumericUtils.LessThan(MinZ, other.MaxZ) && NumericUtils.GreaterThan(MaxZ, other.MinZ);
 	
 	public Box3<T> Union(Box3<T> other)
 	{

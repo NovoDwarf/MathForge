@@ -79,7 +79,7 @@ public static partial class MathGuard
     public static void ThrowIfZero<TNumber>(TNumber number, [CallerArgumentExpression(nameof(number))] string? paramName = null, string? message = "Value must not be zero.")
         where TNumber : INumberBase<TNumber>
     {
-        if (number == TNumber.Zero)
+        if (NumericUtils.AreEqual(number, TNumber.Zero))
             throw new ArgumentOutOfRangeException(paramName, number, message);
     }
 
@@ -92,7 +92,7 @@ public static partial class MathGuard
     public static void ThrowIfNotZero<TNumber>(TNumber number, [CallerArgumentExpression(nameof(number))] string? paramName = null, string? message = "Value must be zero.")
         where TNumber : INumberBase<TNumber>
     {
-        if (number != TNumber.Zero)
+        if (!NumericUtils.AreEqual(number, TNumber.Zero))
             throw new ArgumentOutOfRangeException(paramName, number, message);
     }
 
@@ -106,7 +106,7 @@ public static partial class MathGuard
     public static void ThrowIfNegative<TNumber>(TNumber number, [CallerArgumentExpression(nameof(number))] string? paramName = null, string? message = "Value must not be negative.")
         where TNumber : INumber<TNumber>
     {
-        if (number < TNumber.Zero)
+        if (NumericUtils.LessThan(number, TNumber.Zero))
             throw new ArgumentOutOfRangeException(paramName, number, message);
     }
 
@@ -120,7 +120,7 @@ public static partial class MathGuard
     public static void ThrowIfNegativeOrZero<TNumber>(TNumber number, [CallerArgumentExpression(nameof(number))] string? paramName = null, string? message = "Value must be positive.")
         where TNumber : INumber<TNumber>
     {
-        if (number <= TNumber.Zero)
+        if (NumericUtils.LessThanOrEqual(number, TNumber.Zero))
             throw new ArgumentOutOfRangeException(paramName, number, message);
     }
 
@@ -134,7 +134,7 @@ public static partial class MathGuard
     public static void ThrowIfPositive<TNumber>(TNumber number, [CallerArgumentExpression(nameof(number))] string? paramName = null, string? message = "Value must not be positive.")
         where TNumber : INumber<TNumber>
     {
-        if (number > TNumber.Zero)
+        if (NumericUtils.GreaterThan(number, TNumber.Zero))
             throw new ArgumentOutOfRangeException(paramName, number, message);
     }
 
@@ -148,7 +148,7 @@ public static partial class MathGuard
     public static void ThrowIfPositiveOrZero<TNumber>(TNumber number, [CallerArgumentExpression(nameof(number))] string? paramName = null, string? message = "Value must be negative.")
         where TNumber : INumber<TNumber>
     {
-        if (number >= TNumber.Zero)
+        if (NumericUtils.GreaterThanOrEqual(number, TNumber.Zero))
             throw new ArgumentOutOfRangeException(paramName, number, message);
     }
 
@@ -163,7 +163,7 @@ public static partial class MathGuard
     public static void ThrowIfLessThan<TNumber>(TNumber number, TNumber other, [CallerArgumentExpression(nameof(number))] string? paramName = null, string? message = null)
         where TNumber : INumber<TNumber>
     {
-        if (number < other)
+        if (NumericUtils.LessThan(number, other))
             throw new ArgumentOutOfRangeException(paramName, number, message ?? $"Value must be greater than or equal to {other}.");
     }
 
@@ -178,7 +178,7 @@ public static partial class MathGuard
     public static void ThrowIfLessThanOrEqual<TNumber>(TNumber number, TNumber other, [CallerArgumentExpression(nameof(number))] string? paramName = null, string? message = null)
         where TNumber : INumber<TNumber>
     {
-        if (number <= other)
+        if (NumericUtils.LessThanOrEqual(number, other))
             throw new ArgumentOutOfRangeException(paramName, number, message ?? $"Value must be greater than {other}.");
     }
 
@@ -193,7 +193,7 @@ public static partial class MathGuard
     public static void ThrowIfGreaterThan<TNumber>(TNumber number, TNumber other, [CallerArgumentExpression(nameof(number))] string? paramName = null, string? message = null)
         where TNumber : INumber<TNumber>
     {
-        if (number > other)
+        if (NumericUtils.GreaterThan(number, other))
             throw new ArgumentOutOfRangeException(paramName, number, message ?? $"Value must be less than or equal to {other}.");
     }
 
@@ -208,7 +208,7 @@ public static partial class MathGuard
     public static void ThrowIfGreaterThanOrEqual<TNumber>(TNumber number, TNumber other, [CallerArgumentExpression(nameof(number))] string? paramName = null, string? message = null)
         where TNumber : INumber<TNumber>
     {
-        if (number >= other)
+        if (NumericUtils.GreaterThanOrEqual(number, other))
             throw new ArgumentOutOfRangeException(paramName, number, message ?? $"Value must be less than {other}.");
     }
     
@@ -221,7 +221,7 @@ public static partial class MathGuard
     /// <remarks>No actual value is attached to the exception.</remarks>
     public static void ThrowIfNotProbability<T>(T value, [CallerArgumentExpression(nameof(value))] string? paramName = null, string? message = null) where T : IFloatingPoint<T>
     {
-        if (!T.IsFinite(value) || value < T.Zero || value > T.One)
+        if (!T.IsFinite(value) || NumericUtils.LessThan(value, T.Zero) || NumericUtils.GreaterThan(value, T.One))
             throw message is null ? new ArgumentOutOfRangeException(paramName) : new ArgumentOutOfRangeException(paramName, message);
     }
 
@@ -296,7 +296,7 @@ public static partial class MathGuard
     public static void ThrowIfEquals<TNumber>(TNumber number, TNumber other, [CallerArgumentExpression(nameof(number))] string? paramName = null, string? message = null)
         where TNumber : INumber<TNumber>
     {
-        if (number == other)
+        if (NumericUtils.AreEqual(number, other))
             throw new ArgumentOutOfRangeException(paramName, number, message ?? $"Value must not be equal to {other}.");
     }
 
@@ -310,7 +310,7 @@ public static partial class MathGuard
     public static void ThrowIfNotEquals<TNumber>(TNumber number, TNumber other, [CallerArgumentExpression(nameof(number))] string? paramName = null, string? message = null)
         where TNumber : INumber<TNumber>
     {
-        if (number != other)
+        if (!NumericUtils.AreEqual(number, other))
             throw new ArgumentOutOfRangeException(paramName, number, message ?? $"Value must be equal {other}.");
     }
 
@@ -341,7 +341,7 @@ public static partial class MathGuard
         [CallerArgumentExpression(nameof(number))] string? paramName = null, string? message = null)
         where TNumber : INumber<TNumber>
     {
-        if (!(number >= minimum && number <= maximum))
+        if (!(NumericUtils.GreaterThanOrEqual(number, minimum) && NumericUtils.LessThanOrEqual(number, maximum)))
             throw new ArgumentOutOfRangeException(paramName, number, message ?? $"Value must be between {minimum} and {maximum}.");
     }
 
@@ -354,7 +354,7 @@ public static partial class MathGuard
     public static void ThrowIfNotPositiveFinite<TNumber>(TNumber number, [CallerArgumentExpression(nameof(number))] string? paramName = null, string? message = null)
         where TNumber : INumber<TNumber>
     {
-        if (!TNumber.IsFinite(number) || number <= TNumber.Zero)
+        if (!TNumber.IsFinite(number) || NumericUtils.LessThanOrEqual(number, TNumber.Zero))
             throw new ArgumentOutOfRangeException(paramName, number, message ?? "Value must be finite and positive.");
     }
 
@@ -367,7 +367,7 @@ public static partial class MathGuard
     public static void ThrowIfNotNonNegativeFinite<TNumber>(TNumber number, [CallerArgumentExpression(nameof(number))] string? paramName = null, string? message = null)
         where TNumber : INumber<TNumber>
     {
-        if (!TNumber.IsFinite(number) || number < TNumber.Zero)
+        if (!TNumber.IsFinite(number) || NumericUtils.LessThan(number, TNumber.Zero))
             throw new ArgumentOutOfRangeException(paramName, number, message ?? "Value must be finite and nonnegative.");
     }
 
@@ -406,7 +406,7 @@ public static partial class MathGuard
     /// <remarks>No actual value is attached to the exception.</remarks>
     public static void ThrowIfNotOpenProbability<T>(T value, [CallerArgumentExpression(nameof(value))] string? paramName = null, string? message = null) where T : IFloatingPoint<T>
     {
-        if (!T.IsFinite(value) || value <= T.Zero || value >= T.One)
+        if (!T.IsFinite(value) || NumericUtils.LessThanOrEqual(value, T.Zero) || NumericUtils.GreaterThanOrEqual(value, T.One))
             throw message is null ? new ArgumentOutOfRangeException(paramName) : new ArgumentOutOfRangeException(paramName, message);
     }
 
@@ -445,7 +445,7 @@ public static partial class MathGuard
     public static void ThrowIfOutsideBounds<TNumber>(TNumber number, TNumber minimum, TNumber maximum, [CallerArgumentExpression(nameof(number))] string? paramName = null, string? message = null)
         where TNumber : INumber<TNumber>
     {
-        if (number < minimum || number > maximum)
+        if (NumericUtils.LessThan(number, minimum) || NumericUtils.GreaterThan(number, maximum))
             throw new ArgumentOutOfRangeException(paramName, number, message ?? $"Value must be between {minimum} and {maximum}.");
     }
 }

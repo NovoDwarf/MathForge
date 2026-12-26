@@ -5,16 +5,37 @@ namespace MathForge.Numerics;
 
 public static class NumericUtils
 {
+    // Without a tolerance, preserve strict ordering and the numeric type's NaN semantics.
+    /// <summary>Tests exact numeric equality, including equality of signed zeros.</summary>
+    public static bool AreEqual<TNumber>(TNumber a, TNumber b) where TNumber : INumber<TNumber>
+        => a == b;
+
+    /// <summary>Tests strict numeric ordering without a tolerance.</summary>
+    public static bool LessThan<TNumber>(TNumber a, TNumber b) where TNumber : INumber<TNumber>
+        => a < b;
+
+    /// <summary>Tests strict numeric ordering without a tolerance.</summary>
+    public static bool GreaterThan<TNumber>(TNumber a, TNumber b) where TNumber : INumber<TNumber>
+        => a > b;
+
+    /// <summary>Tests inclusive numeric ordering without a tolerance.</summary>
+    public static bool LessThanOrEqual<TNumber>(TNumber a, TNumber b) where TNumber : INumber<TNumber>
+        => a <= b;
+
+    /// <summary>Tests inclusive numeric ordering without a tolerance.</summary>
+    public static bool GreaterThanOrEqual<TNumber>(TNumber a, TNumber b) where TNumber : INumber<TNumber>
+        => a >= b;
+
     public static bool ApproximatelySmart<TNumber>(TNumber a, TNumber b, TNumber absoluteTolerance, TNumber relativeTolerance) where TNumber : INumber<TNumber>
     {
         // Exact comparisons must not compute a difference that could overflow.
         if (absoluteTolerance == TNumber.Zero && relativeTolerance == TNumber.Zero)
-            return a == b;
+            return AreEqual(a, b);
 
         ValidateTolerance(absoluteTolerance, nameof(absoluteTolerance));
         ValidateTolerance(relativeTolerance, nameof(relativeTolerance));
 
-        if (a == b)
+        if (AreEqual(a, b))
             return true;
 
         if (!TNumber.IsFinite(a) || !TNumber.IsFinite(b))
@@ -64,16 +85,16 @@ public static class NumericUtils
         => Approximately(value, TNumber.Zero, tolerance);
 
     public static bool GreaterThan<TNumber>(TNumber a, TNumber b, TNumber tolerance) where TNumber : INumber<TNumber> 
-        => !Approximately(a, b, tolerance) && a > b;
+        => !Approximately(a, b, tolerance) && GreaterThan(a, b);
 
     public static bool LessThan<TNumber>(TNumber a, TNumber b, TNumber tolerance) where TNumber : INumber<TNumber> 
-        => !Approximately(a, b, tolerance) && a < b;
+        => !Approximately(a, b, tolerance) && LessThan(a, b);
 
     public static bool GreaterThanOrEqual<TNumber>(TNumber a, TNumber b, TNumber tolerance) where TNumber : INumber<TNumber>
-        => Approximately(a, b, tolerance) || a > b;
+        => Approximately(a, b, tolerance) || GreaterThan(a, b);
 
     public static bool LessThanOrEqual<TNumber>(TNumber a, TNumber b, TNumber tolerance) where TNumber : INumber<TNumber> 
-        => Approximately(a, b, tolerance) || a < b;
+        => Approximately(a, b, tolerance) || LessThan(a, b);
 
     private static void ValidateTolerance<TNumber>(TNumber tolerance, string parameterName) where TNumber : INumber<TNumber>
     {

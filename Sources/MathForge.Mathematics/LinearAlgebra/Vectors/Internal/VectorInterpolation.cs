@@ -1,3 +1,5 @@
+using MathForge.Numerics;
+
 namespace MathForge.LinearAlgebra.Vectors.Internal;
 
 internal static class VectorInterpolation
@@ -9,11 +11,11 @@ internal static class VectorInterpolation
         if (!double.IsFinite(a) || !double.IsFinite(b) || !double.IsFinite(t))
             return a + (b - a) * t;
 
-        if (a == b)
+        if (NumericUtils.AreEqual(a, b))
             return a;
 
         double result;
-        if ((a <= 0 && b >= 0) || (a >= 0 && b <= 0))
+        if ((NumericUtils.LessThanOrEqual(a, 0) && NumericUtils.GreaterThanOrEqual(b, 0)) || (NumericUtils.GreaterThanOrEqual(a, 0) && NumericUtils.LessThanOrEqual(b, 0)))
         {
             // Opposite signs avoid overflow in the difference and the two terms
             // have the same sign during extrapolation.
@@ -26,6 +28,6 @@ internal static class VectorInterpolation
             result = double.FusedMultiplyAdd(t, b - a, a);
         }
 
-        return t > 0 && t < 1 ? double.Clamp(result, double.Min(a, b), double.Max(a, b)) : result;
+        return NumericUtils.GreaterThan(t, 0) && NumericUtils.LessThan(t, 1) ? double.Clamp(result, double.Min(a, b), double.Max(a, b)) : result;
     }
 }

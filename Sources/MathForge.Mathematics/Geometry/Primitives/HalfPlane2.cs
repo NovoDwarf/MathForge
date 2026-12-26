@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.LinearAlgebra.Vectors;
+using MathForge.Numerics;
 
 namespace MathForge.Geometry.Primitives;
 
@@ -24,5 +25,5 @@ public readonly record struct HalfPlane2<T>(Point2<T> Point, Vector2<T> Normal) 
 	/// </summary>
 	[Pure]
 	public bool Contains(Point2<T> point) 
-		=> Evaluate(point) <= T.Zero;
+		=> NumericUtils.LessThanOrEqual(Evaluate(point), T.Zero);
 }

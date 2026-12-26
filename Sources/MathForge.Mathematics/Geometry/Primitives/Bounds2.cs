@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Geometry.Primitives;
@@ -50,7 +51,7 @@ public readonly record struct Bounds2<T> where T : INumber<T>
 	
 	public Size2<T> Size => new(Width, Height);
 	
-	public bool IsDegenerate => MinX == MaxX || MinY == MaxY;
+	public bool IsDegenerate => NumericUtils.AreEqual(MinX, MaxX) || NumericUtils.AreEqual(MinY, MaxY);
 	
 	public void Deconstruct(out Point2<T> min, out Point2<T> max)
 	{
@@ -66,7 +67,7 @@ public readonly record struct Bounds2<T> where T : INumber<T>
 		var maxX = T.Min(MaxX, other.MaxX);
 		var maxY = T.Min(MaxY, other.MaxY);
 
-		if (minX > maxX || minY > maxY)
+		if (NumericUtils.GreaterThan(minX, maxX) || NumericUtils.GreaterThan(minY, maxY))
 		{
 			result = default;
 			return false;
@@ -80,13 +81,13 @@ public readonly record struct Bounds2<T> where T : INumber<T>
 		=> Contains(point.X, point.Y);
 
 	public bool Contains(T x, T y) 
-		=> x >= MinX && x <= MaxX && y >= MinY && y <= MaxY;
+		=> NumericUtils.GreaterThanOrEqual(x, MinX) && NumericUtils.LessThanOrEqual(x, MaxX) && NumericUtils.GreaterThanOrEqual(y, MinY) && NumericUtils.LessThanOrEqual(y, MaxY);
 	
 	public bool Contains(Bounds2<T> other) 
-		=> other.MinX >= MinX && other.MaxX <= MaxX && other.MinY >= MinY && other.MaxY <= MaxY;
+		=> NumericUtils.GreaterThanOrEqual(other.MinX, MinX) && NumericUtils.LessThanOrEqual(other.MaxX, MaxX) && NumericUtils.GreaterThanOrEqual(other.MinY, MinY) && NumericUtils.LessThanOrEqual(other.MaxY, MaxY);
 	
 	public bool Intersects(Bounds2<T> other) 
-		=> MinX <= other.MaxX && MaxX >= other.MinX && MinY <= other.MaxY && MaxY >= other.MinY;
+		=> NumericUtils.LessThanOrEqual(MinX, other.MaxX) && NumericUtils.GreaterThanOrEqual(MaxX, other.MinX) && NumericUtils.LessThanOrEqual(MinY, other.MaxY) && NumericUtils.GreaterThanOrEqual(MaxY, other.MinY);
 	
 	public Bounds2<T> Union(Bounds2<T> other) 
 		=> new(new Point2<T>(T.Min(MinX, other.MinX), T.Min(MinY, other.MinY)), new Point2<T>(T.Max(MaxX, other.MaxX), T.Max(MaxY, other.MaxY)));

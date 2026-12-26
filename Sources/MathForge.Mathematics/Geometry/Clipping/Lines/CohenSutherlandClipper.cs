@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Geometry.Primitives;
+using MathForge.Numerics;
 
 namespace MathForge.Geometry.Clipping.Lines;
 
@@ -107,14 +108,14 @@ public sealed class CohenSutherlandClipper<T> : ILineClipper<T>
 	{
 		var code = OutCode.Inside;
 
-		if (point.X < Rect.MinX)
+		if (NumericUtils.LessThan(point.X, Rect.MinX))
 			code |= OutCode.Left;
-		else if (point.X > Rect.MaxX)
+		else if (NumericUtils.GreaterThan(point.X, Rect.MaxX))
 			code |= OutCode.Right;
 
-		if (point.Y < Rect.MinY)
+		if (NumericUtils.LessThan(point.Y, Rect.MinY))
 			code |= OutCode.Bottom;
-		else if (point.Y > Rect.MaxY)
+		else if (NumericUtils.GreaterThan(point.Y, Rect.MaxY))
 			code |= OutCode.Top;
 
 		return code;

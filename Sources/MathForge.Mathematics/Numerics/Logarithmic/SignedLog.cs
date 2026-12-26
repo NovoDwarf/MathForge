@@ -113,13 +113,13 @@ public readonly record struct SignedLog<T> where T : IFloatingPointIeee754<T>
 		if (right.IsZero)
 			return left;
 
-		if (left.Sign == right.Sign)
+		if (NumericUtils.AreEqual(left.Sign, right.Sign))
 			return new SignedLog<T>(left.Sign, LogMath.LogAddExp(left.LogMagnitude, right.LogMagnitude));
 		
-		if (left.LogMagnitude == right.LogMagnitude)
+		if (NumericUtils.AreEqual(left.LogMagnitude, right.LogMagnitude))
 			return T.IsPositiveInfinity(left.LogMagnitude) ? NaN : Zero;
 		
-		return left.LogMagnitude > right.LogMagnitude
+		return NumericUtils.GreaterThan(left.LogMagnitude, right.LogMagnitude)
 			? new SignedLog<T>(left.Sign, LogMath.LogSubtractExp(left.LogMagnitude, right.LogMagnitude))
 			: new SignedLog<T>(right.Sign, LogMath.LogSubtractExp(right.LogMagnitude, left.LogMagnitude));
 	}

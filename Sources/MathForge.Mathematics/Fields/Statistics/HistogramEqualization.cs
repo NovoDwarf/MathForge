@@ -1,4 +1,5 @@
 using MathForge.Fields;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Fields.Statistics;
@@ -19,7 +20,7 @@ public static class HistogramEqualization
 
 		cancellationToken.ThrowIfCancellationRequested();
 
-		if (strength == 0f)
+		if (NumericUtils.AreEqual(strength, 0f))
 		{
 			Copy(source, destination, cancellationToken);
 			return;

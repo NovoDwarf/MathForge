@@ -31,33 +31,33 @@ public static class FloatingPointComparer
 
     [Pure]
     public static bool LessThan(double a, double b, double absoluteTolerance = DoubleAbsoluteTolerance, double relativeTolerance = DoubleRelativeTolerance)
-        => !NearlyEquals(a, b, absoluteTolerance, relativeTolerance) && a < b;
+        => !NearlyEquals(a, b, absoluteTolerance, relativeTolerance) && NumericUtils.LessThan(a, b);
 
     [Pure]
     public static bool LessThan(float a, float b, float absoluteTolerance = SingleAbsoluteTolerance, float relativeTolerance = SingleRelativeTolerance) 
-        => !NearlyEquals(a, b, absoluteTolerance, relativeTolerance) && a < b;
+        => !NearlyEquals(a, b, absoluteTolerance, relativeTolerance) && NumericUtils.LessThan(a, b);
 
     [Pure]
     public static bool GreaterThan(double a, double b, double absoluteTolerance = DoubleAbsoluteTolerance, double relativeTolerance = DoubleRelativeTolerance) 
-        => !NearlyEquals(a, b, absoluteTolerance, relativeTolerance) && a > b;
+        => !NearlyEquals(a, b, absoluteTolerance, relativeTolerance) && NumericUtils.GreaterThan(a, b);
 
     [Pure]
     public static bool GreaterThan(float a, float b, float absoluteTolerance = SingleAbsoluteTolerance, float relativeTolerance = SingleRelativeTolerance) 
-        => !NearlyEquals(a, b, absoluteTolerance, relativeTolerance) && a > b;
+        => !NearlyEquals(a, b, absoluteTolerance, relativeTolerance) && NumericUtils.GreaterThan(a, b);
 
     [Pure]
     public static bool LessThanOrEqual(double a, double b, double absoluteTolerance = DoubleAbsoluteTolerance, double relativeTolerance = DoubleRelativeTolerance) 
-        => NearlyEquals(a, b, absoluteTolerance, relativeTolerance) || a < b;
+        => NearlyEquals(a, b, absoluteTolerance, relativeTolerance) || NumericUtils.LessThan(a, b);
 
     [Pure]
     public static bool LessThanOrEqual(float a, float b, float absoluteTolerance = SingleAbsoluteTolerance, float relativeTolerance = SingleRelativeTolerance) 
-        => NearlyEquals(a, b, absoluteTolerance, relativeTolerance) || a < b;
+        => NearlyEquals(a, b, absoluteTolerance, relativeTolerance) || NumericUtils.LessThan(a, b);
 
     [Pure]
     public static bool GreaterThanOrEqual(double a, double b, double absoluteTolerance = DoubleAbsoluteTolerance, double relativeTolerance = DoubleRelativeTolerance) 
-        => NearlyEquals(a, b, absoluteTolerance, relativeTolerance) || a > b;
+        => NearlyEquals(a, b, absoluteTolerance, relativeTolerance) || NumericUtils.GreaterThan(a, b);
 
     [Pure]
     public static bool GreaterThanOrEqual(float a, float b, float absoluteTolerance = SingleAbsoluteTolerance, float relativeTolerance = SingleRelativeTolerance)
-        => NearlyEquals(a, b, absoluteTolerance, relativeTolerance) || a > b;
+        => NearlyEquals(a, b, absoluteTolerance, relativeTolerance) || NumericUtils.GreaterThan(a, b);
 }

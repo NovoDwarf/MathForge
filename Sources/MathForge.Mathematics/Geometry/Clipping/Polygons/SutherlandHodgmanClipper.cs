@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Geometry.Primitives;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Geometry.Clipping.Polygons;
@@ -103,10 +104,10 @@ public sealed class SutherlandHodgmanClipper<T> : IPolygonClipper<T> where T : I
 	{
 		return side switch
 		{
-			Boundary.Left => point.X >= boundary,
-			Boundary.Right => point.X <= boundary,
-			Boundary.Bottom => point.Y >= boundary,
-			Boundary.Top => point.Y <= boundary,
+			Boundary.Left => NumericUtils.GreaterThanOrEqual(point.X, boundary),
+			Boundary.Right => NumericUtils.LessThanOrEqual(point.X, boundary),
+			Boundary.Bottom => NumericUtils.GreaterThanOrEqual(point.Y, boundary),
+			Boundary.Top => NumericUtils.LessThanOrEqual(point.Y, boundary),
 			_ => throw new ArgumentOutOfRangeException(nameof(side))
 		};
 	}

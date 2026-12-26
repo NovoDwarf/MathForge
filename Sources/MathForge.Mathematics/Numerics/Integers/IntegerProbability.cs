@@ -11,10 +11,10 @@ public static class IntegerProbability
 
 		MathGuard.ThrowIfNotProbability(probability, MathGuardExceptionKind.OutOfRangeDefault, nameof(probability), null);
 
-        if (probability == T.Zero || size.IsZero)
+        if (NumericUtils.AreEqual(probability, T.Zero) || size.IsZero)
 			return BigInteger.Zero;
 
-		if (probability == T.One)
+		if (NumericUtils.AreEqual(probability, T.One))
 			return size;
 
 		// Exact for the built-in Half, float and double types.

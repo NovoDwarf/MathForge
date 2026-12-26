@@ -72,7 +72,7 @@ public static partial class MathGuard
     /// <remarks>Validation uses the exact requested constructor without an actual value; the exception kind is inspected only on failure.</remarks>
     public static void ThrowIfZero<TNumber>(TNumber number, MathGuardExceptionKind exceptionKind, string? paramName, string? message)
         where TNumber : INumberBase<TNumber>
-        => ThrowExceptionIf(number == TNumber.Zero, exceptionKind, paramName, message);
+        => ThrowExceptionIf(NumericUtils.AreEqual(number, TNumber.Zero), exceptionKind, paramName, message);
 
     /// <summary>Throws when the value does not equal zero.</summary>
     /// <typeparam name="TNumber">The numeric type.</typeparam>
@@ -89,7 +89,7 @@ public static partial class MathGuard
     /// <remarks>Validation uses the exact requested constructor without an actual value; the exception kind is inspected only on failure.</remarks>
     public static void ThrowIfNotZero<TNumber>(TNumber number, MathGuardExceptionKind exceptionKind, string? paramName, string? message)
         where TNumber : INumberBase<TNumber>
-        => ThrowExceptionIf(number != TNumber.Zero, exceptionKind, paramName, message);
+        => ThrowExceptionIf(!NumericUtils.AreEqual(number, TNumber.Zero), exceptionKind, paramName, message);
 
     /// <summary>Throws when the value is less than zero.</summary>
     /// <typeparam name="TNumber">The numeric type.</typeparam>
@@ -106,7 +106,7 @@ public static partial class MathGuard
     /// <remarks>Uses the numeric type comparison operators; does not reject NaN on its own. Validation uses the exact requested constructor without an actual value; the exception kind is inspected only on failure.</remarks>
     public static void ThrowIfNegative<TNumber>(TNumber number, MathGuardExceptionKind exceptionKind, string? paramName, string? message)
         where TNumber : INumber<TNumber>
-        => ThrowExceptionIf(number < TNumber.Zero, exceptionKind, paramName, message);
+        => ThrowExceptionIf(NumericUtils.LessThan(number, TNumber.Zero), exceptionKind, paramName, message);
 
     /// <summary>Throws when the value is less than or equal to zero.</summary>
     /// <typeparam name="TNumber">The numeric type.</typeparam>
@@ -123,7 +123,7 @@ public static partial class MathGuard
     /// <remarks>Uses the numeric type comparison operators; does not reject NaN on its own. Validation uses the exact requested constructor without an actual value; the exception kind is inspected only on failure.</remarks>
     public static void ThrowIfNegativeOrZero<TNumber>(TNumber number, MathGuardExceptionKind exceptionKind, string? paramName, string? message)
         where TNumber : INumber<TNumber>
-        => ThrowExceptionIf(number <= TNumber.Zero, exceptionKind, paramName, message);
+        => ThrowExceptionIf(NumericUtils.LessThanOrEqual(number, TNumber.Zero), exceptionKind, paramName, message);
 
     /// <summary>Throws when the value is greater than zero.</summary>
     /// <typeparam name="TNumber">The numeric type.</typeparam>
@@ -140,7 +140,7 @@ public static partial class MathGuard
     /// <remarks>Uses the numeric type comparison operators; does not reject NaN on its own. Validation uses the exact requested constructor without an actual value; the exception kind is inspected only on failure.</remarks>
     public static void ThrowIfPositive<TNumber>(TNumber number, MathGuardExceptionKind exceptionKind, string? paramName, string? message)
         where TNumber : INumber<TNumber>
-        => ThrowExceptionIf(number > TNumber.Zero, exceptionKind, paramName, message);
+        => ThrowExceptionIf(NumericUtils.GreaterThan(number, TNumber.Zero), exceptionKind, paramName, message);
 
     /// <summary>Throws when the value is greater than or equal to zero.</summary>
     /// <typeparam name="TNumber">The numeric type.</typeparam>
@@ -157,7 +157,7 @@ public static partial class MathGuard
     /// <remarks>Uses the numeric type comparison operators; does not reject NaN on its own. Validation uses the exact requested constructor without an actual value; the exception kind is inspected only on failure.</remarks>
     public static void ThrowIfPositiveOrZero<TNumber>(TNumber number, MathGuardExceptionKind exceptionKind, string? paramName, string? message)
         where TNumber : INumber<TNumber>
-        => ThrowExceptionIf(number >= TNumber.Zero, exceptionKind, paramName, message);
+        => ThrowExceptionIf(NumericUtils.GreaterThanOrEqual(number, TNumber.Zero), exceptionKind, paramName, message);
 
     /// <summary>Throws when the value is less than the specified bound.</summary>
     /// <typeparam name="TNumber">The numeric type.</typeparam>
@@ -175,7 +175,7 @@ public static partial class MathGuard
     /// <remarks>Uses the numeric type comparison operators; does not reject NaN on its own. Validation uses the exact requested constructor without an actual value; the exception kind is inspected only on failure.</remarks>
     public static void ThrowIfLessThan<TNumber>(TNumber number, TNumber other, MathGuardExceptionKind exceptionKind, string? paramName, string? message)
         where TNumber : INumber<TNumber>
-        => ThrowExceptionIf(number < other, exceptionKind, paramName, message);
+        => ThrowExceptionIf(NumericUtils.LessThan(number, other), exceptionKind, paramName, message);
 
     /// <summary>Throws when the value is less than or equal to the specified bound.</summary>
     /// <typeparam name="TNumber">The numeric type.</typeparam>
@@ -193,7 +193,7 @@ public static partial class MathGuard
     /// <remarks>Uses the numeric type comparison operators; does not reject NaN on its own. Validation uses the exact requested constructor without an actual value; the exception kind is inspected only on failure.</remarks>
     public static void ThrowIfLessThanOrEqual<TNumber>(TNumber number, TNumber other, MathGuardExceptionKind exceptionKind, string? paramName, string? message)
         where TNumber : INumber<TNumber>
-        => ThrowExceptionIf(number <= other, exceptionKind, paramName, message);
+        => ThrowExceptionIf(NumericUtils.LessThanOrEqual(number, other), exceptionKind, paramName, message);
 
     /// <summary>Throws when the value is greater than the specified bound.</summary>
     /// <typeparam name="TNumber">The numeric type.</typeparam>
@@ -211,7 +211,7 @@ public static partial class MathGuard
     /// <remarks>Uses the numeric type comparison operators; does not reject NaN on its own. Validation uses the exact requested constructor without an actual value; the exception kind is inspected only on failure.</remarks>
     public static void ThrowIfGreaterThan<TNumber>(TNumber number, TNumber other, MathGuardExceptionKind exceptionKind, string? paramName, string? message)
         where TNumber : INumber<TNumber>
-        => ThrowExceptionIf(number > other, exceptionKind, paramName, message);
+        => ThrowExceptionIf(NumericUtils.GreaterThan(number, other), exceptionKind, paramName, message);
 
     /// <summary>Throws when the value is greater than or equal to the specified bound.</summary>
     /// <typeparam name="TNumber">The numeric type.</typeparam>
@@ -229,7 +229,7 @@ public static partial class MathGuard
     /// <remarks>Uses the numeric type comparison operators; does not reject NaN on its own. Validation uses the exact requested constructor without an actual value; the exception kind is inspected only on failure.</remarks>
     public static void ThrowIfGreaterThanOrEqual<TNumber>(TNumber number, TNumber other, MathGuardExceptionKind exceptionKind, string? paramName, string? message)
         where TNumber : INumber<TNumber>
-        => ThrowExceptionIf(number >= other, exceptionKind, paramName, message);
+        => ThrowExceptionIf(NumericUtils.GreaterThanOrEqual(number, other), exceptionKind, paramName, message);
 
     /// <summary>Throws when the value equals the specified comparison value.</summary>
     /// <typeparam name="TNumber">The numeric type.</typeparam>
@@ -248,7 +248,7 @@ public static partial class MathGuard
     public static void ThrowIfEquals<TNumber>(TNumber number, TNumber other,
        MathGuardExceptionKind exceptionKind, string? paramName, string? message)
         where TNumber : INumber<TNumber>
-        => ThrowExceptionIf(number == other, exceptionKind, paramName, message);
+        => ThrowExceptionIf(NumericUtils.AreEqual(number, other), exceptionKind, paramName, message);
 
     /// <summary>Throws when the value does not equal the specified comparison value.</summary>
     /// <typeparam name="TNumber">The numeric type.</typeparam>
@@ -266,7 +266,7 @@ public static partial class MathGuard
     /// <remarks>Validation uses the exact requested constructor without an actual value; the exception kind is inspected only on failure.</remarks>
     public static void ThrowIfNotEquals<TNumber>(TNumber number, TNumber other, MathGuardExceptionKind exceptionKind, string? paramName, string? message)
         where TNumber : INumber<TNumber>
-        => ThrowExceptionIf(number != other, exceptionKind, paramName, message);
+        => ThrowExceptionIf(!NumericUtils.AreEqual(number, other), exceptionKind, paramName, message);
 
     /// <summary>Throws unless the value is a finite probability in the closed interval [0, 1].</summary>
     /// <typeparam name="TNumber">The floating-point numeric type.</typeparam>
@@ -283,7 +283,7 @@ public static partial class MathGuard
     /// <remarks>Validation uses the exact requested constructor without an actual value; the exception kind is inspected only on failure.</remarks>
     public static void ThrowIfNotProbability<TNumber>(TNumber number, MathGuardExceptionKind exceptionKind, string? paramName, string? message)
         where TNumber : IFloatingPoint<TNumber>
-        => ThrowExceptionIf(!TNumber.IsFinite(number) || number < TNumber.Zero || number > TNumber.One, exceptionKind, paramName, message);
+        => ThrowExceptionIf(!TNumber.IsFinite(number) || NumericUtils.LessThan(number, TNumber.Zero) || NumericUtils.GreaterThan(number, TNumber.One), exceptionKind, paramName, message);
 
     /// <summary>Throws unless the value is a finite probability in the open interval (0, 1).</summary>
     /// <typeparam name="TNumber">The floating-point numeric type.</typeparam>
@@ -300,7 +300,7 @@ public static partial class MathGuard
     /// <remarks>Validation uses the exact requested constructor without an actual value; the exception kind is inspected only on failure.</remarks>
     public static void ThrowIfNotOpenProbability<TNumber>(TNumber number, MathGuardExceptionKind exceptionKind, string? paramName, string? message)
         where TNumber : IFloatingPoint<TNumber>
-        => ThrowExceptionIf(!TNumber.IsFinite(number) || number <= TNumber.Zero || number >= TNumber.One, exceptionKind, paramName, message);
+        => ThrowExceptionIf(!TNumber.IsFinite(number) || NumericUtils.LessThanOrEqual(number, TNumber.Zero) || NumericUtils.GreaterThanOrEqual(number, TNumber.One), exceptionKind, paramName, message);
 
     /// <summary>Throws when the value is not a positive power of two.</summary>
     /// <typeparam name="TNumber">The binary integer type.</typeparam>
@@ -385,7 +385,7 @@ public static partial class MathGuard
     /// <remarks>Validation uses the exact requested constructor without an actual value; the exception kind is inspected only on failure.</remarks>
     public static void ThrowIfNotPositiveFinite<TNumber>(TNumber number, MathGuardExceptionKind exceptionKind, string? paramName, string? message)
         where TNumber : INumber<TNumber>
-        => ThrowExceptionIf(!TNumber.IsFinite(number) || number <= TNumber.Zero, exceptionKind, paramName, message);
+        => ThrowExceptionIf(!TNumber.IsFinite(number) || NumericUtils.LessThanOrEqual(number, TNumber.Zero), exceptionKind, paramName, message);
 
     /// <summary>Throws unless the value is finite and nonnegative.</summary>
     /// <typeparam name="TNumber">The numeric type.</typeparam>
@@ -402,7 +402,7 @@ public static partial class MathGuard
     /// <remarks>Validation uses the exact requested constructor without an actual value; the exception kind is inspected only on failure.</remarks>
     public static void ThrowIfNotNonNegativeFinite<TNumber>(TNumber number, MathGuardExceptionKind exceptionKind, string? paramName, string? message)
         where TNumber : INumber<TNumber>
-        => ThrowExceptionIf(!TNumber.IsFinite(number) || number < TNumber.Zero, exceptionKind, paramName, message);
+        => ThrowExceptionIf(!TNumber.IsFinite(number) || NumericUtils.LessThan(number, TNumber.Zero), exceptionKind, paramName, message);
 
     /// <summary>Throws unless the value is finite and nonzero.</summary>
     /// <typeparam name="TNumber">The numeric type.</typeparam>
@@ -474,7 +474,7 @@ public static partial class MathGuard
     /// <remarks>Validation uses the exact requested constructor without an actual value; the exception kind is inspected only on failure.</remarks>
     public static void ThrowIfNotInRange<TNumber>(TNumber number, TNumber minimum, TNumber maximum, MathGuardExceptionKind exceptionKind, string? paramName, string? message)
         where TNumber : INumber<TNumber>
-        => ThrowExceptionIf(!(number >= minimum && number <= maximum), exceptionKind, paramName, message);
+        => ThrowExceptionIf(!(NumericUtils.GreaterThanOrEqual(number, minimum) && NumericUtils.LessThanOrEqual(number, maximum)), exceptionKind, paramName, message);
 
     /// <summary>Throws when the value is less than the minimum or greater than the maximum.</summary>
     /// <typeparam name="TNumber">The numeric type.</typeparam>
@@ -493,7 +493,7 @@ public static partial class MathGuard
     /// <remarks>Unordered values do not satisfy either comparison; use ThrowIfNotInRange to reject them. Validation uses the exact requested constructor without an actual value; the exception kind is inspected only on failure.</remarks>
     public static void ThrowIfOutsideBounds<TNumber>(TNumber number, TNumber minimum, TNumber maximum, MathGuardExceptionKind exceptionKind, string? paramName, string? message)
         where TNumber : INumber<TNumber>
-        => ThrowExceptionIf(number < minimum || number > maximum, exceptionKind, paramName, message);
+        => ThrowExceptionIf(NumericUtils.LessThan(number, minimum) || NumericUtils.GreaterThan(number, maximum), exceptionKind, paramName, message);
 
     /// <summary>Throws when the Boolean value is true.</summary>
     /// <param name="value">The Boolean argument to validate.</param>

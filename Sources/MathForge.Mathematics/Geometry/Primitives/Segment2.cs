@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Geometry.Primitives;
@@ -26,9 +27,9 @@ public readonly record struct Segment2<T> where T : INumber<T>
     
     public bool IsDegenerate => Start == End;
     
-    public bool IsHorizontal => Start.Y == End.Y;
+    public bool IsHorizontal => NumericUtils.AreEqual(Start.Y, End.Y);
 
-    public bool IsVertical => Start.X == End.X;
+    public bool IsVertical => NumericUtils.AreEqual(Start.X, End.X);
 
     public bool IsAxisAligned => IsHorizontal || IsVertical;
     
@@ -89,11 +90,11 @@ public readonly record struct Segment3<T> where T : INumber<T>
     
     public bool IsDegenerate => Start == End;
     
-    public bool IsParallelToX => Start.Y == End.Y && Start.Z == End.Z;
+    public bool IsParallelToX => NumericUtils.AreEqual(Start.Y, End.Y) && NumericUtils.AreEqual(Start.Z, End.Z);
 
-    public bool IsParallelToY => Start.X == End.X && Start.Z == End.Z;
+    public bool IsParallelToY => NumericUtils.AreEqual(Start.X, End.X) && NumericUtils.AreEqual(Start.Z, End.Z);
 
-    public bool IsParallelToZ => Start.X == End.X && Start.Y == End.Y;
+    public bool IsParallelToZ => NumericUtils.AreEqual(Start.X, End.X) && NumericUtils.AreEqual(Start.Y, End.Y);
 
     public bool IsAxisAligned => IsParallelToX || IsParallelToY || IsParallelToZ;
     

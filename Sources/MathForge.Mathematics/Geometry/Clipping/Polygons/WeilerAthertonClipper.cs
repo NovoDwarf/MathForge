@@ -3,6 +3,7 @@ using MathForge.Geometry.Intersections;
 using MathForge.Geometry.Polygons;
 using MathForge.Geometry.Predicates;
 using MathForge.Geometry.Primitives;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Geometry.Clipping.Polygons;
@@ -25,7 +26,7 @@ public sealed class WeilerAthertonClipper<T> : IPolygonClipper<T> where T : IFlo
 	{
 		ClippingMath.ValidateRectangle(clipRegion);
 
-		if (clipRegion.MinX == clipRegion.MaxX || clipRegion.MinY == clipRegion.MaxY)
+		if (NumericUtils.AreEqual(clipRegion.MinX, clipRegion.MaxX) || NumericUtils.AreEqual(clipRegion.MinY, clipRegion.MaxY))
 			return [];
 		
 		Point2<T>[] clipPolygon =

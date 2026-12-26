@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Intervals;
@@ -49,7 +50,7 @@ public readonly struct Interval<TNumber> where TNumber : INumber<TNumber>
     public BoundType StartType { get; }
     public BoundType EndType { get; }
 
-    public bool IsEmpty => Start == End && (StartType == BoundType.Exclusive || EndType == BoundType.Exclusive);
+    public bool IsEmpty => NumericUtils.AreEqual(Start, End) && (StartType == BoundType.Exclusive || EndType == BoundType.Exclusive);
     
     /// <summary>Creates a range whose start does not exceed its end.</summary>
     /// <exception cref="ArgumentOutOfRangeException">An endpoint is NaN, or the start exceeds the end.</exception>
@@ -75,8 +76,8 @@ public readonly struct Interval<TNumber> where TNumber : INumber<TNumber>
         if (TNumber.IsNaN(value) || IsEmpty)
             return false;
 
-        var aboveStart = StartType == BoundType.Inclusive ? value >= Start : value > Start;
-        var belowEnd = EndType == BoundType.Inclusive ? value <= End : value < End;
+        var aboveStart = StartType == BoundType.Inclusive ? NumericUtils.GreaterThanOrEqual(value, Start) : NumericUtils.GreaterThan(value, Start);
+        var belowEnd = EndType == BoundType.Inclusive ? NumericUtils.LessThanOrEqual(value, End) : NumericUtils.LessThan(value, End);
 
         return aboveStart && belowEnd;
     }
@@ -100,7 +101,7 @@ public readonly struct Interval<TNumber> where TNumber : INumber<TNumber>
         if (Contains(value))
             return value;
 
-        var beforeStart = value <= Start;
+        var beforeStart = NumericUtils.LessThanOrEqual(value, Start);
         var boundType = beforeStart ? StartType : EndType;
 
         if (boundType == BoundType.Exclusive)
@@ -146,7 +147,7 @@ public readonly struct Interval<TNumber> where TNumber : INumber<TNumber>
         var start = TNumber.Max(Start, interval.Start);
         var end = TNumber.Min(End, interval.End);
 
-        if (start > end)
+        if (NumericUtils.GreaterThan(start, end))
             return Interval.Empty<TNumber>();
 
         var startType = Contains(start) && interval.Contains(start) ? BoundType.Inclusive : BoundType.Exclusive;
@@ -163,9 +164,9 @@ public readonly struct Interval<TNumber> where TNumber : INumber<TNumber>
         if (interval.IsEmpty)
             return [this];
 
-        var left = Start <= interval.Start ? this : interval;
-        var right = Start <= interval.Start ? interval : this;
-        var hasGap = left.End < right.Start || (left.End == right.Start && left.EndType == BoundType.Exclusive && right.StartType == BoundType.Exclusive);
+        var left = NumericUtils.LessThanOrEqual(Start, interval.Start) ? this : interval;
+        var right = NumericUtils.LessThanOrEqual(Start, interval.Start) ? interval : this;
+        var hasGap = NumericUtils.LessThan(left.End, right.Start) || (NumericUtils.AreEqual(left.End, right.Start) && left.EndType == BoundType.Exclusive && right.StartType == BoundType.Exclusive);
 
         if (hasGap)
             return [left, right];
@@ -187,7 +188,7 @@ public readonly struct Interval<TNumber> where TNumber : INumber<TNumber>
         var start = T.CreateChecked(Start);
         var end = T.CreateChecked(End);
 
-        if (TNumber.CreateChecked(start) != Start || TNumber.CreateChecked(end) != End)
+        if (!NumericUtils.AreEqual(TNumber.CreateChecked(start), Start) || !NumericUtils.AreEqual(TNumber.CreateChecked(end), End))
             throw new InvalidOperationException("Interval endpoints cannot be converted without loss.");
 
         return new Interval<T>(start, end, StartType, EndType);

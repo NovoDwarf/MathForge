@@ -8,13 +8,13 @@ public static class Terrace
 		steps = Math.Max(1, steps);
 		smoothness = Math.Clamp(smoothness, 0f, 1f);
 
-		if (smoothness >= 1f)
+		if (NumericUtils.GreaterThanOrEqual(smoothness, 1f))
 			return value;
 
 		var scaled = value * steps;
 		var level = MathF.Floor(scaled);
 
-		if (smoothness <= 0f)
+		if (NumericUtils.LessThanOrEqual(smoothness, 0f))
 			return level / steps;
 
 		var fraction = scaled - level;

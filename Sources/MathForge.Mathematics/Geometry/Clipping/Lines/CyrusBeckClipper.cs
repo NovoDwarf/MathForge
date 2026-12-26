@@ -1,6 +1,7 @@
 using System.Numerics;
 using MathForge.Geometry.Primitives;
 using MathForge.LinearAlgebra.Vectors;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Geometry.Clipping.Lines;
@@ -57,8 +58,8 @@ public sealed class CyrusBeckClipper<T> : ILineClipper<T> where T : IFloatingPoi
 			if (!T.IsFinite(first) || !T.IsFinite(second))
 				return false;
 
-			var startInside = first <= T.Zero;
-			var endInside = second <= T.Zero;
+			var startInside = NumericUtils.LessThanOrEqual(first, T.Zero);
+			var endInside = NumericUtils.LessThanOrEqual(second, T.Zero);
 
 			switch (startInside)
 			{
@@ -76,7 +77,7 @@ public sealed class CyrusBeckClipper<T> : ILineClipper<T> where T : IFloatingPoi
 			else
 				leave = T.Min(leave, t);
 
-			if (enter > leave)
+			if (NumericUtils.GreaterThan(enter, leave))
 				return false;
 		}
 

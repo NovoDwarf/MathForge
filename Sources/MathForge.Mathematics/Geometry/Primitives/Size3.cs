@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Geometry.Primitives;
@@ -40,9 +41,9 @@ public readonly record struct Size3<T> where T : INumber<T>
 
 	public T Volume => IsEmpty ? T.Zero : checked(Width * Height * Depth);
 	
-	public bool IsCube => Width == Height && Height == Depth;
+	public bool IsCube => NumericUtils.AreEqual(Width, Height) && NumericUtils.AreEqual(Height, Depth);
 	
-	public bool IsEmpty => Width == T.Zero || Height == T.Zero || Depth == T.Zero;
+	public bool IsEmpty => NumericUtils.AreEqual(Width, T.Zero) || NumericUtils.AreEqual(Height, T.Zero) || NumericUtils.AreEqual(Depth, T.Zero);
 	
 	public void Deconstruct(out T width, out T height, out T depth)
 	{
