@@ -6,6 +6,7 @@ using MathForge.Characteristics.Modality.Sets;
 using MathForge.Characteristics.Moments;
 using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Entropy;
+using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 using MathForge.Sampling;
@@ -59,10 +60,10 @@ public sealed class LaplaceDistribution<T> : ContinuousDistribution<T>,
     public T Variance => StandardDeviation * StandardDeviation;
 
     /// <summary>Gets the first quartile.</summary>
-    public T FirstQuartile => Quantile(T.CreateChecked(0.25));
+    public T FirstQuartile => Quantile(Fractions<T>.Quarter);
 
     /// <summary>Gets the third quartile.</summary>
-    public T ThirdQuartile => Quantile(T.CreateChecked(0.75));
+    public T ThirdQuartile => Quantile(Fractions<T>.ThreeQuarters);
 
     /// <summary>Gets the interquartile range.</summary>
     public T InterquartileRange => ThirdQuartile - FirstQuartile;
@@ -77,10 +78,10 @@ public sealed class LaplaceDistribution<T> : ContinuousDistribution<T>,
     public T Skewness => T.Zero;
 
     /// <summary>Gets the excess kurtosis.</summary>
-    public T ExcessKurtosis => T.CreateChecked(3);
+    public T ExcessKurtosis => Numbers<T>.Three;
 
     /// <summary>Gets the kurtosis.</summary>
-    public T Kurtosis => ExcessKurtosis + T.CreateChecked(3);
+    public T Kurtosis => ExcessKurtosis + Numbers<T>.Three;
 
     /// <summary>Gets the univariate moment characteristics.</summary>
     public UnivariateMoments<T> Moments => new(Mean, Variance, Skewness, ExcessKurtosis);
@@ -92,20 +93,20 @@ public sealed class LaplaceDistribution<T> : ContinuousDistribution<T>,
     public IModalSet<T> ModalSet => new SingletonModalSet<T>(Mode);
 
     /// <summary>Gets the differential entropy.</summary>
-    public T DifferentialEntropy => T.One + T.Log(T.CreateChecked(2)) + T.Log(Scale);
+    public T DifferentialEntropy => T.One + T.Log(Numbers<T>.Two) + T.Log(Scale);
 
     /// <summary>Indicates that the density is symmetric.</summary>
     public bool IsSymmetric => true;
 
     /// <summary>Gets the standard deviation.</summary>
-    public T StandardDeviation => T.Sqrt(T.CreateChecked(2)) * Scale;
+    public T StandardDeviation => T.Sqrt(Numbers<T>.Two) * Scale;
 
     /// <summary>Determines whether an outcome is within the support.</summary>
     public bool Contains(T x) => T.IsFinite(x);
     
     /// <inheritdoc />
     public override T LogProbabilityDensity(T x) 
-        => -T.Abs(Standardize(x)) - T.Log(Scale) - T.Log(T.CreateChecked(2));
+        => -T.Abs(Standardize(x)) - T.Log(Scale) - T.Log(Numbers<T>.Two);
     
     /// <inheritdoc />
     public override T ProbabilityDensity(T x) 
@@ -115,14 +116,14 @@ public sealed class LaplaceDistribution<T> : ContinuousDistribution<T>,
     public override T CumulativeDistribution(T x)
     {
         var z = Standardize(x);
-        return z <= T.Zero ? T.CreateChecked(0.5) * T.Exp(z) : T.One - T.CreateChecked(0.5) * T.Exp(-z);
+        return z <= T.Zero ? Fractions<T>.Half * T.Exp(z) : T.One - Fractions<T>.Half * T.Exp(-z);
     }
 
     /// <inheritdoc />
     public override T LogCumulativeDistribution(T x)
     {
         var z = Standardize(x);
-        return z <= T.Zero ? z - T.Log(T.CreateChecked(2)) : T.LogP1(-T.CreateChecked(0.5) * T.Exp(-z));
+        return z <= T.Zero ? z - T.Log(Numbers<T>.Two) : T.LogP1(-Fractions<T>.Half * T.Exp(-z));
     }
 
     /// <inheritdoc />
@@ -130,7 +131,7 @@ public sealed class LaplaceDistribution<T> : ContinuousDistribution<T>,
     {
         ValidateProbability(p);
        
-        var z = p <= T.CreateChecked(0.5) ? T.Log(p) + T.Log(T.CreateChecked(2)) : -T.LogP1(-p) - T.Log(T.CreateChecked(2));
+        var z = p <= Fractions<T>.Half ? T.Log(p) + T.Log(Numbers<T>.Two) : -T.LogP1(-p) - T.Log(Numbers<T>.Two);
         return T.FusedMultiplyAdd(Scale, z, Location);
     }
 
@@ -171,7 +172,7 @@ public sealed class LaplaceDistribution<T> : ContinuousDistribution<T>,
       
         for (var index = 1; index <= order; index++)
         {
-            moment *= T.CreateChecked(index) / T.Sqrt(T.CreateChecked(2));
+            moment *= T.CreateChecked(index) / T.Sqrt(Numbers<T>.Two);
             if (T.IsPositiveInfinity(moment)) return moment;
         }
         
@@ -182,7 +183,7 @@ public sealed class LaplaceDistribution<T> : ContinuousDistribution<T>,
     public T LogSurvivalFunction(T x)
     {
         var z = Standardize(x);
-        return z >= T.Zero ? -z - T.Log(T.CreateChecked(2)) : T.LogP1(-T.CreateChecked(0.5) * T.Exp(z));
+        return z >= T.Zero ? -z - T.Log(Numbers<T>.Two) : T.LogP1(-Fractions<T>.Half * T.Exp(z));
     }
    
     /// <inheritdoc />
