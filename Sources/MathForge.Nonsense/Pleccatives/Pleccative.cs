@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Nonsense.Plecatives;
+using MathForge.Numerics;
 
 namespace MathForge.Nonsense.Pleccatives;
 
@@ -43,7 +44,7 @@ public readonly struct Pleccative<T> where T : INumber<T>
 		if (a.Sign == b.Sign)
 			return new Pleccative<T>(a.Magnitude + b.Magnitude, a.Sign);
 
-		return a.Magnitude >= b.Magnitude
+		return NumericUtils.GreaterThanOrEqual(a.Magnitude, b.Magnitude)
 			? new Pleccative<T>(a.Magnitude - b.Magnitude, a.Sign)
 			: new Pleccative<T>(b.Magnitude - a.Magnitude, b.Sign);
 	}
