@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Numerical.Series.Summation;
@@ -12,7 +13,7 @@ public static class PowerSeriesSummation<T> where T : IFloatingPointIeee754<T>
 	{
 		var relative = (x - anchor) / anchor;
 
-		var logRatio = relative > -T.One
+		var logRatio = NumericUtils.GreaterThan(relative, -T.One)
 			? T.LogP1(relative)
 			: T.Log(x) - T.Log(anchor);
 
@@ -45,8 +46,8 @@ public static class PowerSeriesSummation<T> where T : IFloatingPointIeee754<T>
 
 		return exponent switch
 		{
-			var value when value == T.Zero => a * fa * logRatio,
-			var value when value > T.Zero => b * fb * (-T.ExpM1(-exponent * logRatio)) / exponent,
+			var value when NumericUtils.AreEqual(value, T.Zero) => a * fa * logRatio,
+			var value when NumericUtils.GreaterThan(value, T.Zero) => b * fb * (-T.ExpM1(-exponent * logRatio)) / exponent,
 			_ => a * fa * T.ExpM1(exponent * logRatio) / exponent
 		};
 	}

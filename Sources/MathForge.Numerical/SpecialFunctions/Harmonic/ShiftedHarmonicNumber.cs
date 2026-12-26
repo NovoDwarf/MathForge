@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Summation;
@@ -27,12 +28,12 @@ public static class ShiftedHarmonicNumber<T> where T : IFloatingPointIeee754<T>
 		if (n == 0)
 			return T.NegativeInfinity;
 
-		if (s == T.Zero)
+		if (NumericUtils.AreEqual(s, T.Zero))
 			return T.Log(T.CreateChecked(n));
 
 		var shift = T.One + q;
 
-		var anchor = s >= T.Zero
+		var anchor = NumericUtils.GreaterThanOrEqual(s, T.Zero)
 			? shift
 			: shift + (T.CreateChecked(n) - T.One);
 
@@ -40,11 +41,11 @@ public static class ShiftedHarmonicNumber<T> where T : IFloatingPointIeee754<T>
 
 		for (var i = 0; i < n; i++)
 		{
-			var relative = s >= T.Zero
+			var relative = NumericUtils.GreaterThanOrEqual(s, T.Zero)
 				? T.CreateChecked(i) / anchor
 				: (T.CreateChecked(i) - (T.CreateChecked(n) - T.One)) / anchor;
 
-			var logRatio = relative > -T.One
+			var logRatio = NumericUtils.GreaterThan(relative, -T.One)
 				? T.LogP1(relative)
 				: T.Log(shift + T.CreateChecked(i)) - T.Log(T.CreateChecked(anchor));
 

@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Numerical.Stability;
@@ -14,10 +15,10 @@ public static class RatioMath
 	/// </summary>
 	public static T FractionOfSum<T>(T a, T b) where T : IFloatingPointIeee754<T>
 	{
-		if (!T.IsFinite(a) || !T.IsFinite(b) || a < T.Zero || b < T.Zero)
+		if (!T.IsFinite(a) || !T.IsFinite(b) || NumericUtils.LessThan(a, T.Zero) || NumericUtils.LessThan(b, T.Zero))
 			return T.NaN;
 
-		if (a >= b)
+		if (NumericUtils.GreaterThanOrEqual(a, b))
 			return T.One / (T.One + b / a);
 
 		var ratio = a / b;
@@ -37,13 +38,13 @@ public static class RatioMath
 		MathGuard.ThrowIfNegative(a);
 		MathGuard.ThrowIfNegative(b);
 
-		if (a == T.Zero)
-			return b == T.Zero ? T.NaN : T.NegativeInfinity;
+		if (NumericUtils.AreEqual(a, T.Zero))
+			return NumericUtils.AreEqual(b, T.Zero) ? T.NaN : T.NegativeInfinity;
 
-		if (b == T.Zero)
+		if (NumericUtils.AreEqual(b, T.Zero))
 			return T.Zero;
 
-		if (a >= b)
+		if (NumericUtils.GreaterThanOrEqual(a, b))
 			return -T.LogP1(b / a);
 
 		return T.Log(a) - T.Log(b) - T.LogP1(a / b);
@@ -55,12 +56,12 @@ public static class RatioMath
 	/// </summary>
 	public static T ReciprocalSum<T>(T a, T b, T c) where T : IFloatingPointIeee754<T>
 	{
-		if (!T.IsFinite(a) || !T.IsFinite(b) || !T.IsFinite(c) || a < T.Zero || b < T.Zero || c < T.Zero)
+		if (!T.IsFinite(a) || !T.IsFinite(b) || !T.IsFinite(c) || NumericUtils.LessThan(a, T.Zero) || NumericUtils.LessThan(b, T.Zero) || NumericUtils.LessThan(c, T.Zero))
 			return T.NaN;
 
 		var maximum = T.Max(a, T.Max(b, c));
 
-		if (maximum == T.Zero)
+		if (NumericUtils.AreEqual(maximum, T.Zero))
 			return T.PositiveInfinity;
 
 		return T.One / (a / maximum + b / maximum + c / maximum) / maximum;

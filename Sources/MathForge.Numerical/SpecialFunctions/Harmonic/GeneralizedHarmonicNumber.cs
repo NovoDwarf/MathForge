@@ -1,3 +1,4 @@
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using System.Numerics;
 using MathForge.Numerical.Series.Summation;
@@ -18,10 +19,10 @@ public static class GeneralizedHarmonicNumber<T> where T : IFloatingPointIeee754
 		MathGuard.ThrowIfNegative(n);
 		MathGuard.ThrowIfNotFinite(s);
 
-		if (n <= 1 || s == T.Zero)
+		if (n <= 1 || NumericUtils.AreEqual(s, T.Zero))
 			return T.CreateChecked(n);
 
-		return s == T.One ? HarmonicNumber<T>.Calculate(n) : SumRange(1, n, s);
+		return NumericUtils.AreEqual(s, T.One) ? HarmonicNumber<T>.Calculate(n) : SumRange(1, n, s);
 	}
 
 	/// <summary>Sums terms over the inclusive index range.</summary>
@@ -42,10 +43,10 @@ public static class GeneralizedHarmonicNumber<T> where T : IFloatingPointIeee754
 		if (first == last)
 			return -s * T.Log(T.CreateChecked(first));
 
-		if (s == T.Zero)
+		if (NumericUtils.AreEqual(s, T.Zero))
 			return T.Log(T.CreateChecked(last - first + 1));
 
-		var anchor = T.CreateChecked(s >= T.Zero ? first : last);
+		var anchor = T.CreateChecked(NumericUtils.GreaterThanOrEqual(s, T.Zero) ? first : last);
 		var sum = new CompensatedSum<T>();
 		var start = first;
 
@@ -53,7 +54,7 @@ public static class GeneralizedHarmonicNumber<T> where T : IFloatingPointIeee754
 		// starts sufficiently far from the origin.
 		var threshold = T.Max(T.CreateChecked(DirectThreshold), Numbers<T>.Two * T.Abs(s));
 
-		while (start < last && (T.CreateChecked(start) < threshold || last - start < DirectThreshold))
+		while (start < last && (NumericUtils.LessThan(T.CreateChecked(start), threshold) || last - start < DirectThreshold))
 		{
 			sum.Add(PowerSeriesSummation<T>.ScaledPower(T.CreateChecked(start), anchor, s));
 			start++;

@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Summation;
 
@@ -33,7 +34,7 @@ public static class EulerSeriesTransformation
 
 			weight *= half;
 
-			if (weight == T.Zero)
+			if (NumericUtils.AreEqual(weight, T.Zero))
 				break;
 		}
 

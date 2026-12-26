@@ -1,5 +1,6 @@
 using MathForge.LinearAlgebra.Vectors;
 using Float3 = MathForge.LinearAlgebra.Vectors.Float3;
+using MathForge.Numerics;
 
 namespace MathForge.Numerical.Interpolation.Discrete;
 
@@ -12,8 +13,8 @@ public static class NearestNeighborInterpolation
 		T bottomLeft, T bottomRight,
 		Float2 position)
 	{
-		var right = position.X >= 0.5f;
-		var bottom = position.Y >= 0.5f;
+		var right = NumericUtils.GreaterThanOrEqual(position.X, 0.5f);
+		var bottom = NumericUtils.GreaterThanOrEqual(position.Y, 0.5f);
 
 		return (right, bottom) switch
 		{
@@ -32,9 +33,9 @@ public static class NearestNeighborInterpolation
 		T backBottomLeft, T backBottomRight,
 		Float3 position)
 	{
-		var right = position.X >= 0.5f;
-		var bottom = position.Y >= 0.5f;
-		var back = position.Z >= 0.5f;
+		var right = NumericUtils.GreaterThanOrEqual(position.X, 0.5f);
+		var bottom = NumericUtils.GreaterThanOrEqual(position.Y, 0.5f);
+		var back = NumericUtils.GreaterThanOrEqual(position.Z, 0.5f);
 
 		return (right, bottom, back) switch
 		{

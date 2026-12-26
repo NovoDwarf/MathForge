@@ -1,8 +1,11 @@
+using MathForge.Numerics;
+
+using MathForge.Numerics.Comparers;
 namespace MathForge.Numerical.Differentiation.Fields;
 
 public static class SurfaceCurvature
 {
-	private const float GradientEpsilonSquared = 1e-12f;
+	private const float GradientEpsilonSquared = FloatingPointComparer.SingleAbsoluteTolerance * FloatingPointComparer.SingleAbsoluteTolerance;
 
 	public static float Compute(SurfaceDerivatives derivatives, ConvexityType type)
 	{
@@ -33,7 +36,7 @@ public static class SurfaceCurvature
 	{
 		var gradientSquared = derivatives.GradientSquared;
 
-		if (gradientSquared <= GradientEpsilonSquared)
+		if (FloatingPointComparer.IsNearlyZero(gradientSquared, GradientEpsilonSquared))
 			return 0f;
 
 		return -CrossGradientNumerator(derivatives) / (gradientSquared * MathF.Sqrt(gradientSquared));
@@ -45,7 +48,7 @@ public static class SurfaceCurvature
 
 		var gradientSquared = derivatives.GradientSquared;
 
-		if (gradientSquared <= GradientEpsilonSquared)
+		if (FloatingPointComparer.IsNearlyZero(gradientSquared, GradientEpsilonSquared))
 			return 0f;
 
 		var metric = 1f + gradientSquared;
@@ -58,7 +61,7 @@ public static class SurfaceCurvature
 	{
 		var gradientSquared = derivatives.GradientSquared;
 
-		if (gradientSquared <= GradientEpsilonSquared)
+		if (FloatingPointComparer.IsNearlyZero(gradientSquared, GradientEpsilonSquared))
 			return 0f;
 
 		return -CrossGradientNumerator(derivatives) / (gradientSquared * MathF.Sqrt(1f + gradientSquared));

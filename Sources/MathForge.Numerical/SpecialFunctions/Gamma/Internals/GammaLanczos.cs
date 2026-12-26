@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 
 namespace MathForge.Numerical.SpecialFunctions.Gamma.Internals;
@@ -23,10 +24,10 @@ internal static class GammaLanczos
 	[Pure]
 	public static T LogCalculate<T>(T x) where T : IFloatingPointIeee754<T>
 	{
-		if (x == T.One || x == Numbers<T>.Two)
+		if (NumericUtils.AreEqual(x, T.One) || NumericUtils.AreEqual(x, Numbers<T>.Two))
 			return T.Zero;
 
-		if (x < Fractions<T>.Half)
+		if (NumericUtils.LessThan(x, Fractions<T>.Half))
 			return Maths<T>.LnPi - T.Log(T.SinPi(x)) - LogCalculate(T.One - x);
 
 		x -= T.One;

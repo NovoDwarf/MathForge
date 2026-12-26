@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Numerical.Polynomials;
@@ -9,7 +10,7 @@ public static class EulerianPolynomial
 	{
 		MathGuard.ThrowIfNegative(order);
 
-		if (order <= 1 || x == T.Zero)
+		if (order <= 1 || NumericUtils.AreEqual(x, T.Zero))
 			return T.One;
 
 		var coefficients = GetCoefficients(order);

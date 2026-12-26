@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 
 namespace MathForge.Numerical.SpecialFunctions.Gamma.Internals;
@@ -22,7 +23,7 @@ internal static class GammaNumericalRecipes
 	[Pure]
 	public static T LogCalculate<T>(T x) where T : IFloatingPointIeee754<T>
 	{
-		if (x == T.One || x == Numbers<T>.Two)
+		if (NumericUtils.AreEqual(x, T.One) || NumericUtils.AreEqual(x, Numbers<T>.Two))
 			return T.Zero;
 
 		var shifted = x + Constants<T>.Shift;

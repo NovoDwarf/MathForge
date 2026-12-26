@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 
 namespace MathForge.Numerical.SpecialFunctions.Gamma;
@@ -13,16 +14,16 @@ public static class LogGammaP1Function
 	[Pure]
 	public static T Calculate<T>(T x) where T : IFloatingPointIeee754<T>
 	{
-		if (T.IsNaN(x) || x < -T.One)
+		if (T.IsNaN(x) || NumericUtils.LessThan(x, -T.One))
 			return T.NaN;
 
-		if (x == -T.One || T.IsPositiveInfinity(x))
+		if (NumericUtils.AreEqual(x, -T.One) || T.IsPositiveInfinity(x))
 			return T.PositiveInfinity;
 
-		if (T.IsZero(x) || x == T.One)
+		if (T.IsZero(x) || NumericUtils.AreEqual(x, T.One))
 			return T.Zero;
 
-		if (T.Abs(x) <= Constants<T>.Threshold)
+		if (NumericUtils.LessThanOrEqual(T.Abs(x), Constants<T>.Threshold))
 		{
 			var polynomial = T.FusedMultiplyAdd(Constants<T>.C4, x, Constants<T>.C3);
 

@@ -1,5 +1,6 @@
 ﻿using System.Numerics;
 using MathForge.Numerical.Stability;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Logarithmic;
 
@@ -35,15 +36,15 @@ public static class RegularizedIncompleteBetaFunction
 		if (!IsValid(x, a, b))
 			return T.NaN;
 
-		if (x == T.Zero)
+		if (NumericUtils.AreEqual(x, T.Zero))
 			return T.NegativeInfinity;
 
-		if (x == T.One)
+		if (NumericUtils.AreEqual(x, T.One))
 			return T.Zero;
 
 		var threshold = Threshold(a, b);
 
-		if (x < threshold)
+		if (NumericUtils.LessThan(x, threshold))
 			return LogTail(x, a, b, T.Log(x), T.LogP1(-x));
 
 		var complement = LogTail(T.One - x, b, a, T.LogP1(-x), T.Log(x));
@@ -60,15 +61,15 @@ public static class RegularizedIncompleteBetaFunction
 		if (!IsValid(x, a, b))
 			return T.NaN;
 
-		if (x == T.Zero)
+		if (NumericUtils.AreEqual(x, T.Zero))
 			return T.Zero;
 
-		if (x == T.One)
+		if (NumericUtils.AreEqual(x, T.One))
 			return T.NegativeInfinity;
 
 		var threshold = Threshold(a, b);
 
-		if (x >= threshold)
+		if (NumericUtils.GreaterThanOrEqual(x, threshold))
 			return LogTail(T.One - x, b, a, T.LogP1(-x), T.Log(x));
 
 		return LogMath.LogOneMinusExp(LogTail(x, a, b, T.Log(x), T.LogP1(-x)));
@@ -87,8 +88,8 @@ public static class RegularizedIncompleteBetaFunction
 		var one = T.One;
 		var two = Numbers<T>.Two;
 
-		var epsilon = (T.BitIncrement(one) - one) * Numbers<T>.Eight;
-		var tiny = T.Sqrt(T.Epsilon);
+		var epsilon = Floats<T>.MachineEpsilon * Numbers<T>.Eight;
+		var tiny = T.Sqrt(Floats<T>.MinPositive);
 
 		var qab = a + b;
 		var qap = a + one;
@@ -121,7 +122,7 @@ public static class RegularizedIncompleteBetaFunction
 
 			result *= delta;
 
-			if (T.Abs(delta - one) <= epsilon)
+			if (NumericUtils.Approximately(delta, one, epsilon))
 				return result;
 		}
 
@@ -129,11 +130,11 @@ public static class RegularizedIncompleteBetaFunction
 	}
 
 	private static T Protect<T>(T value, T minimum) where T : IFloatingPointIeee754<T>
-		=> T.Abs(value) < minimum ? T.CopySign(minimum, value) : value;
+		=> NumericUtils.LessThan(T.Abs(value), minimum) ? T.CopySign(minimum, value) : value;
 
 	private static T Threshold<T>(T a, T b) where T : IFloatingPointIeee754<T> 
 		=> RatioMath.FractionOfSum(a + T.One, b + T.One);
 
 	private static bool IsValid<T>(T x, T a, T b) where T : IFloatingPointIeee754<T> 
-		=> T.IsFinite(x) && T.IsFinite(a) && T.IsFinite(b) && x >= T.Zero && x <= T.One && a > T.Zero && b > T.Zero;
+		=> T.IsFinite(x) && T.IsFinite(a) && T.IsFinite(b) && NumericUtils.GreaterThanOrEqual(x, T.Zero) && NumericUtils.LessThanOrEqual(x, T.One) && NumericUtils.GreaterThan(a, T.Zero) && NumericUtils.GreaterThan(b, T.Zero);
 }

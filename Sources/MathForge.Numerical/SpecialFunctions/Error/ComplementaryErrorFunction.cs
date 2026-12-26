@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.Numerical.SpecialFunctions.Gamma;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 
 namespace MathForge.Numerical.SpecialFunctions.Error;
@@ -36,7 +37,7 @@ public static class ComplementaryErrorFunction
 			? T.Zero
 			: RegularizedGamma.Q(Fractions<T>.Half, squared);
 
-		return x < T.Zero
+		return NumericUtils.LessThan(x, T.Zero)
 			? Numbers<T>.Two - result
 			: result;
 	}

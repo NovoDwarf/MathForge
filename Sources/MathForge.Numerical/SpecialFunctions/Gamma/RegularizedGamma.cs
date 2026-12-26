@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Logarithmic;
@@ -45,10 +46,10 @@ public static class RegularizedGamma
 		if (T.IsPositiveInfinity(x))
 			return T.Zero;
 
-		if (a == T.One)
+		if (NumericUtils.AreEqual(a, T.One))
 			return LogMath.LogOneMinusExp(-x);
 
-		return x < a + T.One
+		return NumericUtils.LessThan(x, a + T.One)
 			? EvaluateLogSeries(a, x)
 			: LogMath.LogOneMinusExp(EvaluateLogContinuedFraction(a, x));
 	}
@@ -71,10 +72,10 @@ public static class RegularizedGamma
 		if (T.IsPositiveInfinity(x))
 			return T.NegativeInfinity;
 
-		if (a == T.One)
+		if (NumericUtils.AreEqual(a, T.One))
 			return -x;
 
-		return x < a + T.One
+		return NumericUtils.LessThan(x, a + T.One)
 			? LogMath.LogOneMinusExp(EvaluateLogSeries(a, x))
 			: EvaluateLogContinuedFraction(a, x);
 	}
@@ -116,7 +117,7 @@ public static class RegularizedGamma
 
 			result *= delta;
 
-			if (T.Abs(delta - T.One) <= tolerance)
+			if (NumericUtils.Approximately(delta, T.One, tolerance))
 				return result;
 		}
 
@@ -140,7 +141,7 @@ public static class RegularizedGamma
 			term *= x / denominator;
 			sum += term;
 
-			if (T.Abs(term) > T.Abs(sum) * Constants<T>.Tolerance)
+			if (NumericUtils.GreaterThan(T.Abs(term), T.Abs(sum) * Constants<T>.Tolerance))
 				continue;
 
 			var logFactor = a * T.Log(x) - x - LogGammaFunction.Calculate(a + T.One);
@@ -173,7 +174,7 @@ public static class RegularizedGamma
 	/// </summary>
 	private static T Protect<T>(T value) where T : IFloatingPointIeee754<T>
 	{
-		return T.Abs(value) < Constants<T>.Tiny
+		return NumericUtils.LessThan(T.Abs(value), Constants<T>.Tiny)
 			? T.CopySign(Constants<T>.Tiny, value)
 			: value;
 	}
@@ -199,10 +200,10 @@ public static class RegularizedGamma
 		private static readonly T ToleranceMultiplier = Numbers<T>.Eight;
 
 		/// <summary>The relative convergence tolerance.</summary>
-		public static readonly T Tolerance = (T.BitIncrement(T.One) - T.One) * ToleranceMultiplier;
+		public static readonly T Tolerance = Floats<T>.MachineEpsilon * ToleranceMultiplier;
 
 		/// <summary>The minimum protected denominator magnitude.</summary>
-		public static readonly T Tiny = T.Sqrt(T.Epsilon);
+		public static readonly T Tiny = T.Sqrt(Floats<T>.MinPositive);
 	}
 }
 
