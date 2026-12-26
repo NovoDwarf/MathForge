@@ -41,10 +41,10 @@ public sealed class MathGuardAnalyzer_Diagnostics_Tests
     }
 
     [Theory]
-    [InlineData("if (x < 0) throw new ArgumentOutOfRangeException(nameof(x));", "ThrowIfNegative(x, MathForge.Numerics.Exceptions.MathGuardExceptionKind.OutOfRangeDefault, nameof(x), null)")]
-    [InlineData("if (x < 0) throw new ArgumentOutOfRangeException(nameof(x), \"invalid\");", "ThrowIfNegative(x, MathForge.Numerics.Exceptions.MathGuardExceptionKind.OutOfRange, nameof(x), \"invalid\")")]
-    [InlineData("if (x < 0 || x > 1) throw new ArgumentException(\"invalid\", nameof(x));", "ThrowIfOutsideBounds(x, 0, 1, MathForge.Numerics.Exceptions.MathGuardExceptionKind.Argument, nameof(x), \"invalid\")")]
-    [InlineData("if (x == limit) throw new ArgumentException(\"invalid\");", "ThrowIfEquals(x, limit, MathForge.Numerics.Exceptions.MathGuardExceptionKind.Argument, null, \"invalid\")")]
+    [InlineData("if (x < 0) throw new ArgumentOutOfRangeException(nameof(x));", "ThrowIfNegative(x, MathGuardExceptionKind.OutOfRangeDefault, nameof(x), null)")]
+    [InlineData("if (x < 0) throw new ArgumentOutOfRangeException(nameof(x), \"invalid\");", "ThrowIfNegative(x, MathGuardExceptionKind.OutOfRange, nameof(x), \"invalid\")")]
+    [InlineData("if (x < 0 || x > 1) throw new ArgumentException(\"invalid\", nameof(x));", "ThrowIfOutsideBounds(x, 0, 1, MathGuardExceptionKind.Argument, nameof(x), \"invalid\")")]
+    [InlineData("if (x == limit) throw new ArgumentException(\"invalid\");", "ThrowIfEquals(x, limit, MathGuardExceptionKind.Argument, null, \"invalid\")")]
     [InlineData("if (double.IsNaN(x)) throw new ArgumentOutOfRangeException(nameof(x), \"invalid\");", "ThrowIfIsNaN(x, nameof(x), \"invalid\")")]
     [InlineData("if (x < 0) { throw new ArgumentOutOfRangeException(message: \"bad\", actualValue: x, paramName: nameof(x)); }", "ThrowIfNegative(x, nameof(x), \"bad\")")]
     [InlineData("if (int.IsEvenInteger(n)) throw new ArgumentOutOfRangeException(nameof(n), n, \"bad\");", "ThrowIfEven(n, nameof(n), \"bad\")")]
@@ -58,17 +58,37 @@ public sealed class MathGuardAnalyzer_Diagnostics_Tests
     [InlineData("if (!T.IsFinite(v) || T.IsZero(v)) throw new ArgumentOutOfRangeException(nameof(v), v, \"bad\");", "ThrowIfNotNonZeroFinite(v, nameof(v), \"bad\")")]
     [InlineData("if (!double.IsFinite(x) || x < 0 || x > 1) throw new ArgumentOutOfRangeException(nameof(x));", "ThrowIfNotProbability(x, nameof(x))")]
     [InlineData("if (!double.IsFinite(x) || x <= 0 || x >= 1) throw new ArgumentOutOfRangeException(nameof(x));", "ThrowIfNotOpenProbability(x, nameof(x))")]
-    [InlineData("if (!double.IsFinite(x)) throw new ArithmeticException(\"bad\");", "ThrowIfNotFinite(x, MathForge.Numerics.Exceptions.MathGuardExceptionKind.Arithmetic, null, \"bad\")")]
-    [InlineData("if (x == 0) throw new DivideByZeroException();", "ThrowIfZero(x, MathForge.Numerics.Exceptions.MathGuardExceptionKind.DivideByZero, null, null)")]
-    [InlineData("if (x > limit) throw new OverflowException(\"bad\");", "ThrowIfGreaterThan(x, limit, MathForge.Numerics.Exceptions.MathGuardExceptionKind.Overflow, null, \"bad\")")]
-    [InlineData("if (x < 0) throw new InvalidOperationException(\"bad\");", "ThrowIfNegative(x, MathForge.Numerics.Exceptions.MathGuardExceptionKind.InvalidOperation, null, \"bad\")")]
-    [InlineData("if (!Enum.IsDefined(DayOfWeek.Friday)) throw new ArgumentOutOfRangeException(\"day\");", "ThrowIfNotDefined(DayOfWeek.Friday, MathForge.Numerics.Exceptions.MathGuardExceptionKind.OutOfRangeDefault, \"day\", null)")]
+    [InlineData("if (!double.IsFinite(x)) throw new ArithmeticException(\"bad\");", "ThrowIfNotFinite(x, MathGuardExceptionKind.Arithmetic, null, \"bad\")")]
+    [InlineData("if (x == 0) throw new DivideByZeroException();", "ThrowIfZero(x, MathGuardExceptionKind.DivideByZero, null, null)")]
+    [InlineData("if (x > limit) throw new OverflowException(\"bad\");", "ThrowIfGreaterThan(x, limit, MathGuardExceptionKind.Overflow, null, \"bad\")")]
+    [InlineData("if (x < 0) throw new InvalidOperationException(\"bad\");", "ThrowIfNegative(x, MathGuardExceptionKind.InvalidOperation, null, \"bad\")")]
+    [InlineData("if (!Enum.IsDefined(DayOfWeek.Friday)) throw new ArgumentOutOfRangeException(\"day\");", "ThrowIfNotDefined(DayOfWeek.Friday, MathGuardExceptionKind.OutOfRangeDefault, \"day\", null)")]
     public async Task CodeFix_SelectsMatchingGuard_WhenReplacementExists(string guard, string expected)
     {
         using var workspace = new AdhocWorkspace();
         var document = CreateDocument(workspace, guard);
 
         await VerifyFixAsync(document, expected);
+    }
+
+    [Theory]
+    [InlineData("ArgumentNullException.ThrowIfNull(interval);", "ThrowIfNull(interval)")]
+    [InlineData("ArgumentException.ThrowIfNullOrEmpty(nameof(x));", "ThrowIfNullOrEmpty(nameof(x))")]
+    [InlineData("ArgumentException.ThrowIfNullOrWhiteSpace(nameof(x), \"input\");", "ThrowIfNullOrWhiteSpace(nameof(x), \"input\")")]
+    [InlineData("global::System.ArgumentNullException.ThrowIfNull(interval, null);", "ThrowIfNull(interval)")]
+    [InlineData("ArgumentOutOfRangeException.ThrowIfZero(n);", "ThrowIfZero(n)")]
+    [InlineData("ArgumentOutOfRangeException.ThrowIfNegativeOrZero(n);", "ThrowIfNegativeOrZero(n)")]
+    [InlineData("ArgumentOutOfRangeException.ThrowIfEqual(n, 2);", "ThrowIfEquals(n, 2)")]
+    [InlineData("ArgumentOutOfRangeException.ThrowIfNegative(n);", "ThrowIfNegative(n)")]
+    [InlineData("ArgumentOutOfRangeException.ThrowIfNotEqual(n, 2);", "ThrowIfNotEquals(n, 2)")]
+    [InlineData("ArgumentOutOfRangeException.ThrowIfGreaterThan(value: n, other: 2);", "ThrowIfGreaterThan(number: n, other: 2)")]
+    [InlineData("if (x == 0) throw new DivideByZeroException();", "ThrowIfZero(x)")]
+    [InlineData("if (x < 0) throw new ArgumentOutOfRangeException(nameof(x));", "ThrowIfNegative(x)")]
+    [InlineData("if (x < 0) throw new ArgumentException(\"bad\");", "ThrowIfNegative(x, message: \"bad\")")]
+    public async Task CodeFix_UsesShortCallsAndImports(string guard, string expected)
+    {
+        using var workspace = new AdhocWorkspace();
+        await VerifyFixAsync(CreateDocument(workspace, guard), expected);
     }
 
     [Fact]
@@ -98,16 +118,22 @@ public sealed class MathGuardAnalyzer_Diagnostics_Tests
 
         await new MathGuardCodeFixProvider().RegisterCodeFixesAsync(context);
 
-        var operations = await Assert.Single(actions).GetOperationsAsync(TestContext.Current.CancellationToken);
+        var key = expected.Contains("MathGuardExceptionKind", StringComparison.Ordinal) ? "MFA001.PreserveException" : "MFA001";
+        var operations = await Assert.Single(actions, action => action.EquivalenceKey == key).GetOperationsAsync(TestContext.Current.CancellationToken);
         var solution = Assert.Single(operations.OfType<ApplyChangesOperation>()).ChangedSolution;
         var changed = solution.GetDocument(document.Id)!;
         var text = await changed.GetTextAsync(TestContext.Current.CancellationToken);
 
-        Assert.Contains(expected, text.ToString(), StringComparison.Ordinal);
+        Assert.Contains("using MathForge.Numerics.Exceptions;", text.ToString(), StringComparison.Ordinal);
+        Assert.DoesNotContain("global::", text.ToString(), StringComparison.Ordinal);
+        Assert.Contains("MathGuard." + expected, text.ToString(), StringComparison.Ordinal);
         Assert.Empty(await AnalyzeAsync(changed));
     }
 
     [Theory]
+    [InlineData("ArgumentOutOfRangeException.ThrowIfLessThan(x, limit);")]
+    [InlineData("ArgumentOutOfRangeException.ThrowIfEqual(x, double.NaN);")]
+    [InlineData("ArgumentOutOfRangeException.ThrowIfNegative(x);")]
     [InlineData("if (x < 0) throw new ArgumentOutOfRangeException(nameof(x), limit, \"invalid\");")]
     [InlineData("if (x < 0) throw new ArgumentOutOfRangeException(nameof(x), x, x.ToString());")]
     [InlineData("if (x < 0) throw new ArgumentException(\"bad\", new Exception());")]
