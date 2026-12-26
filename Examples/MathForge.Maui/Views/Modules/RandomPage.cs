@@ -18,9 +18,9 @@ public sealed class RandomPage : ContentPage
                 return;
             }
 
-            var generator = new Romu(value);
+            var generator = new RomuTrio(value);
             result.Text = string.Join(Environment.NewLine, Enumerable.Range(0, 10).Select(_ => generator.NextUInt64()));
         };
-        Content = new ScrollView { Content = new VerticalStackLayout { Padding = 16, Spacing = 12, Children = { new Label { Text = "Romu: десять чисел для заданного seed" }, seed, button, result } } };
+        Content = new ScrollView { Content = new VerticalStackLayout { Padding = 16, Spacing = 12, Children = { new Label { Text = "RomuTrio: десять чисел для заданного seed" }, seed, button, result } } };
     }
 }

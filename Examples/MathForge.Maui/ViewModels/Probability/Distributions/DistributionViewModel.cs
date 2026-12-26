@@ -73,7 +73,7 @@ where TDistribution : Distribution
     [ObservableProperty]
     public partial double Value { get; private set; }
 
-    private readonly IRandom _random = new Romu();
+    private readonly IRandom _random = new RomuTrio();
 
     [ObservableProperty]
     public partial double Input { get; set; } = 0.5;
