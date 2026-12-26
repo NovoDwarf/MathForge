@@ -2,6 +2,8 @@
     
     <ItemGroup>
       <PackageReference Include="NovoDwarf.Utilities" Version="1.0.0" />
+      <ProjectReference Include="..\MathForge.Probability\MathForge.Probability.csproj" />
+      <ProjectReference Include="..\MathForge.Random\MathForge.Random.csproj" />
     </ItemGroup>
 
 </Project>
