@@ -1,4 +1,4 @@
-using NovoDwarf.Utilities.Extensions;
+using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Statistics.Descriptive;
 
@@ -6,7 +6,7 @@ public static class FiveNumberSummary
 {
 	public static (double min, double max, double median, double q1, double q3) Calculate(IList<double> samples)
 	{
-		ArgumentException.ThrowIfNullOrEmpty(samples);
+		MathGuard.ThrowIfEmpty(samples);
 
 		var sorted = samples.Order().ToList();
 		var min = sorted[0];

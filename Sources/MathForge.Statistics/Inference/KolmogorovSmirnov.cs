@@ -1,3 +1,4 @@
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Statistics.Inference;
@@ -33,10 +34,10 @@ public static class KolmogorovSmirnov
       
         while (i < n || j < m)
         {
-            var value = j == m || (i < n && a[i] < b[j]) ? a[i++] : b[j++];
+            var value = j == m || (i < n && NumericUtils.LessThan(a[i], b[j])) ? a[i++] : b[j++];
 
             MathGuard.ThrowIfNotFinite(value, nameof(x), "Exact continuous-null test requires finite untied data.");
-            MathGuard.ThrowIfEquals(previous, value, nameof(x), "Exact continuous-null test requires finite untied data.");
+            MathGuard.ThrowIfEquals(previous, value, MathGuardExceptionKind.Argument, nameof(x), "Exact continuous-null test requires finite untied data.");
 
             previous = value;
             distance = Math.Max(distance, Math.Abs((long)i * m - (long)j * n));

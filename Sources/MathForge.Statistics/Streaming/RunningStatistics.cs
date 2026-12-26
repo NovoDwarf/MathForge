@@ -62,7 +62,7 @@ public sealed class RunningStatistics<T> where T : IFloatingPointIeee754<T>
     /// </summary>
     public void Merge(RunningStatistics<T> other)
     {
-        ArgumentNullException.ThrowIfNull(other);
+        MathGuard.ThrowIfNull(other);
        
         if (other.Count == 0)
             return;

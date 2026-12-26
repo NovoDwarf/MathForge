@@ -1,3 +1,4 @@
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 using MathForge.Statistics.Streaming;
 
@@ -39,7 +40,7 @@ public static class RankCorrelation
         {
             var end = start + 1;
             
-            while (end < sorted.Length && sorted[end] == sorted[start])
+            while (end < sorted.Length && NumericUtils.AreEqual(sorted[end], sorted[start]))
                 end++;
 
             var rank = start + (end - start + 1) * 0.5;

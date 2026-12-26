@@ -1,3 +1,4 @@
+using MathForge.Numerics;
 using MathForge.Statistics.Descriptive;
 
 namespace MathForge.Statistics.Correlation;
@@ -10,7 +11,7 @@ public static class PearsonCorrelation
 		var stdDevX = samplesX.StandardDeviation();
 		var stdDevY = samplesY.StandardDeviation();
 
-		if (stdDevX == 0 || stdDevY == 0)
+		if (NumericUtils.AreEqual(stdDevX, 0) || NumericUtils.AreEqual(stdDevY, 0))
 			return 0;
 
 		return covariance / (stdDevX * stdDevY);

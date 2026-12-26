@@ -1,4 +1,5 @@
 using MathForge.Distributions.Univariate.Continuous.StudentT;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Statistics.Inference;
@@ -12,7 +13,7 @@ public sealed class TTestResult
     {
         MathGuard.ThrowIfNotFinite(nullValue);
        
-        if (!(standardError > 0))
+        if (!(NumericUtils.GreaterThan(standardError, 0)))
             throw new ArithmeticException("The test requires finite, positive standard error and degrees of freedom.");
        
         MathGuard.ThrowIfNotFinite(standardError);
@@ -54,7 +55,7 @@ public sealed class TTestResult
     /// </summary>
     public (double Lower, double Upper) ConfidenceInterval(double confidence = 0.95)
     {
-        if (confidence is <= 0 or >= 1)
+        if (NumericUtils.LessThanOrEqual(confidence, 0d) || NumericUtils.GreaterThanOrEqual(confidence, 1d))
             throw new ArgumentOutOfRangeException(nameof(confidence));
 
         var margin = -StudentTFunctions<double>.Quantile(DegreesOfFreedom, (1 - confidence) / 2) * StandardError;

@@ -13,7 +13,6 @@ public static class Quantile
     public static double Calculate(ReadOnlySpan<double> samples, double probability)
     {
         MathGuard.ThrowIfNotInRange(probability, 0, 1);
-
         return FromSorted(SortedCopy(samples), probability);
     }
 

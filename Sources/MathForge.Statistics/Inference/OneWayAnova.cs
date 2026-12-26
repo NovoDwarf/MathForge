@@ -14,7 +14,7 @@ public static class OneWayAnova
     /// </summary>
     public static (double F, int BetweenDf, long WithinDf, double PValue) Test(params double[][] groups)
     {
-        ArgumentNullException.ThrowIfNull(groups);
+        MathGuard.ThrowIfNull(groups);
         MathGuard.ThrowIfLessThan(groups.Length, 2, nameof(groups));
        
         var all = new RunningStatistics<double>();

@@ -1,3 +1,4 @@
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 using MathForge.Statistics.Descriptive;
@@ -14,11 +15,11 @@ public static class Bootstrap
     /// </summary>
     public static (double Lower, double Upper) PercentileInterval(ReadOnlySpan<double> sample, Func<ReadOnlySpan<double>, double> statistic, IRandom random, int replicates = 2000, double confidence = 0.95)
     {
-        ArgumentNullException.ThrowIfNull(statistic);
-        ArgumentNullException.ThrowIfNull(random);
+        MathGuard.ThrowIfNull(statistic);
+        MathGuard.ThrowIfNull(random);
         MathGuard.ThrowIfLessThan(replicates, 2);
       
-        if (confidence is <= 0 or >= 1)
+        if (NumericUtils.LessThanOrEqual(confidence, 0d) || NumericUtils.GreaterThanOrEqual(confidence, 1d))
             throw new ArgumentOutOfRangeException(nameof(confidence));
 
         MathGuard.ThrowIfEmpty(sample, message: "A sample is required.");

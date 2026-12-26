@@ -1,3 +1,4 @@
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Statistics.Descriptive;
@@ -18,7 +19,7 @@ public sealed class WeightedStatistics
     /// <summary>
     /// Weighted arithmetic mean.
     /// </summary>
-    public double Mean => TotalWeight == 0 ? double.NaN : _mean;
+    public double Mean => NumericUtils.AreEqual(TotalWeight, 0) ? double.NaN : _mean;
    
     /// <summary>
     /// Weighted squared deviations divided by total weight.
@@ -33,7 +34,7 @@ public sealed class WeightedStatistics
         MathGuard.ThrowIfNotFinite(value);
         MathGuard.ThrowIfNotNonNegativeFinite(weight);
 
-        if (weight == 0)
+        if (NumericUtils.AreEqual(weight, 0))
             return;
 
         var total = TotalWeight + weight;

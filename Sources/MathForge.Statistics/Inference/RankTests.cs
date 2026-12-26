@@ -1,4 +1,5 @@
 using MathForge.Distributions.Univariate.Continuous.Normal;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 using MathForge.Statistics.Correlation;
 
@@ -45,7 +46,7 @@ public static class RankTests
       
         for (var i = 0; i < x.Length; i++)
         {
-            if (x[i] != y[i] || !double.IsFinite(x[i]))
+            if (!NumericUtils.AreEqual(x[i], y[i]) || !double.IsFinite(x[i]))
                 absolute[count++] = Math.Abs(x[i] - y[i]);
         }
 
@@ -58,10 +59,10 @@ public static class RankTests
       
         for (var i = 0; i < x.Length; i++)
         {
-            if (x[i] == y[i])
+            if (NumericUtils.AreEqual(x[i], y[i]))
                 continue;
            
-            if (x[i] > y[i])
+            if (NumericUtils.GreaterThan(x[i], y[i]))
                 positive += ranks[index];
            
             index++;
@@ -89,7 +90,7 @@ public static class RankTests
         {
             var end = start + 1;
             
-            while (end < ranks.Length && ranks[end] == ranks[start])
+            while (end < ranks.Length && NumericUtils.AreEqual(ranks[end], ranks[start]))
                 end++;
 
             var size = (double)(end - start);
@@ -103,7 +104,7 @@ public static class RankTests
 
     private static double Probability(double deviation, double variance)
     {
-        if (variance <= 0)
+        if (NumericUtils.LessThanOrEqual(variance, 0))
             return 1;
 
         var z = Math.Max(0, Math.Abs(deviation) - 0.5) / Math.Sqrt(variance);

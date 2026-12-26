@@ -1,5 +1,7 @@
-
 using NovoDwarf.Utilities.Extensions;
+using MathForge.Numerics;
+
+using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Statistics.Descriptive;
 
@@ -14,7 +16,7 @@ public static class ListExtensions
 
 		public double Variance()
 		{
-			ArgumentException.ThrowIfNullOrEmpty(samples);
+			MathGuard.ThrowIfEmpty(samples);
 
 			if (samples.Count == 1)
 				return 0;
@@ -31,7 +33,7 @@ public static class ListExtensions
 			var mean = samples.Average();
 			var stdDev = samples.StandardDeviation();
 
-			if (stdDev == 0)
+			if (NumericUtils.AreEqual(stdDev, 0))
 				return 0;
 
 			var thirdMoment = samples.Average(x => Math.Pow((x - mean) / stdDev, 3));
@@ -40,7 +42,7 @@ public static class ListExtensions
 
 		public double Median()
 		{
-			ArgumentException.ThrowIfNullOrEmpty(samples);
+			MathGuard.ThrowIfEmpty(samples);
 
 			var sorted = samples.Order().ToList();
 			var count = sorted.Count;
@@ -53,7 +55,7 @@ public static class ListExtensions
 
 		public double Range()
 		{
-			ArgumentException.ThrowIfNullOrEmpty(samples);
+			MathGuard.ThrowIfEmpty(samples);
 
 			return samples.Max() - samples.Min();
 		}
@@ -65,7 +67,7 @@ public static class ListExtensions
 			var mean = samples.Average();
 			var stdDev = samples.StandardDeviation();
 
-			if (stdDev == 0)
+			if (NumericUtils.AreEqual(stdDev, 0))
 				return 0;
 
 			var fourthMoment = samples.Average(x => Math.Pow((x - mean) / stdDev, 4));

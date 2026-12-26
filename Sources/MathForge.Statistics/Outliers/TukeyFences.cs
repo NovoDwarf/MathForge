@@ -1,3 +1,4 @@
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 using MathForge.Statistics.Descriptive;
 
@@ -24,7 +25,7 @@ public static class TukeyFences
       
         for (var i = 0; i < sample.Length; i++)
         {
-            if (sample[i] < lower - offset || sample[i] > upper + offset)
+            if (NumericUtils.LessThan(sample[i], lower - offset) || NumericUtils.GreaterThan(sample[i], upper + offset))
                 indices.Add(i);
         }
 

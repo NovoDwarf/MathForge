@@ -1,11 +1,13 @@
+using MathForge.Numerics.Exceptions;
+
 namespace MathForge.Statistics.Correlation;
 
 public static class Covariance
 {
 	public static double Calculate(IList<double> samplesX, IList<double> samplesY)
 	{
-		ArgumentNullException.ThrowIfNull(samplesX);
-		ArgumentNullException.ThrowIfNull(samplesY);
+		MathGuard.ThrowIfNull(samplesX);
+		MathGuard.ThrowIfNull(samplesY);
 
 		if (samplesX.Count != samplesY.Count)
 			throw new ArgumentException("Sample lists cannot be null and must have same length");
