@@ -45,6 +45,9 @@
     <Project Path="Tests/MathForge.Tests.Analyzers/MathForge.Tests.Analyzers.csproj" />
     <Project Path="Tests/MathForge.Tests.Nonsense/MathForge.Tests.Nonsense.csproj" />
     <Project Path="Tests/MathForge.Tests.Physics/MathForge.Tests.Physics.csproj" />
+    <Project Path="Tests/MathForge.Tests.StochasticProcesses/MathForge.Tests.StochasticProcesses.csproj" />
+    <Project Path="Tests/MathForge.Tests.Optimization/MathForge.Tests.Optimization.csproj" />
+    <Project Path="Tests/MathForge.Tests.Statistics/MathForge.Tests.Statistics.csproj" />
     <Project Path="Tests/MathForge.Tests.Mathematics/MathForge.Tests.Mathematics.csproj" />
     <Project Path="Tests/MathForge.Tests.SourceGenerators/MathForge.Tests.SourceGenerators.csproj" />
     <Project Path="Tests/MathForge.Tests.Random/MathForge.Tests.Random.csproj" />
