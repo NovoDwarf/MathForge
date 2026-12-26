@@ -47,6 +47,11 @@ public static class Floats<T> where T : IFloatingPointIeee754<T>
 	public static readonly T MachineEpsilon = T.BitIncrement(T.One) - T.One;
 
 	/// <summary>
+	/// The square root of the spacing at one, used for precision-dependent tolerances.
+	/// </summary>
+	public static readonly T SqrtMachineEpsilon = T.Sqrt(MachineEpsilon);
+
+	/// <summary>
 	/// The smallest positive representable value.
 	/// </summary>
 	public static readonly T MinPositive = T.Epsilon;
