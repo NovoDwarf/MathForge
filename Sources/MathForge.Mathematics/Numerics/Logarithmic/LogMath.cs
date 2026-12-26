@@ -216,7 +216,7 @@ public static class LogMath
 
 		var difference = numerator - denominator;
 
-		if (NumericUtils.LessThanOrEqual(T.Abs(difference), denominator / T.CreateChecked(2)))
+		if (NumericUtils.LessThanOrEqual(T.Abs(difference), denominator / Numbers<T>.Two))
 			return LogOnePlus(difference / denominator);
 
 		return T.Log(numerator) - T.Log(denominator);
