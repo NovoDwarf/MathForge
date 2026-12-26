@@ -1,6 +1,7 @@
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using MathForge.Geometry.Primitives;
+using MathForge.Numerics;
 
 namespace MathForge.Graphics.Rasterization.Lines;
 
@@ -16,13 +17,13 @@ public sealed class WuLineRasterizer<TInput, TCoordinate, TCoverage> : ILineRast
         var x1 = end.X;
         var y1 = end.Y;
 
-        if (x0 == x1 && y0 == y1)
+        if (NumericUtils.AreEqual(x0, x1) && NumericUtils.AreEqual(y0, y1))
         {
             yield return CreatePixel(Round(x0), Round(y0), TInput.One, false);
             yield break;
         }
 
-        var steep = TInput.Abs(y1 - y0) > TInput.Abs(x1 - x0);
+        var steep = NumericUtils.GreaterThan(TInput.Abs(y1 - y0), TInput.Abs(x1 - x0));
 
         if (steep)
         {
@@ -30,7 +31,7 @@ public sealed class WuLineRasterizer<TInput, TCoordinate, TCoverage> : ILineRast
             (x1, y1) = (y1, x1);
         }
 
-        if (x0 > x1)
+        if (NumericUtils.GreaterThan(x0, x1))
         {
             (x0, x1) = (x1, x0);
             (y0, y1) = (y1, y0);
@@ -89,10 +90,10 @@ public sealed class WuLineRasterizer<TInput, TCoordinate, TCoverage> : ILineRast
         var lower = (TInput.One - fraction) * coverage;
         var upper = fraction * coverage;
 
-        if (lower > TInput.Zero)
+        if (NumericUtils.GreaterThan(lower, TInput.Zero))
             yield return CreatePixel(x, floor, lower, steep);
 
-        if (upper > TInput.Zero)
+        if (NumericUtils.GreaterThan(upper, TInput.Zero))
             yield return CreatePixel(x, floor + TInput.One, upper, steep);
     }
 

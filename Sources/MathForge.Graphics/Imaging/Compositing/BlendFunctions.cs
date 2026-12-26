@@ -1,3 +1,5 @@
+using MathForge.Numerics;
+
 namespace MathForge.Graphics.Imaging.Compositing;
 
 public static class BlendFunctions
@@ -15,13 +17,13 @@ public static class BlendFunctions
 		=> a * b;
 
 	public static float Divide(float a, float b)
-		=> b == 0f ? 1f : a / b;
+		=> NumericUtils.AreEqual(b, 0f) ? 1f : a / b;
 
 	public static float Screen(float a, float b)
 		=> 1f - (1f - a) * (1f - b);
 
 	public static float Overlay(float a, float b)
-		=> a < 0.5f ? 2f * a * b : 1f - 2f * (1f - a) * (1f - b);
+		=> NumericUtils.LessThan(a, 0.5f) ? 2f * a * b : 1f - 2f * (1f - a) * (1f - b);
 
 	public static float Max(float a, float b)
 		=> MathF.Max(a, b);
