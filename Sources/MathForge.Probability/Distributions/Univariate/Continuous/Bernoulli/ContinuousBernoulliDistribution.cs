@@ -8,6 +8,7 @@ using MathForge.Characteristics.Modality.Sets;
 using MathForge.Characteristics.Moments;
 using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Entropy;
+using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Distributions.Univariate.Continuous.Bernoulli;
@@ -32,7 +33,7 @@ public sealed class ContinuousBernoulliDistribution<T> : ContinuousDistribution<
     /// <summary>
     /// Creates the uniform special case.
     /// </summary>
-    public ContinuousBernoulliDistribution() : this(T.CreateChecked(0.5)) { }
+    public ContinuousBernoulliDistribution() : this(Fractions<T>.Half) { }
 
     /// <summary>
     /// Creates a continuous Bernoulli distribution.
@@ -48,10 +49,10 @@ public sealed class ContinuousBernoulliDistribution<T> : ContinuousDistribution<
     public T Probability { get; }
 
     /// <summary>Gets the first quartile.</summary>
-    public T FirstQuartile => Quantile(T.CreateChecked(0.25));
+    public T FirstQuartile => Quantile(Fractions<T>.Quarter);
 
     /// <summary>Gets the third quartile.</summary>
-    public T ThirdQuartile => Quantile(T.CreateChecked(0.75));
+    public T ThirdQuartile => Quantile(Fractions<T>.ThreeQuarters);
 
     /// <summary>Gets the interquartile range.</summary>
     public T InterquartileRange => ThirdQuartile - FirstQuartile;
@@ -75,7 +76,7 @@ public sealed class ContinuousBernoulliDistribution<T> : ContinuousDistribution<
     public bool IsSymmetric => _logOdds == T.Zero;
 
     /// <summary>Gets the expected value.</summary>
-    public T Mean => T.CreateChecked(0.5) + CenteredMean;
+    public T Mean => Fractions<T>.Half + CenteredMean;
 
     // Near the uniform limit, derivatives of the log-partition function are evaluated using their Bernoulli-number series to avoid subtracting poles.
     private T CenteredMean
@@ -85,9 +86,9 @@ public sealed class ContinuousBernoulliDistribution<T> : ContinuousDistribution<
             var a = T.Abs(_logOdds);
             var square = a * a;
            
-            var centered = a <= T.CreateChecked(0.5)
+            var centered = a <= Fractions<T>.Half
                 ? a * T.FusedMultiplyAdd(T.FusedMultiplyAdd(T.FusedMultiplyAdd(T.FusedMultiplyAdd(T.FusedMultiplyAdd(T.FusedMultiplyAdd(T.FusedMultiplyAdd(T.CreateChecked(-3.3896802963225827e-13), square, T.CreateChecked(1.3382536530684679e-11)), square, T.CreateChecked(-5.2841901386874932e-10)), square, T.CreateChecked(2.08767569878681e-08)), square, T.CreateChecked(-8.2671957671957675e-07)), square, T.CreateChecked(3.3068783068783071e-05)), square, T.CreateChecked(-0.0013888888888888889)), square, T.CreateChecked(0.083333333333333329))
-                : -T.One / T.ExpM1(-a) - T.One / a - T.CreateChecked(0.5);
+                : -T.One / T.ExpM1(-a) - T.One / a - Fractions<T>.Half;
             
             return T.CopySign(centered, _logOdds);
         }
@@ -101,13 +102,13 @@ public sealed class ContinuousBernoulliDistribution<T> : ContinuousDistribution<
             var a = T.Abs(_logOdds);
             var square = a * a;
            
-            if (a <= T.CreateChecked(0.5))
+            if (a <= Fractions<T>.Half)
                 return T.FusedMultiplyAdd(T.FusedMultiplyAdd(T.FusedMultiplyAdd(T.FusedMultiplyAdd(T.FusedMultiplyAdd(T.FusedMultiplyAdd(T.FusedMultiplyAdd(T.CreateChecked(-5.0845204444838747e-12), square, T.CreateChecked(1.7397297489890083e-10)), square, T.CreateChecked(-5.8126091525562429e-09)), square, T.CreateChecked(1.8789081289081288e-07)), square, T.CreateChecked(-5.7870370370370367e-06)), square, T.CreateChecked(0.00016534391534391533)), square, T.CreateChecked(-0.0041666666666666666)), square, T.CreateChecked(0.083333333333333329));
             
             var tail = T.Exp(-a);
             var denominator = -T.ExpM1(-a);
             
-            return (T.One / a) / a - (tail / denominator) / denominator;
+            return T.One / a / a - tail / denominator / denominator;
         }
     }
 
@@ -120,9 +121,9 @@ public sealed class ContinuousBernoulliDistribution<T> : ContinuousDistribution<
             var tail = T.Exp(-a);
             var denominator = -T.ExpM1(-a);
            
-            var cumulant = a <= T.CreateChecked(0.5)
+            var cumulant = a <= Fractions<T>.Half
                 ? a * T.FusedMultiplyAdd(T.FusedMultiplyAdd(T.FusedMultiplyAdd(T.FusedMultiplyAdd(T.FusedMultiplyAdd(T.FusedMultiplyAdd(T.CreateChecked(-7.1183286222774244e-11), square, T.CreateChecked(2.08767569878681e-09)), square, T.CreateChecked(-5.8126091525562424e-08)), square, T.CreateChecked(1.5031265031265031e-06)), square, T.CreateChecked(-3.4722222222222222e-05)), square, T.CreateChecked(0.00066137566137566134)), square, T.CreateChecked(-0.0083333333333333332))
-                : ((tail / denominator) * (T.One + tail) / denominator) / denominator - ((T.CreateChecked(2) / a) / a) / a;
+                : tail / denominator * (T.One + tail) / denominator / denominator - Numbers<T>.Two / a / a / a;
            
             return _logOdds < T.Zero ? -cumulant : cumulant;
         }
@@ -135,13 +136,13 @@ public sealed class ContinuousBernoulliDistribution<T> : ContinuousDistribution<
             var a = T.Abs(_logOdds);
             var square = a * a;
             
-            if (a <= T.CreateChecked(0.5))
+            if (a <= Fractions<T>.Half)
                 return T.FusedMultiplyAdd(T.FusedMultiplyAdd(T.FusedMultiplyAdd(T.FusedMultiplyAdd(T.FusedMultiplyAdd(T.FusedMultiplyAdd(T.CreateChecked(-9.2538272089606509e-10), square, T.CreateChecked(2.296443268665491e-08)), square, T.CreateChecked(-5.2313482373006185e-07)), square, T.CreateChecked(1.0521885521885522e-05)), square, T.CreateChecked(-0.00017361111111111112)), square, T.CreateChecked(0.001984126984126984)), square, T.CreateChecked(-0.0083333333333333332));
            
             var tail = T.Exp(-a);
             var denominator = -T.ExpM1(-a);
            
-            return (((T.CreateChecked(6) / a) / a) / a) / a - (((tail / denominator) * (T.One + T.CreateChecked(4) * tail + tail * tail) / denominator) / denominator) / denominator;
+            return Numbers<T>.Six / a / a / a / a - tail / denominator * (T.One + Numbers<T>.Four * tail + tail * tail) / denominator / denominator / denominator;
         }
     }
 
@@ -149,13 +150,13 @@ public sealed class ContinuousBernoulliDistribution<T> : ContinuousDistribution<
     public T StandardDeviation => T.Sqrt(Variance);
     
     /// <summary>Gets the standardized third moment.</summary>
-    public T Skewness => ((ThirdCumulant / StandardDeviation) / StandardDeviation) / StandardDeviation;
+    public T Skewness => ThirdCumulant / StandardDeviation / StandardDeviation / StandardDeviation;
    
     /// <summary>Gets the excess kurtosis.</summary>
-    public T ExcessKurtosis => (FourthCumulant / Variance) / Variance;
+    public T ExcessKurtosis => FourthCumulant / Variance / Variance;
    
     /// <summary>Gets the kurtosis.</summary>
-    public T Kurtosis => ExcessKurtosis + T.CreateChecked(3);
+    public T Kurtosis => ExcessKurtosis + Numbers<T>.Three;
     
     /// <summary>Gets the univariate moment characteristics.</summary>
     public UnivariateMoments<T> Moments => new(Mean, Variance, Skewness, ExcessKurtosis);

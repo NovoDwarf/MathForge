@@ -8,6 +8,7 @@ using MathForge.Characteristics.Modality.Sets;
 using MathForge.Characteristics.Moments;
 using MathForge.Characteristics.Reliability;
 using MathForge.Characteristics.Entropy;
+using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 
@@ -34,12 +35,12 @@ public sealed class PertDistribution<T> : ContinuousDistribution<T>,
     /// <summary>
     /// Creates a symmetric beta-PERT distribution on [0, 1].
     /// </summary>
-    public PertDistribution() : this(T.Zero, T.CreateChecked(0.5), T.One) { }
+    public PertDistribution() : this(T.Zero, Fractions<T>.Half, T.One) { }
 
     /// <summary>
     /// Creates the distribution with the conventional concentration of four.
     /// </summary>
-    public PertDistribution(T minimum, T mode, T maximum) : this(minimum, mode, maximum, T.CreateChecked(4)) { }
+    public PertDistribution(T minimum, T mode, T maximum) : this(minimum, mode, maximum, Numbers<T>.Four) { }
 
     /// <summary>
     /// Creates the beta-PERT distribution; the conventional concentration is four.
@@ -84,10 +85,10 @@ public sealed class PertDistribution<T> : ContinuousDistribution<T>,
     public T Mean => T.FusedMultiplyAdd(_width, _beta.Mean, Minimum);
 
     /// <summary>Gets the first quartile.</summary>
-    public T FirstQuartile => Quantile(T.CreateChecked(0.25));
+    public T FirstQuartile => Quantile(Fractions<T>.Quarter);
 
     /// <summary>Gets the third quartile.</summary>
-    public T ThirdQuartile => Quantile(T.CreateChecked(0.75));
+    public T ThirdQuartile => Quantile(Fractions<T>.ThreeQuarters);
 
     /// <summary>Gets the interquartile range.</summary>
     public T InterquartileRange => ThirdQuartile - FirstQuartile;
@@ -99,7 +100,7 @@ public sealed class PertDistribution<T> : ContinuousDistribution<T>,
     public bool IsBounded => true;
 
     /// <summary>Gets the variance.</summary>
-    public T Variance => (_beta.Variance * _width) * _width;
+    public T Variance => _beta.Variance * _width * _width;
 
     /// <summary>Gets the third standardized moment.</summary>
     public T Skewness => _beta.Skewness;
@@ -108,7 +109,7 @@ public sealed class PertDistribution<T> : ContinuousDistribution<T>,
     public T ExcessKurtosis => _beta.ExcessKurtosis;
 
     /// <summary>Gets the kurtosis.</summary>
-    public T Kurtosis => ExcessKurtosis + T.CreateChecked(3);
+    public T Kurtosis => ExcessKurtosis + Numbers<T>.Three;
 
     /// <summary>Gets the univariate moment characteristics.</summary>
     public UnivariateMoments<T> Moments => new(Mean, Variance, Skewness, ExcessKurtosis);

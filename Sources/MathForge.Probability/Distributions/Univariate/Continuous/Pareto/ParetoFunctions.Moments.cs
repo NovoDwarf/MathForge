@@ -62,7 +62,7 @@ public sealed partial class ParetoFunctions<T> where T : IFloatingPointIeee754<T
 		var inverseSquared = inverse * inverse;
 
 		var numerator = T.One + inverse - Numbers<T>.Six * inverseSquared - Numbers<T>.Two * inverseSquared * inverse;
-		var denominator = ((Shape - Numbers<T>.Three) / Shape) * ((Shape - Numbers<T>.Four) / Shape);
+		var denominator = (Shape - Numbers<T>.Three) / Shape * ((Shape - Numbers<T>.Four) / Shape);
 
 		return Numbers<T>.Six * numerator / denominator;
 	}

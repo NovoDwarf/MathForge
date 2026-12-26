@@ -10,6 +10,8 @@ using MathForge.Characteristics.Entropy;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 using MathForge.Core.Attributes;
+using MathForge.Numerics.Constants;
+
 namespace MathForge.Distributions.Univariate.Continuous.Gamma;
 
 /// <summary>
@@ -46,7 +48,7 @@ public sealed class ChiSquaredDistribution<T> : ContinuousDistribution<T>,
        
         DegreesOfFreedom = degreesOfFreedom;
        
-        _gamma = new GammaDistribution<T>(degreesOfFreedom / T.CreateChecked(2), T.CreateChecked(2));
+        _gamma = new GammaDistribution<T>(degreesOfFreedom / Numbers<T>.Two, Numbers<T>.Two);
     }
 
     /// <summary>Degrees of freedom.</summary>
@@ -56,13 +58,13 @@ public sealed class ChiSquaredDistribution<T> : ContinuousDistribution<T>,
     public T Mean => DegreesOfFreedom;
     
     /// <summary>Variance.</summary>
-    public T Variance => T.CreateChecked(2) * DegreesOfFreedom;
+    public T Variance => Numbers<T>.Two * DegreesOfFreedom;
   
     /// <summary>Gets the first quartile.</summary>
-    public T FirstQuartile => Quantile(T.CreateChecked(0.25));
+    public T FirstQuartile => Quantile(Fractions<T>.Quarter);
 
     /// <summary>Gets the third quartile.</summary>
-    public T ThirdQuartile => Quantile(T.CreateChecked(0.75));
+    public T ThirdQuartile => Quantile(Fractions<T>.ThreeQuarters);
 
     /// <summary>Gets the interquartile range.</summary>
     public T InterquartileRange => ThirdQuartile - FirstQuartile;
@@ -83,7 +85,7 @@ public sealed class ChiSquaredDistribution<T> : ContinuousDistribution<T>,
     public T ExcessKurtosis => _gamma.ExcessKurtosis;
 
     /// <summary>Gets the kurtosis.</summary>
-    public T Kurtosis => ExcessKurtosis + T.CreateChecked(3);
+    public T Kurtosis => ExcessKurtosis + Numbers<T>.Three;
 
     /// <summary>Gets the univariate moment characteristics.</summary>
     public UnivariateMoments<T> Moments => new(Mean, Variance, Skewness, ExcessKurtosis);
@@ -98,7 +100,7 @@ public sealed class ChiSquaredDistribution<T> : ContinuousDistribution<T>,
     public T DifferentialEntropy => _gamma.DifferentialEntropy;
 
     /// <summary>Gets the standard deviation.</summary>
-    public T StandardDeviation => T.Sqrt(DegreesOfFreedom) * T.Sqrt(T.CreateChecked(2));
+    public T StandardDeviation => T.Sqrt(DegreesOfFreedom) * T.Sqrt(Numbers<T>.Two);
 
     /// <inheritdoc />
     public bool Contains(T x) => T.IsFinite(x) && x >= T.Zero;

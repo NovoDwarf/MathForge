@@ -48,10 +48,10 @@ public sealed class KumaraswamyDistribution<T> : ContinuousDistribution<T>, IQua
     public T Beta { get; }
     
     /// <summary>Gets the first quartile.</summary>
-    public T FirstQuartile => Quantile(T.CreateChecked(0.25));
+    public T FirstQuartile => Quantile(Fractions<T>.Quarter);
 
     /// <summary>Gets the third quartile.</summary>
-    public T ThirdQuartile => Quantile(T.CreateChecked(0.75));
+    public T ThirdQuartile => Quantile(Fractions<T>.ThreeQuarters);
 
     /// <summary>Gets the interquartile range.</summary>
     public T InterquartileRange => ThirdQuartile - FirstQuartile;

@@ -99,7 +99,7 @@ public sealed partial class GeneralizedBetaFirstKindFunctions<T> where T : IFloa
 			case 1: return T.Zero;
 		}
 
-		if (!(NumericUtils.GreaterThan(_standardMoments.Variance, T.Zero)))
+		if (!NumericUtils.GreaterThan(_standardMoments.Variance, T.Zero))
 			return T.NaN;
 
 		switch (order)

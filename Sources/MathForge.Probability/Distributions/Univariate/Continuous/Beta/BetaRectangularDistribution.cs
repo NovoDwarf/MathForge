@@ -10,6 +10,7 @@ using MathForge.Characteristics.Reliability;
 using MathForge.Numerics.Exceptions;
 using MathForge.Random.Abstractions;
 using MathForge.Numerical.RootFinding;
+using MathForge.Numerics.Constants;
 using MathForge.Numerics.Logarithmic;
 
 namespace MathForge.Distributions.Univariate.Continuous.Beta;
@@ -34,7 +35,7 @@ public sealed class BetaRectangularDistribution<T> : ContinuousDistribution<T>,
     /// <summary>
     /// Creates the uniform special case.
     /// </summary>
-    public BetaRectangularDistribution() : this(T.One, T.One, T.CreateChecked(0.5)) { }
+    public BetaRectangularDistribution() : this(T.One, T.One, Fractions<T>.Half) { }
 
     /// <summary>
     /// Creates a beta-rectangular mixture with the stated probability of choosing the beta component.
@@ -56,13 +57,13 @@ public sealed class BetaRectangularDistribution<T> : ContinuousDistribution<T>,
     public T BetaWeight { get; }
     
     /// <summary>Expected value.</summary>
-    public T Mean => BetaWeight * _beta.Mean + T.CreateChecked(0.5) * (T.One - BetaWeight);
+    public T Mean => BetaWeight * _beta.Mean + Fractions<T>.Half * (T.One - BetaWeight);
 
     /// <summary>Gets the first quartile.</summary>
-    public T FirstQuartile => Quantile(T.CreateChecked(0.25));
+    public T FirstQuartile => Quantile(Fractions<T>.Quarter);
 
     /// <summary>Gets the third quartile.</summary>
-    public T ThirdQuartile => Quantile(T.CreateChecked(0.75));
+    public T ThirdQuartile => Quantile(Fractions<T>.ThreeQuarters);
 
     /// <summary>Gets the interquartile range.</summary>
     public T InterquartileRange => ThirdQuartile - FirstQuartile;
@@ -86,7 +87,7 @@ public sealed class BetaRectangularDistribution<T> : ContinuousDistribution<T>,
     public bool IsSymmetric => BetaWeight == T.Zero || Alpha == Beta;
 
     /// <summary>Gets the variance.</summary>
-    public T Variance => BetaWeight == T.Zero ? T.One / T.CreateChecked(12) : BetaWeight == T.One ? _beta.Variance : BetaWeight * _beta.Variance + (T.One - BetaWeight) / T.CreateChecked(12) + BetaWeight * (T.One - BetaWeight) * T.Pow(_beta.Mean - T.CreateChecked(0.5), T.CreateChecked(2));
+    public T Variance => BetaWeight == T.Zero ? T.One / T.CreateChecked(12) : BetaWeight == T.One ? _beta.Variance : BetaWeight * _beta.Variance + (T.One - BetaWeight) / T.CreateChecked(12) + BetaWeight * (T.One - BetaWeight) * T.Pow(_beta.Mean - Fractions<T>.Half, Numbers<T>.Two);
 
     /// <summary>Gets the standard deviation.</summary>
     public T StandardDeviation => T.Sqrt(Variance);
@@ -98,9 +99,9 @@ public sealed class BetaRectangularDistribution<T> : ContinuousDistribution<T>,
             if (BetaWeight == T.Zero) return T.Zero;
             if (BetaWeight == T.One) return _beta.CentralMoment(3);
             var betaOffset = _beta.Mean - Mean;
-            var uniformOffset = T.CreateChecked(0.5) - Mean;
-            var betaMoment = _beta.CentralMoment(3) + T.CreateChecked(3) * betaOffset * _beta.Variance + betaOffset * betaOffset * betaOffset;
-            var uniformMoment = uniformOffset / T.CreateChecked(4) + uniformOffset * uniformOffset * uniformOffset;
+            var uniformOffset = Fractions<T>.Half - Mean;
+            var betaMoment = _beta.CentralMoment(3) + Numbers<T>.Three * betaOffset * _beta.Variance + betaOffset * betaOffset * betaOffset;
+            var uniformMoment = uniformOffset / Numbers<T>.Four + uniformOffset * uniformOffset * uniformOffset;
             return BetaWeight * betaMoment + (T.One - BetaWeight) * uniformMoment;
         }
     }
@@ -116,26 +117,26 @@ public sealed class BetaRectangularDistribution<T> : ContinuousDistribution<T>,
                 return _beta.CentralMoment(4);
            
             var betaOffset = _beta.Mean - Mean;
-            var uniformOffset = T.CreateChecked(0.5) - Mean;
+            var uniformOffset = Fractions<T>.Half - Mean;
             var betaSquare = betaOffset * betaOffset;
             var uniformSquare = uniformOffset * uniformOffset;
            
-            var betaMoment = _beta.CentralMoment(4) + T.CreateChecked(4) * betaOffset * _beta.CentralMoment(3)
-                + T.CreateChecked(6) * betaSquare * _beta.Variance + betaSquare * betaSquare;
+            var betaMoment = _beta.CentralMoment(4) + Numbers<T>.Four * betaOffset * _beta.CentralMoment(3)
+                + Numbers<T>.Six * betaSquare * _beta.Variance + betaSquare * betaSquare;
            
-            var uniformMoment = T.One / T.CreateChecked(80) + uniformSquare / T.CreateChecked(2) + uniformSquare * uniformSquare;
+            var uniformMoment = T.One / T.CreateChecked(80) + uniformSquare / Numbers<T>.Two + uniformSquare * uniformSquare;
             return BetaWeight * betaMoment + (T.One - BetaWeight) * uniformMoment;
         }
     }
 
     /// <summary>Gets the standardized third moment.</summary>
-    public T Skewness => BetaWeight == T.One ? _beta.Skewness : ((CentralMoment3 / StandardDeviation) / StandardDeviation) / StandardDeviation;
+    public T Skewness => BetaWeight == T.One ? _beta.Skewness : CentralMoment3 / StandardDeviation / StandardDeviation / StandardDeviation;
    
     /// <summary>Gets the excess kurtosis.</summary>
-    public T ExcessKurtosis => BetaWeight == T.One ? _beta.ExcessKurtosis : (CentralMoment4 / Variance) / Variance - T.CreateChecked(3);
+    public T ExcessKurtosis => BetaWeight == T.One ? _beta.ExcessKurtosis : CentralMoment4 / Variance / Variance - Numbers<T>.Three;
   
     /// <summary>Gets the kurtosis.</summary>
-    public T Kurtosis => ExcessKurtosis + T.CreateChecked(3);
+    public T Kurtosis => ExcessKurtosis + Numbers<T>.Three;
   
     /// <summary>Gets the univariate moment characteristics.</summary>
     public UnivariateMoments<T> Moments => new(Mean, Variance, Skewness, ExcessKurtosis);
