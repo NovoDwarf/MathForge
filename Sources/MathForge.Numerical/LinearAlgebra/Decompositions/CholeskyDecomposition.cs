@@ -16,7 +16,7 @@ public sealed class CholeskyDecomposition<T> where T : IFloatingPointIeee754<T>
 
     public static CholeskyDecomposition<T> Factor(Matrix<T> matrix)
     {
-        ArgumentNullException.ThrowIfNull(matrix);
+        MathGuard.ThrowIfNull(matrix);
         
         MathGuard.ThrowIfNotEquals(matrix.Rows, matrix.Columns, MathGuardExceptionKind.Argument, nameof(matrix), "Cholesky factorization requires a square matrix.");
         

@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Summation;
 
@@ -24,8 +25,8 @@ public static class CenteredSeriesSummation
 	[Pure]
 	public static T Sum<T>(T center, T minimum, Func<T, T> rightRatio, Func<T, T> leftRatio, T tolerance, int maxIterations) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentNullException.ThrowIfNull(rightRatio);
-		ArgumentNullException.ThrowIfNull(leftRatio);
+		MathGuard.ThrowIfNull(rightRatio);
+		MathGuard.ThrowIfNull(leftRatio);
 
 		ValidateParameters(center, minimum, tolerance, maxIterations);
 
@@ -70,7 +71,7 @@ public static class CenteredSeriesSummation
 
 		for (var i = 0; i < maxIterations; i++)
 		{
-			if (index <= minimum)
+			if (NumericUtils.LessThanOrEqual(index, minimum, T.Zero))
 				return;
 
 			var ratio = ratioFunction(index);
@@ -82,7 +83,7 @@ public static class CenteredSeriesSummation
 
 			sum.Add(term);
 
-			if (index == minimum || HasConverged(term, ratio, sum.Value, tolerance))
+			if (NumericUtils.Approximately(index, minimum, T.Zero) || HasConverged(term, ratio, sum.Value, tolerance))
 				return;
 		}
 
@@ -104,7 +105,7 @@ public static class CenteredSeriesSummation
 	[Pure]
 	public static T LogSum<T>(Func<T, T> logTerm, T initial, T minimum, T tolerance, int maxIterations) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentNullException.ThrowIfNull(logTerm);
+		MathGuard.ThrowIfNull(logTerm);
 
 		ValidateParameters(initial, minimum, tolerance, maxIterations);
 
@@ -126,7 +127,7 @@ public static class CenteredSeriesSummation
 
 		for (var i = 0; i < maxIterations; i++)
 		{
-			if (!right && index <= minimum)
+			if (!right && NumericUtils.LessThanOrEqual(index, minimum, T.Zero))
 				return;
 
 			index = right
@@ -144,7 +145,7 @@ public static class CenteredSeriesSummation
 
 			var ratio = T.Exp(logarithm - previous);
 
-			if ((!right && index == minimum) || HasConverged(term, ratio, sum.Value, tolerance))
+			if ((!right && NumericUtils.Approximately(index, minimum, T.Zero)) || HasConverged(term, ratio, sum.Value, tolerance))
 				return;
 			
 			previous = logarithm;
@@ -166,7 +167,7 @@ public static class CenteredSeriesSummation
 			MathGuard.ThrowIfIsNaN(next, MathGuardExceptionKind.Arithmetic, null, "Invalid logarithmic series term.");
 			MathGuard.ThrowIfEquals(next, T.PositiveInfinity, MathGuardExceptionKind.Arithmetic, null, "Invalid logarithmic series term.");
 
-			if (next <= current && T.IsFinite(current))
+			if (NumericUtils.LessThanOrEqual(next, current, T.Zero) && T.IsFinite(current))
 				return (index, current);
 
 			index = nextIndex;
@@ -185,10 +186,10 @@ public static class CenteredSeriesSummation
 		if (T.IsZero(term))
 			return true;
 
-		if (!(ratio >= T.Zero && ratio < T.One))
+		if (!(NumericUtils.GreaterThanOrEqual(ratio, T.Zero, T.Zero) && NumericUtils.LessThan(ratio, T.One, T.Zero)))
 			return false;
 
-		return (term / sum) * ratio <= tolerance * (T.One - ratio);
+		return NumericUtils.LessThanOrEqual((term / sum) * ratio, tolerance * (T.One - ratio), T.Zero);
 	}
 
 	private static T Increment<T>(T value) where T : IFloatingPointIeee754<T>

@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
@@ -10,14 +11,14 @@ public static class SimpsonIntegrator
 	[Pure]
 	public static T Integrate<T>(Func<T, T> function, T lower, T upper, int intervals = 1024) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentNullException.ThrowIfNull(function);
+		MathGuard.ThrowIfNull(function);
 
 		MathGuard.ThrowIfNegativeOrZero(intervals);
 		MathGuard.ThrowIfOdd(intervals);
 		MathGuard.ThrowIfNotFinite(lower);
 		MathGuard.ThrowIfNotFinite(upper);
 		
-		if (lower == upper)
+		if (NumericUtils.Approximately(lower, upper, T.Zero))
 			return T.Zero;
 
 		var two = Numbers<T>.Two;

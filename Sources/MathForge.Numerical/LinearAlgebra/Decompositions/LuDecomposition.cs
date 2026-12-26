@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.LinearAlgebra.Matrices;
+using MathForge.Numerics;
 using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Numerical.LinearAlgebra.Decompositions;
@@ -28,7 +29,7 @@ public sealed class LuDecomposition<T> where T : IFloatingPointIeee754<T>
 
     public static LuDecomposition<T> Factor(Matrix<T> matrix)
     {
-        ArgumentNullException.ThrowIfNull(matrix);
+        MathGuard.ThrowIfNull(matrix);
        
         MathGuard.ThrowIfNotEquals(matrix.Rows, matrix.Columns, MathGuardExceptionKind.Argument, nameof(matrix), "LU factorization requires a square matrix.");
         MathGuard.ThrowIfAnyNotFinite(matrix.AsSpan(), MathGuardExceptionKind.Argument, nameof(matrix), "Matrix elements must be finite.");
@@ -47,7 +48,7 @@ public sealed class LuDecomposition<T> where T : IFloatingPointIeee754<T>
             {
                 var magnitude = T.Abs(factors[row, column]);
                
-                if (magnitude <= pivotMagnitude) 
+                if (NumericUtils.LessThanOrEqual(magnitude, pivotMagnitude, T.Zero)) 
                     continue;
                 
                 pivotRow = row;

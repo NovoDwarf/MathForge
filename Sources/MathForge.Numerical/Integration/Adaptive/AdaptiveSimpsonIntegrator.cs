@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
@@ -11,7 +12,7 @@ public static class AdaptiveSimpsonIntegrator
 	public static T Integrate<T>(Func<T, T> function, T lower, T upper, T tolerance, int maxDepth = 24)
 		where T : IFloatingPointIeee754<T>
 	{
-		ArgumentNullException.ThrowIfNull(function);
+		MathGuard.ThrowIfNull(function);
 
 		MathGuard.ThrowIfNotFinite(tolerance);
 		MathGuard.ThrowIfNegativeOrZero(tolerance);
@@ -20,10 +21,10 @@ public static class AdaptiveSimpsonIntegrator
         MathGuard.ThrowIfNotFinite(lower);
         MathGuard.ThrowIfNotFinite(upper);
 
-		if (lower == upper)
+		if (NumericUtils.Approximately(lower, upper, T.Zero))
 			return T.Zero;
 
-		if (lower > upper)
+		if (NumericUtils.GreaterThan(lower, upper, T.Zero))
 			return -Integrate(function, upper, lower, tolerance, maxDepth);
        
 		var middle = T.Lerp(lower, upper, Fractions<T>.Half);
@@ -47,7 +48,7 @@ public static class AdaptiveSimpsonIntegrator
 		var lm = T.Lerp(a, m, half);
 		var rm = T.Lerp(m, b, half);
 
-		if (lm == a || lm == m || rm == m || rm == b)
+		if (NumericUtils.Approximately(lm, a, T.Zero) || NumericUtils.Approximately(lm, m, T.Zero) || NumericUtils.Approximately(rm, m, T.Zero) || NumericUtils.Approximately(rm, b, T.Zero))
 			return whole;
 
 		var flm = function(lm);
@@ -59,7 +60,7 @@ public static class AdaptiveSimpsonIntegrator
 		var sum = left + right;
 		var delta = sum - whole;
 
-		if (depth == 0 || T.Abs(delta) <= fifteen * tolerance)
+		if (depth == 0 || NumericUtils.LessThanOrEqual(T.Abs(delta), fifteen * tolerance, T.Zero))
 			return sum + delta / fifteen;
 
 		return IntegrateCore(function, a, m, fa, flm, fm, left, tolerance * half, depth - 1)

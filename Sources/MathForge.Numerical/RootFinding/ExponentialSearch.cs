@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
@@ -17,7 +18,7 @@ public static class ExponentialSearch
 	[Pure]
 	public static (T Lower, T Upper) Bracket<T>(Func<T, bool> predicate, T initialUpper) where T : IFloatingPointIeee754<T>, IMinMaxValue<T>
 	{
-		ArgumentNullException.ThrowIfNull(predicate);
+		MathGuard.ThrowIfNull(predicate);
 
 		MathGuard.ThrowIfNotFinite(initialUpper);
 		MathGuard.ThrowIfNegativeOrZero(initialUpper);
@@ -34,7 +35,7 @@ public static class ExponentialSearch
 		{
 			lower = upper;
 
-			if (upper >= maximumHalf)
+			if (NumericUtils.GreaterThanOrEqual(upper, maximumHalf, T.Zero))
 			{
 				upper = T.MaxValue;
 
@@ -59,7 +60,7 @@ public static class ExponentialSearch
 	[Pure]
 	public static (T Lower, T Upper) Bracket<T>(Func<T, bool> predicate, T initialUpper, T maximum) where T : IBinaryInteger<T>
 	{
-		ArgumentNullException.ThrowIfNull(predicate);
+		MathGuard.ThrowIfNull(predicate);
         ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(initialUpper, T.Zero);
         ArgumentOutOfRangeException.ThrowIfLessThan(maximum, initialUpper);
 

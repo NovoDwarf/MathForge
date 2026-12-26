@@ -1,5 +1,6 @@
 using System.Numerics;
 using MathForge.LinearAlgebra.Matrices;
+using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Numerical.LinearAlgebra.Decompositions;
@@ -26,7 +27,7 @@ public sealed class QrDecomposition<T> where T : IFloatingPointIeee754<T>
     
     public static QrDecomposition<T> Factor(Matrix<T> matrix, T relativeTolerance)
     {
-        ArgumentNullException.ThrowIfNull(matrix);
+        MathGuard.ThrowIfNull(matrix);
 
         MathGuard.ThrowIfLessThan(matrix.Rows, matrix.Columns, MathGuardExceptionKind.Argument, nameof(matrix), "Matrix must have at least as many rows as columns.");
 
@@ -104,8 +105,8 @@ public sealed class QrDecomposition<T> where T : IFloatingPointIeee754<T>
 
     public static QrDecomposition<T> Factor(Matrix<T> matrix)
     {
-        ArgumentNullException.ThrowIfNull(matrix);
-        return Factor(matrix, T.BitIncrement(T.One) - T.One);
+        MathGuard.ThrowIfNull(matrix);
+        return Factor(matrix, Floats<T>.MachineEpsilon);
     }
 
     public Matrix<T> Orthogonal() => _q.Clone();

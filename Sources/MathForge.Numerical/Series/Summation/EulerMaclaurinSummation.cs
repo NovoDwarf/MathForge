@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics;
 using MathForge.Numerics.Constants;
 using MathForge.Numerics.Exceptions;
 
@@ -8,9 +9,9 @@ public static class EulerMaclaurinSummation
 {
 	public static T Calculate<T>(T lower, T upper, Func<T, T> function, Func<T, T, T> integral, Func<T, int, T> derivative, int correctionTerms = 6) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentNullException.ThrowIfNull(function);
-		ArgumentNullException.ThrowIfNull(integral);
-		ArgumentNullException.ThrowIfNull(derivative);
+		MathGuard.ThrowIfNull(function);
+		MathGuard.ThrowIfNull(integral);
+		MathGuard.ThrowIfNull(derivative);
 
 		MathGuard.ThrowIfNotFinite(lower, MathGuardExceptionKind.OutOfRangeDefault, nameof(lower), null);
 		MathGuard.ThrowIfNotFinite(upper, MathGuardExceptionKind.OutOfRangeDefault, nameof(lower), null);
@@ -20,7 +21,7 @@ public static class EulerMaclaurinSummation
 
 		MathGuard.ThrowIfNotInRange(correctionTerms, 0, coefficients.Length, MathGuardExceptionKind.OutOfRangeDefault, nameof(correctionTerms), null);
 
-		if (lower == upper)
+		if (NumericUtils.Approximately(lower, upper, T.Zero))
 			return function(lower);
 
 		var two = Numbers<T>.Two;
@@ -36,12 +37,12 @@ public static class EulerMaclaurinSummation
 			var correction = coefficient * (derivative(upper, order) - derivative(lower, order));
 			var magnitude = T.Abs(correction);
 
-			if (magnitude > previousMagnitude)
+			if (NumericUtils.GreaterThan(magnitude, previousMagnitude, T.Zero))
 				break;
 
 			var next = result + correction;
 
-			if (next == result)
+			if (NumericUtils.Approximately(next, result, T.Zero))
 				break;
 
 			result = next;
