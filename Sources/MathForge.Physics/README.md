@@ -1,5 +1,7 @@
 # MathForge.Physics
 
+> **Release status:** Deferred from MathForge 1.1.0. This source project is not packaged in that release.
+
 Physical quantity types, analytical constant-acceleration kinematics, particle force models and time integration. These APIs are building blocks for simulation, not a complete physics engine with collision handling or contact resolution.
 
 ## Selected APIs

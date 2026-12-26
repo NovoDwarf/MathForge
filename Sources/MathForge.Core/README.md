@@ -1,11 +1,11 @@
 # MathForge.Core
 
-Shared mathematical-entity metadata and parameter-description attributes. The domain libraries define each mathematical object's behavior; Core supplies the metadata types used to categorize and describe those objects.
+Shared mathematical-entity metadata and category attributes. The domain libraries define each mathematical object's behavior; Core supplies the metadata types used to categorize and describe those objects.
 
 ## Selected APIs
 
 - **Entities** — `MathEntity`
-- **Metadata** — `CategoriesAttribute`, `EntityParameterAttribute`
+- **Metadata** — `CategoriesAttribute`
 
 ## Describe a category hierarchy
 

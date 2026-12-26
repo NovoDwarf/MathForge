@@ -1,5 +1,7 @@
 # MathForge.Graphics
 
+> **Release status:** Deferred from MathForge 1.1.0. This source project is not packaged in that release.
+
 Rasterization and image primitives: normalized colors, ramps, RGBA bitmaps, blending, line and circle rasterization, and region filling. Rasterizers translate geometric primitives into pixel positions and coverage; the package does not provide a complete 3D rendering engine.
 
 ## Selected APIs

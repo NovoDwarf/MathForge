@@ -1,5 +1,7 @@
 # MathForge.MachineLearning
 
+> **Release status:** Deferred from MathForge 1.1.0. This source project is not packaged in that release.
+
 Reserved project for machine-learning functionality.
 
 ## Implementation status

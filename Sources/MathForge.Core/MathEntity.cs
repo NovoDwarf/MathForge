@@ -13,7 +13,4 @@ public abstract class MathEntity
 
 	/// <summary>Gets the description supplied by the entity.</summary>
 	public virtual string Description => "Desc";
-
-	/// <summary>Applies parameter values in declaration order. The base implementation leaves the entity unchanged.</summary>
-	public virtual void Set(params object[] parameters) { }
 }

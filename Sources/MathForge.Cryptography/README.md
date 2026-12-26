@@ -1,5 +1,7 @@
 # MathForge.Cryptography
 
+> **Release status:** Deferred from MathForge 1.1.0. This source project is not packaged in that release.
+
 Classical cipher implementations for studying substitution and transposition. The package provides reversible transformations over byte sequences; these historical ciphers do not provide modern confidentiality, integrity or authentication.
 
 > **Security:** Do not use these algorithms to protect application secrets, passwords or sensitive data. Use the .NET cryptographic APIs for production security.
