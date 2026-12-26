@@ -4,6 +4,9 @@ Numeric types and mathematical data structures shared by the MathForge libraries
 
 ## Selected APIs
 
+- **Exact decimal representation** - `DecimalParts.Decompose` returns the signed integer coefficient and stored decimal scale, including trailing zeros.
+- **Grid distances** - `GridDistance.Fill` writes clipped Manhattan distances to the nearest source in a row-major span. It uses two passes without allocating a queue.
+
 - **Linear algebra** — `Double2`, `Float3`, `Int4`
 - **Geometry** — `Point2<T>`, `Bounds2<T>`, `Box3<T>`
 - **Clipping** — `CohenSutherlandClipper<T>`, `CyrusBeckClipper<T>`
