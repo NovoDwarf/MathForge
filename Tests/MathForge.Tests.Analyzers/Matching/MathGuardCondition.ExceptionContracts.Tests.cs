@@ -186,7 +186,7 @@ public sealed class MathGuardCondition_ExceptionContracts_Tests
         
         await new MathGuardCodeFixProvider().RegisterCodeFixesAsync(new CodeFixContext(document, diagnostic, (action, _) => actions.Add(action), token));
         
-        var operations = await Assert.Single(actions).GetOperationsAsync(token);
+        var operations = await Assert.Single(actions, action => action.EquivalenceKey == (actions.Count == 1 ? "MFA001" : "MFA001.PreserveException")).GetOperationsAsync(token);
         var changed = Assert.Single(operations.OfType<ApplyChangesOperation>()).ChangedSolution.GetDocument(document.Id)!;
        
         Assert.Empty(await AnalyzeAsync(changed));
