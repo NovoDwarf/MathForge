@@ -26,8 +26,11 @@ public sealed class RomuTrio32 : Random32
 	private uint _y;
 	private uint _z;
 
+	/// <summary>Initializes RomuTrio32 with a seed obtained from the system random source.</summary>
 	public RomuTrio32() : this(RandomSeed.Create32()) { }
 
+	/// <summary>Initializes a reproducible RomuTrio32 stream from the supplied seed.</summary>
+	/// <param name="seed">Seed used to reproduce the initial state.</param>
 	public RomuTrio32(uint seed)
 	{
 		var random = new SplitMix32(seed);
@@ -40,6 +43,7 @@ public sealed class RomuTrio32 : Random32
 			NextUInt32();
 	}
 
+	/// <summary>Initializes RomuTrio32 from explicit generator state.</summary>
 	public RomuTrio32(uint x, uint y, uint z)
 	{
 		MathGuard.ThrowIfZero(x | y | z, message: "Random state must not be all zero.");
@@ -49,6 +53,7 @@ public sealed class RomuTrio32 : Random32
 		_z = z;
 	}
 
+	/// <summary>Returns the next unsigned 32-bit value.</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public override uint NextUInt32()
 	{

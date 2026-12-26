@@ -3,8 +3,11 @@ using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Numerics.Integers;
 
+/// <summary>Computes powers with an integer exponent.</summary>
 public static class IntegerPower
 {
+	/// <summary>Computes powers with an integer exponent.</summary>
+	/// <typeparam name="T">Numeric type of the components.</typeparam>
 	public static T Calculate<T>(T value, int exponent) where T : INumber<T>
 	{
 		MathGuard.ThrowIfNegative(exponent);

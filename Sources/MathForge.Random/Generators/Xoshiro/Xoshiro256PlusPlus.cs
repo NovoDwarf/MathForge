@@ -41,8 +41,11 @@ public sealed class Xoshiro256PlusPlus : Random64, ILongJumpableRandom
 		0x39109BB02ACBE635UL
 	];
 	
+	/// <summary>Initializes Xoshiro256PlusPlus with a seed obtained from the system random source.</summary>
 	public Xoshiro256PlusPlus() : this(RandomSeed.Create64()) { }
 	
+	/// <summary>Initializes a reproducible Xoshiro256PlusPlus stream from the supplied seed.</summary>
+	/// <param name="seed">Seed used to reproduce the initial state.</param>
 	public Xoshiro256PlusPlus(ulong seed)
 	{
 		var random = new SplitMix64(seed);
@@ -53,6 +56,7 @@ public sealed class Xoshiro256PlusPlus : Random64, ILongJumpableRandom
 		_s3 = random.NextUInt64();
 	}
 
+	/// <summary>Initializes Xoshiro256PlusPlus from explicit generator state.</summary>
 	public Xoshiro256PlusPlus(ulong s0, ulong s1, ulong s2, ulong s3)
 	{
 		MathGuard.ThrowIfZero(s0 | s1 | s2 | s3, message: "Random state must not be all zero.");
@@ -68,6 +72,7 @@ public sealed class Xoshiro256PlusPlus : Random64, ILongJumpableRandom
 	private ulong _s2;
 	private ulong _s3;
 	
+	/// <summary>Returns the next unsigned 64-bit value.</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public override ulong NextUInt64()
 	{

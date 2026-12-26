@@ -6,26 +6,34 @@ using MathForge.Random.Abstractions;
 
 namespace MathForge.Distributions.Directional.Spherical;
 
+/// <summary>Models directions on the unit sphere with a preferred direction and elliptical concentration.</summary>
 [Categories("Distributions", "Circular", "Bivariate")]
 public partial class KentDistribution : MathEntity
 {
     // TODO: rework this class to distribution
 
+    /// <summary>Returns a copy of the principal direction.</summary>
     public double[] Mean => (double[])_gamma1.Clone();
 
+    /// <summary>Returns a copy of the direction of peak density.</summary>
     public double[] Mode => (double[])_gamma1.Clone();
 
+    /// <summary>Gets the integral used to normalize the directional density.</summary>
     public double NormalizationConstant => Math.Exp(_logNormalizationConstant);
 
+    /// <summary>Gets the concentration around the mean direction.</summary>
     [EntityParameter(nameof(Kappa))]
     public double Kappa { get; private set; } = 1.0;
 
+    /// <summary>Gets the parameter controlling the difference between the principal dispersions.</summary>
     [EntityParameter(nameof(Beta))]
     public double Beta { get; private set; }
 
+    /// <summary>Gets the preferred direction of the spherical distribution.</summary>
     [EntityParameter(nameof(MeanDirection))]
     public double[] MeanDirection { get; private set; } = [1.0, 0.0, 0.0];
 
+    /// <summary>Gets the reference direction for the major axis of dispersion.</summary>
     [EntityParameter(nameof(MajorAxis))]
     public double[] MajorAxis { get; private set; } = [0.0, 1.0, 0.0];
 
@@ -35,6 +43,8 @@ public partial class KentDistribution : MathEntity
 
     private double _logNormalizationConstant;
 
+    /// <summary>Draws an outcome from this distribution using the supplied random stream.</summary>
+    /// <param name="random">Random stream from which to draw samples.</param>
     public double[] Sample(IRandom random)
     {
         MathGuard.ThrowIfNull(random);
@@ -49,6 +59,8 @@ public partial class KentDistribution : MathEntity
         }
     }
 
+    /// <summary>Evaluates the probability density at the supplied point.</summary>
+    /// <param name="x">Outcome at which to evaluate the distribution.</param>
     public double ProbabilityDensity(double[] x)
     {
         ValidateVector(x, nameof(x));
@@ -57,6 +69,8 @@ public partial class KentDistribution : MathEntity
         return Math.Exp(logDensity);
     }
 
+    /// <summary>Returns the natural logarithm of the density at the supplied point.</summary>
+    /// <param name="x">Outcome at which to evaluate the distribution.</param>
     public double LogProbabilityDensity(double[] x)
     {
         ValidateVector(x, nameof(x));
@@ -64,11 +78,13 @@ public partial class KentDistribution : MathEntity
         return GetLogKernel(x) - _logNormalizationConstant;
     }
 
+    /// <summary>Returns a textual representation of the value.</summary>
     public override string ToString()
     {
         return $"Kent Distribution [Kappa = {Kappa:F3}, Beta = {Beta:F3}]";
     }
 
+    /// <summary>Tests whether the supplied value is equal to this instance.</summary>
     public override bool Equals(object? obj)
     {
         return obj is KentDistribution other &&
@@ -78,6 +94,7 @@ public partial class KentDistribution : MathEntity
                MajorAxis.SequenceEqual(other.MajorAxis);
     }
 
+    /// <summary>Computes a hash code consistent with value equality.</summary>
     public override int GetHashCode()
     {
         var hash = new HashCode();
@@ -94,6 +111,7 @@ public partial class KentDistribution : MathEntity
         return hash.ToHashCode();
     }
 
+    /// <summary>Checks the configuration before evaluation and throws for an invalid setting.</summary>
     protected void Validate()
     {
         ValidateParameters();

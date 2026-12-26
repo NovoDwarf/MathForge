@@ -3,8 +3,10 @@ using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Buffers.Transformers;
 
+/// <summary>Maps individual bytes through a substitution table.</summary>
 public static class LookupTableTransformer
 {
+	/// <summary>Writes the transformed input into the caller's destination buffer.</summary>
 	public static void Transform(ReadOnlySpan<byte> source, Span<byte> destination, ReadOnlySpan<byte> table)
 	{
 		MathGuard.ThrowIfLessThan(destination.Length, source.Length, nameof(destination), "Destination buffer is too small.");
@@ -23,6 +25,7 @@ public static class LookupTableTransformer
 			destination[i] = table[source[i]];
 	}
 
+	/// <summary>Builds the reverse lookup for a one-to-one byte mapping.</summary>
 	public static byte[] CreateInverseMap(ReadOnlySpan<byte> map)
 	{
 		MathGuard.ThrowIfNotEquals(map.Length, Bits.Cardinality8, nameof(map), "Invalid substitution map length.");
@@ -45,6 +48,7 @@ public static class LookupTableTransformer
 		return inverse;
 	}
 
+	/// <summary>Marks a value in a bit set and reports whether it was previously absent.</summary>
 	public static bool TrySetBit(Span<ulong> bitmap, byte value)
 	{
 		var index = value >> Bits.Log2Bits64;

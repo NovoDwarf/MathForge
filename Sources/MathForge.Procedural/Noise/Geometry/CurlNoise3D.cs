@@ -8,6 +8,8 @@ using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Noise.Geometry;
 
+/// <summary>Computes a spatial vector field from the curl of a noise potential.</summary>
+/// <typeparam name="T">Numeric representation of sampling coordinates and values.</typeparam>
 public sealed class CurlNoise3D<T> : IVectorNoise3D<T>
     where T : IFloatingPointIeee754<T>
 {
@@ -20,6 +22,7 @@ public sealed class CurlNoise3D<T> : IVectorNoise3D<T>
     private readonly T _epsilon;
     private readonly T _factor;
 
+    /// <summary>Builds a three-dimensional curl field from noise potentials.</summary>
     public CurlNoise3D(INoise3D<T> noiseX, INoise3D<T> noiseY, INoise3D<T> noiseZ, CurlNoiseOptions<T>? options = null)
     {
         MathGuard.ThrowIfNull(noiseX);
@@ -40,6 +43,7 @@ public sealed class CurlNoise3D<T> : IVectorNoise3D<T>
                   / (Numbers<T>.Two * _epsilon);
     }
 
+    /// <summary>Evaluates the vector field at the supplied 3D coordinates.</summary>
     public (T X, T Y, T Z) Sample(T x, T y, T z)
     {
         x = NoiseTransform<T>.Coordinate(

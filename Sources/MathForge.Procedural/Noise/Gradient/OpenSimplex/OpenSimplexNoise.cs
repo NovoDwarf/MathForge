@@ -285,6 +285,7 @@ public sealed partial class OpenSimplexNoise<T> : INoise2D<T>, INoise3D<T>, INoi
         Gradients4D = CreateGradientTable(grad4, NGrads4D * 4, Normalizer4D);
     }
     
+    /// <summary>Configures OpenSimplex noise with the supplied settings or the default options.</summary>
     public OpenSimplexNoise(OpenSimplexOptions<T>? options = null)
     {
        _options = options ?? new OpenSimplexOptions<T>();

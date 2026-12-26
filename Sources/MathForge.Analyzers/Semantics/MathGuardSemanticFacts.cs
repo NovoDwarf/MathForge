@@ -4,6 +4,7 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace MathForge.Analyzers.Semantics;
 
+/// <summary>Uses the semantic model to assess whether a guard can evaluate an expression safely.</summary>
 public class MathGuardSemanticFacts
 {
 	private readonly CancellationToken _token;
@@ -12,6 +13,7 @@ public class MathGuardSemanticFacts
 	private readonly INamedTypeSymbol? _numberBase;
 	private readonly INamedTypeSymbol? _interval;
 	
+	/// <summary>Uses the supplied semantic model and cancellation token for guard analysis.</summary>
 	public MathGuardSemanticFacts(SemanticModel model, CancellationToken token)
 	{
 		_model = model;
@@ -65,6 +67,7 @@ public class MathGuardSemanticFacts
 		return property.Property.Name == propertyName && (IsNumberBase(property.Property.ContainingType) || IsKnownNumericType(property.Property.ContainingType));
 	}
 
+	/// <summary>Tests whether the expression can be reused without changing the observed value or repeating side effects.</summary>
 	public bool IsStable(IOperation? operation)
 	{
 		if (operation is null)

@@ -4,8 +4,10 @@ using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Graphics.Colors.Palettes;
 
+/// <summary>Maps scalar samples to colors along a gradient.</summary>
 public static class ColorRamp
 {
+    /// <summary>Interpolates between the endpoint colors for each scalar sample and writes the result to the destination bitmap.</summary>
     public static void Apply(Field<float> source, RgbaBitmap destination, ColorF start, ColorF end, bool invert, CancellationToken cancellationToken = default)
     {
         MathGuard.ThrowIfNull(source);

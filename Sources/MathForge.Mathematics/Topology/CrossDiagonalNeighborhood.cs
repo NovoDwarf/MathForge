@@ -13,8 +13,10 @@ public sealed class CrossDiagonalNeighborhood<T> : Neighborhood<T> where T : IBi
 
 	private CrossDiagonalNeighborhood() { }
 
+	/// <summary>Gets relative coordinate offsets for the planar neighborhood.</summary>
 	public override ReadOnlySpan<Point2<T>> Offsets2D => OffsetsInternal2D;
 
+	/// <summary>Gets relative coordinate offsets for the spatial neighborhood.</summary>
 	public override ReadOnlySpan<Point3<T>> Offsets3D => OffsetsInternal3D;
 
 	private static Point2<T>[] CreateOffsets2D()

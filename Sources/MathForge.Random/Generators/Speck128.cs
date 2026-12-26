@@ -35,12 +35,24 @@ public sealed class Speck128 : Random64, ICounterBasedRandom<UInt128>, IAdvancea
     
     private readonly ulong[] _roundKeys;
     
+    /// <summary>Initializes Speck128 with a seed obtained from the system random source.</summary>
     public Speck128() : this(RandomSeed.Create64()) { }
 
+    /// <summary>Starts a newly seeded stream at the specified counter position.</summary>
+    /// <param name="counter">Initial block counter.</param>
+    /// <param name="rounds">Number of rounds used to generate a block.</param>
     public Speck128(UInt128 counter, int rounds = DefaultRounds) : this(RandomSeed.Create64(), counter, rounds) { }
 
+    /// <summary>Initializes a reproducible Speck128 stream from the supplied seed.</summary>
+    /// <param name="seed">Seed used to reproduce the initial state.</param>
+    /// <param name="counter">Initial block counter.</param>
+    /// <param name="rounds">Number of rounds used to generate a block.</param>
     public Speck128(ulong seed, UInt128 counter = default, int rounds = DefaultRounds) : this(RandomSeed.Expand64(seed, KeySize), counter, rounds) { }
 
+    /// <summary>Initializes Speck128 from explicit key material and the supplied stream parameters.</summary>
+    /// <param name="key">Key material used to initialize the generator.</param>
+    /// <param name="counter">Initial block counter.</param>
+    /// <param name="rounds">Number of rounds used to generate a block.</param>
     public Speck128(ReadOnlySpan<ulong> key, UInt128 counter = default, int rounds = DefaultRounds)
     {
         MathGuard.ThrowIfNegativeOrZero(rounds);
@@ -54,6 +66,7 @@ public sealed class Speck128 : Random64, ICounterBasedRandom<UInt128>, IAdvancea
     private UInt128 _counter;
     private int _bufferOffset = ValuesPerBlock;
 
+    /// <summary>Returns the next unsigned 64-bit value.</summary>
     public override ulong NextUInt64()
     {
         if (_bufferOffset < ValuesPerBlock)
@@ -67,8 +80,11 @@ public sealed class Speck128 : Random64, ICounterBasedRandom<UInt128>, IAdvancea
         return _buffer[_bufferOffset++];
     }
     
+    /// <summary>Gets the number of native output values produced by one counter block.</summary>
     public int BlockSize => ValuesPerBlock;
 
+    /// <summary>Skips the specified number of native output values without returning them.</summary>
+    /// <param name="steps">Number of native outputs to skip.</param>
     public void Advance(UInt128 steps)
     {
         if (!CounterAdvance.Advance(ref _counter, ref _bufferOffset, ValuesPerBlock, steps))
@@ -78,6 +94,8 @@ public sealed class Speck128 : Random64, ICounterBasedRandom<UInt128>, IAdvancea
         unchecked { _counter++; }
     }
 
+    /// <summary>Advances the counter by the supplied number of output blocks.</summary>
+    /// <param name="blocks">Number of complete output blocks to skip.</param>
     public void AdvanceBlocks(UInt128 blocks)
     {
         if (!CounterAdvance.AdvanceBlocks(ref _counter, _bufferOffset, ValuesPerBlock, blocks))
@@ -87,6 +105,8 @@ public sealed class Speck128 : Random64, ICounterBasedRandom<UInt128>, IAdvancea
         unchecked { _counter++; }
     }
 
+    /// <summary>Skips the specified number of native output values without returning them.</summary>
+    /// <param name="steps">Number of native outputs to skip.</param>
     public void Advance(ulong steps) => Advance((UInt128)steps);
 
     private void GenerateBlock()

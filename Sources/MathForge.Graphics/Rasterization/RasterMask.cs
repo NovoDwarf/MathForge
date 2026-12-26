@@ -14,6 +14,7 @@ public sealed class RasterMask<T> where T : IBinaryInteger<T>
 	private readonly BitArray _bits;
 	private readonly int _stride;
 
+	/// <summary>Creates a mask for the given raster dimensions.</summary>
 	public RasterMask(Size2<T> size)
 	{
 		MathGuard.ThrowIfNegative(size.Width);

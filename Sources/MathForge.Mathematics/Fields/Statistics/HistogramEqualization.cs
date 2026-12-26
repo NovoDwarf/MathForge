@@ -4,11 +4,13 @@ using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Fields.Statistics;
 
+/// <summary>Remaps field intensities using their cumulative histogram.</summary>
 public static class HistogramEqualization
 {
 	private const int BinCount = 256;
 	private const int LastBin = BinCount - 1;
 
+	/// <summary>Writes the histogram-adjusted field to the destination with the requested strength.</summary>
 	public static void Apply(Field<float> source, Field<float> destination, EqualizerProfile profile, float strength = 1f, CancellationToken cancellationToken = default)
 	{
 		MathGuard.ThrowIfNull(source);

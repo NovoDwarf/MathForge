@@ -32,7 +32,7 @@ public static partial class MomentMath
 	public static T CentralMomentFromRawMoments<T>(Func<int, T> rawMoment, int order) where T : IFloatingPointIeee754<T>
 	{
 		MathGuard.ThrowIfNull(rawMoment);
-		ArgumentOutOfRangeException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0)
 			return T.One;

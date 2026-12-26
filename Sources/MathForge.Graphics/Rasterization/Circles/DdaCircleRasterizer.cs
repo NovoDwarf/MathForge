@@ -14,6 +14,7 @@ public sealed class DdaCircleRasterizer<TInput, TCoordinate, TCoverage> : ICircl
 {
 	private DdaCircleRasterizer() { }
 
+	/// <summary>Gets the shared default implementation.</summary>
 	public static DdaCircleRasterizer<TInput, TCoordinate, TCoverage> Default { get; } = new();
 
 	/// <inheritdoc />

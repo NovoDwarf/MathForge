@@ -136,6 +136,7 @@ public static class RegularizedIncompleteBetaFunction
 		=> RatioMath.FractionOfSum(a + T.One, b + T.One);
 
 	private static bool IsValid<T>(T x, T a, T b) where T : IFloatingPointIeee754<T> 
-		=> T.IsFinite(x) && T.IsFinite(a) && T.IsFinite(b) && NumericUtils.GreaterThanOrEqual(x, T.Zero) &&
-			NumericUtils.LessThanOrEqual(x, T.One) && NumericUtils.GreaterThan(a, T.Zero) && NumericUtils.GreaterThan(b, T.Zero);
+		=> T.IsFinite(x) && T.IsFinite(a) && T.IsFinite(b) && 
+		   NumericUtils.GreaterThanOrEqual(x, T.Zero) && NumericUtils.LessThanOrEqual(x, T.One) && 
+		   NumericUtils.GreaterThan(a, T.Zero) && NumericUtils.GreaterThan(b, T.Zero);
 }

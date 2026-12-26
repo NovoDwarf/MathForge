@@ -19,17 +19,23 @@ public sealed class SplitMix32 : Random32, IAdvanceableRandom
 
 	private uint _state;
 
+	/// <summary>Initializes SplitMix32 with a seed obtained from the system random source.</summary>
 	public SplitMix32() : this(RandomSeed.Create32()) { }
 
+	/// <summary>Initializes a reproducible SplitMix32 stream from the supplied seed.</summary>
+	/// <param name="seed">Seed used to reproduce the initial state.</param>
 	public SplitMix32(uint seed)
 	{
 		_state = seed;
 	}
 
+	/// <summary>Returns the next unsigned 32-bit value.</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public override uint NextUInt32() 
 		=> SplitMix32Hash.Mix(unchecked(_state += Gamma));
 
+	/// <summary>Skips the specified number of native output values without returning them.</summary>
+	/// <param name="steps">Number of native outputs to skip.</param>
 	public void Advance(ulong steps)
 		=> _state = unchecked(_state + (uint)steps * Gamma);
 }

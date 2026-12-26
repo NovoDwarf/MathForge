@@ -2,8 +2,10 @@ using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Statistics.Descriptive;
 
+/// <summary>Computes the minimum, lower quartile, median, upper quartile and maximum.</summary>
 public static class FiveNumberSummary
 {
+	/// <summary>Computes the minimum, lower quartile, median, upper quartile and maximum.</summary>
 	public static (double min, double max, double median, double q1, double q3) Calculate(IList<double> samples)
 	{
 		MathGuard.ThrowIfEmpty(samples);

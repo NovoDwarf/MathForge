@@ -138,10 +138,10 @@ public sealed partial class HyperexponentialFunctions<T> where T : IFloatingPoin
 	/// <summary>The arithmetic mean.</summary>
 	public T Mean => Moments.Mean;
 
-	/// <summary>The median.</summary>
+	/// <summary>Gets the time at which the cumulative probability reaches one half.</summary>
 	public T Median => Quantile(Fractions<T>.Half);
 
-	/// <summary>The mode.</summary>
+	/// <summary>Gets zero, where the mixture density reaches its maximum.</summary>
 	public T Mode => T.Zero;
 
 	/// <summary>The standard deviation.</summary>

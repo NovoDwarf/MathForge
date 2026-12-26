@@ -4,8 +4,10 @@ using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Fields.Connectivity;
 
+/// <summary>Collects connected cells reachable from a boundary.</summary>
 public static class BoundaryFloodFill
 {
+    /// <summary>Traverses eligible cells connected to the boundary using the selected neighborhood.</summary>
     public static BitArray Collect(Field<float> field, Func<float, bool> predicate, GridConnectivity connectivity, CancellationToken cancellationToken = default)
     {
         MathGuard.ThrowIfNull(field);

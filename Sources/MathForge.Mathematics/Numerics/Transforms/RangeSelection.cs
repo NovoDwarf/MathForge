@@ -1,7 +1,9 @@
 namespace MathForge.Numerics.Transforms;
 
+/// <summary>Selects a scalar interval with optional smooth transitions at its boundaries.</summary>
 public static class RangeSelection
 {
+	/// <summary>Computes a range membership weight with smooth transitions over the specified falloff.</summary>
 	public static float Evaluate(float value, float min, float max, float falloff)
 	{
 		if (NumericUtils.LessThanOrEqual(falloff, 0f))

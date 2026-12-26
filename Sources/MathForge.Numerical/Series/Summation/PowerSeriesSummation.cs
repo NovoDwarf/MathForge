@@ -4,10 +4,14 @@ using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Numerical.Series.Summation;
 
-/// <summary>Evaluates scaled inverse powers and their Euler-Maclaurin sums.</summary>
+/// <summary>
+/// Evaluates scaled inverse powers and their Euler-Maclaurin sums.
+/// </summary>
 public static class PowerSeriesSummation<T> where T : IFloatingPointIeee754<T>
 {
-	/// <summary>Evaluates (x / anchor) raised to the power -s.</summary>
+	/// <summary>
+	/// Evaluates (x / anchor) raised to the power -s.
+	/// </summary>
 	[Pure]
 	public static T ScaledPower(T x, T anchor, T s)
 	{
@@ -20,7 +24,9 @@ public static class PowerSeriesSummation<T> where T : IFloatingPointIeee754<T>
 		return T.Exp(-s * logRatio);
 	}
 
-	/// <summary>Evaluates the specified derivative of the scaled power.</summary>
+	/// <summary>
+	/// Evaluates the specified derivative of the scaled power.
+	/// </summary>
 	[Pure]
 	public static T ScaledDerivative(T x, T anchor, T s, int order)
 	{
@@ -34,7 +40,9 @@ public static class PowerSeriesSummation<T> where T : IFloatingPointIeee754<T>
 		return result;
 	}
 
-	/// <summary>Integrates the scaled power from a to b.</summary>
+	/// <summary>
+	/// Integrates the scaled power from a to b.
+	/// </summary>
 	[Pure]
 	public static T ScaledIntegral(T a, T b, T anchor, T s)
 	{
@@ -46,13 +54,15 @@ public static class PowerSeriesSummation<T> where T : IFloatingPointIeee754<T>
 
 		return exponent switch
 		{
-			var value when NumericUtils.AreEqual(value, T.Zero) => a * fa * logRatio,
-			var value when NumericUtils.GreaterThan(value, T.Zero) => b * fb * (-T.ExpM1(-exponent * logRatio)) / exponent,
+			_ when NumericUtils.AreEqual(exponent, T.Zero) => a * fa * logRatio,
+			_ when NumericUtils.GreaterThan(exponent, T.Zero) => b * fb * (-T.ExpM1(-exponent * logRatio)) / exponent,
 			_ => a * fa * T.ExpM1(exponent * logRatio) / exponent
 		};
 	}
 
-	/// <summary>Approximates the sum of scaled powers from a through b.</summary>
+	/// <summary>
+	/// Approximates the sum of scaled powers from a through b.
+	/// </summary>
 	[Pure]
 	public static T FiniteSum(T a, T b, T anchor, T s, int correctionTerms = 6)
 	{
@@ -61,7 +71,7 @@ public static class PowerSeriesSummation<T> where T : IFloatingPointIeee754<T>
 			b,
 			x => ScaledPower(x, anchor, s),
 			(lower, upper) => ScaledIntegral(lower, upper, anchor, s),
-			(x, order) => ScaledDerivative(x, anchor, s, order),
+			(x, order) => ScaledDerivative(x, anchor, s, order), 
 			correctionTerms);
 	}
 }

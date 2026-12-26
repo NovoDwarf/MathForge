@@ -7,14 +7,18 @@ namespace MathForge.LinearAlgebra.Quaternions;
 /// <summary>A quaternion with scalar component W. Rotation uses right-handed column vectors.</summary>
 public readonly partial record struct Quaternion(float X, float Y, float Z, float W)
 {
+	/// <summary>Returns the identity element that leaves its operand unchanged.</summary>
 	public static Quaternion Identity => new(0f, 0f, 0f, 1f);
 
 	private double NormSquared => (double)X * X + (double)Y * Y + (double)Z * Z + (double)W * W;
 
+	/// <summary>Gets the sum of the squared components.</summary>
 	public float LengthSquared => (float)NormSquared;
 
+	/// <summary>Gets the Euclidean norm of the four quaternion components.</summary>
 	public float Length => (float)Math.Sqrt(NormSquared);
 
+	/// <summary>Returns the quaternion with the vector part negated and the scalar part unchanged.</summary>
 	public Quaternion Conjugated => new(-X, -Y, -Z, W);
 
 	/// <summary>Returns a unit quaternion; throws for a zero or non-finite quaternion.</summary>

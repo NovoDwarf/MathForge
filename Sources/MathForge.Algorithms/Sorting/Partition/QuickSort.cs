@@ -1,8 +1,12 @@
 namespace MathForge.Algorithms.Sorting.Partition;
 
+/// <summary>Partitions the array around a pivot and sorts the resulting ranges.</summary>
+/// <typeparam name="T">Element type ordered by its natural comparison.</typeparam>
 [UsedImplicitly]
 public sealed class QuickSort<T> : SortingAlgorithm<T> where T : IComparable<T>
 {
+	/// <summary>Arranges the supplied array in ascending order in place.</summary>
+	/// <param name="array">Array modified by the algorithm.</param>
 	public override void Sort(T[] array)
 		=> Quick(array, 0, array.Length - 1);
 

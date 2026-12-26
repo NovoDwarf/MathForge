@@ -5,11 +5,16 @@ using MathForge.Numerics;
 
 namespace MathForge.Graphs.Pathfinding;
 
+/// <summary>Searches for a minimum-cost path using an estimate of remaining distance.</summary>
+/// <typeparam name="TVertex">Vertex identifier used by the graph.</typeparam>
 public sealed class AStar<TVertex> where TVertex : notnull
 {
     private readonly IGraph<TVertex, WeightedEdge<TVertex, double>> _graph;
     private readonly Func<TVertex, TVertex, double> _heuristic;
 
+    /// <summary>Uses the supplied weighted graph and a heuristic estimating the cost to the goal.</summary>
+    /// <param name="graph">Graph to search with finite nonnegative edge costs.</param>
+    /// <param name="heuristic">Estimated remaining cost between vertices. Use an admissible estimate for optimal paths.</param>
     public AStar(IGraph<TVertex, WeightedEdge<TVertex, double>> graph, Func<TVertex, TVertex, double> heuristic)
     {
         ArgumentNullException.ThrowIfNull(graph);

@@ -1,4 +1,5 @@
 using System.Numerics;
+using MathForge.Numerics.Exceptions;
 using MathForge.Numerics.Integers;
 using MathForge.Numerics.Logarithmic;
 
@@ -52,7 +53,7 @@ public static partial class MomentMath
 	[Pure]
 	public static T LogScaleCentralMoment<T>(T moment, T logScale, int order) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentOutOfRangeException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 		return order == 0 ? T.One : LogMath.Scale(moment, T.CreateChecked(order) * logScale);
 	}
 
@@ -62,7 +63,7 @@ public static partial class MomentMath
 	[Pure]
 	public static T ScaleLogMoment<T>(T logMoment, T logScale, int order) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentOutOfRangeException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 		return order == 0 ? logMoment : T.FusedMultiplyAdd(T.CreateChecked(order), logScale, logMoment);
 	}
 
@@ -70,7 +71,7 @@ public static partial class MomentMath
 	[Pure]
 	public static T ScaleCumulant<T>(T cumulant, T scale, int order) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentOutOfRangeException.ThrowIfNegativeOrZero(order);
+		MathGuard.ThrowIfNegativeOrZero(order);
 		return ScaleCentralMoment(cumulant, scale, order);
 	}
 
@@ -92,7 +93,7 @@ public static partial class MomentMath
 	[Pure]
 	public static T WeightedPower<T>(T weight, T value, int order) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentOutOfRangeException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		switch (order)
 		{

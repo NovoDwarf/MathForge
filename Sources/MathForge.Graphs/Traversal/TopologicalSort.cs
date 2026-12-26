@@ -3,8 +3,13 @@ using MathForge.Graphs.Results;
 
 namespace MathForge.Graphs.Traversal;
 
+/// <summary>Orders vertices so that each source precedes its targets in an acyclic graph.</summary>
 public static class TopologicalSort
 {
+	/// <summary>Builds a topological ordering and reports whether a cycle prevented completion.</summary>
+	/// <typeparam name="TVertex">Vertex identifier used by the graph.</typeparam>
+	/// <typeparam name="TEdge">Edge representation containing the endpoints.</typeparam>
+	/// <param name="graph">Graph to search with finite nonnegative edge costs.</param>
 	public static TopologicalSortResult<TVertex> Sort<TVertex, TEdge>(IGraph<TVertex, TEdge> graph) where TEdge : IEdge<TVertex> where TVertex : notnull
 	{
 		var inDegree = new Dictionary<TVertex, int>();

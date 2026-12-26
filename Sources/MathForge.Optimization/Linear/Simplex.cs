@@ -240,6 +240,13 @@ public static class Simplex
         }
     }
 
+    /// <summary>Maximizes the linear objective subject to the supplied upper bounds and nonnegative variables. Only an optimal result contains a solution point.</summary>
+    /// <param name="constraints">Constraint matrix with one row per inequality and one column per variable.</param>
+    /// <param name="bounds">Upper bound for each constraint row.</param>
+    /// <param name="objective">Objective coefficient for each nonnegative decision variable.</param>
+    /// <param name="tolerance">Absolute pivot tolerance after row scaling.</param>
+    /// <param name="maxIterations">Maximum iteration budget.</param>
+    /// <returns>The termination status, solution, objective value and pivot count. Unbounded problems return positive infinity.</returns>
     public static (LinearProgramStatus Status, double[] Point, double Value, int Iterations) Maximize(Matrix<double> constraints, ReadOnlySpan<double> bounds, ReadOnlySpan<double> objective, double tolerance = 1e-10, int maxIterations = 10000)
     {
         MathGuard.ThrowIfNull(constraints);

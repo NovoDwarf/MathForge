@@ -63,7 +63,7 @@ internal sealed class VectorOperatorEmitter
 
         var coordinates = string.Join(",\n        ", Enumerable.Range(0, left.Dimension).Select(i => $"left.{CoordinateNames[i]} {op} right.{CoordinateNames[i]}"));
 
-        return $"public static {resultType} operator {op}({leftType} left, {rightType} right) => new({coordinates});";
+        return $"/// <summary>Applies the {op} operator to corresponding coordinates.</summary>\npublic static {resultType} operator {op}({leftType} left, {rightType} right) => new({coordinates});";
     }
 
     private IEnumerable<string> EmitScalarOperators(VectorModel model, IEnumerable<ITypeSymbol> scalarTypes)
@@ -91,7 +91,7 @@ internal sealed class VectorOperatorEmitter
 
         var coordinates = string.Join(",\n        ", Enumerable.Range(0, model.Dimension).Select(i => $"value.{CoordinateNames[i]} {op} scalar"));
 
-        return $"public static {resultTypeName} operator {op}({vectorTypeName} value, {scalarTypeName} scalar) => new({coordinates});";
+        return $"/// <summary>Applies the {op} operator to each coordinate with the scalar as the right operand.</summary>\npublic static {resultTypeName} operator {op}({vectorTypeName} value, {scalarTypeName} scalar) => new({coordinates});";
     }
 
     private static string EmitScalarVectorMultiplication(VectorModel model, ITypeSymbol scalarType, VectorModel result)
@@ -102,7 +102,7 @@ internal sealed class VectorOperatorEmitter
 
         var coordinates = string.Join(",\n        ", Enumerable.Range(0, model.Dimension).Select(i => $"scalar * value.{CoordinateNames[i]}"));
 
-        return $"public static {resultTypeName} operator *({scalarTypeName} scalar, {vectorTypeName} value) => new({coordinates});";
+        return $"/// <summary>Multiplies every coordinate by the scalar.</summary>\npublic static {resultTypeName} operator *({scalarTypeName} scalar, {vectorTypeName} value) => new({coordinates});";
     }
 }
 

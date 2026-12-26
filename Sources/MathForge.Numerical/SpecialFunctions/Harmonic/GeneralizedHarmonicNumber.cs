@@ -7,12 +7,16 @@ using MathForge.Numerics.Summation;
 
 namespace MathForge.Numerical.SpecialFunctions.Harmonic;
 
-/// <summary>Sums inverse powers of positive integers.</summary>
+/// <summary>
+/// Sums inverse powers of positive integers.
+/// </summary>
 public static class GeneralizedHarmonicNumber<T> where T : IFloatingPointIeee754<T>
 {
 	private const int DirectThreshold = 64;
 
-	/// <summary>Returns the sum through index n.</summary>
+	/// <summary>
+	/// Returns the sum through index n.
+	/// </summary>
 	[Pure]
 	public static T Calculate(long n, T s)
 	{
@@ -25,12 +29,16 @@ public static class GeneralizedHarmonicNumber<T> where T : IFloatingPointIeee754
 		return NumericUtils.AreEqual(s, T.One) ? HarmonicNumber<T>.Calculate(n) : SumRange(1, n, s);
 	}
 
-	/// <summary>Sums terms over the inclusive index range.</summary>
+	/// <summary>
+	/// Sums terms over the inclusive index range.
+	/// </summary>
 	[Pure]
 	public static T SumRange(long first, long last, T s)
 		=> T.Exp(LogSumRange(first, last, s));
 
-	/// <summary>Returns the natural logarithm of the sum over the inclusive index range.</summary>
+	/// <summary>
+	/// Returns the natural logarithm of the sum over the inclusive index range.
+	/// </summary>
 	[Pure]
 	public static T LogSumRange(long first, long last, T s)
 	{
@@ -50,8 +58,7 @@ public static class GeneralizedHarmonicNumber<T> where T : IFloatingPointIeee754
 		var sum = new CompensatedSum<T>();
 		var start = first;
 
-		// Ensure that the Euler–Maclaurin expansion
-		// starts sufficiently far from the origin.
+		// Ensure that the Euler–Maclaurin expansion starts sufficiently far from the origin.
 		var threshold = T.Max(T.CreateChecked(DirectThreshold), Numbers<T>.Two * T.Abs(s));
 
 		while (start < last && (NumericUtils.LessThan(T.CreateChecked(start), threshold) || last - start < DirectThreshold))

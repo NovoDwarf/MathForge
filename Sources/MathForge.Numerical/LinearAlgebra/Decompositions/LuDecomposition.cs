@@ -20,6 +20,7 @@ public sealed class LuDecomposition<T> where T : IFloatingPointIeee754<T>
         _oddPermutation = oddPermutation;
     }
     
+    /// <summary>Gets the order of the square matrix being factored.</summary>
     public int Size => _factors.Rows;
 
     /// <summary>
@@ -27,10 +28,10 @@ public sealed class LuDecomposition<T> where T : IFloatingPointIeee754<T>
     /// </summary>
     public ReadOnlySpan<int> Permutation => _permutation;
 
+    /// <summary>Factors a square matrix into lower and upper triangular factors with row pivoting.</summary>
     public static LuDecomposition<T> Factor(Matrix<T> matrix)
     {
         MathGuard.ThrowIfNull(matrix);
-       
         MathGuard.ThrowIfNotEquals(matrix.Rows, matrix.Columns, MathGuardExceptionKind.Argument, nameof(matrix), "LU factorization requires a square matrix.");
         MathGuard.ThrowIfAnyNotFinite(matrix.AsSpan(), MathGuardExceptionKind.Argument, nameof(matrix), "Matrix elements must be finite.");
         
@@ -86,6 +87,7 @@ public sealed class LuDecomposition<T> where T : IFloatingPointIeee754<T>
         return new LuDecomposition<T>(factors, permutation, oddPermutation);
     }
 
+    /// <summary>Returns the lower triangular factor.</summary>
     public Matrix<T> Lower()
     {
         var result = Matrix<T>.Identity(Size);
@@ -97,6 +99,7 @@ public sealed class LuDecomposition<T> where T : IFloatingPointIeee754<T>
         return result;
     }
 
+    /// <summary>Returns the upper triangular factor.</summary>
     public Matrix<T> Upper()
     {
         var result = new Matrix<T>(Size, Size);
@@ -108,6 +111,7 @@ public sealed class LuDecomposition<T> where T : IFloatingPointIeee754<T>
         return result;
     }
 
+    /// <summary>Computes the determinant of the original matrix from its factors.</summary>
     public T Determinant()
     {
         var result = _oddPermutation ? -T.One : T.One;
@@ -118,7 +122,9 @@ public sealed class LuDecomposition<T> where T : IFloatingPointIeee754<T>
         return result;
     }
 
-    /// <summary>Solves A x = b using the existing factors.</summary>
+    /// <summary>
+    /// Solves A x = b using the existing factors.
+    /// </summary>
     public T[] Solve(ReadOnlySpan<T> rightHandSide)
     {
         MathGuard.ThrowIfLengthMismatch(rightHandSide, Size, MathGuardExceptionKind.Argument, nameof(rightHandSide), "Right-hand side length must equal matrix size.");

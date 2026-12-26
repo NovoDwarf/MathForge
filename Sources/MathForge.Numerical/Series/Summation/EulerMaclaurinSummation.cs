@@ -5,8 +5,11 @@ using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Numerical.Series.Summation;
 
+/// <summary>Approximates a sum using an integral and endpoint derivative corrections.</summary>
 public static class EulerMaclaurinSummation
 {
+	/// <summary>Approximates a sum using an integral and endpoint derivative corrections.</summary>
+	/// <typeparam name="T">Numeric representation used for the calculation.</typeparam>
 	public static T Calculate<T>(T lower, T upper, Func<T, T> function, Func<T, T, T> integral, Func<T, int, T> derivative, int correctionTerms = 6) where T : IFloatingPointIeee754<T>
 	{
 		MathGuard.ThrowIfNull(function);

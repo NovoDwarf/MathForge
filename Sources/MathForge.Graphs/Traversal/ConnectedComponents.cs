@@ -3,6 +3,7 @@ using MathForge.Graphs.Results;
 
 namespace MathForge.Graphs.Traversal;
 
+/// <summary>Partitions a graph into sets of connected vertices.</summary>
 public static class ConnectedComponents
 {
     /// <summary>Finds weakly connected components; edge direction is ignored.</summary>

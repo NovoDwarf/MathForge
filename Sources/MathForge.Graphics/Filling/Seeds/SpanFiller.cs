@@ -12,6 +12,7 @@ public sealed class SpanFiller<TCoordinate, TCoverage> : ISeedFiller<TCoordinate
 	where TCoordinate : IBinaryInteger<TCoordinate>, ISignedNumber<TCoordinate>
 	where TCoverage : IFloatingPoint<TCoverage>
 {
+	/// <summary>Sets the connectivity between successive scanlines.</summary>
 	public SpanFiller(RasterConnectivity connectivity = RasterConnectivity.Eight)
 	{
 		MathGuard.ThrowIfNotDefined(connectivity, MathGuardExceptionKind.OutOfRangeDefault, nameof(connectivity), null);
@@ -19,6 +20,7 @@ public sealed class SpanFiller<TCoordinate, TCoverage> : ISeedFiller<TCoordinate
 		Connectivity = connectivity;
 	}
 
+	/// <summary>Gets the shared default implementation.</summary>
 	public static SpanFiller<TCoordinate, TCoverage> Default { get; } = new();
 
 	/// <summary>The raster connectivity.</summary>

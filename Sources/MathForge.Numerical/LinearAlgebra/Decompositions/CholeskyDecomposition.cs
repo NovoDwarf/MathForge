@@ -10,17 +10,21 @@ public sealed class CholeskyDecomposition<T> where T : IFloatingPointIeee754<T>
 {
     private readonly Matrix<T> _lower;
 
+
+    private CholeskyDecomposition(Matrix<T> lower)
+    {
+        _lower = lower;
+    }
+    
+    /// <summary>Gets the order of the square matrix being factored.</summary>
     public int Size => _lower.Rows;
-
-    private CholeskyDecomposition(Matrix<T> lower) => _lower = lower;
-
+    
+    /// <summary>Factors a symmetric positive-definite matrix into a lower triangular factor and its transpose.</summary>
     public static CholeskyDecomposition<T> Factor(Matrix<T> matrix)
     {
         MathGuard.ThrowIfNull(matrix);
-        
-        MathGuard.ThrowIfNotEquals(matrix.Rows, matrix.Columns, MathGuardExceptionKind.Argument, nameof(matrix), "Cholesky factorization requires a square matrix.");
-        
-        MathGuard.ThrowIfAnyNotFinite(matrix.AsSpan(), MathGuardExceptionKind.Argument, nameof(matrix), "Matrix elements must be finite.");
+        MathGuard.ThrowIfNotEquals(matrix.Rows, matrix.Columns, nameof(matrix), "Cholesky factorization requires a square matrix.");
+        MathGuard.ThrowIfAnyNotFinite(matrix.AsSpan(), nameof(matrix), "Matrix elements must be finite.");
 
         var size = matrix.Rows;
         var lower = new Matrix<T>(size, size);
@@ -38,7 +42,6 @@ public sealed class CholeskyDecomposition<T> where T : IFloatingPointIeee754<T>
             if (row == column)
             {
                 MathGuard.ThrowIfNegativeOrZero(value, MathGuardExceptionKind.Arithmetic, null, "Matrix must be positive definite.");
-
                 value = T.Sqrt(value);
             }
             else
@@ -46,7 +49,7 @@ public sealed class CholeskyDecomposition<T> where T : IFloatingPointIeee754<T>
                 value /= lower[column, column];
             }
 
-            MathGuard.ThrowIfNotFinite(value, MathGuardExceptionKind.Arithmetic, null, "Cholesky factorization exceeded the numeric range.");
+            MathGuard.ThrowIfNotFinite(value, message: "Cholesky factorization exceeded the numeric range.");
        
             lower[row, column] = value;
         }
@@ -54,8 +57,10 @@ public sealed class CholeskyDecomposition<T> where T : IFloatingPointIeee754<T>
         return new CholeskyDecomposition<T>(lower);
     }
 
+    /// <summary>Returns the lower triangular factor.</summary>
     public Matrix<T> Lower() => _lower.Clone();
 
+    /// <summary>Computes the determinant of the original matrix from its factors.</summary>
     public T Determinant()
     {
         var result = T.One;
@@ -66,7 +71,9 @@ public sealed class CholeskyDecomposition<T> where T : IFloatingPointIeee754<T>
         return result * result;
     }
 
-    /// <summary>Solves A x = b using forward and backward substitution.</summary>
+    /// <summary>
+    /// Solves A x = b using forward and backward substitution.
+    /// </summary>
     public T[] Solve(ReadOnlySpan<T> rightHandSide)
     {
         MathGuard.ThrowIfLengthMismatch(rightHandSide, Size, MathGuardExceptionKind.Argument, nameof(rightHandSide), "Right-hand side length must equal matrix size.");
@@ -94,7 +101,7 @@ public sealed class CholeskyDecomposition<T> where T : IFloatingPointIeee754<T>
 
             result[row] = value / _lower[row, row];
            
-            MathGuard.ThrowIfNotFinite(result[row], MathGuardExceptionKind.Arithmetic, null, "Solution exceeded the numeric range.");
+            MathGuard.ThrowIfNotFinite(result[row], MathGuardExceptionKind.Arithmetic, nameof(result), "Solution exceeded the numeric range.");
         }
 
         return result;

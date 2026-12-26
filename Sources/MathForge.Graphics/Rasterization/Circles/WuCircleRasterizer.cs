@@ -17,6 +17,7 @@ public sealed class WuCircleRasterizer<TInput, TCoordinate, TCoverage> : ICircle
 {
 	private WuCircleRasterizer() { }
 
+	/// <summary>Gets the shared default implementation.</summary>
 	public static WuCircleRasterizer<TInput, TCoordinate, TCoverage> Default { get; } = new();
 
 	/// <inheritdoc />

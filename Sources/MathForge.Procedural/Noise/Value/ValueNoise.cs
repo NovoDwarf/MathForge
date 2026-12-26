@@ -15,6 +15,7 @@ public sealed partial class ValueNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T
 	private readonly IHash64 _hash;
 	private readonly ulong _seed;
 
+	/// <summary>Configures value noise with the supplied settings or the default options.</summary>
 	public ValueNoise(ValueNoiseOptions<T>? options = null)
 	{
 		_options = options ?? new();

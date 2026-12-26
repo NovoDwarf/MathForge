@@ -3,8 +3,14 @@ using MathForge.Graphs.Results;
 
 namespace MathForge.Graphs.Traversal;
 
+/// <summary>Explores a branch as far as possible before backtracking.</summary>
 public static class DepthFirstSearch
 {
+    /// <summary>Visits vertices reachable from the start and records discovery order and parent links.</summary>
+    /// <typeparam name="TVertex">Vertex identifier used by the graph.</typeparam>
+    /// <typeparam name="TEdge">Edge representation containing the endpoints.</typeparam>
+    /// <param name="graph">Graph to search with finite nonnegative edge costs.</param>
+    /// <param name="start">Starting vertex.</param>
     public static GraphTraversalResult<TVertex> Traverse<TVertex, TEdge>(IGraph<TVertex, TEdge> graph, TVertex start)
         where TVertex : notnull where TEdge : IEdge<TVertex>
     {

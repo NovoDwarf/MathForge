@@ -4,9 +4,12 @@ using MathForge.Numerics;
 
 namespace MathForge.Numerical.Interpolation.Discrete;
 
+/// <summary>Selects the sample nearest to the interpolation position.</summary>
 [UsedImplicitly]
 public static class NearestNeighborInterpolation
 {
+	/// <summary>Selects the sample nearest to the interpolation position.</summary>
+	/// <typeparam name="T">Numeric representation used for the calculation.</typeparam>
 	[Pure]
 	public static T Interpolate<T>(
 		T topLeft, T topRight,
@@ -25,6 +28,8 @@ public static class NearestNeighborInterpolation
 		};
 	}
 
+	/// <summary>Selects the sample nearest to the interpolation position.</summary>
+	/// <typeparam name="T">Numeric representation used for the calculation.</typeparam>
 	[Pure]
 	public static T Interpolate<T>(
 		T frontTopLeft, T frontTopRight,

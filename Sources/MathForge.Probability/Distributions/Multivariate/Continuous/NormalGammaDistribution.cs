@@ -7,25 +7,34 @@ using MathForge.Random.Abstractions;
 
 namespace MathForge.Distributions.Multivariate.Continuous;
 
+/// <summary>Models a normal location together with a gamma-distributed precision.</summary>
 [Categories("Distributions", "Multivariate", "Continious")]
 public partial class NormalGammaDistribution : MathEntity
 {
+    /// <summary>Gets the conditional normal location.</summary>
     [EntityParameter(nameof(Mu))]
     public double Mu { get; private set; } = 0.0;
 
+    /// <summary>Gets the multiplier relating conditional precision to the gamma variate.</summary>
     [EntityParameter(nameof(Kappa))]
     public double Kappa { get; private set; } = 1.0;
 
+    /// <summary>Gets the gamma shape parameter.</summary>
     [EntityParameter(nameof(Alpha))]
     public double Alpha { get; private set; } = 1.0;
 
+    /// <summary>Gets the rate parameter of the gamma precision.</summary>
     [EntityParameter(nameof(Beta))]
     public double Beta { get; private set; } = 1.0;
 
+    /// <summary>Gets the expected location and precision in that order.</summary>
     public double[] Mean => GetMean();
 
+    /// <summary>Gets the covariance matrix of the location and precision.</summary>
     public double[,] Covariance => GetCovariance();
 
+    /// <summary>Evaluates the probability density at the supplied point.</summary>
+    /// <param name="x">Outcome at which to evaluate the distribution.</param>
     public double ProbabilityDensity(double[] x)
     {
         ValidateVector(x);
@@ -39,6 +48,8 @@ public partial class NormalGammaDistribution : MathEntity
         return Math.Exp(GetLogProbabilityDensity(mu, tau));
     }
 
+    /// <summary>Returns the natural logarithm of the density at the supplied point.</summary>
+    /// <param name="x">Outcome at which to evaluate the distribution.</param>
     public double LogProbabilityDensity(double[] x)
     {
         ValidateVector(x);
@@ -46,6 +57,8 @@ public partial class NormalGammaDistribution : MathEntity
         return GetLogProbabilityDensity(x[0], x[1]);
     }
 
+    /// <summary>Draws an outcome from this distribution using the supplied random stream.</summary>
+    /// <param name="random">Random stream from which to draw samples.</param>
     public double[] Sample(IRandom random)
     {
         MathGuard.ThrowIfNull(random);
@@ -59,11 +72,13 @@ public partial class NormalGammaDistribution : MathEntity
         return [mu, tau];
     }
 
+    /// <summary>Returns a textual representation of the value.</summary>
     public override string ToString()
     {
         return $"Normal-Gamma Distribution [Mu = {Mu:F3}, Kappa = {Kappa:F3}, Alpha = {Alpha:F3}, Beta = {Beta:F3}]";
     }
 
+    /// <summary>Tests whether the supplied value is equal to this instance.</summary>
     public override bool Equals(object? obj)
     {
         return obj is NormalGammaDistribution other &&
@@ -73,11 +88,13 @@ public partial class NormalGammaDistribution : MathEntity
                Beta.Equals(other.Beta);
     }
 
+    /// <summary>Computes a hash code consistent with value equality.</summary>
     public override int GetHashCode()
     {
         return HashCode.Combine(Mu, Kappa, Alpha, Beta);
     }
 
+    /// <summary>Checks the configuration before evaluation and throws for an invalid setting.</summary>
     protected void Validate()
     {
         MathGuard.ThrowIfNotFinite(Mu, MathGuardExceptionKind.Argument, nameof(Mu), "Mu must be finite.");

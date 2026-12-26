@@ -1,8 +1,12 @@
 namespace MathForge.Algorithms.Sorting.Tree;
 
+/// <summary>Orders elements by inserting them into a search tree and traversing it in order.</summary>
+/// <typeparam name="T">Element type ordered by its natural comparison.</typeparam>
 [UsedImplicitly]
 public sealed class TreeSort<T> : SortingAlgorithm<T> where T : IComparable<T>
 {
+	/// <summary>Arranges the supplied array in ascending order in place.</summary>
+	/// <param name="array">Array modified by the algorithm.</param>
 	public override void Sort(T[] array)
 	{
 		if (array.Length < 2)

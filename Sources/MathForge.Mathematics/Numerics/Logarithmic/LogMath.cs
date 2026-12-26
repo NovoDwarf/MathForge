@@ -4,8 +4,11 @@ using MathForge.Numerics.Summation;
 
 namespace MathForge.Numerics.Logarithmic;
 
+/// <summary>Evaluates sums, differences and ratios in logarithmic form to reduce cancellation and overflow.</summary>
 public static class LogMath
 {
+	/// <summary>Computes the natural logarithm of the sum of two exponentials.</summary>
+	/// <typeparam name="T">Numeric type of the components.</typeparam>
 	public static T LogAddExp<T>(T a, T b) where T : IFloatingPointIeee754<T>
 	{
 		if (T.IsNaN(a) || T.IsNaN(b))
@@ -26,6 +29,8 @@ public static class LogMath
 		return maximum + LogOnePlus(T.Exp(minimum - maximum));
 	}
 
+	/// <summary>Computes the natural logarithm of one minus the exponential of the input.</summary>
+	/// <typeparam name="T">Numeric type of the components.</typeparam>
 	public static T LogOneMinusExp<T>(T x) where T : IFloatingPointIeee754<T>
 	{
 		if (T.IsNaN(x) || NumericUtils.GreaterThan(x, T.Zero))
@@ -44,6 +49,8 @@ public static class LogMath
 			: T.Log(-ExpMinusOne(x));
 	}
 
+	/// <summary>Computes the logarithm of the difference of two exponentials, in argument order.</summary>
+	/// <typeparam name="T">Numeric type of the components.</typeparam>
 	public static T LogSubtractExp<T>(T a, T b) where T : IFloatingPointIeee754<T>
 	{
 		if (T.IsNaN(a) || T.IsNaN(b) || NumericUtils.GreaterThan(b, a))
@@ -191,6 +198,8 @@ public static class LogMath
 		return T.Log(Softplus(x));
 	}
 	
+	/// <summary>Computes the natural logarithm of the ratio of the two inputs.</summary>
+	/// <typeparam name="T">Numeric type of the components.</typeparam>
 	public static T LogRatio<T>(T numerator, T denominator) where T : IFloatingPointIeee754<T>
 	{
 		if (T.IsNaN(numerator) || T.IsNaN(denominator) || NumericUtils.LessThan(numerator, T.Zero) || NumericUtils.LessThanOrEqual(denominator, T.Zero))
@@ -213,6 +222,8 @@ public static class LogMath
 		return T.Log(numerator) - T.Log(denominator);
 	}
 	
+	/// <summary>Computes the natural logarithm of one plus the exponential of the input.</summary>
+	/// <typeparam name="T">Numeric type of the components.</typeparam>
 	public static T Softplus<T>(T x) where T : IFloatingPointIeee754<T>
 	{
 		if (NumericUtils.GreaterThan(x, T.Zero))

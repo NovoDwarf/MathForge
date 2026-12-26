@@ -87,8 +87,7 @@ public static class CenteredSeriesSummation
 				return;
 		}
 
-		throw new ArithmeticException(
-			"Left series summation did not converge.");
+		throw new ArithmeticException("Left series summation did not converge.");
 	}
 
 	#endregion
@@ -164,8 +163,8 @@ public static class CenteredSeriesSummation
 			var nextIndex = Increment(index);
 			var next = logTerm(nextIndex);
 
-			MathGuard.ThrowIfIsNaN(next, MathGuardExceptionKind.Arithmetic, null, "Invalid logarithmic series term.");
-			MathGuard.ThrowIfEquals(next, T.PositiveInfinity, MathGuardExceptionKind.Arithmetic, null, "Invalid logarithmic series term.");
+			MathGuard.ThrowIfIsNaN(next, MathGuardExceptionKind.Arithmetic, nameof(next), "Invalid logarithmic series term.");
+			MathGuard.ThrowIfEquals(next, T.PositiveInfinity, MathGuardExceptionKind.Arithmetic, nameof(next), "Invalid logarithmic series term.");
 
 			if (NumericUtils.LessThanOrEqual(next, current) && T.IsFinite(current))
 				return (index, current);
@@ -196,8 +195,8 @@ public static class CenteredSeriesSummation
 	{
 		var result = value + T.One;
 
-		MathGuard.ThrowIfNotFinite(result, MathGuardExceptionKind.Arithmetic, null, "Series index exceeds the numerical range.");
-		MathGuard.ThrowIfNotEquals(result - value, T.One, MathGuardExceptionKind.Arithmetic, null, "Series index exceeds the numerical range.");
+		MathGuard.ThrowIfNotFinite(result, MathGuardExceptionKind.Arithmetic, nameof(result), "Series index exceeds the numerical range.");
+		MathGuard.ThrowIfNotEquals(result - value, T.One, MathGuardExceptionKind.Arithmetic, nameof(value), "Series index exceeds the numerical range.");
 
 		return result;
 	}
@@ -206,16 +205,14 @@ public static class CenteredSeriesSummation
 	{
 		var result = value - T.One;
 
-		MathGuard.ThrowIfNotFinite(result, MathGuardExceptionKind.Arithmetic, null, "Series index exceeds the numerical range.");
-		MathGuard.ThrowIfNotEquals(value - result, T.One, MathGuardExceptionKind.Arithmetic, null, "Series index exceeds the numerical range.");
+		MathGuard.ThrowIfNotFinite(result, MathGuardExceptionKind.Arithmetic, nameof(result), "Series index exceeds the numerical range.");
+		MathGuard.ThrowIfNotEquals(value - result, T.One, MathGuardExceptionKind.Arithmetic, nameof(result), "Series index exceeds the numerical range.");
 
 		return result;
 	}
 
-	private static void ValidateRatio<T>(T ratio) where T : IFloatingPointIeee754<T>
-	{
-		MathGuard.ThrowIfNotNonNegativeFinite(ratio, MathGuardExceptionKind.Arithmetic, null, "Invalid series term ratio.");
-	}
+	private static void ValidateRatio<T>(T ratio) where T : IFloatingPointIeee754<T> 
+		=> MathGuard.ThrowIfNotNonNegativeFinite(ratio, MathGuardExceptionKind.Arithmetic, null, "Invalid series term ratio.");
 
 	private static void ValidateParameters<T>(T center, T minimum, T tolerance, int maxIterations) where T : IFloatingPointIeee754<T>
 	{
@@ -227,8 +224,7 @@ public static class CenteredSeriesSummation
 		MathGuard.ThrowIfNotInteger(minimum, MathGuardExceptionKind.OutOfRangeDefault, nameof(center), null);
 
 		MathGuard.ThrowIfNotOpenProbability(tolerance, MathGuardExceptionKind.OutOfRangeDefault, nameof(tolerance), null);
-
-		ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxIterations);
+		MathGuard.ThrowIfNegativeOrZero(maxIterations);
 	}
 
 	#endregion

@@ -13,6 +13,7 @@ public sealed class SutherlandHodgmanClipper<T> : IPolygonClipper<T> where T : I
 {
 	private SutherlandHodgmanClipper() { }
 
+	/// <summary>Gets the shared default implementation.</summary>
 	public static SutherlandHodgmanClipper<T> Default { get; } = new();
 
 	/// <inheritdoc />

@@ -12,26 +12,25 @@ public sealed class QrDecomposition<T> where T : IFloatingPointIeee754<T>
 {
     private readonly Matrix<T> _q;
     private readonly Matrix<T> _r;
-
-
-
+    
     private QrDecomposition(Matrix<T> q, Matrix<T> r)
     {
         _q = q;
         _r = r;
     }
 
+    /// <summary>Gets the number of matrix rows.</summary>
     public int Rows => _q.Rows;
     
+    /// <summary>Gets the number of matrix columns.</summary>
     public int Columns => _q.Columns;
     
+    /// <summary>Computes a thin QR factorization, rejecting columns below the relative rank threshold.</summary>
     public static QrDecomposition<T> Factor(Matrix<T> matrix, T relativeTolerance)
     {
         MathGuard.ThrowIfNull(matrix);
-
         MathGuard.ThrowIfLessThan(matrix.Rows, matrix.Columns, MathGuardExceptionKind.Argument, nameof(matrix), "Matrix must have at least as many rows as columns.");
-
-        MathGuard.ThrowIfNotInRange(relativeTolerance, global::MathForge.Intervals.Interval.ClosedOpen(T.Zero, T.One), MathGuardExceptionKind.OutOfRangeDefault, nameof(relativeTolerance), null);
+        MathGuard.ThrowIfNotInRange(relativeTolerance, Intervals.Interval.ClosedOpen(T.Zero, T.One), MathGuardExceptionKind.OutOfRangeDefault, nameof(relativeTolerance), null);
 
         var scale = T.Zero;
        
@@ -103,21 +102,25 @@ public sealed class QrDecomposition<T> where T : IFloatingPointIeee754<T>
         return new QrDecomposition<T>(q, r);
     }
 
+    /// <summary>Computes a thin QR factorization, rejecting columns below the relative rank threshold.</summary>
     public static QrDecomposition<T> Factor(Matrix<T> matrix)
     {
         MathGuard.ThrowIfNull(matrix);
         return Factor(matrix, Floats<T>.MachineEpsilon);
     }
 
+    /// <summary>Returns the factor with orthonormal columns.</summary>
     public Matrix<T> Orthogonal() => _q.Clone();
     
+    /// <summary>Returns the upper triangular factor.</summary>
     public Matrix<T> Upper() => _r.Clone();
 
-    /// <summary>Solves the full-column-rank least-squares problem min ||A x - b||₂.</summary>
+    /// <summary>
+    /// Solves the full-column-rank least-squares problem min ||A x - b||₂.
+    /// </summary>
     public T[] Solve(ReadOnlySpan<T> rightHandSide)
     {
         MathGuard.ThrowIfLengthMismatch(rightHandSide, Rows, MathGuardExceptionKind.Argument, nameof(rightHandSide), "Right-hand side length must equal matrix row count.");
-
         MathGuard.ThrowIfAnyNotFinite(rightHandSide, MathGuardExceptionKind.Argument, nameof(rightHandSide), "Right-hand side must be finite.");
 
         var result = _q.Transpose().Multiply(rightHandSide);
@@ -148,7 +151,7 @@ public sealed class QrDecomposition<T> where T : IFloatingPointIeee754<T>
             var projection = component * dot;
             var value = (matrix[row, column] - projection) - projection;
             
-            MathGuard.ThrowIfNotFinite(value, MathGuardExceptionKind.Arithmetic, null, "QR factorization exceeded the numeric range.");
+            MathGuard.ThrowIfNotFinite(value, MathGuardExceptionKind.Arithmetic, nameof(value), "QR factorization exceeded the numeric range.");
 
             matrix[row, column] = value;
         }

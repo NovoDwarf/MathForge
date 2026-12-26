@@ -9,27 +9,56 @@ namespace MathForge.Intervals;
 /// </summary>
 public static class Interval
 {
+    /// <summary>Returns the closed unit interval [0, 1].</summary>
+    /// <typeparam name="T">Numeric type of the components.</typeparam>
     public static Interval<T> Normalized<T>() where T : INumber<T>
         => new(T.Zero, T.One, BoundType.Inclusive, BoundType.Inclusive);
 
+    /// <summary>Includes both endpoints in the interval.</summary>
+    /// <typeparam name="T">Numeric type of the components.</typeparam>
+    /// <param name="start">Lower endpoint before applying its inclusion rule.</param>
+    /// <param name="end">Upper endpoint before applying its inclusion rule.</param>
     public static Interval<T> Closed<T>(T start, T end) where T : INumber<T> 
         => new(start, end, BoundType.Inclusive, BoundType.Inclusive);
 
+    /// <summary>Excludes both endpoints from the interval.</summary>
+    /// <typeparam name="T">Numeric type of the components.</typeparam>
+    /// <param name="start">Lower endpoint before applying its inclusion rule.</param>
+    /// <param name="end">Upper endpoint before applying its inclusion rule.</param>
     public static Interval<T> Open<T>(T start, T end) where T : INumber<T> 
         => new(start, end, BoundType.Exclusive, BoundType.Exclusive);
 
+    /// <summary>Includes the lower endpoint and excludes the upper endpoint.</summary>
+    /// <typeparam name="T">Numeric type of the components.</typeparam>
+    /// <param name="start">Lower endpoint before applying its inclusion rule.</param>
+    /// <param name="end">Upper endpoint before applying its inclusion rule.</param>
     public static Interval<T> ClosedOpen<T>(T start, T end) where T : INumber<T> 
         => new(start, end, BoundType.Inclusive, BoundType.Exclusive);
 
+    /// <summary>Excludes the lower endpoint and includes the upper endpoint.</summary>
+    /// <typeparam name="T">Numeric type of the components.</typeparam>
+    /// <param name="start">Lower endpoint before applying its inclusion rule.</param>
+    /// <param name="end">Upper endpoint before applying its inclusion rule.</param>
     public static Interval<T> OpenClosed<T>(T start, T end) where T : INumber<T> 
         => new(start, end, BoundType.Exclusive, BoundType.Inclusive);
 
+    /// <summary>Creates an interval containing exactly the supplied value.</summary>
+    /// <typeparam name="T">Numeric type of the components.</typeparam>
+    /// <param name="value">Value to test or restrict to the interval.</param>
     public static Interval<T> Singleton<T>(T value) where T : INumber<T> 
         => Closed(value, value);
 
+    /// <summary>Returns an interval containing no values.</summary>
+    /// <typeparam name="T">Numeric type of the components.</typeparam>
     public static Interval<T> Empty<T>() where T : INumber<T>
         => new(T.Zero, T.Zero, BoundType.Exclusive, BoundType.Exclusive);
 
+    /// <summary>Creates an interval using the specified inclusion rule for each endpoint.</summary>
+    /// <typeparam name="T">Numeric type of the components.</typeparam>
+    /// <param name="start">Lower endpoint before applying its inclusion rule.</param>
+    /// <param name="end">Upper endpoint before applying its inclusion rule.</param>
+    /// <param name="startType">Inclusion rule at the lower endpoint.</param>
+    /// <param name="endType">Inclusion rule at the upper endpoint.</param>
     public static Interval<T> New<T>(T start, T end, BoundType startType = BoundType.Exclusive, BoundType endType = BoundType.Exclusive) where T : INumber<T> 
         => new(start, end, startType, endType);
 }
@@ -44,12 +73,17 @@ public static class Interval
 [UsedImplicitly]
 public readonly struct Interval<TNumber> where TNumber : INumber<TNumber>
 {
+    /// <summary>Gets the lower endpoint.</summary>
     public TNumber Start { get; }
+    /// <summary>Gets the upper endpoint.</summary>
     public TNumber End { get; }
 
+    /// <summary>Gets the inclusion rule for the lower endpoint.</summary>
     public BoundType StartType { get; }
+    /// <summary>Gets the inclusion rule for the upper endpoint.</summary>
     public BoundType EndType { get; }
 
+    /// <summary>Indicates whether the region contains no points.</summary>
     public bool IsEmpty => NumericUtils.AreEqual(Start, End) && (StartType == BoundType.Exclusive || EndType == BoundType.Exclusive);
     
     /// <summary>Creates a range whose start does not exceed its end.</summary>
@@ -110,6 +144,8 @@ public readonly struct Interval<TNumber> where TNumber : INumber<TNumber>
         return beforeStart ? Start : End;
     }
 
+    /// <summary>Tests whether the intervals share an included value.</summary>
+    /// <param name="interval">Interval to combine or compare with this one.</param>
     public bool Intersects(Interval<TNumber> interval) => !Intersection(interval).IsEmpty;
 
     /// <summary>
@@ -139,6 +175,8 @@ public readonly struct Interval<TNumber> where TNumber : INumber<TNumber>
     public Interval<T>[] Union<T>(Interval<T> interval) where T : INumber<T> 
         => ConvertTo<T>().Union(interval);
 
+    /// <summary>Returns the common portion of the two intervals, or an empty interval if they are disjoint.</summary>
+    /// <param name="interval">Interval to combine or compare with this one.</param>
     public Interval<TNumber> Intersection(Interval<TNumber> interval)
     {
         if (IsEmpty || interval.IsEmpty)
@@ -156,6 +194,8 @@ public readonly struct Interval<TNumber> where TNumber : INumber<TNumber>
         return new Interval<TNumber>(start, end, startType, endType);
     }
 
+    /// <summary>Returns the intervals covering precisely the values in either operand.</summary>
+    /// <param name="interval">Interval to combine or compare with this one.</param>
     public Interval<TNumber>[] Union(Interval<TNumber> interval)
     {
         if (IsEmpty)

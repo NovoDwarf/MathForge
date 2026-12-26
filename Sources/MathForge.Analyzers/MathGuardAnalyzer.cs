@@ -7,10 +7,13 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace MathForge.Analyzers;
 
+/// <summary>Detects checks expressible through MathGuard and suspicious parameter-name arguments.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class MathGuardAnalyzer : DiagnosticAnalyzer
 {
+    /// <summary>Identifies the diagnostic suggesting a dedicated MathGuard call.</summary>
     public const string DiagnosticId = "MFA001";
+    /// <summary>Identifies a message passed in the parameter-name position.</summary>
     public const string ArgumentOrderDiagnosticId = "MFA002";
    
     internal const string HelperTypeName = "MathForge.Numerics.Exceptions.MathGuard";
@@ -27,8 +30,10 @@ public sealed class MathGuardAnalyzer : DiagnosticAnalyzer
         DiagnosticSeverity.Info, isEnabledByDefault: true,
         description: "Check whether a sentence was accidentally passed as the parameter name instead of the message.");
 
+    /// <summary>Lists the guard replacement and argument-order rules.</summary>
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [Rule, ArgumentOrderRule];
 
+    /// <summary>Registers syntax analysis for guard checks and diagnostic argument order.</summary>
     public override void Initialize(AnalysisContext context)
     {
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);

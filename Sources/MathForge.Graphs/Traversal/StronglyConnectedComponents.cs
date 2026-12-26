@@ -3,6 +3,7 @@ using MathForge.Graphs.Results;
 
 namespace MathForge.Graphs.Traversal;
 
+/// <summary>Identifies maximal sets of vertices reachable from one another.</summary>
 public static class StronglyConnectedComponents
 {
     /// <summary>Finds strongly connected components using iterative Kosaraju traversal.</summary>

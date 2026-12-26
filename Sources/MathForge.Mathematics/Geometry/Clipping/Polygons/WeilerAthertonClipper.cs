@@ -19,6 +19,7 @@ public sealed class WeilerAthertonClipper<T> : IPolygonClipper<T> where T : IFlo
 {
 	private WeilerAthertonClipper() { }
 
+	/// <summary>Gets the shared default implementation.</summary>
 	public static WeilerAthertonClipper<T> Default { get; } = new();
 
 	/// <inheritdoc />

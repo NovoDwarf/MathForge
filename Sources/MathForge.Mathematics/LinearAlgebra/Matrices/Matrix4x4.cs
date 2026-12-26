@@ -14,26 +14,43 @@ namespace MathForge.LinearAlgebra.Matrices;
 [StructLayout(LayoutKind.Auto)]
 public readonly struct Matrix4x4<T> where T : INumber<T>
 {
+    /// <summary>Gets the entry in row 1, column 1.</summary>
     public T M11 { get; }
+    /// <summary>Gets the entry in row 1, column 2.</summary>
     public T M12 { get; }
+    /// <summary>Gets the entry in row 1, column 3.</summary>
     public T M13 { get; }
+    /// <summary>Gets the entry in row 1, column 4.</summary>
     public T M14 { get; }
     
+    /// <summary>Gets the entry in row 2, column 1.</summary>
     public T M21 { get; }
+    /// <summary>Gets the entry in row 2, column 2.</summary>
     public T M22 { get; }
+    /// <summary>Gets the entry in row 2, column 3.</summary>
     public T M23 { get; }
+    /// <summary>Gets the entry in row 2, column 4.</summary>
     public T M24 { get; }
     
+    /// <summary>Gets the entry in row 3, column 1.</summary>
     public T M31 { get; }
+    /// <summary>Gets the entry in row 3, column 2.</summary>
     public T M32 { get; }
+    /// <summary>Gets the entry in row 3, column 3.</summary>
     public T M33 { get; }
+    /// <summary>Gets the entry in row 3, column 4.</summary>
     public T M34 { get; }
     
+    /// <summary>Gets the entry in row 4, column 1.</summary>
     public T M41 { get; }
+    /// <summary>Gets the entry in row 4, column 2.</summary>
     public T M42 { get; }
+    /// <summary>Gets the entry in row 4, column 3.</summary>
     public T M43 { get; }
+    /// <summary>Gets the entry in row 4, column 4.</summary>
     public T M44 { get; }
 
+    /// <summary>Initializes the matrix from entries supplied in row-major order.</summary>
     public Matrix4x4(T m11, T m12, T m13, T m14, T m21, T m22, T m23, T m24, T m31, T m32, T m33, T m34, T m41, T m42, T m43, T m44)
     {
         M11 = m11;
@@ -54,12 +71,14 @@ public readonly struct Matrix4x4<T> where T : INumber<T>
         M44 = m44;
     }
 
+    /// <summary>Returns a value with all components set to zero.</summary>
     public static Matrix4x4<T> Zero => new(
             T.Zero, T.Zero, T.Zero, T.Zero,
             T.Zero, T.Zero, T.Zero, T.Zero,
             T.Zero, T.Zero, T.Zero, T.Zero,
             T.Zero, T.Zero, T.Zero, T.Zero);
 
+    /// <summary>Returns the identity element that leaves its operand unchanged.</summary>
     public static Matrix4x4<T> Identity => new(
             T.One, T.Zero, T.Zero, T.Zero,
             T.Zero, T.One, T.Zero, T.Zero,
@@ -76,6 +95,7 @@ public readonly struct Matrix4x4<T> where T : INumber<T>
             M13, M23, M33, M43,
             M14, M24, M34, M44);
 
+    /// <summary>Adds the two operands.</summary>
     public static Matrix4x4<T> operator +(Matrix4x4<T> left, Matrix4x4<T> right) =>
         new(
             left.M11 + right.M11, left.M12 + right.M12, left.M13 + right.M13, left.M14 + right.M14,
@@ -83,6 +103,7 @@ public readonly struct Matrix4x4<T> where T : INumber<T>
             left.M31 + right.M31, left.M32 + right.M32, left.M33 + right.M33, left.M34 + right.M34,
             left.M41 + right.M41, left.M42 + right.M42, left.M43 + right.M43, left.M44 + right.M44);
 
+    /// <summary>Subtracts the right operand from the left.</summary>
     public static Matrix4x4<T> operator -(Matrix4x4<T> left, Matrix4x4<T> right) =>
         new(
             left.M11 - right.M11, left.M12 - right.M12, left.M13 - right.M13, left.M14 - right.M14,
@@ -90,6 +111,7 @@ public readonly struct Matrix4x4<T> where T : INumber<T>
             left.M31 - right.M31, left.M32 - right.M32, left.M33 - right.M33, left.M34 - right.M34,
             left.M41 - right.M41, left.M42 - right.M42, left.M43 - right.M43, left.M44 - right.M44);
 
+    /// <summary>Multiplies the operands in the given order, applying scalar factors to every entry.</summary>
     public static Matrix4x4<T> operator *(Matrix4x4<T> left, Matrix4x4<T> right) =>
         new(
             left.M11 * right.M11 + left.M12 * right.M21 + left.M13 * right.M31 + left.M14 * right.M41, left.M11 * right.M12 + left.M12 * right.M22 + left.M13 * right.M32 + left.M14 * right.M42, left.M11 * right.M13 + left.M12 * right.M23 + left.M13 * right.M33 + left.M14 * right.M43, left.M11 * right.M14 + left.M12 * right.M24 + left.M13 * right.M34 + left.M14 * right.M44,
@@ -97,6 +119,7 @@ public readonly struct Matrix4x4<T> where T : INumber<T>
             left.M31 * right.M11 + left.M32 * right.M21 + left.M33 * right.M31 + left.M34 * right.M41, left.M31 * right.M12 + left.M32 * right.M22 + left.M33 * right.M32 + left.M34 * right.M42, left.M31 * right.M13 + left.M32 * right.M23 + left.M33 * right.M33 + left.M34 * right.M43, left.M31 * right.M14 + left.M32 * right.M24 + left.M33 * right.M34 + left.M34 * right.M44,
             left.M41 * right.M11 + left.M42 * right.M21 + left.M43 * right.M31 + left.M44 * right.M41, left.M41 * right.M12 + left.M42 * right.M22 + left.M43 * right.M32 + left.M44 * right.M42, left.M41 * right.M13 + left.M42 * right.M23 + left.M43 * right.M33 + left.M44 * right.M43, left.M41 * right.M14 + left.M42 * right.M24 + left.M43 * right.M34 + left.M44 * right.M44);
 
+    /// <summary>Multiplies the operands in the given order, applying scalar factors to every entry.</summary>
     public static Matrix4x4<T> operator *(Matrix4x4<T> matrix, T scalar) =>
         new(
             matrix.M11 * scalar, matrix.M12 * scalar, matrix.M13 * scalar, matrix.M14 * scalar,

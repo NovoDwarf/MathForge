@@ -12,8 +12,10 @@ public sealed class FaceEdgeNeighborhood<T> : Neighborhood<T> where T : IBinaryI
 
 	private FaceEdgeNeighborhood() { }
 
+	/// <summary>Gets relative coordinate offsets for the planar neighborhood.</summary>
 	public override ReadOnlySpan<Point2<T>> Offsets2D => MooreNeighborhood<T>.Default.Offsets2D;
 
+	/// <summary>Gets relative coordinate offsets for the spatial neighborhood.</summary>
 	public override ReadOnlySpan<Point3<T>> Offsets3D => Offsets;
 
 	private static Point3<T>[] CreateOffsets()

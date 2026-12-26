@@ -4,8 +4,11 @@ using MathForge.Numerics.Logarithmic;
 
 namespace MathForge.Numerical.Stability;
 
+/// <summary>Evaluates the deviance contribution used in probability calculations.</summary>
 public static class DevianceFunctions
 {
+	/// <summary>Evaluates the deviance contribution used in probability calculations.</summary>
+	/// <typeparam name="T">Numeric representation used for the calculation.</typeparam>
 	public static T Calculate<T>(T x, T mean) where T : IFloatingPointIeee754<T>
 	{
 		if (!T.IsFinite(x) || !T.IsFinite(mean) || NumericUtils.LessThan(x, T.Zero) || NumericUtils.LessThan(mean, T.Zero))

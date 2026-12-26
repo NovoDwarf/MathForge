@@ -52,8 +52,10 @@ public sealed class Xorshift1024StarPhi : Random64, IJumpableRandom
 		0x284600E3F30E38C3UL
 	];
 	
+	/// <summary>Initializes Xorshift1024StarPhi with a seed obtained from the system random source.</summary>
 	public Xorshift1024StarPhi() : this(RandomSeed.Create64()) { }
 
+	/// <summary>Initializes a reproducible Xorshift1024StarPhi stream from the supplied seed.</summary>
 	public Xorshift1024StarPhi(ulong seed, int position = 0)
 	{
 		MathGuard.ThrowIfNegative(position);
@@ -67,6 +69,7 @@ public sealed class Xorshift1024StarPhi : Random64, IJumpableRandom
 		_position = position;
 	}
 
+	/// <summary>Initializes Xorshift1024StarPhi from explicit generator state.</summary>
 	public Xorshift1024StarPhi(ReadOnlySpan<ulong> state, int position = 0)
 	{
 		MathGuard.ThrowIfNotEquals(state.Length, StateSize, nameof(state));
@@ -87,6 +90,7 @@ public sealed class Xorshift1024StarPhi : Random64, IJumpableRandom
 	private StateBuffer _state;
 	private int _position;
 	
+	/// <summary>Returns the next unsigned 64-bit value.</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public override ulong NextUInt64()
 	{

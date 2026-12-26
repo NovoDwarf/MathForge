@@ -28,8 +28,11 @@ public sealed class RomuQuad64 : Random64
 	private ulong _y;
 	private ulong _z;
 
+	/// <summary>Initializes RomuQuad64 with a seed obtained from the system random source.</summary>
 	public RomuQuad64() : this(RandomSeed.Create32()) { }
 
+	/// <summary>Initializes a reproducible RomuQuad64 stream from the supplied seed.</summary>
+	/// <param name="seed">Seed used to reproduce the initial state.</param>
 	public RomuQuad64(uint seed)
 	{
 		var random = new SplitMix32(seed);
@@ -43,6 +46,7 @@ public sealed class RomuQuad64 : Random64
 			NextUInt64();
 	}
 
+	/// <summary>Initializes RomuQuad64 from explicit generator state.</summary>
 	public RomuQuad64(ulong w, ulong x, ulong y, ulong z)
 	{
 		MathGuard.ThrowIfZero(w | x | y | z, message: "Random state must not be all zero.");
@@ -53,6 +57,7 @@ public sealed class RomuQuad64 : Random64
 		_z = z;
 	}
 
+	/// <summary>Returns the next unsigned 64-bit value.</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public override ulong NextUInt64()
 	{

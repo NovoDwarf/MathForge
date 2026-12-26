@@ -7,6 +7,7 @@ namespace MathForge.Noise.Gradient.Perlin;
 
 public sealed partial class PerlinNoise<T> where T : IFloatingPointIeee754<T>
 {
+	/// <summary>Evaluates the noise field at the supplied 2D coordinates.</summary>
 	public T Sample(T x, T y)
 	{
 		var z = T.Zero;

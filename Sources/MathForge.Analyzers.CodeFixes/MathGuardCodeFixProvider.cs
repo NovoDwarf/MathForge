@@ -13,18 +13,22 @@ using Microsoft.CodeAnalysis.Simplification;
 
 namespace MathForge.Analyzers.CodeFixes;
 
+/// <summary>Rewrites supported checks as MathGuard calls and corrects misplaced error messages.</summary>
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(MathGuardCodeFixProvider)), Shared]
 public sealed class MathGuardCodeFixProvider : CodeFixProvider
 {
+    /// <summary>Lists the analyzer diagnostics handled by this provider.</summary>
     public override ImmutableArray<string> FixableDiagnosticIds => [MathGuardAnalyzer.DiagnosticId, MathGuardAnalyzer.ArgumentOrderDiagnosticId];
 
     private const string ExactKey = "MFA001.PreserveException";
 
+    /// <summary>Returns the provider that batches compatible edits within each document.</summary>
     public override FixAllProvider GetFixAllProvider() => FixAllProvider.Create(
         async (context, document, diagnostics) =>
             (await FixDocumentAsync(document, diagnostics, context.CodeActionEquivalenceKey is ExactKey, context.CancellationToken)
                 .ConfigureAwait(false)).Document);
 
+    /// <summary>Offers a short guard call and, where applicable, a variant preserving the exception constructor.</summary>
     public override async Task RegisterCodeFixesAsync(CodeFixContext context)
     {
         var (changed, hasExact) = await FixDocumentAsync(context.Document, context.Diagnostics, false, context.CancellationToken)

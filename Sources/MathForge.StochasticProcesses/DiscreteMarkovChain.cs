@@ -5,6 +5,9 @@ using MathForge.Random.Abstractions;
 
 namespace MathForge.StochasticProcesses;
 
+/// <summary>Associates state labels with the rows and columns of a transition matrix.</summary>
+/// <typeparam name="TState">Type identifying the state.</typeparam>
+/// <typeparam name="T">Floating-point representation of transition probabilities.</typeparam>
 public sealed class DiscreteMarkovChain<TState, T>
     where TState : notnull
     where T : IFloatingPointIeee754<T>
@@ -12,6 +15,9 @@ public sealed class DiscreteMarkovChain<TState, T>
     private readonly TState[] _states;
     private readonly Dictionary<TState, int> _indices;
     
+    /// <summary>Associates each state label with the corresponding transition row and column.</summary>
+    /// <param name="states">Labels in the same order as the transition matrix.</param>
+    /// <param name="transitions">One row of next-state probabilities per state.</param>
     public DiscreteMarkovChain(ReadOnlySpan<TState> states, TransitionMatrix<T> transitions)
     {
         MathGuard.ThrowIfNull(transitions);
@@ -28,21 +34,33 @@ public sealed class DiscreteMarkovChain<TState, T>
         }
     }
     
+    /// <summary>Gets the matrix indexed by current state and then by next state.</summary>
     public TransitionMatrix<T> Transitions { get; }
 
+    /// <summary>Gets the number of states.</summary>
     public int Count => _states.Length;
 
+    /// <summary>Gets the state labels in matrix index order.</summary>
     public ReadOnlySpan<TState> States => _states;
     
+    /// <summary>Returns the row-major offset of a valid cell.</summary>
+    /// <param name="state">State whose outgoing transitions or index are requested.</param>
     public int GetIndex(TState state)
         => _indices[state];
 
+    /// <summary>Returns the state label at a zero-based matrix index.</summary>
+    /// <param name="index">Zero-based index in matrix order.</param>
     public TState GetState(int index)
         => _states[index];
 
+    /// <summary>Returns the one-step transition probability from the source state to the destination.</summary>
+    /// <param name="from">Source state index.</param>
+    /// <param name="to">Destination state index.</param>
     public T GetProbability(TState from, TState to)
         => Transitions[GetIndex(from), GetIndex(to)];
 
+    /// <summary>Returns the outgoing probabilities in state index order.</summary>
+    /// <param name="state">State whose outgoing transitions or index are requested.</param>
     public ReadOnlySpan<T> GetTransitions(TState state)
         => Transitions.GetRow(GetIndex(state));
 
@@ -90,9 +108,15 @@ public sealed class DiscreteMarkovChain<TState, T>
         return current;
     }
 
+    /// <summary>Samples the next state label using the transition probabilities of the current state.</summary>
+    /// <param name="current">Current state or its index.</param>
+    /// <param name="random">Random stream from which to draw samples.</param>
     public TState Next(TState current, IRandom random)
         => GetState(NextIndex(GetIndex(current), random));
 
+    /// <summary>Samples the next state index from the current transition row.</summary>
+    /// <param name="current">Current state or its index.</param>
+    /// <param name="random">Random stream from which to draw samples.</param>
     public int NextIndex(int current, IRandom random)
     {
         MathGuard.ThrowIfNull(random);

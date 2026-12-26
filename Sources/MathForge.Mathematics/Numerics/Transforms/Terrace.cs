@@ -1,7 +1,9 @@
 namespace MathForge.Numerics.Transforms;
 
+/// <summary>Maps values to discrete levels with controllable transitions.</summary>
 public static class Terrace
 {
+	/// <summary>Quantizes the value into levels and smooths transitions between adjacent levels.</summary>
 	public static float Evaluate(float value, int steps, float smoothness)
 	{
 		value = Math.Clamp(value, 0f, 1f);

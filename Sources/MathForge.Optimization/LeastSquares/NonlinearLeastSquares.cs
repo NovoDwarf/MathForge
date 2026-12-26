@@ -19,6 +19,16 @@ public static class NonlinearLeastSquares
     public static MultivariateResult GaussNewton(Action<ReadOnlySpan<double>, Span<double>> residuals, Action<ReadOnlySpan<double>, Span<double>> jacobian, ReadOnlySpan<double> initial, int residualCount, double tolerance = 1e-8, int maxIterations = 200)
         => Fit(residuals, jacobian, initial, residualCount, tolerance, maxIterations, 0);
     
+    /// <summary>Fits a model by minimizing half the squared residual norm with adaptive damping and augmented QR solves.</summary>
+    /// <param name="residuals">Callback that fills every residual at the supplied point.</param>
+    /// <param name="jacobian">Callback that writes the residual derivatives in row-major order.</param>
+    /// <param name="initial">Initial parameter values. The solver works on a copy.</param>
+    /// <param name="residualCount">Number of residuals written by each evaluation.</param>
+    /// <param name="tolerance">Stopping threshold for the infinity norm of the gradient.</param>
+    /// <param name="maxIterations">Maximum iteration budget.</param>
+    /// <param name="damping">Positive initial damping coefficient.</param>
+    /// <returns>The fitted point, half the squared residual norm, iteration count and convergence flag.</returns>
+    /// <exception cref="System.ArithmeticException">The initial residual norm or a Jacobian entry is nonfinite.</exception>
     public static MultivariateResult LevenbergMarquardt(Action<ReadOnlySpan<double>, Span<double>> residuals, Action<ReadOnlySpan<double>, Span<double>> jacobian, ReadOnlySpan<double> initial, int residualCount, double tolerance = 1e-8, int maxIterations = 200, double damping = 0.001)
     {
         MathGuard.ThrowIfNotPositiveFinite(damping);

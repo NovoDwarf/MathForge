@@ -14,8 +14,10 @@ public sealed class CyrusBeckClipper<T> : ILineClipper<T> where T : IFloatingPoi
 {
 	private readonly HalfPlane2<T>[] _boundaries;
 
+	/// <summary>Sets the rectangle used to clip line segments.</summary>
 	public CyrusBeckClipper(Rect2<T> rect) : this(CreateBoundaries(rect)) { }
 	
+	/// <summary>Defines the convex clipping region by its bounding half-planes.</summary>
 	public CyrusBeckClipper(IEnumerable<HalfPlane2<T>> boundaries)
 	{
 		MathGuard.ThrowIfNull(boundaries);

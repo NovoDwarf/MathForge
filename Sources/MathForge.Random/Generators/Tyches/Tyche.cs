@@ -30,8 +30,12 @@ public sealed class Tyche : Random32
 	private uint _c;
 	private uint _d;
 
+	/// <summary>Initializes Tyche with a seed obtained from the system random source.</summary>
 	public Tyche() : this(RandomSeed.Create64()) { }
 
+	/// <summary>Initializes a reproducible Tyche stream from the supplied seed and stream selector.</summary>
+	/// <param name="seed">Seed used to reproduce the initial state.</param>
+	/// <param name="stream">Sequence selector for independent generator state.</param>
 	public Tyche(ulong seed, uint stream = 0)
 	{
 		_a = (uint)(seed >> 32);
@@ -43,6 +47,7 @@ public sealed class Tyche : Random32
 			NextUInt32();
 	}
 
+	/// <summary>Returns the next unsigned 32-bit value.</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public override uint NextUInt32()
 	{

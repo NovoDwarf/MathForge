@@ -3,9 +3,11 @@ using Float3 = MathForge.LinearAlgebra.Vectors.Float3;
 
 namespace MathForge.Numerical.Interpolation.Linear;
 
+/// <summary>Interpolates eight corner values along three axes.</summary>
 [UsedImplicitly]
 public static class TrilinearInterpolation
 {
+	/// <summary>Interpolates eight corner values along three axes.</summary>
 	[Pure]
 	public static float Interpolate(
 		float frontTopLeft, float frontTopRight,

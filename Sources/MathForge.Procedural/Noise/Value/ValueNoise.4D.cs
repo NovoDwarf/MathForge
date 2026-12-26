@@ -6,6 +6,7 @@ namespace MathForge.Noise.Value;
 
 public sealed partial class ValueNoise<T> where T : IFloatingPointIeee754<T>
 {
+    /// <summary>Evaluates the noise field at the supplied 4D coordinates.</summary>
     public T Sample(T x, T y, T z, T w)
     {
         var ix = GetCell(ref x, _options.Offset.X);

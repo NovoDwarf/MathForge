@@ -58,13 +58,18 @@ public sealed class Xoshiro512StarStar : Random64, ILongJumpableRandom
 
     private StateBuffer _state;
 
+    /// <summary>Initializes Xoshiro512StarStar with a seed obtained from the system random source.</summary>
     public Xoshiro512StarStar() : this(RandomSeed.Create64()) { }
 
+    /// <summary>Initializes a reproducible Xoshiro512StarStar stream from the supplied seed.</summary>
+    /// <param name="seed">Seed used to reproduce the initial state.</param>
     public Xoshiro512StarStar(ulong seed)
     {
         RandomSeed.Expand64(seed, _state);
     }
 
+    /// <summary>Initializes Xoshiro512StarStar from explicit generator state.</summary>
+    /// <param name="state">Explicit initial generator state.</param>
     public Xoshiro512StarStar(ReadOnlySpan<ulong> state)
     {
         MathGuard.ThrowIfNotEquals(state.Length, StateSize, nameof(state));
@@ -79,6 +84,7 @@ public sealed class Xoshiro512StarStar : Random64, ILongJumpableRandom
         state.CopyTo(_state);
     }
 
+    /// <summary>Returns the next unsigned 64-bit value.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override ulong NextUInt64()
     {

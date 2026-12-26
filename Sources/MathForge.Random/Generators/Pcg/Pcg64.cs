@@ -26,10 +26,16 @@ public sealed class Pcg64 : Random64, IAdvanceableRandom<UInt128>
 	private readonly UInt128 _increment;
 	private UInt128 _state;
 
+	/// <summary>Initializes Pcg64 with a seed obtained from the system random source.</summary>
 	public Pcg64() : this(RandomSeed.Create128()) { }
 
+	/// <summary>Initializes a reproducible Pcg64 stream from the supplied seed.</summary>
+	/// <param name="seed">Seed used to reproduce the initial state.</param>
 	public Pcg64(UInt128 seed) : this(seed, DefaultStream) { }
 
+	/// <summary>Initializes a reproducible Pcg64 stream from the supplied seed and stream selector.</summary>
+	/// <param name="seed">Seed used to reproduce the initial state.</param>
+	/// <param name="stream">Sequence selector for independent generator state.</param>
 	public Pcg64(UInt128 seed, UInt128 stream)
 	{
 		unchecked
@@ -44,6 +50,7 @@ public sealed class Pcg64 : Random64, IAdvanceableRandom<UInt128>
 		}
 	}
 
+	/// <summary>Returns the next unsigned 64-bit value.</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public override ulong NextUInt64()
 	{
@@ -60,6 +67,8 @@ public sealed class Pcg64 : Random64, IAdvanceableRandom<UInt128>
 		}
 	}
 	
+	/// <summary>Skips the specified number of native output values without returning them.</summary>
+	/// <param name="steps">Number of native outputs to skip.</param>
 	public void Advance(UInt128 steps)
 	{
 		unchecked

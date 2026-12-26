@@ -25,13 +25,17 @@ public sealed class RomuMono32 : Random16
 
 	private uint _state;
 
+	/// <summary>Initializes RomuMono32 with a seed obtained from the system random source.</summary>
 	public RomuMono32() : this(RandomSeed.Create32()) { }
 
+	/// <summary>Initializes a reproducible RomuMono32 stream from the supplied seed.</summary>
+	/// <param name="seed">Seed used to reproduce the initial state.</param>
 	public RomuMono32(uint seed)
 	{
 		_state = (seed & SeedMask) + SeedOffset;
 	}
 
+	/// <summary>Returns the next unsigned 16-bit value.</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public override ushort NextUInt16()
 	{

@@ -4,8 +4,11 @@ using MathForge.Random.Abstractions;
 
 namespace MathForge.Sampling.Algorithms.Transforms.Internals.BoxMuller;
 
+/// <summary>Rejects points outside the open unit disk and rescales accepted points to normal variates.</summary>
 public static class BoxMullerPolar
 {
+	/// <summary>Draws two standard normal variates and returns them as vector components.</summary>
+	/// <param name="random">Random stream from which to draw samples.</param>
 	public static Float2 Transform(IRandom random)
 	{
 		double x, y, s;

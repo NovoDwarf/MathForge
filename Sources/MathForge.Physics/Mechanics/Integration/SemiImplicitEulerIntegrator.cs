@@ -9,12 +9,18 @@ public sealed class SemiImplicitEulerIntegrator : IIntegrator<KinematicState>
 {
     private readonly Particle _particle;
 
+    /// <summary>Uses the particle and its force models to advance motion.</summary>
+    /// <param name="particle">Particle providing the mass and force models.</param>
     public SemiImplicitEulerIntegrator(Particle particle)
     {
         MathGuard.ThrowIfNull(particle);
         _particle = particle;
     }
 
+    /// <summary>Updates velocity from the current acceleration before updating position with the new velocity.</summary>
+    /// <param name="state">Position and velocity at the start of the evaluation.</param>
+    /// <param name="time">Simulation time in seconds.</param>
+    /// <param name="step">Duration of the integration step.</param>
     public KinematicState Integrate(KinematicState state, double time, Duration step)
     {
         PhysicsValidation.RequireFinite(time, nameof(time));

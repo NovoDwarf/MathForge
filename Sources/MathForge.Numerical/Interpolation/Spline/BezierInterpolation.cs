@@ -2,9 +2,10 @@ using MathForge.LinearAlgebra.Vectors;
 
 namespace MathForge.Numerical.Interpolation.Spline;
 
-[UsedImplicitly]
+/// <summary>Evaluates a Bezier curve from its control points.</summary>
 public static class BezierInterpolation
 {
+	/// <summary>Evaluates a Bezier curve from its control points.</summary>
 	[Pure]
 	public static Float2 Interpolate(Float2 p0, Float2 p1, Float2 p2, float t)
 	{

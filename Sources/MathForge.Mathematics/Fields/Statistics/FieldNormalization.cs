@@ -4,8 +4,10 @@ using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Fields.Statistics;
 
+/// <summary>Rescales field values using the range of the source samples.</summary>
 public static class FieldNormalization
 {
+	/// <summary>Scales the source field relative to its minimum and maximum values.</summary>
 	public static void Normalize(Field<float> source, Field<float> destination, CancellationToken cancellationToken = default)
 	{
 		MathGuard.ThrowIfNull(source);

@@ -13,6 +13,7 @@ public sealed class FloodFiller<TCoordinate, TCoverage> : ISeedFiller<TCoordinat
 	where TCoordinate : IBinaryInteger<TCoordinate>, ISignedNumber<TCoordinate>
 	where TCoverage : IFloatingPoint<TCoverage>
 {
+	/// <summary>Selects the neighborhood used to expand a connected region.</summary>
 	public FloodFiller(INeighborhood2D<TCoordinate> neighborhood)
 	{
 		MathGuard.ThrowIfNull(neighborhood);
@@ -20,6 +21,7 @@ public sealed class FloodFiller<TCoordinate, TCoverage> : ISeedFiller<TCoordinat
 		Neighborhood = neighborhood;
 	}
 
+	/// <summary>Gets the shared default implementation.</summary>
 	public static FloodFiller<TCoordinate, TCoverage> Default { get; } = new(Neighborhoods.Moore<TCoordinate>());
 
 	/// <summary>The neighborhood defining raster connectivity.</summary>

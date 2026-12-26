@@ -25,8 +25,11 @@ public sealed class RomuTrio : Random64
 	private const int YRotation = 12;
 	private const int ZRotation = 44;
 	
+	/// <summary>Initializes RomuTrio with a seed obtained from the system random source.</summary>
 	public RomuTrio() : this(RandomSeed.Create64()) { }
 	
+	/// <summary>Initializes a reproducible RomuTrio stream from the supplied seed.</summary>
+	/// <param name="seed">Seed used to reproduce the initial state.</param>
 	public RomuTrio(ulong seed)
 	{
 		var random = new SplitMix64(seed);
@@ -39,6 +42,7 @@ public sealed class RomuTrio : Random64
 			NextUInt64();
 	}
 	
+	/// <summary>Initializes RomuTrio from explicit generator state.</summary>
 	public RomuTrio(ulong x, ulong y, ulong z)
 	{
 		MathGuard.ThrowIfZero(x | y | z, message: "Random state must not be all zero.");
@@ -52,6 +56,7 @@ public sealed class RomuTrio : Random64
 	private ulong _y;
 	private ulong _z;
 
+	/// <summary>Returns the next unsigned 64-bit value.</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public override ulong NextUInt64()
 	{

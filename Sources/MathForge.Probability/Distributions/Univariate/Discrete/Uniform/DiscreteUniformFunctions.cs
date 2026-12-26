@@ -28,7 +28,7 @@ internal sealed class DiscreteUniformFunctions<TInteger, TReal>
 		_logSize = IntegerRatio.Log<TReal>(Size, BigInteger.One);
 	}
 
-	/// <summary>The size.</summary>
+	/// <summary>Gets the number of equally likely integers, including both endpoints.</summary>
 	public BigInteger Size { get; }
 
 	/// <summary>Whether all probability is concentrated at one value.</summary>
@@ -43,7 +43,7 @@ internal sealed class DiscreteUniformFunctions<TInteger, TReal>
 	/// <summary>The lower bound.</summary>
 	public BigInteger LowerBound => _minimum;
 
-	/// <summary>The range.</summary>
+	/// <summary>Gets the difference between the largest and smallest supported integers.</summary>
 	public BigInteger Range => Size - BigInteger.One;
 
 	#endregion

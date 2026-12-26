@@ -6,12 +6,16 @@ namespace MathForge.Topology;
 /// <summary>Defines relative cell offsets in an unbounded 3D grid.</summary>
 public interface INeighborhood3D<T> where T : IBinaryInteger<T>, ISignedNumber<T>
 {
+	/// <summary>Gets relative coordinate offsets for the spatial neighborhood.</summary>
 	public ReadOnlySpan<Point3<T>> Offsets3D { get; }
 
+	/// <summary>Gets the number of spatial neighbor offsets.</summary>
 	public int Count3D => Offsets3D.Length;
 
+	/// <summary>Enumerates neighboring coordinates by applying offsets to the supplied position.</summary>
 	public IEnumerable<Point3<T>> GetNeighbors(T x, T y, T z);
 
+	/// <summary>Enumerates neighboring coordinates by applying offsets to the supplied position.</summary>
 	public IEnumerable<Point3<T>> GetNeighbors(Point3<T> coordinate)
 		=> GetNeighbors(coordinate.X, coordinate.Y, coordinate.Z);
 

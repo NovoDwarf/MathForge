@@ -3,8 +3,11 @@ using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Buffers.Transformers;
 
+/// <summary>Combines each input byte with a cycling key using the selected operation.</summary>
+/// <typeparam name="TOperation">Operation applied to the input elements.</typeparam>
 public static class SimdRepeatingKeyTransformer<TOperation> where TOperation : struct, IBinaryOperation
 {
+	/// <summary>Writes the transformed input into the caller's destination buffer.</summary>
 	public static void Transform(ReadOnlySpan<byte> source, ReadOnlySpan<byte> key, Span<byte> destination)
 	{
 		MathGuard.ThrowIfTrue(key.IsEmpty, nameof(key), "Key must not be empty.");

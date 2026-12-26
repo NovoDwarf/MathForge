@@ -14,6 +14,7 @@ public sealed partial class PerlinNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<
     private readonly PermutationTable _permutation;
     private readonly int _mask;
 
+    /// <summary>Configures Perlin noise with the supplied settings or the default options.</summary>
     public PerlinNoise(PerlinNoiseOptions<T>? options = null)
     {
         _options = options ?? new();

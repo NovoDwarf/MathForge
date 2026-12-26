@@ -2,6 +2,7 @@
 
 namespace MathForge.SourceGenerators.Utilities;
 
+/// <summary>Provides shared naming and symbol formatting for generated source.</summary>
 public static  class GeneratorUtils
 {
 	private static readonly List<string> ClassSuffixes = [ "Distribution" ];

@@ -3,6 +3,8 @@ using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Numerical.Combinatorics;
 
+/// <summary>Evaluates factorials using an explicit algorithm or automatic selection.</summary>
+[UsedImplicitly]
 public class FactorialFunction
 {
 	private static readonly double[] SmallFactorials =
@@ -13,7 +15,9 @@ public class FactorialFunction
 		6402373705728000, 121645100408832000
 	];
 
+	/// <summary>Evaluates factorials using an explicit algorithm or automatic selection.</summary>
 	[Pure]
+	[UsedImplicitly]
 	public static double Calculate(int n, FactorialAlgorithm algorithm = FactorialAlgorithm.Iterative)
 	{
 		MathGuard.ThrowIfNegative(n);

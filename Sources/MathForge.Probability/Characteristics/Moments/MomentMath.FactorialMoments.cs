@@ -32,7 +32,7 @@ public static partial class MomentMath
 
 	private static T TransformFactorialMoments<T>(Func<int, T> moment, int order, bool inverse) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentOutOfRangeException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		switch (order)
 		{

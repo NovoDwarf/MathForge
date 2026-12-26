@@ -19,7 +19,6 @@ public static class ExponentialSearch
 	public static (T Lower, T Upper) Bracket<T>(Func<T, bool> predicate, T initialUpper) where T : IFloatingPointIeee754<T>, IMinMaxValue<T>
 	{
 		MathGuard.ThrowIfNull(predicate);
-
 		MathGuard.ThrowIfNotFinite(initialUpper);
 		MathGuard.ThrowIfNegativeOrZero(initialUpper);
 
@@ -61,8 +60,8 @@ public static class ExponentialSearch
 	public static (T Lower, T Upper) Bracket<T>(Func<T, bool> predicate, T initialUpper, T maximum) where T : IBinaryInteger<T>
 	{
 		MathGuard.ThrowIfNull(predicate);
-        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(initialUpper, T.Zero);
-        ArgumentOutOfRangeException.ThrowIfLessThan(maximum, initialUpper);
+        MathGuard.ThrowIfLessThanOrEqual(initialUpper, T.Zero);
+        MathGuard.ThrowIfLessThan(maximum, initialUpper);
 
         if (predicate(T.Zero))
 			return (T.Zero, T.Zero);
@@ -72,7 +71,7 @@ public static class ExponentialSearch
 
 		while (!predicate(upper))
 		{
-			MathGuard.ThrowIfEquals(upper, maximum, MathGuardExceptionKind.Overflow, null, "The search exceeds the specified range.");
+			MathGuard.ThrowIfEquals(upper, maximum, MathGuardExceptionKind.Overflow, nameof(upper), "The search exceeds the specified range.");
 
 			lower = upper;
 			upper = upper > maximum - upper ? maximum : upper + upper;

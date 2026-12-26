@@ -77,7 +77,7 @@ public static partial class MomentMath
 		var d3 = T.FusedMultiplyAdd(-three, l1, l3);
 		var d4 = T.FusedMultiplyAdd(-four, l1, l4);
 
-		if (!(NumericUtils.GreaterThan(d2, T.Zero)))
+		if (!NumericUtils.GreaterThan(d2, T.Zero))
 		{
 			return new UnivariateMoments<T>(
 				mean, T.NaN, T.NaN, T.NaN);

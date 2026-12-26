@@ -9,6 +9,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace MathForge.SourceGenerators.Vectors;
 
+/// <summary>Emits vector arithmetic, conversions, constants and coordinate utilities for annotated vector types.</summary>
 [Generator(LanguageNames.CSharp)]
 public sealed class VectorGenerator : IIncrementalGenerator
 {
@@ -26,6 +27,7 @@ public sealed class VectorGenerator : IIncrementalGenerator
         SpecialType.System_Decimal
     ];
 
+    /// <summary>Registers the incremental pipeline for annotated vector declarations.</summary>
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
         var candidates = context.SyntaxProvider

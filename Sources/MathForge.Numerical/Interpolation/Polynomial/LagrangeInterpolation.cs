@@ -4,9 +4,11 @@ using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Numerical.Interpolation.Polynomial;
 
-[UsedImplicitly]
+/// <summary>Evaluates the polynomial through the samples using Lagrange basis functions.</summary>
 public static class LagrangeInterpolation
 {
+	/// <summary>Evaluates the polynomial through the samples using Lagrange basis functions.</summary>
+	/// <typeparam name="T">Numeric representation used for the calculation.</typeparam>
 	[Pure]
 	public static T Interpolate<T>(ReadOnlySpan<Point2<T>> points, T x) where T : INumber<T>
 	{

@@ -4,11 +4,13 @@ using MathForge.Numerics.Constants;
 
 namespace MathForge.Cryptography.Classical.Monoalphabetic;
 
+/// <summary>Maps each input byte through a fixed permutation and uses the inverse permutation to decrypt.</summary>
 public sealed class SimpleSubstitutionCipher : Cipher
 {
 	private readonly byte[] _encryptionMap;
 	private readonly byte[] _decryptionMap;
 
+	/// <summary>Builds forward and inverse tables from the supplied byte permutation.</summary>
 	public SimpleSubstitutionCipher(IReadOnlyDictionary<byte, byte> substitutionMap)
 	{
 		MathGuard.ThrowIfNull(substitutionMap);
@@ -17,9 +19,15 @@ public sealed class SimpleSubstitutionCipher : Cipher
 		_decryptionMap = LookupTableTransformer.CreateInverseMap(_encryptionMap);
 	}
 
+	/// <summary>Encrypts the input bytes into the caller-provided destination buffer.</summary>
+	/// <param name="source">Input bytes to transform.</param>
+	/// <param name="destination">Writable buffer sized for the transformed message.</param>
 	public override void Encrypt(ReadOnlySpan<byte> source, Span<byte> destination) 
 		=> LookupTableTransformer.Transform(source, destination, _encryptionMap);
 
+	/// <summary>Decrypts the input bytes into the caller-provided destination buffer.</summary>
+	/// <param name="source">Input bytes to transform.</param>
+	/// <param name="destination">Writable buffer sized for the transformed message.</param>
 	public override void Decrypt(ReadOnlySpan<byte> source, Span<byte> destination)
 		=> LookupTableTransformer.Transform(source, destination, _decryptionMap);
 

@@ -11,6 +11,7 @@ namespace MathForge.Geometry.Clipping.Lines;
 public sealed class CohenSutherlandClipper<T> : ILineClipper<T>
 	where T : IFloatingPointIeee754<T>
 {
+	/// <summary>Sets the rectangle used to clip line segments.</summary>
 	public CohenSutherlandClipper(Rect2<T> rect)
 	{
 		ClippingMath.ValidateRectangle(rect);

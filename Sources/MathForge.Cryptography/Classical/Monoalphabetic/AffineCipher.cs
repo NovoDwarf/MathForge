@@ -5,6 +5,7 @@ using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Cryptography.Classical.Monoalphabetic;
 
+/// <summary>Applies an invertible affine substitution to each byte.</summary>
 public sealed class AffineCipher : Cipher
 {
 	private readonly byte _a;
@@ -13,6 +14,7 @@ public sealed class AffineCipher : Cipher
 	private readonly byte _inverseA;
 	private readonly byte _inverseB;
 
+	/// <summary>Sets the multiplier and offset of the affine byte mapping.</summary>
 	public AffineCipher(int a, int b)
 	{
 		MathGuard.ThrowIfZero(a & 1, nameof(a), "Multiplier must be odd.");
@@ -24,11 +26,17 @@ public sealed class AffineCipher : Cipher
 		_inverseB = (byte)((-_inverseA * _b) & Bits.Mask8);
 	}
 
+	/// <summary>Encrypts the input bytes into the caller-provided destination buffer.</summary>
+	/// <param name="source">Input bytes to transform.</param>
+	/// <param name="destination">Writable buffer sized for the transformed message.</param>
 	public override void Encrypt(ReadOnlySpan<byte> source, Span<byte> destination)
 	{
 		SimdByteTransformer<AffineOperation>.Transform(source, destination, _a, _b);
 	}
 
+	/// <summary>Decrypts the input bytes into the caller-provided destination buffer.</summary>
+	/// <param name="source">Input bytes to transform.</param>
+	/// <param name="destination">Writable buffer sized for the transformed message.</param>
 	public override void Decrypt(ReadOnlySpan<byte> source, Span<byte> destination)
 	{
 		SimdByteTransformer<AffineOperation>.Transform(

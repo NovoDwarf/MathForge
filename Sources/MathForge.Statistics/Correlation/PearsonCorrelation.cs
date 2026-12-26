@@ -3,8 +3,10 @@ using MathForge.Statistics.Descriptive;
 
 namespace MathForge.Statistics.Correlation;
 
+/// <summary>Measures linear association between paired observations.</summary>
 public static class PearsonCorrelation
 {
+	/// <summary>Measures linear association between paired observations.</summary>
 	public static double Calculate(IList<double> samplesX, IList<double> samplesY)
 	{
 		var covariance = Covariance.Calculate(samplesX, samplesY);

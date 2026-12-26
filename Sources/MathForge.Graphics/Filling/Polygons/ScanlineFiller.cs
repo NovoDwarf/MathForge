@@ -20,6 +20,7 @@ public sealed class ScanlineFiller<TInput, TCoordinate, TCoverage> :
 {
 	private ScanlineFiller() { }
 
+	/// <summary>Gets the shared default implementation.</summary>
 	public static ScanlineFiller<TInput, TCoordinate, TCoverage>
 		Default { get; } = new();
 

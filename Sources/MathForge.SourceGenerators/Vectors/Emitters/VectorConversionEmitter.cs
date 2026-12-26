@@ -11,8 +11,8 @@ internal sealed class VectorConversionEmitter
 		var genericType = generic.Symbol.Construct(named.ScalarType).ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
 		var coordinates = string.Join(", ", named.Coordinates.Select(coordinate => $"value.{coordinate.Name}"));
 
-		return $"public static explicit operator {genericType}({namedType} value) => new({coordinates});\n\n" +
-		       $"public static explicit operator {namedType}({genericType} value) => new({coordinates});";
+		return $"/// <summary>Copies the coordinates to the equivalent generic vector.</summary>\npublic static explicit operator {genericType}({namedType} value) => new({coordinates});\n\n" +
+		       $"/// <summary>Copies the coordinates to the corresponding named vector.</summary>\npublic static explicit operator {namedType}({genericType} value) => new({coordinates});";
 	}
 	public string Emit(VectorModel source, VectorModel target)
 	{
@@ -29,6 +29,6 @@ internal sealed class VectorConversionEmitter
 				                         ? $"value.{source.Coordinates[i].Name}"
 				                         : source.IsGeneric ? $"{source.ScalarType.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)}.Zero" : $"default({source.ScalarType.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)})"));
 
-		return $"public static explicit operator {targetType}({sourceType} value) => new({arguments});";
+		return $"/// <summary>Changes dimension by dropping trailing coordinates or padding with zeros.</summary>\npublic static explicit operator {targetType}({sourceType} value) => new({arguments});";
 	}
 }

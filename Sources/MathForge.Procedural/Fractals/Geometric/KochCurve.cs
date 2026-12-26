@@ -6,15 +6,23 @@ using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Fractals.Geometric;
 
+/// <summary>Subdivides a line segment into a Koch curve with a configurable turning angle.</summary>
 [UsedImplicitly]
 public class KochCurve
 {
 	private KochCurve() { }
 
+	/// <summary>Gets the shared default implementation.</summary>
 	public static KochCurve Default { get; } = new();
 
+	/// <summary>Gets or sets the turn angle in radians between subdivision segments.</summary>
 	public float Angle { get; set; } = MathF.PI / 3f;
 
+	/// <summary>Returns the ordered segments after the requested subdivision depth.</summary>
+	/// <typeparam name="T">Numeric representation of sampling coordinates and values.</typeparam>
+	/// <param name="start">First endpoint in world coordinates.</param>
+	/// <param name="end">Second endpoint in world coordinates.</param>
+	/// <param name="depth">Number of recursive subdivisions.</param>
 	public List<(Point2<T> A, Point2<T> B)> Generate<T>(Point2<T> start, Point2<T> end, int depth) where T : INumber<T>
 	{
 		ArgumentOutOfRangeException.ThrowIfNegative(depth);
@@ -47,6 +55,11 @@ public class KochCurve
 		return segments;
 	}
 
+	/// <summary>Subdivides until the projected segments reach the requested pixel length.</summary>
+	/// <param name="start">First endpoint in world coordinates.</param>
+	/// <param name="end">Second endpoint in world coordinates.</param>
+	/// <param name="worldToScreen">Projects a world point to screen coordinates.</param>
+	/// <param name="minPixelLength">Projected length at which subdivision stops.</param>
 	public IEnumerable<(Float2 A, Float2 B)> GenerateAdaptive(Float2 start, Float2 end, Func<Float2, Float2> worldToScreen, float minPixelLength = 1.0f)
 	{
 		ArgumentOutOfRangeException.ThrowIfNegativeOrZero(minPixelLength);
@@ -84,6 +97,12 @@ public class KochCurve
 		}
 	}
 
+	/// <summary>Draws segments selected at the requested screen-space resolution.</summary>
+	/// <param name="start">First endpoint in world coordinates.</param>
+	/// <param name="end">Second endpoint in world coordinates.</param>
+	/// <param name="worldToScreen">Projects a world point to screen coordinates.</param>
+	/// <param name="minPixelLength">Projected length at which subdivision stops.</param>
+	/// <param name="drawLine">Callback invoked for each visible subdivision segment.</param>
 	public void DrawAdaptive(Float2 start, Float2 end,
 		Func<Float2, Float2> worldToScreen, float minPixelLength, Action<Float2, Float2> drawLine)
 	{
@@ -91,6 +110,10 @@ public class KochCurve
 			drawLine(a, b);
 	}
 
+	/// <summary>Enumerates the segments at successive subdivision depths.</summary>
+	/// <param name="start">First endpoint in world coordinates.</param>
+	/// <param name="end">Second endpoint in world coordinates.</param>
+	/// <param name="depth">Number of recursive subdivisions.</param>
 	public IEnumerable<IReadOnlyList<(Float2 A, Float2 B)>> GenerateSteps(Float2 start, Float2 end, int depth)
 	{
 		var segments = new List<(Float2, Float2)> { (start, end) };

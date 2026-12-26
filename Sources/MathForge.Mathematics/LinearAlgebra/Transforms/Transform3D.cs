@@ -9,20 +9,28 @@ namespace MathForge.LinearAlgebra.Transforms;
 /// <remarks>Use Identity for a neutral transform. The default struct has zero scale and zero quaternion.</remarks>
 public struct Transform3D
 {
+	/// <summary>Gets or sets the world position of the local origin.</summary>
 	public Float3 Position { get; set; }
 	
+	/// <summary>Gets or sets the rotation applied to local coordinates.</summary>
 	public Quaternion Rotation { get; set; }
 	
+	/// <summary>Gets or sets the component-wise scale applied before rotation.</summary>
 	public Float3 Scale { get; set; }
 
+	/// <summary>Returns the identity element that leaves its operand unchanged.</summary>
 	public static Transform3D Identity => new() { Scale = Float3.One, Rotation = Quaternion.Identity };
 
+	/// <summary>Maps a local position into world coordinates, including translation.</summary>
 	public Float3 TransformPoint(Float3 point) => TransformDirection(point) + Position;
 
+	/// <summary>Applies the linear part of the transform without translating the direction.</summary>
 	public Float3 TransformDirection(Float3 vector) => Rotation.Rotate(vector * Scale);
 
+	/// <summary>Maps a world position back to local coordinates by reversing the transform.</summary>
 	public Float3 InverseTransformPoint(Float3 point) => InverseTransformDirection(point - Position);
 
+	/// <summary>Reverses the linear transform without applying translation.</summary>
 	public Float3 InverseTransformDirection(Float3 vector)
 	{
 		MathGuard.ThrowIfZero(Scale.X, MathGuardExceptionKind.InvalidOperation, null, "Inverse transformation requires non-zero scale.");

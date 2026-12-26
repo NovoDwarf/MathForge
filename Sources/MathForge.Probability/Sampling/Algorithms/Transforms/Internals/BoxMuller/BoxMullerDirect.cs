@@ -4,8 +4,11 @@ using MathForge.Random.Abstractions;
 
 namespace MathForge.Sampling.Algorithms.Transforms.Internals.BoxMuller;
 
+/// <summary>Uses a uniform angle and a logarithmic radius to generate two normal variates.</summary>
 public static class BoxMullerDirect
 {
+	/// <summary>Draws two standard normal variates and returns them as vector components.</summary>
+	/// <param name="random">Random stream from which to draw samples.</param>
 	public static Float2 Transform(IRandom random)
 	{
 		double u1, u2;

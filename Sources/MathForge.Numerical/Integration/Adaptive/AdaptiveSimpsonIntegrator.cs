@@ -5,9 +5,17 @@ using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Numerical.Integration.Adaptive;
 
-[UsedImplicitly]
+/// <summary>Integrates a scalar function by subdividing intervals according to the Simpson error estimate.</summary>
 public static class AdaptiveSimpsonIntegrator
 {
+	/// <summary>Integrates a scalar function by subdividing intervals according to the Simpson error estimate.</summary>
+	/// <typeparam name="T">Numeric representation used for the calculation.</typeparam>
+	/// <param name="function">Function to integrate.</param>
+	/// <param name="lower">Lower integration limit.</param>
+	/// <param name="upper">Upper integration limit.</param>
+	/// <param name="tolerance">Positive absolute error target used for adaptive subdivision.</param>
+	/// <param name="maxDepth">Maximum subdivision depth.</param>
+	/// <returns>The integral estimate at the requested tolerance or subdivision limit.</returns>
 	[Pure]
 	public static T Integrate<T>(Func<T, T> function, T lower, T upper, T tolerance, int maxDepth = 24)
 		where T : IFloatingPointIeee754<T>

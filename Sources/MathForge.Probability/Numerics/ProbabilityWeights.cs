@@ -4,8 +4,12 @@ using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Numerics;
 
+/// <summary>Converts relative nonnegative weights into a probability vector.</summary>
 public static class ProbabilityWeights
 {
+	/// <summary>Returns probabilities proportional to the finite nonnegative weights. At least one weight must be positive.</summary>
+	/// <typeparam name="T">Numeric type used to represent the distribution values.</typeparam>
+	/// <param name="weights">Nonnegative finite weights with positive total mass.</param>
 	public static T[] Normalize<T>(ReadOnlySpan<T> weights) where T : IFloatingPointIeee754<T>
 	{
 		Exceptions.MathGuard.ThrowIfEmpty(weights, nameof(weights), "Weights cannot be empty.");

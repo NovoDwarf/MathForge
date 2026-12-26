@@ -8,9 +8,14 @@ public sealed class Matrix<T> where T : INumber<T>
 {
     private readonly T[] _elements;
 
+    /// <summary>Gets the number of matrix rows.</summary>
     public int Rows { get; }
+    /// <summary>Gets the number of matrix columns.</summary>
     public int Columns { get; }
 
+    /// <summary>Allocates a matrix with the specified row and column counts.</summary>
+    /// <param name="rows">Number of matrix rows.</param>
+    /// <param name="columns">Number of matrix columns.</param>
     public Matrix(int rows, int columns)
     {
         MathGuard.ThrowIfNegativeOrZero(rows);
@@ -22,6 +27,7 @@ public sealed class Matrix<T> where T : INumber<T>
         Array.Fill(_elements, T.Zero);
     }
 
+    /// <summary>Copies row-major elements into a new matrix.</summary>
     public Matrix(int rows, int columns, ReadOnlySpan<T> elements) : this(rows, columns)
     {
         MathGuard.ThrowIfLengthMismatch(elements, _elements.Length, MathGuardExceptionKind.Argument, nameof(elements), "Element count must equal rows times columns.");
@@ -29,14 +35,20 @@ public sealed class Matrix<T> where T : INumber<T>
         elements.CopyTo(_elements);
     }
 
+    /// <summary>Gets or sets the element at the zero-based row and column.</summary>
+    /// <param name="row">Zero-based row index.</param>
+    /// <param name="column">Zero-based column index.</param>
     public T this[int row, int column]
     {
         get => _elements[GetIndex(row, column)];
         set => _elements[GetIndex(row, column)] = value;
     }
 
+    /// <summary>Returns a writable row-major view of the matrix storage.</summary>
     public Span<T> AsSpan() => _elements;
 
+    /// <summary>Returns a writable view of the selected row without copying the elements.</summary>
+    /// <param name="row">Zero-based row index.</param>
     public Span<T> GetRowSpan(int row)
     {
         MathGuard.ThrowIfNegative(row);
@@ -45,8 +57,10 @@ public sealed class Matrix<T> where T : INumber<T>
         return _elements.AsSpan(row * Columns, Columns);
     }
 
+    /// <summary>Creates an independent copy of the stored values.</summary>
     public Matrix<T> Clone() => new(Rows, Columns, _elements);
 
+    /// <summary>Creates a square matrix with ones on its main diagonal and zeros elsewhere.</summary>
     public static Matrix<T> Identity(int size)
     {
         var result = new Matrix<T>(size, size);
@@ -57,6 +71,7 @@ public sealed class Matrix<T> where T : INumber<T>
         return result;
     }
 
+    /// <summary>Returns a copy with rows and columns exchanged.</summary>
     public Matrix<T> Transpose()
     {
         var result = new Matrix<T>(Columns, Rows);
@@ -68,6 +83,7 @@ public sealed class Matrix<T> where T : INumber<T>
         return result;
     }
 
+    /// <summary>Returns the matrix product of the operands in the given order.</summary>
     public T[] Multiply(ReadOnlySpan<T> vector)
     {
         MathGuard.ThrowIfLengthMismatch(vector, Columns, MathGuardExceptionKind.Argument, nameof(vector), "Vector length must match the column count.");
@@ -88,6 +104,7 @@ public sealed class Matrix<T> where T : INumber<T>
         return result;
     }
 
+    /// <summary>Adds the two operands.</summary>
     public static Matrix<T> operator +(Matrix<T> left, Matrix<T> right)
     {
         RequireSameShape(left, right);
@@ -100,6 +117,7 @@ public sealed class Matrix<T> where T : INumber<T>
         return result;
     }
 
+    /// <summary>Subtracts the right operand from the left.</summary>
     public static Matrix<T> operator -(Matrix<T> left, Matrix<T> right)
     {
         RequireSameShape(left, right);
@@ -112,6 +130,7 @@ public sealed class Matrix<T> where T : INumber<T>
         return result;
     }
 
+    /// <summary>Multiplies the operands in the given order, applying scalar factors to every entry.</summary>
     public static Matrix<T> operator *(Matrix<T> matrix, T scalar)
     {
         MathGuard.ThrowIfNull(matrix);
@@ -122,6 +141,7 @@ public sealed class Matrix<T> where T : INumber<T>
         return result;
     }
 
+    /// <summary>Multiplies the operands in the given order, applying scalar factors to every entry.</summary>
     public static Matrix<T> operator *(Matrix<T> left, Matrix<T> right)
     {
         MathGuard.ThrowIfNull(left);

@@ -26,8 +26,12 @@ public sealed class Pcg32 : Random32, IAdvanceableRandom
 	private readonly ulong _increment;
 	private ulong _state;
 
+	/// <summary>Initializes Pcg32 with a seed obtained from the system random source.</summary>
 	public Pcg32() : this(RandomSeed.Create64()) { }
 
+	/// <summary>Initializes a reproducible Pcg32 stream from the supplied seed and stream selector.</summary>
+	/// <param name="seed">Seed used to reproduce the initial state.</param>
+	/// <param name="stream">Sequence selector for independent generator state.</param>
 	public Pcg32(ulong seed, ulong stream = DefaultStream)
 	{
 		unchecked
@@ -42,6 +46,7 @@ public sealed class Pcg32 : Random32, IAdvanceableRandom
 		}
 	}
 
+	/// <summary>Returns the next unsigned 32-bit value.</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public override uint NextUInt32()
 	{
@@ -58,6 +63,8 @@ public sealed class Pcg32 : Random32, IAdvanceableRandom
 		}
 	}
 	
+	/// <summary>Skips the specified number of native output values without returning them.</summary>
+	/// <param name="steps">Number of native outputs to skip.</param>
 	public void Advance(ulong steps)
 	{
 		unchecked

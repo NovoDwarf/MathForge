@@ -10,6 +10,8 @@ using MathForge.Random.Conversion;
 
 namespace MathForge.Noise.Cellular;
 
+/// <summary>Derives noise from distances to jittered feature points in nearby cells.</summary>
+/// <typeparam name="T">Numeric representation of sampling coordinates and values.</typeparam>
 [UsedImplicitly]
 public sealed class CellularNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, INoise4D<T>
     where T : IFloatingPointIeee754<T>
@@ -21,6 +23,7 @@ public sealed class CellularNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, IN
     private readonly ulong _seed;
     private readonly IHash64 _hash;
 
+    /// <summary>Configures cellular noise with the supplied settings or the default options.</summary>
     public CellularNoise(CellularNoiseOptions<T>? options = null)
     {
         _options = options ?? new();
@@ -31,6 +34,7 @@ public sealed class CellularNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, IN
         _hash = _options.Hash;
     }
 
+    /// <summary>Evaluates the noise field at the supplied 1D coordinates.</summary>
     public T Sample(T x)
     {
         Coordinates coordinates = default;
@@ -40,6 +44,7 @@ public sealed class CellularNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, IN
         return Evaluate(coordinates[..1]);
     }
 
+    /// <summary>Evaluates the noise field at the supplied 2D coordinates.</summary>
     public T Sample(T x, T y)
     {
         Coordinates coordinates = default;
@@ -50,6 +55,7 @@ public sealed class CellularNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, IN
         return Evaluate(coordinates[..2]);
     }
 
+    /// <summary>Evaluates the noise field at the supplied 3D coordinates.</summary>
     public T Sample(T x, T y, T z)
     {
         Coordinates coordinates = default;
@@ -61,6 +67,7 @@ public sealed class CellularNoise<T> : INoise1D<T>, INoise2D<T>, INoise3D<T>, IN
         return Evaluate(coordinates[..3]);
     }
 
+    /// <summary>Evaluates the noise field at the supplied 4D coordinates.</summary>
     public T Sample(T x, T y, T z, T w)
     {
         Coordinates coordinates = default;

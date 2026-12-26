@@ -3,12 +3,18 @@ using MathForge.Numerics.Exceptions;
 
 namespace MathForge.StochasticProcesses;
 
+/// <summary>Stores one row of transition probabilities per source state.</summary>
+/// <typeparam name="T">Floating-point representation of transition probabilities.</typeparam>
 public sealed class TransitionMatrix<T> where T : IFloatingPointIeee754<T>
 {
     private readonly T[] _values;
 
+    /// <summary>Gets the number of rows and columns in the square transition matrix.</summary>
     public int Size { get; }
 
+    /// <summary>Validates a square matrix of probabilities using the supplied row-sum tolerance.</summary>
+    /// <param name="values">Square matrix indexed by current state and then by next state.</param>
+    /// <param name="tolerance">Allowed deviation of each row sum from one.</param>
     public TransitionMatrix(T[,] values, T tolerance)
     {
         MathGuard.ThrowIfNull(values);
@@ -40,6 +46,9 @@ public sealed class TransitionMatrix<T> where T : IFloatingPointIeee754<T>
         }
     }
 
+    /// <summary>Gets the probability of moving from the row state to the column state.</summary>
+    /// <param name="from">Source state index.</param>
+    /// <param name="to">Destination state index.</param>
     public T this[int from, int to]
     {
         get
@@ -53,6 +62,8 @@ public sealed class TransitionMatrix<T> where T : IFloatingPointIeee754<T>
         }
     }
 
+    /// <summary>Returns the outgoing probabilities of the selected state.</summary>
+    /// <param name="state">State whose outgoing transitions or index are requested.</param>
     public ReadOnlySpan<T> GetRow(int state)
     {
         MathGuard.ThrowIfNegative(state);

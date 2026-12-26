@@ -35,6 +35,7 @@ public sealed partial class OpenSimplexNoise<T> where T : IFloatingPointIeee754<
     private static readonly T Root5Over10_4D = T.CreateChecked(0.2236067977499788);
     private static readonly T NegativeOneSixth4D = T.CreateChecked(-1.0 / 6.0);
 
+    /// <summary>Evaluates the noise field at the supplied 4D coordinates.</summary>
     public T Sample(T x, T y, T z, T w)
     {
         ApplyInput(ref x, ref y, ref z, ref w);

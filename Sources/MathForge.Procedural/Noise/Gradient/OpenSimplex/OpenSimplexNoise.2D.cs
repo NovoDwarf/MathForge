@@ -24,6 +24,7 @@ public sealed partial class OpenSimplexNoise<T> where T : IFloatingPointIeee754<
     private static readonly T AttenuationFactor2D = T.CreateChecked(2 * (1 + 2 * Unskew2DConstant) * (1 / Unskew2DConstant + 2));
     private static readonly T AttenuationBias2D = T.CreateChecked(-2 * (1 + 2 * Unskew2DConstant) * (1 + 2 * Unskew2DConstant));
 
+    /// <summary>Evaluates the noise field at the supplied 2D coordinates.</summary>
     public T Sample(T x, T y)
     {
         ApplyInput(ref x, ref y);

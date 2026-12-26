@@ -25,7 +25,7 @@ internal sealed class VectorConstantsEmitter
         var typeName = GeneratorUtils.GetTypeName(model.Symbol);
         var coordinates = string.Join(", ", Enumerable.Repeat(model.IsGeneric ? $"{GeneratorUtils.GetTypeName(model.ScalarType)}.Zero" : $"default({GeneratorUtils.GetTypeName(model.ScalarType)})", model.Dimension));
 
-        return $"public static {typeName} Zero => new({coordinates});";
+        return $"/// <summary>Returns the vector with every coordinate set to zero.</summary>\npublic static {typeName} Zero => new({coordinates});";
     }
 
     private static string EmitOne(VectorModel model)
@@ -34,7 +34,7 @@ internal sealed class VectorConstantsEmitter
         var scalarType = GeneratorUtils.GetTypeName(model.ScalarType);
         var coordinates = string.Join(", ", Enumerable.Repeat(model.IsGeneric ? $"{scalarType}.One" : $"({scalarType})1", model.Dimension));
 
-        return $"public static {typeName} One => new({coordinates});";
+        return $"/// <summary>Returns the vector with every coordinate set to one.</summary>\npublic static {typeName} One => new({coordinates});";
     }
 
     private static IEnumerable<string> EmitUnitVectors(VectorModel model)
@@ -49,7 +49,7 @@ internal sealed class VectorConstantsEmitter
             var values = string.Join(", ", coordinates);
             var name = CoordinateNames[i];
 
-            yield return $"public static {typeName} Unit{name} => new({values});";
+            yield return $"/// <summary>Returns the unit vector along the positive {name} axis.</summary>\npublic static {typeName} Unit{name} => new({values});";
         }
     }
 
@@ -60,14 +60,14 @@ internal sealed class VectorConstantsEmitter
 
         if (model.IsGeneric)
         {
-            yield return $"public static {typeName} Up => UnitY;";
-            yield return $"public static {typeName} Right => UnitX;";
+            yield return $"/// <summary>Points one unit along positive Y.</summary>\npublic static {typeName} Up => UnitY;";
+            yield return $"/// <summary>Points one unit along positive X.</summary>\npublic static {typeName} Right => UnitX;";
             yield break;
         }
 
-        yield return $"public static {typeName} Up => new(default({scalarType}), ({scalarType})1);";
-        yield return $"public static {typeName} Down => new(default({scalarType}), ({scalarType})(-1));";
-        yield return $"public static {typeName} Left => new(({scalarType})(-1), default({scalarType}));";
-        yield return $"public static {typeName} Right => new(({scalarType})1, default({scalarType}));";
+        yield return $"/// <summary>Points one unit along positive Y.</summary>\npublic static {typeName} Up => new(default({scalarType}), ({scalarType})1);";
+        yield return $"/// <summary>Points one unit along negative Y.</summary>\npublic static {typeName} Down => new(default({scalarType}), ({scalarType})(-1));";
+        yield return $"/// <summary>Points one unit along negative X.</summary>\npublic static {typeName} Left => new(({scalarType})(-1), default({scalarType}));";
+        yield return $"/// <summary>Points one unit along positive X.</summary>\npublic static {typeName} Right => new(({scalarType})1, default({scalarType}));";
     }
 }

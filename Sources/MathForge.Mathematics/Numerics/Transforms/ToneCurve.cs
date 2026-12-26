@@ -1,7 +1,9 @@
 namespace MathForge.Numerics.Transforms;
 
+/// <summary>Adjusts contrast around a midpoint and remaps the black and white levels.</summary>
 public static class ToneCurve
 {
+	/// <summary>Remaps the input using the midpoint, contrast and black and white levels.</summary>
 	public static float Evaluate(float value, float midpoint, float contrast, float black, float white)
 	{
 		value = Math.Clamp(value, 0f, 1f);

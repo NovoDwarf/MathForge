@@ -3,11 +3,16 @@ using MathForge.Geometry.Primitives;
 
 namespace MathForge.Graphics.Rasterization.Lines;
 
+/// <summary>Rasterizes line segments using Bresenham error accumulation.</summary>
+/// <typeparam name="TInput">Numeric type of the input coordinates.</typeparam>
+/// <typeparam name="TCoordinate">Integer grid coordinate type.</typeparam>
+/// <typeparam name="TCoverage">Floating-point type used for pixel coverage.</typeparam>
 public sealed class BresenhamLineRasterizer<TInput, TCoordinate, TCoverage> : ILineRasterizer<TInput, TCoordinate, TCoverage>
 	where TInput : IFloatingPoint<TInput>
 	where TCoordinate : IBinaryInteger<TCoordinate>, ISignedNumber<TCoordinate>
 	where TCoverage : IFloatingPoint<TCoverage>
 {
+	/// <summary>Produces the raster samples covered by the specified primitive.</summary>
 	public IEnumerable<RasterPixel<TCoordinate, TCoverage>> Rasterize(
 		Point2<TInput> start,
 		Point2<TInput> end)

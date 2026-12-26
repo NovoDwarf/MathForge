@@ -22,12 +22,12 @@ public static partial class MomentMath
 	/// <summary>Calculates skewness from the third central moment.</summary>
 	[Pure]
 	public static T Skewness<T>(T thirdMoment, T variance) where T : IFloatingPointIeee754<T>
-		=> (thirdMoment / variance) / T.Sqrt(variance);
+		=> thirdMoment / variance / T.Sqrt(variance);
 
 	/// <summary>Calculates kurtosis from the fourth central moment.</summary>
 	[Pure]
 	public static T Kurtosis<T>(T fourthMoment, T variance) where T : IFloatingPoint<T>
-		=> (fourthMoment / variance) / variance;
+		=> fourthMoment / variance / variance;
 
 	/// <summary>Calculates excess kurtosis from the fourth central moment.</summary>
 	[Pure]

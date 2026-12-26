@@ -17,7 +17,7 @@ public static partial class MomentMath
 	public static T LogRawMomentFromLogFactorialMoments<T>(Func<int, T> logFactorialMoment, int order) where T : IFloatingPointIeee754<T>
 	{
 		MathGuard.ThrowIfNull(logFactorialMoment);
-		ArgumentOutOfRangeException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		switch (order)
 		{
@@ -84,7 +84,7 @@ public static partial class MomentMath
 	public static SignedLog<T> LogCentralMomentFromLogRawMoments<T>(Func<int, T> logRawMoment, int order) where T : IFloatingPointIeee754<T>
 	{
 		MathGuard.ThrowIfNull(logRawMoment);
-		ArgumentOutOfRangeException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		switch (order)
 		{
@@ -166,7 +166,7 @@ public static partial class MomentMath
 	public static SignedLog<T> LogStandardizedMomentFromLogRawMoments<T>(Func<int, T> logRawMoment, int order) where T : IFloatingPointIeee754<T>
 	{
 		MathGuard.ThrowIfNull(logRawMoment);
-		ArgumentOutOfRangeException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0)
 			return SignedLog<T>.One;
@@ -174,7 +174,7 @@ public static partial class MomentMath
 		var variance = LogCentralMomentFromLogRawMoments(
 			logRawMoment, 2);
 
-		if (!(NumericUtils.GreaterThan(variance.Sign, T.Zero)) || variance.IsNaN)
+		if (!NumericUtils.GreaterThan(variance.Sign, T.Zero) || variance.IsNaN)
 			return SignedLog<T>.NaN;
 
 		switch (order)
@@ -195,7 +195,7 @@ public static partial class MomentMath
 
 	private static T LogMomentFromLogCumulants<T>(ReadOnlySpan<T> logCumulants, int order, bool centered) where T : IFloatingPointIeee754<T>
 	{
-		ArgumentOutOfRangeException.ThrowIfNegative(order);
+		MathGuard.ThrowIfNegative(order);
 
 		if (order == 0)
 			return T.Zero;

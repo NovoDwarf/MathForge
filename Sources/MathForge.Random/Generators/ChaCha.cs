@@ -61,10 +61,21 @@ public sealed class ChaCha : Random32, ICounterBasedRandom<uint>
 	
 	private readonly int _rounds;
 
+	/// <summary>Initializes ChaCha with a seed obtained from the system random source.</summary>
 	public ChaCha() : this(RandomSeed.Create64()) { }
 
+	/// <summary>Initializes a reproducible ChaCha stream from the supplied seed.</summary>
+	/// <param name="seed">Seed used to reproduce the initial state.</param>
+	/// <param name="nonce">Nonce words used to distinguish streams.</param>
+	/// <param name="rounds">Number of rounds used to generate a block.</param>
+	/// <param name="counter">Initial block counter.</param>
 	public ChaCha(ulong seed, ReadOnlySpan<uint> nonce = default, int rounds = DefaultRounds, uint counter = 0) : this(RandomSeed.Expand32(seed, KeySize), nonce, rounds, counter) { }
 	
+	/// <summary>Initializes ChaCha from explicit key material and the supplied stream parameters.</summary>
+	/// <param name="key">Key material used to initialize the generator.</param>
+	/// <param name="nonce">Nonce words used to distinguish streams.</param>
+	/// <param name="rounds">Number of rounds used to generate a block.</param>
+	/// <param name="counter">Initial block counter.</param>
 	public ChaCha(ReadOnlySpan<uint> key, ReadOnlySpan<uint> nonce = default, int rounds = DefaultRounds, uint counter = 0)
 	{
 		MathGuard.ThrowIfNegativeOrZero(rounds);
@@ -90,6 +101,7 @@ public sealed class ChaCha : Random32, ICounterBasedRandom<uint>
 	private uint _counter;
 	private int _bufferOffset = ValuesPerBlock;
 	
+	/// <summary>Returns the next unsigned 32-bit value.</summary>
 	public override uint NextUInt32()
 	{
 		if (_bufferOffset < ValuesPerBlock)
@@ -103,8 +115,11 @@ public sealed class ChaCha : Random32, ICounterBasedRandom<uint>
 		return _buffer[_bufferOffset++];
 	}
 
+	/// <summary>Gets the number of native output values produced by one counter block.</summary>
 	public int BlockSize => ValuesPerBlock;
 
+	/// <summary>Skips the specified number of native output values without returning them.</summary>
+	/// <param name="steps">Number of native outputs to skip.</param>
 	public void Advance(uint steps)
 	{
 		if (!CounterAdvance.Advance(ref _counter, ref _bufferOffset, ValuesPerBlock, steps))
@@ -114,6 +129,8 @@ public sealed class ChaCha : Random32, ICounterBasedRandom<uint>
 		unchecked { _counter++; }
 	}
 
+	/// <summary>Advances the counter by the supplied number of output blocks.</summary>
+	/// <param name="blocks">Number of complete output blocks to skip.</param>
 	public void AdvanceBlocks(uint blocks)
 	{
 		if (!CounterAdvance.AdvanceBlocks(ref _counter, _bufferOffset, ValuesPerBlock, blocks))

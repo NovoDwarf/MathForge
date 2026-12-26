@@ -21,10 +21,16 @@ public sealed class Squares64 : Random64, ICounterBasedRandom
 
 	private readonly ulong _key;
 
+	/// <summary>Initializes Squares64 with a seed obtained from the system random source.</summary>
 	public Squares64() : this(RandomSeed.Create64()) { }
 
+	/// <summary>Initializes a reproducible Squares64 stream from the supplied seed.</summary>
+	/// <param name="seed">Seed used to reproduce the initial state.</param>
 	public Squares64(ulong seed) : this(SquaresKey.Create(seed), 0) { }
 
+	/// <summary>Initializes Squares64 from explicit key material and the supplied stream parameters.</summary>
+	/// <param name="key">Key material used to initialize the generator.</param>
+	/// <param name="counter">Initial block counter.</param>
 	public Squares64(ulong key, ulong counter)
 	{
 		SquaresKey.Validate(key);
@@ -33,10 +39,12 @@ public sealed class Squares64 : Random64, ICounterBasedRandom
 		_counter = counter;
 	}
 	
+	/// <summary>Gets the number of native output values produced by one counter block.</summary>
 	public int BlockSize => 1;
 
 	private ulong _counter;
 
+	/// <summary>Returns the next unsigned 64-bit value.</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public override ulong NextUInt64()
 	{
@@ -59,9 +67,13 @@ public sealed class Squares64 : Random64, ICounterBasedRandom
 		}
 	}
 
+	/// <summary>Skips the specified number of native output values without returning them.</summary>
+	/// <param name="steps">Number of native outputs to skip.</param>
 	public void Advance(ulong steps) 
 		=> _counter = unchecked(_counter + steps);
 	
+	/// <summary>Advances the counter by the supplied number of output blocks.</summary>
+	/// <param name="blocks">Number of complete output blocks to skip.</param>
 	public void AdvanceBlocks(ulong blocks)
 		=> Advance(blocks);
 }

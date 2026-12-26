@@ -4,8 +4,10 @@ using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Numerical.SpecialFunctions.Zeta;
 
+/// <summary>Evaluates the Riemann zeta function for a real argument.</summary>
 public static class RiemannZetaFunction
 {
+	/// <summary>Evaluates the Riemann zeta function for a real argument.</summary>
 	[Pure]
 	public static double Calculate(double s, RiemannZetaAlgorithm algorithm = RiemannZetaAlgorithm.Auto)
 	{

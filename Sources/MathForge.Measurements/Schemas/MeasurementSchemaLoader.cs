@@ -5,8 +5,11 @@ using MathForge.Measurements.Units;
 
 namespace MathForge.Measurements.Schemas;
 
+/// <summary>Resolves schema references and builds a typed measurement catalog.</summary>
+/// <typeparam name="T">Numeric representation of the measured values.</typeparam>
 public sealed class MeasurementSchemaLoader<T> : IMeasurementSchemaLoader<T> where T : INumber<T>
 {
+    /// <summary>Builds the measurement catalog from the supplied schema.</summary>
     public MeasurementCatalog<T> Load(MeasurementSchema schema)
     {
         var errors = new MeasurementSchemaValidator().Validate(schema);

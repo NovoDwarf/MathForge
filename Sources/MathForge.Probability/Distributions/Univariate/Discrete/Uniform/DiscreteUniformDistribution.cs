@@ -46,7 +46,7 @@ public sealed class DiscreteUniformDistribution<TInteger, TReal> :
 		Modes = new DiscreteIntervalModalSet<TInteger>(minimum, maximum);
 	}
 	
-	/// <summary>The size.</summary>
+	/// <summary>Gets the number of equally likely integers, including both endpoints.</summary>
 	public BigInteger Size => _functions.Size;
 
 	/// <summary>Whether all probability is concentrated at one value.</summary>
@@ -60,7 +60,7 @@ public sealed class DiscreteUniformDistribution<TInteger, TReal> :
 	/// <summary>The upper support bound.</summary>
 	public TInteger Maximum { get; }
 
-	/// <summary>The range.</summary>
+	/// <summary>Gets the difference between the largest and smallest supported integers.</summary>
 	public BigInteger Range => _functions.Range;
 
 	/// <summary>The interval of possible values.</summary>

@@ -11,6 +11,9 @@ public sealed class Particle
 {
     private readonly IForceModel[] _forces;
 
+    /// <summary>Associates a mass with the forces acting on it.</summary>
+    /// <param name="mass">Mass of the body in kilograms.</param>
+    /// <param name="forces">Force models contributing to the net force.</param>
     public Particle(Mass mass, params IForceModel[] forces)
     {
         MathGuard.ThrowIfNull(forces);
@@ -23,8 +26,12 @@ public sealed class Particle
         Mass = mass;
     }
 
+    /// <summary>Gets the mass used to convert net force to acceleration.</summary>
     public Mass Mass { get; }
 
+    /// <summary>Returns the force vector at the supplied time and state.</summary>
+    /// <param name="time">Simulation time in seconds.</param>
+    /// <param name="state">Position and velocity at the start of the evaluation.</param>
     public Double3 CalculateForce(double time, KinematicState state)
     {
         PhysicsValidation.RequireFinite(time, nameof(time));
@@ -37,6 +44,9 @@ public sealed class Particle
         return PhysicsValidation.RequireFiniteResult(total);
     }
 
+    /// <summary>Returns the net force divided by the particle mass.</summary>
+    /// <param name="time">Simulation time in seconds.</param>
+    /// <param name="state">Position and velocity at the start of the evaluation.</param>
     public Double3 CalculateAcceleration(double time, KinematicState state)
         => PhysicsValidation.RequireFiniteResult(CalculateForce(time, state) / Mass.Kilograms);
 }

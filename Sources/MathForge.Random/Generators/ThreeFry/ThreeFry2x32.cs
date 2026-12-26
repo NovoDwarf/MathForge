@@ -51,10 +51,19 @@ public sealed class ThreeFry2x32 : Random32, ICounterBasedRandom
     
     private readonly int _rounds;
     
+    /// <summary>Initializes ThreeFry2x32 with a seed obtained from the system random source.</summary>
     public ThreeFry2x32() : this(RandomSeed.Create64()) { }
 
+    /// <summary>Initializes a reproducible ThreeFry2x32 stream from the supplied seed.</summary>
+    /// <param name="seed">Seed used to reproduce the initial state.</param>
+    /// <param name="counter">Initial block counter.</param>
+    /// <param name="rounds">Number of rounds used to generate a block.</param>
     public ThreeFry2x32(ulong seed, ulong counter = default, int rounds = DefaultRounds) : this(RandomSeed.Expand32(seed, KeySize), counter, rounds) { }
 
+    /// <summary>Initializes ThreeFry2x32 from explicit key material and the supplied stream parameters.</summary>
+    /// <param name="key">Key material used to initialize the generator.</param>
+    /// <param name="counter">Initial block counter.</param>
+    /// <param name="rounds">Number of rounds used to generate a block.</param>
     public ThreeFry2x32(ReadOnlySpan<uint> key, ulong counter = default, int rounds = DefaultRounds)
     {
         MathGuard.ThrowIfNegativeOrZero(rounds);
@@ -73,6 +82,7 @@ public sealed class ThreeFry2x32 : Random32, ICounterBasedRandom
     private ulong _counter;
     private int _bufferOffset = ValuesPerBlock;
     
+    /// <summary>Returns the next unsigned 32-bit value.</summary>
     public override uint NextUInt32()
     {
         if (_bufferOffset < ValuesPerBlock)
@@ -86,8 +96,11 @@ public sealed class ThreeFry2x32 : Random32, ICounterBasedRandom
         return _buffer[_bufferOffset++];
     }
 
+    /// <summary>Gets the number of native output values produced by one counter block.</summary>
     public int BlockSize => ValuesPerBlock;
 
+    /// <summary>Skips the specified number of native output values without returning them.</summary>
+    /// <param name="steps">Number of native outputs to skip.</param>
     public void Advance(ulong steps)
     {
         if (!CounterAdvance.Advance(ref _counter, ref _bufferOffset, ValuesPerBlock, steps))
@@ -97,6 +110,8 @@ public sealed class ThreeFry2x32 : Random32, ICounterBasedRandom
         unchecked { _counter++; }
     }
 
+    /// <summary>Advances the counter by the supplied number of output blocks.</summary>
+    /// <param name="blocks">Number of complete output blocks to skip.</param>
     public void AdvanceBlocks(ulong blocks)
     {
         if (!CounterAdvance.AdvanceBlocks(ref _counter, _bufferOffset, ValuesPerBlock, blocks))

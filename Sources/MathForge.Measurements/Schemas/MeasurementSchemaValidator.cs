@@ -4,8 +4,10 @@ using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Measurements.Schemas;
 
+/// <summary>Checks identifiers, conversion factors and references between measurement definitions.</summary>
 public sealed class MeasurementSchemaValidator : IMeasurementSchemaValidator
 {
+    /// <summary>Returns the validation errors found in the measurement schema.</summary>
     public IReadOnlyList<SchemaValidationError> Validate(MeasurementSchema schema)
     {
         MathGuard.ThrowIfNull(schema);

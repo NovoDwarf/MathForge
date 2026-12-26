@@ -24,8 +24,11 @@ public sealed class Sfc64 : Random64
 	private const int RightShift = 11;
 	private const int LeftShift = 3;
 	
+	/// <summary>Initializes Sfc64 with a seed obtained from the system random source.</summary>
 	public Sfc64() : this(RandomSeed.Create64()) { }
 	
+	/// <summary>Initializes a reproducible Sfc64 stream from the supplied seed.</summary>
+	/// <param name="seed">Seed used to reproduce the initial state.</param>
 	public Sfc64(ulong seed)
 	{
 		var random = new SplitMix64(seed);
@@ -45,6 +48,7 @@ public sealed class Sfc64 : Random64
 	private ulong _c;
 	private ulong _counter;
 
+	/// <summary>Returns the next unsigned 64-bit value.</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public override ulong NextUInt64()
 	{

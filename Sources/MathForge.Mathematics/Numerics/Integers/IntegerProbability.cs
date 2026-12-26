@@ -3,8 +3,11 @@ using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Numerics.Integers;
 
+/// <summary>Maps probabilities to integer count thresholds.</summary>
 public static class IntegerProbability
 {
+	/// <summary>Returns the least integer greater than or equal to the product of the size and probability.</summary>
+	/// <typeparam name="T">Numeric type of the components.</typeparam>
 	public static BigInteger CeilingProduct<T>(BigInteger size, T probability) where T : IFloatingPointIeee754<T>
 	{
         MathGuard.ThrowIfLessThan(size, BigInteger.Zero);

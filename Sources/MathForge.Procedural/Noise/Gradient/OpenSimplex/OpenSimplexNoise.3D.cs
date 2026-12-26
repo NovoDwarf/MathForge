@@ -20,6 +20,7 @@ public sealed partial class OpenSimplexNoise<T> where T : IFloatingPointIeee754<
 
     private static readonly T ThreeQuarters3D = T.CreateChecked(0.75);
 
+    /// <summary>Evaluates the noise field at the supplied 3D coordinates.</summary>
     public T Sample(T x, T y, T z)
     {
         ApplyInput(ref x, ref y, ref z);
@@ -63,6 +64,7 @@ public sealed partial class OpenSimplexNoise<T> where T : IFloatingPointIeee754<
         return Noise3_UnrotatedBase(seed, xr, yr, zr);
     }
 
+    /// <summary>Samples the three-dimensional lattice using the fallback orientation.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static T Noise3_Fallback(ulong seed, T x, T y, T z)
     {

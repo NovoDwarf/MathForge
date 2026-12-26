@@ -25,8 +25,11 @@ public sealed class RomuDuoJr : Random64
 	private ulong _x;
 	private ulong _y;
 
+	/// <summary>Initializes RomuDuoJr with a seed obtained from the system random source.</summary>
 	public RomuDuoJr() : this(RandomSeed.Create64()) { }
 
+	/// <summary>Initializes a reproducible RomuDuoJr stream from the supplied seed.</summary>
+	/// <param name="seed">Seed used to reproduce the initial state.</param>
 	public RomuDuoJr(ulong seed)
 	{
 		var random = new SplitMix64(seed);
@@ -38,6 +41,7 @@ public sealed class RomuDuoJr : Random64
 			NextUInt64();
 	}
 
+	/// <summary>Initializes RomuDuoJr from explicit generator state.</summary>
 	public RomuDuoJr(ulong x, ulong y)
 	{
 		MathGuard.ThrowIfZero(x | y,
@@ -47,6 +51,7 @@ public sealed class RomuDuoJr : Random64
 		_y = y;
 	}
 
+	/// <summary>Returns the next unsigned 64-bit value.</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public override ulong NextUInt64()
 	{

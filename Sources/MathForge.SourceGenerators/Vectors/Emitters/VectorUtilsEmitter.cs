@@ -22,7 +22,7 @@ internal sealed class VectorUtilityEmitter
             var typeName = GeneratorUtils.GetTypeName(model.Symbol);
             var parameters = string.Join(", ", model.Coordinates.Select(coordinate => $"{scalar} {coordinate.Name.ToLowerInvariant()}"));
             var arguments = string.Join(", ", model.Coordinates.Select(coordinate => coordinate.Name.ToLowerInvariant()));
-            members.Add($"public static {typeName} Create({parameters}) => new({arguments});");
+            members.Add($"/// <summary>Creates a vector from coordinates in axis order.</summary>\npublic static {typeName} Create({parameters}) => new({arguments});");
         }
 
 
@@ -36,6 +36,7 @@ internal sealed class VectorUtilityEmitter
         var assignments = string.Join("\n", model.Coordinates.Select(coordinate => $"        {coordinate.Name.ToLowerInvariant()} = {coordinate.Name};"));
 
         return $$"""
+            /// <summary>Copies the coordinates to the corresponding output parameters.</summary>
             public void Deconstruct({{parameters}})
             {
             {{assignments}}
@@ -52,8 +53,10 @@ internal sealed class VectorUtilityEmitter
             var genericConditions = string.Join(" && ", model.Coordinates.Select(coordinate =>
                 $"WithinTolerance({coordinate.Name}, other.{coordinate.Name}, epsilon)"));
             return $$"""
+                /// <summary>Tests all coordinates with zero absolute tolerance.</summary>
                 public bool NearlyEquals({{typeName}} other) => NearlyEquals(other, {{scalarType}}.Zero);
 
+                /// <summary>Tests whether corresponding coordinates differ by at most the absolute tolerance.</summary>
                 public bool NearlyEquals({{typeName}} other, {{scalarType}} epsilon)
                 {
                     if (!{{scalarType}}.IsFinite(epsilon) || epsilon < {{scalarType}}.Zero)
@@ -92,6 +95,7 @@ internal sealed class VectorUtilityEmitter
                 : $"global::MathForge.Numerics.NumericUtils.Approximately<{scalarType}>({coordinate.Name}, other.{coordinate.Name}, epsilon)"));
 
         return $$"""
+            /// <summary>Tests whether corresponding coordinates differ by at most the absolute tolerance.</summary>
             public bool NearlyEquals({{typeName}} other, {{scalarType}} epsilon = default)
             {
                 if ({{invalidTolerance}})
@@ -109,6 +113,6 @@ internal sealed class VectorUtilityEmitter
         var typeName = model.Symbol.Name;
         var coordinates = string.Join(", ", model.Coordinates.Select(coordinate => $"{{{coordinate.Name}}}"));
 
-        return $"""public override string ToString() => $"{typeName}({coordinates})";""";
+        return "/// <summary>Formats the vector type and coordinates in axis order.</summary>\n" + $"""public override string ToString() => $"{typeName}({coordinates})";""";
     }
 }

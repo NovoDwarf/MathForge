@@ -4,8 +4,11 @@ using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Measurements;
 
+/// <summary>Converts measurements between compatible units via their canonical representation.</summary>
+/// <typeparam name="T">Numeric representation of the measured values.</typeparam>
 public sealed class MeasurementConverter<T> where T : INumber<T>
 {
+    /// <summary>Returns the measurement expressed in the requested target unit.</summary>
     public Measurement<T> Convert(Measurement<T> measurement, Unit<T> target)
     {
         MathGuard.ThrowIfNull(measurement.Unit);

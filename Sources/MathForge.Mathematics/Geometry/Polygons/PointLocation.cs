@@ -5,7 +5,10 @@ namespace MathForge.Geometry.Polygons;
 /// </summary>
 public enum PointLocation : byte
 {
+	/// <summary>The point lies outside the region.</summary>
 	Outside,
+	/// <summary>The point lies in the interior.</summary>
 	Inside,
+	/// <summary>The point lies on the boundary.</summary>
 	Boundary
 }

@@ -8,16 +8,22 @@ namespace MathForge.LinearAlgebra.Transforms;
 /// <remarks>Use Identity for a neutral transform. The default struct has zero scale.</remarks>
 public struct Transform2D
 {
+	/// <summary>Gets or sets the world position of the local origin.</summary>
 	public Float2 Position { get; set; }
 	
+	/// <summary>Gets or sets the rotation applied to local coordinates.</summary>
 	public float Rotation { get; set; }
 	
+	/// <summary>Gets or sets the component-wise scale applied before rotation.</summary>
 	public Float2 Scale { get; set; }
 
+	/// <summary>Returns the identity element that leaves its operand unchanged.</summary>
 	public static Transform2D Identity => new() { Scale = Float2.One };
 
+	/// <summary>Maps a local position into world coordinates, including translation.</summary>
 	public Float2 TransformPoint(Float2 point) => TransformDirection(point) + Position;
 
+	/// <summary>Applies the linear part of the transform without translating the direction.</summary>
 	public Float2 TransformDirection(Float2 vector)
 	{
 		var (sin, cos) = Math.SinCos(Rotation);
@@ -28,9 +34,11 @@ public struct Transform2D
 		return new Float2((float)(cos * x - sin * y), (float)(sin * x + cos * y));
 	}
 
+	/// <summary>Maps a world position back to local coordinates by reversing the transform.</summary>
 	public Float2 InverseTransformPoint(Float2 point) 
 		=> InverseTransformDirection(point - Position);
 
+	/// <summary>Reverses the linear transform without applying translation.</summary>
 	public Float2 InverseTransformDirection(Float2 vector)
 	{
 		MathGuard.ThrowIfZero(Scale.X, MathGuardExceptionKind.InvalidOperation, null, "Inverse transformation requires non-zero scale.");

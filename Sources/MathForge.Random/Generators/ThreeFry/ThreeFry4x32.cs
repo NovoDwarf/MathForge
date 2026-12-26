@@ -57,10 +57,19 @@ public sealed class ThreeFry4x32 : Random32, ICounterBasedRandom<UInt128>
     
     private readonly int _rounds;
     
+    /// <summary>Initializes ThreeFry4x32 with a seed obtained from the system random source.</summary>
     public ThreeFry4x32() : this(RandomSeed.Create64()) { }
 
+    /// <summary>Initializes a reproducible ThreeFry4x32 stream from the supplied seed.</summary>
+    /// <param name="seed">Seed used to reproduce the initial state.</param>
+    /// <param name="counter">Initial block counter.</param>
+    /// <param name="rounds">Number of rounds used to generate a block.</param>
     public ThreeFry4x32(ulong seed, UInt128 counter = default, int rounds = DefaultRounds) : this(RandomSeed.Expand32(seed, KeySize), counter, rounds) { }
 
+    /// <summary>Initializes ThreeFry4x32 from explicit key material and the supplied stream parameters.</summary>
+    /// <param name="key">Key material used to initialize the generator.</param>
+    /// <param name="counter">Initial block counter.</param>
+    /// <param name="rounds">Number of rounds used to generate a block.</param>
     public ThreeFry4x32(ReadOnlySpan<uint> key, UInt128 counter = default, int rounds = DefaultRounds)
     {
         MathGuard.ThrowIfNegativeOrZero(rounds);
@@ -80,6 +89,7 @@ public sealed class ThreeFry4x32 : Random32, ICounterBasedRandom<UInt128>
     
     private int _bufferOffset = ValuesPerBlock;
     
+    /// <summary>Returns the next unsigned 32-bit value.</summary>
     public override uint NextUInt32()
     {
         if (_bufferOffset < ValuesPerBlock)
@@ -93,8 +103,11 @@ public sealed class ThreeFry4x32 : Random32, ICounterBasedRandom<UInt128>
         return _buffer[_bufferOffset++];
     }
 
+    /// <summary>Gets the number of native output values produced by one counter block.</summary>
     public int BlockSize => ValuesPerBlock;
 
+    /// <summary>Skips the specified number of native output values without returning them.</summary>
+    /// <param name="steps">Number of native outputs to skip.</param>
     public void Advance(UInt128 steps)
     {
         if (!CounterAdvance.Advance(ref _counter, ref _bufferOffset, ValuesPerBlock, steps))
@@ -104,6 +117,8 @@ public sealed class ThreeFry4x32 : Random32, ICounterBasedRandom<UInt128>
         unchecked { _counter++; }
     }
 
+    /// <summary>Advances the counter by the supplied number of output blocks.</summary>
+    /// <param name="blocks">Number of complete output blocks to skip.</param>
     public void AdvanceBlocks(UInt128 blocks)
     {
         if (!CounterAdvance.AdvanceBlocks(ref _counter, _bufferOffset, ValuesPerBlock, blocks))

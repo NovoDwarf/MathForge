@@ -8,6 +8,10 @@ namespace MathForge.Physics.Mechanics;
 /// <summary>Analytical motion under a constant acceleration, with SI units throughout.</summary>
 public static class ConstantAccelerationMotion
 {
+    /// <summary>Computes position and velocity after the elapsed seconds using constant acceleration.</summary>
+    /// <param name="initialState">Position and velocity at the start of the interval.</param>
+    /// <param name="acceleration">Constant acceleration in metres per second squared.</param>
+    /// <param name="elapsed">Nonnegative duration in seconds.</param>
     [Pure]
     public static KinematicState Evaluate(KinematicState initialState, Double3 acceleration, Duration elapsed)
     {

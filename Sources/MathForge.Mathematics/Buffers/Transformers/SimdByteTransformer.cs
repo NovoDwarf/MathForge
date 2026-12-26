@@ -6,8 +6,11 @@ using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Buffers.Transformers;
 
+/// <summary>Applies a byte operation to a buffer using packed instructions where available.</summary>
+/// <typeparam name="TOperation">Operation applied to the input elements.</typeparam>
 public static class SimdByteTransformer<TOperation> where TOperation : struct, IByteOperation
 {
+    /// <summary>Writes the transformed input into the caller's destination buffer.</summary>
     public static void Transform(ReadOnlySpan<byte> source, Span<byte> destination, byte a = 0, byte b = 0)
     {
         MathGuard.ThrowIfLessThan(destination.Length, source.Length, nameof(destination), "Destination buffer is too small.");

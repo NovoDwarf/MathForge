@@ -8,6 +8,7 @@ using Microsoft.CodeAnalysis.Text;
 
 namespace MathForge.SourceGenerators.Core;
 
+/// <summary>Emits typed and boxed parameter setters for annotated entities.</summary>
 [Generator]
 public sealed class EntityParameterGenerator : IIncrementalGenerator
 {
@@ -20,6 +21,7 @@ public sealed class EntityParameterGenerator : IIncrementalGenerator
 
     private const string AttributeMetadataName = "MathForge.Core.Attributes.EntityParameterAttribute";
 
+    /// <summary>Registers the incremental pipeline for entity parameter setters.</summary>
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
         var types = context.SyntaxProvider.ForAttributeWithMetadataName(
@@ -135,6 +137,7 @@ public sealed class EntityParameterGenerator : IIncrementalGenerator
 
     private static void GenerateObjectSet(StringBuilder builder, ImmutableArray<Parameter> parameters)
     {
+        builder.AppendLine("    /// <summary>Assigns boxed values in parameter order and validates the updated entity.</summary>");
         builder.AppendLine("    public override void Set(params object[] parameters)");
         builder.AppendLine("    {");
         builder.AppendLine("        if (parameters is null)");
@@ -180,6 +183,7 @@ public sealed class EntityParameterGenerator : IIncrementalGenerator
 
     private static void GenerateTypedSet(StringBuilder builder, ImmutableArray<Parameter> parameters)
     {
+        builder.AppendLine("    /// <summary>Assigns the typed parameter values and validates the updated entity.</summary>");
         builder.Append("    public void Set(");
 
         for (var i = 0; i < parameters.Length; i++)

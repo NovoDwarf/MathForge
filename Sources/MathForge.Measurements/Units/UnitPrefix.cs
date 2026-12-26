@@ -3,8 +3,11 @@ using MathForge.Numerics;
 
 namespace MathForge.Measurements.Units;
 
+/// <summary>Applies a decimal prefix to a unit that permits scaling.</summary>
 public static class UnitPrefix
 {
+    /// <summary>Returns the prefixed unit with its conversion factor scaled by the prefix.</summary>
+    /// <typeparam name="T">Numeric representation of the measured values.</typeparam>
     public static Unit<T> Apply<T>(Unit<T> unit, Prefix prefix) where T : INumber<T>
     {
         ArgumentNullException.ThrowIfNull(unit);

@@ -10,6 +10,8 @@ namespace MathForge.Numerical.SpecialFunctions.Error.Internals;
 /// </summary>
 public static class ErrorRegularizedGamma
 {
+	/// <summary>Evaluates error functions through the regularized incomplete gamma function.</summary>
+	/// <typeparam name="T">Numeric representation used for the calculation.</typeparam>
 	[Pure]
 	public static T Calculate<T>(T x) where T : IFloatingPointIeee754<T>
 	{

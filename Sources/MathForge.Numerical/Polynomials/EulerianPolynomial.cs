@@ -4,8 +4,11 @@ using MathForge.Numerics.Exceptions;
 
 namespace MathForge.Numerical.Polynomials;
 
+/// <summary>Generates coefficients and evaluates Eulerian polynomials.</summary>
 public static class EulerianPolynomial
 {
+	/// <summary>Evaluates the Eulerian polynomial of the requested order at the supplied argument.</summary>
+	/// <typeparam name="T">Numeric representation used for the calculation.</typeparam>
 	public static T Evaluate<T>(int order, T x) where T : IFloatingPointIeee754<T>
 	{
 		MathGuard.ThrowIfNegative(order);
@@ -18,6 +21,7 @@ public static class EulerianPolynomial
 		return HornerPolynomial.Evaluate(coefficients, x);
 	}
 
+	/// <summary>Returns the Eulerian coefficients for the requested order.</summary>
 	public static BigInteger[] GetCoefficients(int order)
 	{
 		MathGuard.ThrowIfNegative(order);

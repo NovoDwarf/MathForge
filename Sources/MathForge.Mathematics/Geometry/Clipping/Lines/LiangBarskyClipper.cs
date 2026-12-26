@@ -11,6 +11,7 @@ namespace MathForge.Geometry.Clipping.Lines;
 /// </summary>
 public sealed class LiangBarskyClipper<T> : ILineClipper<T> where T : IFloatingPointIeee754<T>
 {
+	/// <summary>Sets the rectangle used to clip line segments.</summary>
 	public LiangBarskyClipper(Rect2<T> rect)
 	{
 		ClippingMath.ValidateRectangle(rect);

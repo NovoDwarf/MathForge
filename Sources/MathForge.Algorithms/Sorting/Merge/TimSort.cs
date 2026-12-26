@@ -1,10 +1,14 @@
 namespace MathForge.Algorithms.Sorting.Merge;
 
+/// <summary>Sorts short runs by insertion and merges them into progressively longer runs.</summary>
+/// <typeparam name="T">Element type ordered by its natural comparison.</typeparam>
 [UsedImplicitly]
 public sealed class TimSort<T> : SortingAlgorithm<T> where T : IComparable<T>
 {
 	private const int MinRun = 32;
 
+	/// <summary>Arranges the supplied array in ascending order in place.</summary>
+	/// <param name="array">Array modified by the algorithm.</param>
 	public override void Sort(T[] array)
 	{
 		var length = array.Length;
