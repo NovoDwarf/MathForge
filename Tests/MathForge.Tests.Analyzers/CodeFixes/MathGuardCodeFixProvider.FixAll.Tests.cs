@@ -99,6 +99,8 @@ public sealed class MathGuardCodeFixProvider_FixAll_Tests
                 {
                     if (enabled)
                     {
+                        ArgumentOutOfRangeException.ThrowIfZero(count);
+                        ArgumentException.ThrowIfNullOrEmpty(nameof(count));
                         if (count < 0)
                             throw new ArgumentException("bad");
                         foreach (var value in values)
@@ -121,7 +123,12 @@ public sealed class MathGuardCodeFixProvider_FixAll_Tests
         var changed = Assert.Single(operations.OfType<ApplyChangesOperation>()).ChangedSolution.GetDocument(document.Id)!;
         var text = (await changed.GetTextAsync(token)).ToString();
 
-        Assert.Equal(2, diagnostics.Length);
+        Assert.Equal(4, diagnostics.Length);
+        Assert.Equal(1, text.Split("using MathForge.Numerics.Exceptions;").Length - 1);
+        Assert.Contains("MathGuard.ThrowIfZero(count);", text, StringComparison.Ordinal);
+        Assert.Contains("MathGuard.ThrowIfNullOrEmpty(nameof(count));", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("MathGuardExceptionKind", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("global::", text, StringComparison.Ordinal);
         Assert.Contains(diagnostics, diagnostic => diagnostic.GetMessage().Contains("ThrowIfAnyNotFinite"));
         Assert.Contains("if (enabled)", text, StringComparison.Ordinal);
         Assert.Contains("ThrowIfNegative", text, StringComparison.Ordinal);
