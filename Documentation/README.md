@@ -18,4 +18,4 @@ Open [the local preview](http://127.0.0.1:8080/). Use `python3` on systems where
 
 The build uses the .NET 11 runtime assemblies for reference generation. The example verification compiles and executes the guide examples and the standalone quickstart against those assemblies. Generated files under `_site` are ignored by Git.
 
-For the documentation structure, style and XML contracts, see [Writing and building documentation](Architecture/Documentation.md). The [release workflow](../.github/workflows/release.yml) deploys the published documentation to [GitHub Pages](https://novodwarf.github.io/MathForge/).
+For the documentation structure, style and XML contracts, see [Writing and building documentation](Architecture/Documentation.md). The [documentation workflow](../.github/workflows/documentation.yml) publishes the current `dev` documentation to [GitHub Pages](https://novodwarf.github.io/MathForge/) independently of NuGet releases. The [release workflow](../.github/workflows/release.yml) also publishes documentation for tagged releases.
