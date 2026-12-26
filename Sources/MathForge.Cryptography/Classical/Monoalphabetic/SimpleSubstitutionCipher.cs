@@ -1,4 +1,5 @@
-﻿using MathForge.Buffers.Transformers;
+﻿using MathForge.Numerics.Exceptions;
+using MathForge.Buffers.Transformers;
 using MathForge.Numerics.Constants;
 
 namespace MathForge.Cryptography.Classical.Monoalphabetic;
@@ -10,7 +11,7 @@ public sealed class SimpleSubstitutionCipher : Cipher
 
 	public SimpleSubstitutionCipher(IReadOnlyDictionary<byte, byte> substitutionMap)
 	{
-		ArgumentNullException.ThrowIfNull(substitutionMap);
+		MathGuard.ThrowIfNull(substitutionMap);
 
 		_encryptionMap = CreateMap(substitutionMap);
 		_decryptionMap = LookupTableTransformer.CreateInverseMap(_encryptionMap);

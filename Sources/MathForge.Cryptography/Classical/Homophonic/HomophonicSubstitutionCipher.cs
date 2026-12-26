@@ -19,8 +19,8 @@ public sealed class HomophonicSubstitutionCipher : Cipher
 
     public HomophonicSubstitutionCipher(IRandom permutationRandom, IRandom homophoneRandom)
     {
-        ArgumentNullException.ThrowIfNull(permutationRandom);
-        ArgumentNullException.ThrowIfNull(homophoneRandom);
+        MathGuard.ThrowIfNull(permutationRandom);
+        MathGuard.ThrowIfNull(homophoneRandom);
 
         _random = homophoneRandom;
 
