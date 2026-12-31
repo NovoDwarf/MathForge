@@ -4,6 +4,10 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
+    # SDK 11.0.100 ships Roslyn 5.12; allow the next minor once the compiler supports it.
+    ignore:
+      - dependency-name: "Microsoft.CodeAnalysis.*"
+        versions: ["[5.13.0,5.14.0)"]
     groups:
       nuget-minor-patch:
         patterns: ["*"]
