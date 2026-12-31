@@ -102,7 +102,7 @@ jobs:
         run: dotnet build MathForge.CI.slnx -c Release -p:GenerateDocumentationFile=true -p:GeneratePackageOnBuild=false -p:ContinuousIntegrationBuild=true -p:Version="${GITHUB_REF_NAME#v}"
       - name: Generate the release documentation
         run: python3 Documentation/build.py "$GITHUB_REF_NAME" --verify-examples
-      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: Documentation/_site
 
